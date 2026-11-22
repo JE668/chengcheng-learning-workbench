@@ -29,6 +29,12 @@ interface ClayCardProps extends React.HTMLAttributes<HTMLDivElement> {
     | 'cyan'
     | 'blue'
     | 'dark'
+    | 'candy-love'
+    | 'candy-wisdom'
+    | 'candy-brave'
+    | 'candy-joy'
+    | 'candy-nature'
+    | 'candy-magic'
     | 'gradient-pink-violet'
     | 'gradient-gold-yellow'
     | 'gradient-violet-purple'
@@ -59,6 +65,13 @@ const THEME_MAP: Record<NonNullable<ClayCardProps['theme']>, string> = {
   cyan: 'clay-cyan',
   blue: 'clay-blue',
   dark: 'clay-dark',
+  // 🍬 Clay 软糖色板（6 只萌可 / 学科房间）
+  'candy-love': 'candy-love',
+  'candy-wisdom': 'candy-wisdom',
+  'candy-brave': 'candy-brave',
+  'candy-joy': 'candy-joy',
+  'candy-nature': 'candy-nature',
+  'candy-magic': 'candy-magic',
   'gradient-pink-violet': 'clay-gradient-pink-violet',
   'gradient-gold-yellow': 'clay-gradient-gold-yellow',
   'gradient-violet-purple': 'clay-gradient-violet-purple',

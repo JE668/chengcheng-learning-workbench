@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+  <!-- Clay 底部投影 -->
+  <ellipse cx="100" cy="220" rx="60" ry="8" fill="#000" opacity="0.12"/>
+  <!-- 身体 -->
+  <ellipse cx="100" cy="170" rx="50" ry="40" fill="#ff6fa5"/>
+  <!-- 大圆头 -->
+  <circle cx="100" cy="110" r="70" fill="#ff6fa5"/>
+  <!-- 顶部左上高光（黏土高光关键） -->
+  <ellipse cx="75" cy="75" rx="35" ry="20" fill="#fff" opacity="0.35"/>
+  <ellipse cx="70" cy="70" rx="15" ry="8" fill="#fff" opacity="0.55"/>
+  <!-- 底部阴影（立体感） -->
+  <ellipse cx="100" cy="175" rx="45" ry="10" fill="#000" opacity="0.08"/>
+  <path d="M100 35 c-3 -8 -14 -8 -14 0 c0 5 6 9 14 14 c8 -5 14 -9 14 -14 c0 -8 -11 -8 -14 0 Z" fill="#d9457a" stroke="#fff" stroke-width="2"/>
+  <!-- 眼睛 -->
+  <circle cx="78" cy="110" r="8" fill="#171717"/>
+  <circle cx="122" cy="110" r="8" fill="#171717"/>
+  <circle cx="80" cy="107" r="2.5" fill="#fff"/>
+  <circle cx="124" cy="107" r="2.5" fill="#fff"/>
+  <!-- 微笑 -->
+  <path d="M88 132 Q100 145 112 132" stroke="#171717" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- 腮红 -->
+  <ellipse cx="60" cy="128" rx="10" ry="5" fill="#d9457a" opacity="0.35"/>
+  <ellipse cx="140" cy="128" rx="10" ry="5" fill="#d9457a" opacity="0.35"/>
+</svg>
