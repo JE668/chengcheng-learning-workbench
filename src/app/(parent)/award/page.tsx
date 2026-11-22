@@ -57,7 +57,7 @@ export default async function ParentCertPage() {
       </p>
 
       {/* 奖状预览（家长打印） */}
-      <ClayCard theme="purple" className="p-4 mb-6">
+      <ClayCard theme="candy-wisdom" className="p-4 mb-6">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-black text-moko-violet">奖状预览</h2>
           <PrintButton variant="gold" className="text-sm" />
@@ -71,7 +71,7 @@ export default async function ParentCertPage() {
         {requests.map((r) => (
           <ClayCard
             key={r.id}
-            theme="purple"
+            theme="candy-wisdom"
             className="flex flex-col md:flex-row justify-between md:items-center gap-3 p-4"
           >
             <div>
@@ -89,7 +89,7 @@ export default async function ParentCertPage() {
           </ClayCard>
         ))}
         {requests.length === 0 && (
-          <ClayCard theme="purple" className="text-gray-500">
+          <ClayCard theme="candy-wisdom" className="text-gray-500">
             孩子还没有提交奖状申请～孩子端点「申请颁发奖状」后，这里就会出现待审批记录。
           </ClayCard>
         )}
