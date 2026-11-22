@@ -77,28 +77,80 @@ export default async function HomePage() {
   }));
 
   const stats = [
-    { label: '我的积分', value: points, icon: '🏅', theme: 'pink' as const, href: '/record' },
+    { label: '我的积分', value: points, icon: '🏅', theme: 'candy-love' as const, href: '/record' },
     {
       label: '阳光能量',
       value: castle.sunlight,
       icon: '☀️',
-      theme: 'gold' as const,
+      theme: 'candy-joy' as const,
       href: '/castle',
     },
-    { label: '星星币', value: castle.starCoins, icon: '⭐', theme: 'gold' as const, href: '/shop' },
+    {
+      label: '星星币',
+      value: castle.starCoins,
+      icon: '⭐',
+      theme: 'candy-joy' as const,
+      href: '/shop',
+    },
     {
       label: '萌可图鉴',
       value: `${totalMoko} 种`,
       icon: '🧸',
-      theme: 'violet' as const,
+      theme: 'candy-wisdom' as const,
       href: '/castle',
     },
     {
       label: '城堡繁荣度',
       value: castle.prosperity,
       icon: '🏰',
-      theme: 'blue' as const,
+      theme: 'candy-brave' as const,
       href: '/castle',
+    },
+  ];
+
+  // Claymorphism 萌可家族（6 只软糖色学科萌可）
+  const MOKO_FAMILY = [
+    {
+      key: 'love',
+      name: '爱心萌可',
+      subject: '语文',
+      theme: 'candy-love' as const,
+      href: '/study/chinese',
+    },
+    {
+      key: 'wisdom',
+      name: '睿智萌可',
+      subject: '故事',
+      theme: 'candy-wisdom' as const,
+      href: '/story',
+    },
+    {
+      key: 'brave',
+      name: '勇气萌可',
+      subject: '数学',
+      theme: 'candy-brave' as const,
+      href: '/study/math',
+    },
+    {
+      key: 'joy',
+      name: '唱唱萌可',
+      subject: '英语',
+      theme: 'candy-joy' as const,
+      href: '/study/english',
+    },
+    {
+      key: 'nature',
+      name: '自然萌可',
+      subject: '成就',
+      theme: 'candy-nature' as const,
+      href: '/castle',
+    },
+    {
+      key: 'magic',
+      name: '魔法萌可',
+      subject: '商店',
+      theme: 'candy-magic' as const,
+      href: '/shop',
     },
   ];
 
@@ -197,6 +249,25 @@ export default async function HomePage() {
 
       {/* 萌可旋转木马 */}
       <MokoCarousel items={carouselItems} />
+
+      {/* Claymorphism 萌可家族 —— 6 只软糖色学科萌可 */}
+      <h2 className="section-title mb-3">🍬 萌可家族</h2>
+      <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-8">
+        {MOKO_FAMILY.map((m) => (
+          <ClayCard key={m.key} theme={m.theme} className="p-3 text-center hoverable" href={m.href}>
+            <Image
+              src={`/mokos/${m.key}.svg`}
+              alt={m.name}
+              width={80}
+              height={96}
+              loading="lazy"
+              className="mx-auto mb-1"
+            />
+            <div className="text-xs font-black">{m.name}</div>
+            <div className="text-[10px] opacity-70">{m.subject}</div>
+          </ClayCard>
+        ))}
+      </div>
 
       {/* 数据大板 */}
       <h2 className="section-title mb-3">我的成长看板 📊</h2>
@@ -358,7 +429,7 @@ export default async function HomePage() {
             {/* ① 今日一练：积分+阳光+捕捉券+萌可 */}
             <Link
               href="/daily-practice"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-gold/30 bg-moko-gold/5 hover:border-moko-gold transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-candy-joy/30 bg-candy-joy/5 hover:border-candy-joy transition active:scale-95"
             >
               <span className="text-2xl">①🎯</span>
               <div className="flex-1 min-w-0">
@@ -376,7 +447,7 @@ export default async function HomePage() {
             {/* ② 学习：模块星 */}
             <Link
               href="/study"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-pink/30 bg-moko-pink/5 hover:border-moko-pink transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-candy-love/30 bg-candy-love/5 hover:border-candy-love transition active:scale-95"
             >
               <span className="text-2xl">②📚</span>
               <div className="flex-1 min-w-0">
@@ -392,7 +463,7 @@ export default async function HomePage() {
             {/* ③ 游戏：积分 */}
             <Link
               href="/games"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-blue/30 bg-moko-blue/5 hover:border-moko-blue transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-candy-brave/30 bg-candy-brave/5 hover:border-candy-brave transition active:scale-95"
             >
               <span className="text-2xl">③🎮</span>
               <div className="flex-1 min-w-0">
@@ -406,7 +477,7 @@ export default async function HomePage() {
             {/* ④ 捕捉萌可：积分+城堡萌可 */}
             <Link
               href="/story"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-yellow/30 bg-moko-yellow/5 hover:border-moko-yellow transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-candy-nature/30 bg-candy-nature/5 hover:border-candy-nature transition active:scale-95"
             >
               <span className="text-2xl">④📜</span>
               <div className="flex-1 min-w-0">
@@ -420,7 +491,7 @@ export default async function HomePage() {
             {/* ⑤ 城堡收获：星星币 */}
             <Link
               href="/castle"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-purple/30 bg-moko-purple/5 hover:border-moko-purple transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-candy-wisdom/30 bg-candy-wisdom/5 hover:border-candy-wisdom transition active:scale-95"
             >
               <span className="text-2xl">⑤🏰</span>
               <div className="flex-1 min-w-0">
@@ -433,7 +504,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/shop"
-                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-moko-gold/30 bg-white hover:border-moko-gold transition active:scale-95"
+                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-candy-joy/30 bg-white hover:border-candy-joy transition active:scale-95"
               >
                 <span className="text-xl">🛍️</span>
                 <div className="min-w-0">
@@ -443,7 +514,7 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/record"
-                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-moko-cyan/30 bg-white hover:border-moko-cyan transition active:scale-95"
+                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-candy-magic/30 bg-white hover:border-candy-magic transition active:scale-95"
               >
                 <span className="text-xl">📊</span>
                 <div className="min-w-0">
@@ -454,7 +525,7 @@ export default async function HomePage() {
             </div>
             {/* 攻略说明 */}
             <GuideModal
-              className="w-full rounded-2xl p-3 shadow border-2 border-moko-cyan/30 bg-moko-cyan/5 hover:border-moko-cyan transition active:scale-95 text-center text-moko-cyan font-bold text-sm cursor-pointer"
+              className="w-full rounded-2xl p-3 shadow border-2 border-candy-magic/30 bg-candy-magic/5 hover:border-candy-magic transition active:scale-95 text-center text-moko-cyan font-bold text-sm cursor-pointer"
               trigger="📖 看攻略：积分/星星币怎么攒？花在哪里？"
             />
           </div>
