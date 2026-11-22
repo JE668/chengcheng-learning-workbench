@@ -16,6 +16,11 @@ import { test, expect } from '@playwright/test';
  */
 
 test.describe('Clay 视觉基线', () => {
+  // 视觉基线只在本地跑：
+  // 1. Linux/macOS 字体渲染差异大，跨平台快照必然假阳性。
+  // 2. CI 首次跑无 baseline，toHaveScreenshot 会因快照不存在而 fail。
+  // 3. 本地迭代用 --update-snapshots 维护基线，提交到 git 作为回归对比源。
+  test.skip(!!process.env.CI, '视觉基线只在本地跑，CI 因字体差异跳过');
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
     '视觉基线只在 chromium 跑，避免字体差异假阳性'
