@@ -140,7 +140,7 @@ export default function TasksPage() {
         </div>
       </div>
 
-      <ClayCard theme="purple" className="mb-6 p-6">
+      <ClayCard theme="candy-wisdom" className="mb-6 p-6">
         {editing ? (
           <form onSubmit={saveEdit} className="space-y-4">
             <div className="font-black text-moko-violet">编辑：{editing.title}</div>
@@ -285,7 +285,7 @@ export default function TasksPage() {
         {tasks.map((t) => (
           <ClayCard
             key={t.id}
-            theme="purple"
+            theme="candy-wisdom"
             className="flex items-center justify-between gap-3 p-4"
           >
             <div className="flex-1 min-w-0">
