@@ -19,14 +19,17 @@
  *   后者会把后续语句（比如 INSERT ... child_id）算进上一张表，造成误报。
  * · 只匹配 `CREATE TABLE [IF NOT EXISTS] name (`，因此
  *   `CREATE TABLE moko_owned_new AS SELECT ...` 这类临时表会被跳过（不需要重置）。
- * · CHILD_TABLES 未导出，故从源码里解析 —— 与 no-barrel-import 护栏同样的做法。
+ * · 第六轮（2026-11-28）：CHILD_TABLES 已提成 src/lib/child-tables.ts 的导出常量
+ *   （backup 路由原先 readFileSync 读本路由源码，在 standalone 产物里必然 ENOENT），
+ *   这里改成直接 import —— 顺带机械保证了「reset 与 backup 用的是同一份清单」。
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CHILD_TABLES } from './child-tables';
 
 const ROOT = process.cwd();
-const RESET_ROUTE = 'src/app/api/parent/reset/route.ts';
+const CHILD_TABLES_MODULE = 'src/lib/child-tables.ts';
 
 /** 提取每个 CREATE TABLE 的表名与其括号内正文 */
 function extractTables(src: string): { name: string; body: string }[] {
@@ -65,10 +68,7 @@ function childIdTables(): Map<string, string> {
 }
 
 function listedTables(): Set<string> {
-  const src = readFileSync(join(ROOT, RESET_ROUTE), 'utf8');
-  const arr = src.match(/const CHILD_TABLES = \[([\s\S]*?)\];/);
-  if (!arr) throw new Error('未能在 ' + RESET_ROUTE + ' 里定位 CHILD_TABLES');
-  return new Set([...arr[1].matchAll(/'([a-zA-Z_][a-zA-Z0-9_]*)'/g)].map((m) => m[1]));
+  return new Set<string>(CHILD_TABLES);
 }
 
 describe('护栏 · 还原出厂设置必须清空所有含 child_id 的表', () => {
@@ -81,8 +81,9 @@ describe('护栏 · 还原出厂设置必须清空所有含 child_id 的表', ()
       '这些表含 child_id 但不在 CHILD_TABLES 里，重置后会残留：\n' +
         missing.map((t) => '  - ' + t + '（定义于 ' + need.get(t) + '）').join('\n') +
         '\n请把它们加进 ' +
-        RESET_ROUTE +
-        ' 的 CHILD_TABLES。'
+        CHILD_TABLES_MODULE +
+        ' 的 CHILD_TABLES，' +
+        'reset 与 backup 会同时跟上。'
     ).toEqual([]);
   });
 
