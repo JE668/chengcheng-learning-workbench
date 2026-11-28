@@ -33,8 +33,7 @@ test.describe('Clay 视觉基线', () => {
     await expect(page.getByText('萌可家族')).toBeVisible({ timeout: 15_000 });
 
     // 等字体和图片加载
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(1500); // 等字体和 RSC 流完成
+    await page.waitForLoadState('networkidle');
 
     await expect(page).toHaveScreenshot('child-home-candy.png', {
       fullPage: true,
@@ -52,8 +51,7 @@ test.describe('Clay 视觉基线', () => {
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 });
 
     await expect(page.getByRole('heading', { name: /爸爸妈妈看板/ })).toBeVisible();
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(1500); // 等字体和 RSC 流完成
+    await page.waitForLoadState('networkidle');
 
     await expect(page).toHaveScreenshot('parent-dashboard-candy.png', {
       fullPage: true,
