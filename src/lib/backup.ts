@@ -1,4 +1,5 @@
-import { getDb } from './db';
+import { getDb, withWriteLock } from './db';
+import { createClient } from '@libsql/client';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -70,6 +71,54 @@ function msg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
+/**
+ * 备份至少要包含这么多张业务表，否则判定产物无效。
+ * 现有 schema 是 36 张表；留足余量取 10 —— 目的是拦住「integrity_check 说 ok、
+ * 但其实是个空库/半截库」这种更隐蔽的坏备份。
+ */
+const MIN_TABLES = 10;
+
+/**
+ * 备份产物自检：单独打开这份文件，跑 integrity_check + 数表。
+ *
+ * 为什么必须校验产物而不是「stat.size > 0 就算成功」：
+ * - 一份被截断/半写入的 .db 文件大小 > 0，integrity_check 才会告诉你它坏了；
+ * - pruneBackups 按 mtime 保留最近 N 份，一份"看起来成功"的坏备份会**挤掉上一份好备份**；
+ * - 备份跑在 cron 里，没有人会点开看，直到某天真要恢复才发现 14 份全是坏的。
+ *
+ * 注意这里另开一个连接读产物文件：不能用主连接（它连的是源库，不是产物），
+ * 也不能在同一个连接上 ATTACH（WAL 下会与正在进行的写相互影响）。
+ */
+async function verifyBackupFile(
+  file: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  let client: ReturnType<typeof createClient> | null = null;
+  try {
+    client = createClient({ url: 'file:' + file });
+    const integrity = await client.execute('PRAGMA integrity_check');
+    const first = integrity.rows[0];
+    const verdict = first ? String(first[0] ?? '') : '';
+    if (verdict !== 'ok') {
+      return { ok: false, error: 'integrity_check 返回 ' + (verdict || '(空)') };
+    }
+    const tables = await client.execute(
+      "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+    );
+    const n = Number(tables.rows[0]?.[0] ?? 0);
+    if (!Number.isFinite(n) || n < MIN_TABLES) {
+      return {
+        ok: false,
+        error: '产物里只有 ' + n + ' 张业务表（至少应有 ' + MIN_TABLES + ' 张）',
+      };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: '打不开备份文件：' + msg(e) };
+  } finally {
+    client?.close();
+  }
+}
+
 /** 备份一次数据库到 BACKUP_DIR/local-<时间戳>.db。 */
 export async function backupDatabase(): Promise<BackupResult> {
   if (!DB_FILE) {
@@ -81,32 +130,55 @@ export async function backupDatabase(): Promise<BackupResult> {
   await fs.mkdir(BACKUP_DIR, { recursive: true });
   const name = `local-${stamp()}.db`;
   const dest = path.join(BACKUP_DIR, name);
-  const db = getDb();
 
-  // 首选：VACUUM INTO（热备，WAL 模式安全）。VACUUM INTO 不接受参数绑定，路径内联，
-  // 但路径完全由本函数构造（无外部输入），单引号已转义，无注入风险。
-  try {
-    await db.execute({ sql: `VACUUM INTO '${dest.replace(/'/g, "''")}'`, args: [] });
-    const st = await fs.stat(dest).catch(() => null);
-    if (st && st.size > 0) {
+  /**
+   * 整个备份过程（VACUUM INTO / checkpoint / 拷贝 / 产物自检 / 清理）都在写锁内。
+   *
+   * 为什么必须持锁：本地驱动是**单连接**。若另一个请求正处在
+   * `BEGIN IMMEDIATE … COMMIT` 之间的 await 点上，这里两条语句都会直接失败：
+   *   VACUUM INTO          → cannot VACUUM from within a transaction
+   *   wal_checkpoint(...)  → database table is locked
+   * 于是备份在没有锁保护时，会以「恰好在别人写的时候跑」为条件随机失败，
+   * 而 cron 只看返回值，坏的时候也没人知道。
+   */
+  return withWriteLock(async () => {
+    const db = getDb();
+
+    // 产物落盘后统一校验；不通过就删掉，绝不进入 pruneBackups 的候选池
+    // （否则一份坏备份会按 mtime 挤掉上一份好备份）。
+    const accept = async (method: string): Promise<BackupResult> => {
+      const check = await verifyBackupFile(dest);
+      if (!check.ok) {
+        await fs.unlink(dest).catch(() => {});
+        await fs.unlink(dest + '-wal').catch(() => {});
+        await fs.unlink(dest + '-shm').catch(() => {});
+        return { ok: false, error: '备份产物自检未通过（已删除）：' + check.error };
+      }
       await pruneBackups();
-      return { ok: true, file: name, method: 'vacuum-into' };
-    }
-    throw new Error('VACUUM INTO 未生成文件');
-  } catch (e1) {
-    // 降级：把 WAL 折回主库后整文件拷贝（checkpoint 后 local.db 自身一致）
+      return { ok: true, file: name, method };
+    };
+
+    // 首选：VACUUM INTO（热备，WAL 模式安全）。VACUUM INTO 不接受参数绑定，路径内联，
+    // 但路径完全由本函数构造（无外部输入），单引号已转义，无注入风险。
     try {
-      await db.execute({ sql: 'PRAGMA wal_checkpoint(TRUNCATE)', args: [] });
-      await fs.copyFile(DB_FILE, dest);
-      // checkpoint 后 -wal 已截空，但顺带拷一份保险（恢复时与 .db 同目录即可）
-      await fs.copyFile(DB_FILE + '-wal', dest + '-wal').catch(() => {});
-      await fs.copyFile(DB_FILE + '-shm', dest + '-shm').catch(() => {});
-      await pruneBackups();
-      return { ok: true, file: name, method: 'file-copy' };
-    } catch (e2) {
-      return { ok: false, error: `vacuum: ${msg(e1)}; copy: ${msg(e2)}` };
+      await db.execute({ sql: `VACUUM INTO '${dest.replace(/'/g, "''")}'`, args: [] });
+      const st = await fs.stat(dest).catch(() => null);
+      if (!st || st.size === 0) throw new Error('VACUUM INTO 未生成文件');
+      return await accept('vacuum-into');
+    } catch (e1) {
+      // 降级：把 WAL 折回主库后整文件拷贝（checkpoint 后 local.db 自身一致）
+      try {
+        await db.execute({ sql: 'PRAGMA wal_checkpoint(TRUNCATE)', args: [] });
+        await fs.copyFile(DB_FILE, dest);
+        // checkpoint 后 -wal 已截空，但顺带拷一份保险（恢复时与 .db 同目录即可）
+        await fs.copyFile(DB_FILE + '-wal', dest + '-wal').catch(() => {});
+        await fs.copyFile(DB_FILE + '-shm', dest + '-shm').catch(() => {});
+        return await accept('file-copy');
+      } catch (e2) {
+        return { ok: false, error: `vacuum: ${msg(e1)}; copy: ${msg(e2)}` };
+      }
     }
-  }
+  });
 }
 
 /** 清理超出保留份数的旧备份（含同名 -wal/-shm）。 */
