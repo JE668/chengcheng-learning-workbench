@@ -91,17 +91,6 @@ const config: Config = {
           mint: '#4ade80',
           purple: '#a78bfa',
           cream: '#fefaf7',
-          // 🍬 Clay 风格饱和软糖卡片色板（真·黏土拟态灵魂）
-          // 用法：bg-candy-love / text-on-candy-love
-          candy: {
-            love: '#ff6fa5', // 爱心萌可 / 语文房间
-            wisdom: '#a78bfa', // 睿智萌可 / 故事房间
-            brave: '#38bdf8', // 勇气萌可 / 数学房间
-            joy: '#fcd34d', // 唱唱萌可 / 英语房间
-            nature: '#4ade80', // 自然萌可 / 成就
-            magic: '#f472b6', // 魔法萌可 / 道具商店
-            highlight: '#ffffff', // 顶部内高光
-          },
         },
       },
       fontFamily: {
@@ -151,12 +140,6 @@ const config: Config = {
         card: '0 4px 12px -2px rgb(0 0 0 / 0.08)',
         float: '0 12px 24px -4px rgb(0 0 0 / 0.12)',
         modal: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
-        // 🍬 Clay 软糖阴影系列（顶部内高光 + 底部实色厚度 + 极淡外发光）
-        // 用法：shadow-candy / shadow-candyHover / shadow-candyPress / shadow-candyBtn
-        candy: 'inset 0 2px 0 0 rgba(255,255,255,0.5), 0 4px 0 0 rgba(0,0,0,0.06)',
-        candyHover: 'inset 0 2px 0 0 rgba(255,255,255,0.7), 0 2px 0 0 rgba(0,0,0,0.08)',
-        candyPress: 'inset 0 3px 6px 0 rgba(0,0,0,0.15), inset 0 -2px 0 0 rgba(255,255,255,0.2)',
-        candyBtn: 'inset 0 1px 0 0 rgba(255,255,255,0.6), 0 3px 0 0 rgba(0,0,0,0.12)',
       },
       animation: {
         'fade-in': 'fadeIn var(--duration-normal) var(--ease-out) forwards',
@@ -212,12 +195,9 @@ const config: Config = {
           '0%': { transform: 'rotate(0deg)' },
           '100%': { transform: 'rotate(360deg)' },
         },
-        // 🍬 Clay 真谛：hover 是"捏一下软糖"（轻微下压 + 弹回）
-        // 不是 Material 的"悬浮上移"。Clay 的深度来自色彩对比，不是阴影位移。
         cardHover: {
-          '0%': { transform: 'translateY(0) scale(1)' },
-          '50%': { transform: 'translateY(1px) scale(0.98)' },
-          '100%': { transform: 'translateY(0) scale(1.02)' },
+          '0%': { boxShadow: '0 4px 12px -2px rgb(0 0 0 / 0.08)' },
+          '100%': { boxShadow: '0 8px 24px -4px rgb(0 0 0 / 0.12)', transform: 'translateY(-2px)' },
         },
       },
       transitionDuration: {
