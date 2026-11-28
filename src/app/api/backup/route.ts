@@ -112,14 +112,31 @@ async function readJsonLimited(req: NextRequest, maxBytes: number): Promise<Limi
 }
 
 /**
- * GET /api/backup/export — 导出全部数据为 JSON 文件（家长身份）
+ * GET /api/backup — 导出全部数据为 JSON 文件（家长身份 + 密码闸）
+ *
+ * ⚠️ 密码闸（2026-11-28）：与 POST 导入对齐。导出会带出全部儿童 PII + 积分 +
+ * 成长事件，会话被劫持时等于「一键拖库」。POST 早就有密码校验（:185-193），
+ * 但 GET 一直只检查角色，是个安全盲点。现在两边一致：必须带 ?password= 才能导出。
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent') {
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   }
+
+  // 破坏性/敏感操作：校验家长密码（与 POST 导入同口径）。
+  const url = new URL(req.url);
+  const password = url.searchParams.get('password') ?? '';
   const db = getDb();
+  const hashRes = await db.execute({
+    sql: 'SELECT password_hash FROM users WHERE id = ?',
+    args: [user.id],
+  });
+  const hash = String(hashRes.rows[0]?.password_hash ?? '');
+  if (!verifyPassword(password, hash)) {
+    return NextResponse.json({ error: '家长密码错误' }, { status: 401 });
+  }
+
   const data: Record<string, unknown[]> = { _exported_at: [new Date().toISOString()] };
   for (const t of EXPORT_TABLES) {
     try {
