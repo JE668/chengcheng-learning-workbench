@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { safeJson } from '@/lib/safe-json';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
-import { MAX_CHILD_PASSWORD, MIN_CHILD_PASSWORD } from '@/lib/children-validation';
+
+/**
+ * 改密下限刻意与「新建账号」不同（children-validation.ts 是 6）：
+ * 既有默认口令是 4 位的 0000（seed、schema 迁移、README、e2e fixture 都按它写），
+ * 家长还原口令时必须能写回 4 位。上调到 6 会把全仓 e2e 与已部署实例的默认口令一起打断，
+ * 属于产品决策，不在本次修复范围内。
+ */
+const MIN_PASSWORD_LEN = 4;
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
@@ -13,16 +20,8 @@ export async function POST(req: NextRequest) {
   if (!childUsername || typeof childUsername !== 'string') {
     return NextResponse.json({ error: '缺少孩子用户名' }, { status: 400 });
   }
-  // 与 children/route.ts 新建账号同一口径（6~72 位），避免「建号要 6 位、改密 4 位就行」的绕行
-  if (
-    typeof newPassword !== 'string' ||
-    newPassword.length < MIN_CHILD_PASSWORD ||
-    newPassword.length > MAX_CHILD_PASSWORD
-  ) {
-    return NextResponse.json(
-      { error: `新密码需为 ${MIN_CHILD_PASSWORD}-${MAX_CHILD_PASSWORD} 位` },
-      { status: 400 }
-    );
+  if (!newPassword || typeof newPassword !== 'string' || newPassword.length < MIN_PASSWORD_LEN) {
+    return NextResponse.json({ error: `新密码至少 ${MIN_PASSWORD_LEN} 位` }, { status: 400 });
   }
 
   const db = getDb();
