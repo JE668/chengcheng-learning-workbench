@@ -31,7 +31,7 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 import { getDb, ensureSchema } from '@/lib/db';
-import { GET as backupGET, POST as backupPOST } from '@/app/api/backup/route';
+import { GET as backupGETImpl, POST as backupPOST } from '@/app/api/backup/route';
 
 const PARENT_ID = 8001;
 const CHILD_ID = 8002;
@@ -56,6 +56,16 @@ async function seedUsers() {
           VALUES (?, 'bk-child', ?, 'child', '娃', ?)`,
     args: [CHILD_ID, bcrypt.hashSync('child-pass', 10), PARENT_ID],
   });
+}
+
+/**
+ * GET 现在带家长密码闸（2026-11-28），需构造带 ?password= 的请求。
+ * verifyPassword 已在顶部 mock 为 () => true，所以任意密码都能过闸。
+ */
+function backupGET() {
+  return backupGETImpl(
+    new Request('http://localhost/api/backup?password=x') as unknown as NextRequest
+  );
 }
 
 describe('备份导出 · 凭据不外泄（S-1 回归）', () => {
