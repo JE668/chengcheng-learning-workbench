@@ -174,13 +174,10 @@ export default async function HomePage() {
   return (
     <div className="relative max-w-4xl mx-auto min-h-screen fade-up">
       <MokoGroupBg />
-      {/* 顶部问候 —— 绘本大色块横幅：实色 + 墨线描边 + 硬投影 */}
-      <section
-        className="flex items-center gap-5 mb-6 rounded-[1.75rem] bg-moko-pink px-6 py-5"
-        style={{
-          border: '3px solid var(--ink, #33303b)',
-          boxShadow: '0 6px 0 0 rgba(232, 110, 150, 0.55)',
-        }}
+      {/* 顶部问候 */}
+      <ClayCard
+        theme="pink"
+        className="flex items-center gap-5 mb-6 bg-gradient-to-r from-moko-pink to-moko-rose text-white"
       >
         <Image
           src="/moko/lemei.webp"
@@ -188,18 +185,12 @@ export default async function HomePage() {
           width={96}
           height={96}
           className="w-24 h-24 rounded-full border-4 border-white shadow object-cover"
-          style={{ borderColor: 'var(--ink, #33303b)' }}
         />
         <div>
-          <h1
-            className="text-3xl font-black text-white"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            你好呀，{user.displayName}！
-          </h1>
-          <p className="text-lg text-white/90">今天也要和萌可们一起加油学习哦～</p>
+          <h1 className="text-3xl font-black">你好呀，{user.displayName}！</h1>
+          <p className="text-lg opacity-90">今天也要和萌可们一起加油学习哦～</p>
         </div>
-      </section>
+      </ClayCard>
 
       {/* 萌可灵动岛 —— 个性化推荐 */}
       {islandItems.length > 0 && <MokoIsland items={islandItems} />}

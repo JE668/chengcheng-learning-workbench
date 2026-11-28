@@ -38,14 +38,12 @@
   --color-neutral-950: #0a0a0a;
 
   /* ===== 背景色 ===== */
-  /* 绘本纸白底（2026-11-28 升级）：暖纸色，衬托贴纸描边与投影 */
-  --color-bg-primary: #fffdf6;
-  --color-bg-secondary: #fff8ec;
-  --color-bg-tertiary: #fff1dd;
+  /* Claymorphism 底色（方案 A）：暖奶油粉，萌可粉的极淡版。
+     纯白会杀死黏土的染色光晕——这是配方的硬规则（never pure #FFF）。 */
+  --color-bg-primary: #fff5f0;
+  --color-bg-secondary: #fff0e6;
+  --color-bg-tertiary: #ffe8dc;
   --color-bg-inverse: #1a1a2e;
-
-  /* 墨线色：全站描边/标题重色（比纯黑柔和的深灰紫） */
-  --ink: #33303b;
 
   /* ===== 文本色 ===== */
   --color-text-primary: #171717;
@@ -101,8 +99,6 @@
 
   /* ===== 字体 ===== */
   --font-sans: 'Noto Sans SC', 'Inter', system-ui, sans-serif;
-  /* 展示字体：圆体标题。自托管 woff2（next/font/local），失败时平滑回退到系统圆体/黑体 */
-  --font-display: 'Moko Display', 'Yuanti SC', 'YouYuan', 'Noto Sans SC', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   --font-size-xs: 0.75rem;
@@ -207,35 +203,15 @@ body {
    通用交互与小组件
    ============================================================================ */
 
-/* ----------------------------------------------------------------------------
-   🖼️ 绘本贴纸风格（2026-11-28 全站视觉升级）
-   取代上一版 Claymorphism（黏土内阴影配方）。新配方三件套：
-   1. 纸白底（不再用渐变染色）
-   2. 3px 墨色描边（--ink：深灰紫，比纯黑柔和）
-   3. 底部硬投影（不模糊、纯偏移，像贴在纸上的贴纸）
-   主题色仍走 --clay-h/--clay-d 变量（与旧体系同源），改这里一处全站生效。
-   ---------------------------------------------------------------------------- */
 .card-moko {
   @apply bg-white rounded-3xl p-5;
-  border: 3px solid var(--ink, #33303b);
-  box-shadow: 0 6px 0 0 rgba(var(--clay-d, 220, 96, 150), 0.55);
-}
-
-/* 按「主题卡片色」生成对应的贴纸描边/投影：与 .clay-* 变量同名，自动联动 */
-.clay-pink {
-  --sticker-edge: 232, 110, 150;
-}
-.clay-violet {
-  --sticker-edge: 150, 130, 235;
-}
-.clay-gold {
-  --sticker-edge: 235, 170, 40;
-}
-.clay-cyan {
-  --sticker-edge: 70, 190, 130;
-}
-.clay-blue {
-  --sticker-edge: 70, 160, 225;
+  /* Claymorphism（方案 A）：card-moko 是全站答题面板/大卡片的基类，
+     直接升级为黏土配方（全强度），去掉 border 描边。 */
+  border: none;
+  box-shadow:
+    8px 8px 24px rgba(var(--clay-h, 255, 111, 165), 0.5),
+    inset 6px 6px 14px rgba(255, 255, 255, 0.55),
+    inset -6px -6px 14px rgba(var(--clay-d, 244, 114, 182), 0.28);
 }
 
 /* ============================================================================
@@ -249,18 +225,24 @@ body {
    阴影色必须取表面自身色相（H = 表面色加深 ~15%），不用中性灰。
    ============================================================================ */
 
-/* 贴纸卡：大表面。白底 + 墨线描边 + 色相投影，按压时投影收拢（贴纸被按进纸面） */
+/* 黏土卡：大表面。配方值严格对齐原文（8px 8px 24px / 0.35） */
 .clay-card {
-  border: 3px solid var(--ink, #33303b);
+  border: none;
   border-radius: 1.75rem;
-  box-shadow: 0 5px 0 0 rgba(var(--sticker-edge, 232, 110, 150), 0.5);
+  box-shadow:
+    8px 8px 24px rgba(var(--clay-h, 255, 111, 165), 0.5),
+    inset 6px 6px 14px rgba(255, 255, 255, 0.6),
+    inset -6px -6px 14px rgba(var(--clay-d, 244, 114, 182), 0.3);
   transition:
     transform 140ms ease,
     box-shadow 140ms ease;
 }
 .clay-card:active {
-  transform: translateY(3px) scale(0.98);
-  box-shadow: 0 2px 0 0 rgba(var(--sticker-edge, 232, 110, 150), 0.5);
+  transform: scale(0.97);
+  box-shadow:
+    4px 4px 12px rgba(var(--clay-h, 255, 111, 165), 0.42),
+    inset 3px 3px 10px rgba(255, 255, 255, 0.5),
+    inset -3px -3px 10px rgba(var(--clay-d, 244, 114, 182), 0.38);
 }
 
 /* ============================================================================
@@ -380,18 +362,24 @@ body {
   color: white;
 }
 
-/* 贴纸按钮：主行动按钮（比卡薄：2.5px 描边 + 4px 投影） */
+/* 黏土按钮：主行动按钮（粘土比卡薄，阴影强度略降） */
 .clay-btn {
-  border: 2.5px solid var(--ink, #33303b);
+  border: none;
   border-radius: 18px;
-  box-shadow: 0 4px 0 0 rgba(var(--sticker-edge, 150, 130, 235), 0.55);
+  box-shadow:
+    6px 6px 18px rgba(var(--clay-h, 167, 139, 250), 0.5),
+    inset 4px 4px 10px rgba(255, 255, 255, 0.5),
+    inset -4px -4px 10px rgba(var(--clay-d, 124, 96, 220), 0.3);
   transition:
     transform 140ms ease,
     box-shadow 140ms ease;
 }
 .clay-btn:active {
-  transform: translateY(3px) scale(0.97);
-  box-shadow: 0 1px 0 0 rgba(var(--sticker-edge, 150, 130, 235), 0.55);
+  transform: scale(0.96);
+  box-shadow:
+    3px 3px 10px rgba(var(--clay-h, 167, 139, 250), 0.3),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.4),
+    inset -2px -2px 6px rgba(var(--clay-d, 124, 96, 220), 0.32);
 }
 
 /* 主题色变量：clay-card / clay-btn 消费。H=亮色相（外阴影），D=深色相（内阴影） */
@@ -530,14 +518,9 @@ body {
 /* ============ 统一设计语言 ============ */
 
 .page-title {
-  font-family: var(--font-display);
   @apply text-3xl font-black text-[var(--color-brand-wisdom)];
-  /* 绘本标题：加一点字间距和描边感（text-shadow 模拟贴纸标题的厚度） */
-  letter-spacing: 0.02em;
-  text-shadow: 0 2px 0 rgba(51, 48, 59, 0.08);
 }
 .section-title {
-  font-family: var(--font-display);
   @apply text-xl font-black text-[var(--color-brand-wisdom)];
 }
 .subtle {
