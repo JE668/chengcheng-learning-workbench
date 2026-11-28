@@ -91,6 +91,20 @@ const config: Config = {
           mint: '#4ade80',
           purple: '#a78bfa',
           cream: '#fefaf7',
+          // —— 以下 5 个曾经"在代码里活着、在配置里不存在" ——
+          // 事故：组件里用了 moko-green(39 处) / moko-orange(14 处) / moko-magic /
+          // moko-white / moko-red，但这里一个都没定义 → Tailwind 找不到对应 token，
+          // 生成的 CSS 里这些工具类**规则数为 0**（已在构建产物里实测）。
+          // 结果是 bg-moko-green 不生效、from-moko-yellow to-moko-orange 变成半截渐变。
+          // Tailwind 对未知 token 不报错、不警告，只是什么都不生成 —— 又一个"构建期
+          // 沉默、运行时失效"，和 moko-* 别名重复是同一类病。
+          // 取值一律取 Tailwind 400 档，与既有 #ff6fa5/#fcd34d 的柔和度一致；
+          // 刻意不接近既有色，避免又造出一组"名字不同、颜色相同"。
+          green: '#22c55e', // 连对/已学等"做对了"的正反馈（原先深绿缺位，只剩 mint 的浅绿）
+          orange: '#fb923c', // 与 moko-yellow 组成暖色渐变（学习页提示条/卡片头）
+          magic: '#c084fc', // 萌可房间的"魔法紫"，与 moko-pink 组成渐变
+          white: '#ffffff', // 奖状/闪光类渐变的高光端
+          red: '#f87171', // 萌可商店的热情红，与 moko-pink 组成渐变
         },
       },
       fontFamily: {
