@@ -13,7 +13,7 @@ import type {
 import { sfxComplete, sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { MAX_PRACTICE_RESPONSE_MS } from '@/lib/mastery';
 import { playTts, prefetchTtsBatch, toEdgeRate } from '@/lib/speak';
-import { useOfflineStore } from '@/lib/stores';
+import { useOfflineStore, useUIStore } from '@/lib/stores';
 import { AnswerOptions, type Praise } from './components/AnswerOptions';
 import { CheckInSubmit } from './components/CheckInSubmit';
 import { PracticeCompleted } from './components/PracticeCompleted';
@@ -284,7 +284,8 @@ export default function DailyPracticePage() {
       const response = await fetch('/api/daily-practice/reset', { method: 'POST' });
       const payload = await response.json().catch(() => null);
       if (!payload?.ok) {
-        alert(payload?.message || '操作失败');
+        // 用 toast 替代 alert：不阻塞、不吓到孩子，样式与全站一致。
+        useUIStore.getState().showToast(payload?.message || '操作失败', 'error');
         return;
       }
 
@@ -294,7 +295,7 @@ export default function DailyPracticePage() {
       if (!refreshed.ok || !nextData || !Array.isArray(nextData.questions)) {
         // 新题组拉取失败：不拿残缺数据覆盖旧 state（会落假空态），
         // 提示用户手动刷新即可——沙漏已在服务端扣掉，重进页面会加载新题组。
-        alert('重置成功，但刷新题目失败，请下拉重试');
+        useUIStore.getState().showToast('重置成功，但刷新题目失败，请下拉重试', 'error');
         return;
       }
       setData(nextData);
@@ -306,7 +307,7 @@ export default function DailyPracticePage() {
       setLoading(false);
       setHasTimeGlass(false);
     } catch {
-      alert('网络好像走神了，请稍后再试');
+      useUIStore.getState().showToast('网络好像走神了，请稍后再试', 'error');
     } finally {
       setResetting(false);
       setLoading(false);
