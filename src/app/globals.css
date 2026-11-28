@@ -1,3 +1,6 @@
+/* 色板单源：--moko-* 与 --color-brand-* 由 tailwind.config.ts 生成，勿手改 */
+@import './moko-vars.generated.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,13 +11,9 @@
    ============================================================================ */
 
 :root {
-  /* ===== 品牌色 ===== */
-  --color-brand-love: #ff6fa5;
-  --color-brand-wisdom: #a78bfa;
-  --color-brand-brave: #38bdf8;
-  --color-brand-joy: #fcd34d;
-  --color-brand-nature: #4ade80;
-  --color-brand-magic: #f472b6;
+  /* ===== 品牌色 =====
+     --color-brand-* 已不再在这里写死，统一由 moko-vars.generated.css 从
+     tailwind.config.ts 的 colors.moko 派生（见 scripts/gen-design-vars.mjs）。 */
 
   /* ===== 语义色 ===== */
   --color-primary: #d946ef;
@@ -151,12 +150,13 @@
 
 /* ===== 暗模式变量 ===== */
 .dark {
-  --color-brand-love: #ff8fc9;
-  --color-brand-wisdom: #c0aaff;
-  --color-brand-brave: #7dd3fc;
-  --color-brand-joy: #fde047;
-  --color-brand-nature: #86efac;
-  --color-brand-magic: #f9a8d4;
+  /* 暗色下品牌色浅一档，同样派生自 moko token（与白色混 40%） */
+  --color-brand-love: var(--moko-pink-soft);
+  --color-brand-wisdom: var(--moko-violet-soft);
+  --color-brand-brave: var(--moko-blue-soft);
+  --color-brand-joy: var(--moko-yellow-soft);
+  --color-brand-nature: var(--moko-cyan-soft);
+  --color-brand-magic: var(--moko-magic-soft);
 
   --color-primary: #e879f9;
   --color-secondary: #a1a1aa;

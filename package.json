@@ -19,6 +19,7 @@
     "check-audio": "node scripts/check-audio.mjs",
     "check:perf": "node scripts/check-perf-budget.mjs",
     "check:styles": "node scripts/check-built-styles.mjs",
+    "gen:design-vars": "node scripts/gen-design-vars.mjs",
     "gen-audio": "node scripts/gen-audio.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
