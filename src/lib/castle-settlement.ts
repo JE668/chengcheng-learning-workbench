@@ -7,6 +7,21 @@ import { applyPenalty } from './castle-penalty-rule';
 
 /* ----------------------------- 每日结算 ----------------------------- */
 export async function settleCastle(childId: number, today: string) {
+  /**
+   * 先做一次**不加锁**的预判：已经结算过就直接返回。
+   *
+   * 为什么重要：settleCastle 的唯一调用方是 getCastleState（GET /api/castle），
+   * 也就是「孩子每打开一次城堡页」。原来它无条件进 withWriteLock —— 于是绝大多数
+   * 什么都不用干的访问，也要先在全局写锁队列里排一次队，排在孩子端提交打卡、
+   * 家长审批之后。表现就是"偶发提交变慢"，且没有任何日志能指出谁占着锁。
+   *
+   * 预判只读一行、不持锁；真正的判定仍在锁内重新读（避免 TOCTOU）。
+   */
+  const pre = await getRow(childId);
+  if (!pre) return;
+  const preLast = pre.last_settled_day ? String(pre.last_settled_day) : today;
+  if (addDays(preLast, 1) > addDays(today, -1)) return;
+
   return withWriteLock(async () => {
     const row = await getRow(childId);
     if (!row) return;
