@@ -2,6 +2,24 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+
+import { MOKO_PALETTE, MOKO_SOFT } from '@/lib/moko-palette.generated';
+
+/** 萌可配色名 → 色板名。色板里没有的名字落到 pink，与改造前的兜底一致。 */
+const GRADIENT_KEY: Record<string, keyof typeof MOKO_PALETTE> = {
+  pink: 'pink',
+  purple: 'purple',
+  blue: 'blue',
+  yellow: 'yellow',
+  green: 'green',
+  orange: 'orange',
+};
+
+function gradientOf(color: string) {
+  const hit = Object.keys(GRADIENT_KEY).find((name) => color.includes(name));
+  const key = hit ? GRADIENT_KEY[hit] : 'pink';
+  return ['linear-gradient(135deg,', MOKO_SOFT[key], '0%,', MOKO_PALETTE[key], '100%)'].join(' ');
+}
 export interface MokoIslandItem {
   href: string;
   label: string;
@@ -25,7 +43,7 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
             href={item.href}
             className="relative flex-shrink-0 w-72 sm:w-80 snap-start rounded-3xl shadow-lg border-2 border-white/60 overflow-hidden transition hover:scale-[1.02] active:scale-[0.98]"
             style={{
-              background: `linear-gradient(135deg, ${item.moko.color.includes('pink') ? '#ffafc9' : item.moko.color.includes('purple') ? '#c9b8fd' : item.moko.color.includes('blue') ? '#8fd6fc' : item.moko.color.includes('yellow') ? '#fde68a' : item.moko.color.includes('green') ? '#86efac' : item.moko.color.includes('orange') ? '#fdba74' : '#fbcfe8'} 0%, ${item.moko.color.includes('pink') ? '#ff6fa5' : item.moko.color.includes('purple') ? '#a78bfa' : item.moko.color.includes('blue') ? '#38bdf8' : item.moko.color.includes('yellow') ? '#fcd34d' : item.moko.color.includes('green') ? '#4ade80' : item.moko.color.includes('orange') ? '#fb923c' : '#f472b6'} 100%)`,
+              background: gradientOf(item.moko.color),
             }}
           >
             <div className="flex items-center gap-3 p-3">
@@ -36,7 +54,13 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
                 style={{ animationDelay: i * 100 + 'ms' }}
               >
                 <div className="moko-wobble w-full h-full rounded-full overflow-hidden border-4 border-white shadow-lg">
-                  <Image src={item.moko.img} alt={item.moko.name} fill className="object-cover" sizes="64px" />
+                  <Image
+                    src={item.moko.img}
+                    alt={item.moko.name}
+                    fill
+                    className="object-cover"
+                    sizes="64px"
+                  />
                 </div>
               </div>
               {/* 对话框 */}
@@ -45,7 +69,9 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
                   <div className="absolute -left-2 top-3 w-3 h-3 bg-white/90 rotate-45" />
                   <p className="text-sm font-bold text-gray-700 leading-snug">{item.line}</p>
                 </div>
-                <p className="text-[10px] text-white/80 font-bold mt-1 ml-1">{item.moko.name} 推荐 →</p>
+                <p className="text-[10px] text-white/80 font-bold mt-1 ml-1">
+                  {item.moko.name} 推荐 →
+                </p>
               </div>
             </div>
           </Link>

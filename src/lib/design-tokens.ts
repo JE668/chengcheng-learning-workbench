@@ -6,25 +6,29 @@
 // 颜色系统 - 语义化命名，支持亮/暗模式
 // ============================================================================
 
+import { MOKO_PALETTE, MOKO_SOFT } from './moko-palette.generated';
+
 export const colors = {
   // 品牌色 - 萌可专属色系（支持亮/暗模式）
+  // 色值本身来自 moko-palette.generated.ts（源 = tailwind.config.ts 的 colors.moko），
+  // 这里只保留「语义名 → 色板名」的映射，改色不再需要动这个文件。
   brand: {
-    love: { light: '#ff6fa5', dark: '#ff8fc9' },      // 爱心萌可 - 粉色
-    wisdom: { light: '#a78bfa', dark: '#c0aaff' },    // 睿智萌可 - 紫色
-    brave: { light: '#38bdf8', dark: '#7dd3fc' },     // 勇气萌可 - 蓝色
-    joy: { light: '#fcd34d', dark: '#fde047' },       // 唱唱萌可 - 黄色
-    nature: { light: '#4ade80', dark: '#86efac' },    // 自然萌可 - 绿色
-    magic: { light: '#f472b6', dark: '#f9a8d4' },     // 魔法萌可 - 粉紫
+    love: { light: MOKO_PALETTE.pink, dark: MOKO_SOFT.pink }, // 爱心萌可 - 粉色
+    wisdom: { light: MOKO_PALETTE.violet, dark: MOKO_SOFT.violet }, // 睿智萌可 - 紫色
+    brave: { light: MOKO_PALETTE.blue, dark: MOKO_SOFT.blue }, // 勇气萌可 - 蓝色
+    joy: { light: MOKO_PALETTE.yellow, dark: MOKO_SOFT.yellow }, // 唱唱萌可 - 黄色
+    nature: { light: MOKO_PALETTE.cyan, dark: MOKO_SOFT.cyan }, // 自然萌可 - 绿色
+    magic: { light: MOKO_PALETTE.magic, dark: MOKO_SOFT.magic }, // 魔法萌可 - 粉紫
   },
 
   // 语义色 - 基于用途命名，自动适配亮/暗模式
   semantic: {
-    primary: { light: '#d946ef', dark: '#e879f9' },      // 主要操作
-    secondary: { light: '#71717a', dark: '#a1a1aa' },    // 次要操作
-    success: { light: '#16a34a', dark: '#4ade80' },      // 成功状态
-    warning: { light: '#f59e0b', dark: '#fbbf24' },      // 警告状态
-    danger: { light: '#dc2626', dark: '#f87171' },       // 危险/错误
-    info: { light: '#2563eb', dark: '#60a5fa' },         // 信息提示
+    primary: { light: '#d946ef', dark: '#e879f9' }, // 主要操作
+    secondary: { light: '#71717a', dark: '#a1a1aa' }, // 次要操作
+    success: { light: '#16a34a', dark: '#4ade80' }, // 成功状态
+    warning: { light: '#f59e0b', dark: '#fbbf24' }, // 警告状态
+    danger: { light: '#dc2626', dark: '#f87171' }, // 危险/错误
+    info: { light: '#2563eb', dark: '#60a5fa' }, // 信息提示
   },
 
   // 中性色 - 灰度系统
@@ -87,18 +91,18 @@ export const colors = {
 
 export const spacing = {
   0: '0',
-  1: '0.25rem',  // 4px
-  2: '0.5rem',   // 8px
-  3: '0.75rem',  // 12px
-  4: '1rem',     // 16px
-  5: '1.25rem',  // 20px
-  6: '1.5rem',   // 24px
-  8: '2rem',     // 32px
-  10: '2.5rem',  // 40px
-  12: '3rem',    // 48px
-  16: '4rem',    // 64px
-  20: '5rem',    // 80px
-  24: '6rem',    // 96px
+  1: '0.25rem', // 4px
+  2: '0.5rem', // 8px
+  3: '0.75rem', // 12px
+  4: '1rem', // 16px
+  5: '1.25rem', // 20px
+  6: '1.5rem', // 24px
+  8: '2rem', // 32px
+  10: '2.5rem', // 40px
+  12: '3rem', // 48px
+  16: '4rem', // 64px
+  20: '5rem', // 80px
+  24: '6rem', // 96px
 } as const;
 
 // ============================================================================
@@ -107,12 +111,12 @@ export const spacing = {
 
 export const radius = {
   none: '0',
-  sm: '0.25rem',    // 4px
-  md: '0.5rem',     // 8px
-  lg: '0.75rem',    // 12px
-  xl: '1rem',       // 16px
-  '2xl': '1.5rem',  // 24px
-  '3xl': '2rem',    // 32px
+  sm: '0.25rem', // 4px
+  md: '0.5rem', // 8px
+  lg: '0.75rem', // 12px
+  xl: '1rem', // 16px
+  '2xl': '1.5rem', // 24px
+  '3xl': '2rem', // 32px
   full: '9999px',
 } as const;
 
@@ -147,16 +151,16 @@ export const typography = {
     display: '"Noto Sans SC", "Inter", system-ui, sans-serif',
   },
   fontSize: {
-    xs: ['0.75rem', { lineHeight: '1rem' }],      // 12px
-    sm: ['0.875rem', { lineHeight: '1.25rem' }],  // 14px
-    base: ['1rem', { lineHeight: '1.5rem' }],     // 16px
-    lg: ['1.125rem', { lineHeight: '1.75rem' }],  // 18px
-    xl: ['1.25rem', { lineHeight: '1.75rem' }],   // 20px
-    '2xl': ['1.5rem', { lineHeight: '2rem' }],    // 24px
+    xs: ['0.75rem', { lineHeight: '1rem' }], // 12px
+    sm: ['0.875rem', { lineHeight: '1.25rem' }], // 14px
+    base: ['1rem', { lineHeight: '1.5rem' }], // 16px
+    lg: ['1.125rem', { lineHeight: '1.75rem' }], // 18px
+    xl: ['1.25rem', { lineHeight: '1.75rem' }], // 20px
+    '2xl': ['1.5rem', { lineHeight: '2rem' }], // 24px
     '3xl': ['1.875rem', { lineHeight: '2.25rem' }], // 30px
     '4xl': ['2.25rem', { lineHeight: '2.5rem' }], // 36px
-    '5xl': ['3rem', { lineHeight: '1' }],         // 48px
-    '6xl': ['3.75rem', { lineHeight: '1' }],      // 60px
+    '5xl': ['3rem', { lineHeight: '1' }], // 48px
+    '6xl': ['3.75rem', { lineHeight: '1' }], // 60px
   },
   fontWeight: {
     normal: '400',
@@ -310,12 +314,18 @@ export function getColor(path: string, theme: 'light' | 'dark' = 'light'): strin
 }
 
 /** 获取语义色值 */
-export function getSemanticColor(name: keyof typeof colors.semantic, theme: 'light' | 'dark' = 'light'): string {
+export function getSemanticColor(
+  name: keyof typeof colors.semantic,
+  theme: 'light' | 'dark' = 'light'
+): string {
   return colors.semantic[name][theme];
 }
 
 /** 获取品牌色值 */
-export function getBrandColor(name: keyof typeof colors.brand, theme: 'light' | 'dark' = 'light'): string {
+export function getBrandColor(
+  name: keyof typeof colors.brand,
+  theme: 'light' | 'dark' = 'light'
+): string {
   return colors.brand[name][theme];
 }
 

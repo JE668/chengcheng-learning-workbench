@@ -1,0 +1,44 @@
+/* ⚠️ 自动生成，请勿手改 —— node scripts/gen-design-vars.mjs
+ * 来源：tailwind.config.ts 的 theme.extend.colors.moko
+ * 用途：① --moko-* 供 CSS/内联样式使用；② --moko-*-soft 是浅一档（与白色混 40%）；
+ *       ③ --color-brand-* 是语义别名，全部指向 moko token，不再各自硬编码。
+ */
+:root {
+  --moko-pink: #ff6fa5;
+  --moko-rose: #fb7185;
+  --moko-violet: #a78bfa;
+  --moko-blue: #38bdf8;
+  --moko-cyan: #4ade80;
+  --moko-yellow: #fcd34d;
+  --moko-gold: #fbbf24;
+  --moko-mint: #34d399;
+  --moko-purple: #8b5cf6;
+  --moko-cream: #fefaf7;
+  --moko-green: #22c55e;
+  --moko-orange: #fb923c;
+  --moko-magic: #c084fc;
+  --moko-white: #ffffff;
+  --moko-red: #f87171;
+  --moko-pink-soft: #ffa9c9;
+  --moko-rose-soft: #fdaab6;
+  --moko-violet-soft: #cab9fc;
+  --moko-blue-soft: #88d7fb;
+  --moko-cyan-soft: #92ebb3;
+  --moko-yellow-soft: #fde594;
+  --moko-gold-soft: #fdd97c;
+  --moko-mint-soft: #85e5c2;
+  --moko-purple-soft: #b99dfa;
+  --moko-cream-soft: #fefcfa;
+  --moko-green-soft: #7adc9e;
+  --moko-orange-soft: #fdbe8a;
+  --moko-magic-soft: #d9b5fd;
+  --moko-white-soft: #ffffff;
+  --moko-red-soft: #fbaaaa;
+
+  --color-brand-love: var(--moko-pink);
+  --color-brand-wisdom: var(--moko-violet);
+  --color-brand-brave: var(--moko-blue);
+  --color-brand-joy: var(--moko-yellow);
+  --color-brand-nature: var(--moko-cyan);
+  --color-brand-magic: var(--moko-magic);
+}

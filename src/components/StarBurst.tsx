@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useCallback, type CSSProperties } from 'react';
 
+import { MOKO_PALETTE } from '@/lib/moko-palette.generated';
+
 interface StarBurstProps {
   /** 3=礼花+彩带, 2=拍拍手, 1=闪烁 */
   stars: number;
@@ -11,7 +13,15 @@ interface StarBurstProps {
   onClose?: () => void;
 }
 
-const COLORS = ['#fcd34d', '#f472b6', '#38bdf8', '#4ade80', '#a78bfa', '#fb923c'];
+// 取色板里的黄/粉/蓝/绿/紫/橙，避免这里再抄一份 hex（色板一改就跟不上）
+const COLORS = [
+  MOKO_PALETTE.gold,
+  MOKO_PALETTE.pink,
+  MOKO_PALETTE.blue,
+  MOKO_PALETTE.cyan,
+  MOKO_PALETTE.violet,
+  MOKO_PALETTE.orange,
+];
 
 /**
  * 统一星星结算动效组件（**纯 CSS**，不再依赖 framer-motion）

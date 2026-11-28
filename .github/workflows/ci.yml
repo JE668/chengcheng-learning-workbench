@@ -105,6 +105,15 @@ jobs:
           }
           echo '✅ moko-collection 与生成器输出一致'
 
+      - name: 生成物与源一致（色板 CSS 变量 / 组件调色板）
+        run: |
+          node scripts/gen-design-vars.mjs
+          git diff --exit-code src/app/moko-vars.generated.css src/lib/moko-palette.generated.ts >/dev/null || {
+            echo '❌ 色板生成物与 tailwind.config.ts 不一致，请本地跑 pnpm gen:design-vars 后提交';
+            exit 1;
+          }
+          echo '✅ 色板生成物与 tailwind.config.ts 一致'
+
       - name: 生成物与源一致（客户端音频预热清单）
         run: |
           node scripts/gen-audio-manifest-client.mjs
