@@ -66,9 +66,43 @@ vi.mock('node:fs', () => ({
 }));
 
 /** 假 DB：只认 VACUUM INTO，其它 PRAGMA 当作无害地成功。 */
-const dbState = vi.hoisted(() => ({ execute: vi.fn() }));
+const dbState = vi.hoisted(() => ({ execute: vi.fn(), lockCalls: 0 }));
 
-vi.mock('./db', () => ({ getDb: () => ({ execute: dbState.execute }) }));
+vi.mock('./db', () => ({
+  getDb: () => ({ execute: dbState.execute }),
+  // 真 withWriteLock 是串行队列；测试里直接跑，同时记账以便断言"备份确实持锁"
+  withWriteLock: async <T>(fn: () => Promise<T>): Promise<T> => {
+    dbState.lockCalls++;
+    return fn();
+  },
+}));
+
+/**
+ * 假 libsql 客户端：backup.ts 会另开一个连接去读产物做 integrity_check + 数表。
+ * 这里把"产物是否健康"变成可拨的开关（verifyState），从而能测坏备份那条分支。
+ */
+const verifyState = vi.hoisted(() => ({
+  verdict: 'ok',
+  tables: 36,
+  opened: [] as string[],
+  closed: 0,
+}));
+
+vi.mock('@libsql/client', () => ({
+  createClient: (cfg: { url: string }) => {
+    verifyState.opened.push(cfg.url);
+    return {
+      execute: async (sql: string) => {
+        if (/integrity_check/.test(sql)) return { rows: [[verifyState.verdict]] };
+        if (/sqlite_master/.test(sql)) return { rows: [[String(verifyState.tables)]] };
+        return { rows: [] };
+      },
+      close: () => {
+        verifyState.closed++;
+      },
+    };
+  },
+}));
 
 function vacuumIntoTarget(sql: string): string | null {
   const m = /VACUUM INTO '(.*)'$/.exec(sql);
@@ -98,6 +132,11 @@ beforeEach(() => {
   fsState.copies = [];
   fsState.unlinked = [];
   fsState.emptyVacuum = false;
+  dbState.lockCalls = 0;
+  verifyState.verdict = 'ok';
+  verifyState.tables = 36;
+  verifyState.opened = [];
+  verifyState.closed = 0;
   dbState.execute.mockReset();
   dbState.execute.mockImplementation(async (stmt: { sql: string }) => {
     const dest = vacuumIntoTarget(stmt.sql);
@@ -170,6 +209,57 @@ describe('VACUUM INTO → 降级 → 双重失败', () => {
     expect(res.ok).toBe(false);
     expect(res.error).toContain('vacuum: disk full');
     expect(res.error).toContain('copy: readonly db');
+  });
+});
+
+describe('产物自检（integrity_check）与持锁', () => {
+  const dir = '/data/backups';
+
+  it('备份全程持写锁（否则会与别的 BEGIN…COMMIT 撞车）', async () => {
+    const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
+    await backupDatabase();
+    expect(dbState.lockCalls).toBe(1);
+  });
+
+  it('校验的是产物文件，不是源库', async () => {
+    const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
+    const res = await backupDatabase();
+    expect(verifyState.opened).toEqual(['file:' + dir + '/' + res.file]);
+    expect(verifyState.closed).toBe(1); // 连接必须关，否则 cron 每天漏一个句柄
+  });
+
+  it('integrity_check 不是 ok 时判失败，删掉坏产物且不清理历史备份', async () => {
+    // 关键：坏备份被 pruneBackups 计入候选池时，会按 mtime 挤掉上一份好备份。
+    seedBackups(dir, 3);
+    verifyState.verdict = 'database disk image is malformed';
+    const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
+    const res = await backupDatabase();
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('integrity_check');
+    expect(res.error).toContain('malformed');
+    // 产物必须被删除：留在目录里就是一个"看起来有 4 份、其实只有 3 份能用"的陷阱
+    const dbs = [...fsState.files.keys()].filter((p) => p.startsWith(dir + '/local-'));
+    expect(dbs).toHaveLength(3);
+    // 历史备份一份都不能动（本次失败与保留策略无关）；被删的只有这次自己的坏产物
+    expect(fsState.unlinked.filter((p) => /local-2026-01-0\d/.test(p))).toEqual([]);
+  });
+
+  it('自检能打开但业务表太少（空库/半截库）同样判失败', async () => {
+    verifyState.tables = 2;
+    const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
+    const res = await backupDatabase();
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('只有 2 张业务表');
+  });
+
+  it('降级路径的产物也要过自检', async () => {
+    fsState.emptyVacuum = true;
+    fsState.files.set('/data/local.db', { content: 'REAL', mtimeMs: 1 });
+    verifyState.verdict = 'malformed';
+    const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
+    const res = await backupDatabase();
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('自检未通过');
   });
 });
 
