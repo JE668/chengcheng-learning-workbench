@@ -63,7 +63,15 @@ export function parseMigrationVersions(source) {
  *   walBytes?: number,
  * }} snapshot
  */
-export function evaluateSnapshot(snapshot) {
+/**
+ * @param {{ phase?: 'preboot' | 'postboot', hasSources?: boolean }} [options]
+ *   phase=preboot 表示「应用还没启动、迁移还没跑」：此时 CHILD_TABLES 里尚未建出来的表
+ *   不算错（它们会随迁移建出来），只当警告。容器启动自检用这个口径。
+ *   hasSources=false 表示镜像里没有 src/（standalone 产物），跳过靠源码做的两项比对。
+ */
+export function evaluateSnapshot(snapshot, options = {}) {
+  const phase = options.phase ?? 'postboot';
+  const hasSources = options.hasSources ?? true;
   const ok = [];
   const warns = [];
   const fails = [];
@@ -95,7 +103,8 @@ export function evaluateSnapshot(snapshot) {
   const unknown = appliedVersions.filter(
     (v) => sourceVersions.length > 0 && !sourceVersions.includes(v)
   );
-  if (sourceVersions.length === 0) warns.push('没读到源码里的 MIGRATIONS，跳过版本比对');
+  if (sourceVersions.length === 0 && hasSources)
+    warns.push('没读到源码里的 MIGRATIONS，跳过版本比对');
   else if (unknown.length === 0) ok.push('已应用的版本都能在源码里找到');
   else fails.push(`库里应用了源码中不存在的版本：${unknown.map((v) => `v${v}`).join('、')}`);
 
@@ -107,17 +116,26 @@ export function evaluateSnapshot(snapshot) {
     );
 
   const childIdTables = snapshot.childIdTables ?? [];
-  const unregistered = childIdTables.filter((t) => !childTables.includes(t));
-  if (unregistered.length === 0) ok.push(`含 child_id 的表都已登记（${childIdTables.length} 张）`);
-  else
-    fails.push(
-      `含 child_id 但未登记进 CHILD_TABLES（还原会漏清、备份会漏导）：${unregistered.join('、')}`
-    );
+  if (!hasSources) {
+    ok.push(`含 child_id 的表 ${childIdTables.length} 张（镜像内无源码，跳过登记核对）`);
+  } else {
+    const unregistered = childIdTables.filter((t) => !childTables.includes(t));
+    if (unregistered.length === 0)
+      ok.push(`含 child_id 的表都已登记（${childIdTables.length} 张）`);
+    else
+      fails.push(
+        `含 child_id 但未登记进 CHILD_TABLES（还原会漏清、备份会漏导）：${unregistered.join('、')}`
+      );
 
-  if (childTables.length > 0) {
-    const ghost = childTables.filter((t) => !tables.includes(t));
-    if (ghost.length === 0) ok.push('CHILD_TABLES 里每张表都真实存在');
-    else fails.push(`CHILD_TABLES 登记了不存在的表：${ghost.join('、')}`);
+    if (childTables.length > 0) {
+      const ghost = childTables.filter((t) => !tables.includes(t));
+      if (ghost.length === 0) ok.push('CHILD_TABLES 里每张表都真实存在');
+      else if (phase === 'preboot')
+        warns.push(
+          `${ghost.length} 张登记表还没建出来（迁移尚未执行，启动后会补）：${ghost.join('、')}`
+        );
+      else fails.push(`CHILD_TABLES 登记了不存在的表：${ghost.join('、')}`);
+    }
   }
 
   const orphans = (snapshot.orphans ?? []).filter((o) => o.count > 0);
@@ -135,7 +153,7 @@ export function evaluateSnapshot(snapshot) {
   return { ok, warns, fails };
 }
 
-async function readSnapshot(dbPath) {
+export async function collectSnapshot(dbPath) {
   const db = createClient({ url: 'file:' + dbPath });
   const q = async (sql) => (await db.execute({ sql, args: [] })).rows;
   try {
@@ -190,24 +208,91 @@ async function readSnapshot(dbPath) {
   }
 }
 
+/**
+ * 一次性巡检一个库文件：快照 + 判定。
+ * 给测试与「备份产物验收」这类需要程序化结果的调用方用；
+ * main() 只负责把它渲染成人看的报告。
+ */
+export async function inspectDatabase(dbPath, options = {}) {
+  const snapshot = await collectSnapshot(dbPath);
+  const hasSources = options.hasSources ?? true;
+  const childTables = options.childTables ?? [];
+  const sourceVersions = options.sourceVersions ?? [];
+  const verdict = evaluateSnapshot(
+    { ...snapshot, childTables, sourceVersions },
+    { phase: options.phase ?? 'postboot', hasSources }
+  );
+  return { snapshot, ...verdict };
+}
+
+/** 源码存在才读：standalone 镜像里没有 src/，此时退化为「只看库本身」 */
+function readSources() {
+  const hasFiles = existsSync(CHILD_TABLES_SRC) && existsSync(MIGRATIONS_SRC);
+  if (!hasFiles) return { hasSources: false, childTables: [], sourceVersions: [] };
+  return {
+    hasSources: true,
+    childTables: parseChildTables(readFileSync(CHILD_TABLES_SRC, 'utf8')),
+    sourceVersions: parseMigrationVersions(readFileSync(MIGRATIONS_SRC, 'utf8')),
+  };
+}
+
 async function main() {
+  // 逃生舱：确需带病启动（例如正在手工修复）时显式跳过。
+  if (process.env.DB_HEALTH_SKIP === '1') {
+    console.log('DB_HEALTH_SKIP=1，跳过数据库巡检');
+    return;
+  }
+
+  // 启动自检口径：npm 里用 --preboot（或 DB_HEALTH_PHASE=preboot），
+  // 此时「迁移还没跑、表还没建出来」不算错。
+  const phase = process.argv.includes('--preboot')
+    ? 'preboot'
+    : process.env.DB_HEALTH_PHASE === 'preboot'
+      ? 'preboot'
+      : 'postboot';
+
   // 与 src/lib/db-core.ts 保持同一优先级：显式参数 > DB_PATH > TURSO_URL(file:) > local.db
   const fromTurso = (process.env.TURSO_URL ?? '').startsWith('file:')
     ? process.env.TURSO_URL.slice('file:'.length)
     : '';
-  const target = resolve(process.argv[2] || process.env.DB_PATH || fromTurso || 'local.db');
+  const target = resolve(
+    process.argv.slice(2).find((a) => !a.startsWith('--')) ||
+      process.env.DB_PATH ||
+      fromTurso ||
+      'local.db'
+  );
+
   if (!existsSync(target)) {
+    // 首次部署时库还不存在，迁移会在应用启动时建库建表 —— 这不是故障。
+    if (phase === 'preboot') {
+      console.log(`数据库巡检：${target}`);
+      console.log('  ⚠️  库文件不存在（首次部署），跳过自检，交给启动时的迁移');
+      return;
+    }
     console.error(`❌ 数据库不存在：${target}`);
     process.exit(1);
   }
 
-  const snapshot = await readSnapshot(target);
-  const childTables = parseChildTables(readFileSync(CHILD_TABLES_SRC, 'utf8'));
-  const sourceVersions = parseMigrationVersions(readFileSync(MIGRATIONS_SRC, 'utf8'));
+  const sources = readSources();
 
-  const { ok, warns, fails } = evaluateSnapshot({ ...snapshot, childTables, sourceVersions });
+  let report;
+  try {
+    report = await inspectDatabase(target, { ...sources, phase });
+  } catch (e) {
+    // 连 PRAGMA 都读不出来的库（文件被截断、根本不是 sqlite）——这本身就是最严重的一档。
+    const reason = e instanceof Error ? e.message : String(e);
+    console.error(`❌ 打不开数据库：${target}\n   ${reason}`);
+    console.error(
+      phase === 'preboot'
+        ? '拒绝启动：这份库已经读不出来，起飞后只会全站 500。用 backups/ 里最近一份通过自检的产物替换。'
+        : '这份库已经读不出来。'
+    );
+    process.exit(1);
+  }
 
-  console.log(`数据库巡检：${target}`);
+  const { snapshot, ok, warns, fails } = report;
+
+  console.log(`数据库巡检：${target}${phase === 'preboot' ? '（启动前）' : ''}`);
   console.log(`表 ${snapshot.tables.length} 张 · 迁移记录 ${snapshot.migrations.length} 条\n`);
   for (const line of ok) console.log(`  ✅ ${line}`);
   for (const line of warns) console.log(`  ⚠️  ${line}`);
@@ -216,6 +301,13 @@ async function main() {
   const summary = `\n${fails.length === 0 ? '通过' : '未通过'}：${ok.length} 通过 / ${warns.length} 警告 / ${fails.length} 失败`;
   if (fails.length > 0) {
     console.error(summary);
+    if (phase === 'preboot') {
+      console.error(
+        '拒绝启动：这份库带着未修复的损坏（起飞后只会变成「全站 500 + 没人知道为什么」）。\n' +
+          '处理方式：先 node scripts/db-health.mjs 人工看一遍，用 backups/ 里最近一份通过巡检的产物替换；\n' +
+          '确需带病启动时设 DB_HEALTH_SKIP=1。'
+      );
+    }
     process.exit(1);
   }
   console.log(summary);

@@ -67,6 +67,10 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/scripts/tts-server.py ./scripts/tts-server.py
+# 启动前数据库自检脚本：只看库本身（镜像里没有 src/，脚本检测不到源码会自动降级），
+# 依赖 @libsql/client —— 它已随 server.js 的依赖被 standalone trace 进来。
+COPY --from=builder /app/scripts/db-health.mjs ./scripts/db-health.mjs
+COPY --from=builder /app/scripts/docker-start.sh ./scripts/docker-start.sh
 COPY --from=builder /app/package.json ./package.json
 
 # 创建非 root 用户 + 设置权限，一次性完成
@@ -79,4 +83,5 @@ USER nextjs
 
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+# 先自检再起飞：库带着未修复的损坏时拒绝启动（见 scripts/docker-start.sh）。
+CMD ["sh", "scripts/docker-start.sh"]

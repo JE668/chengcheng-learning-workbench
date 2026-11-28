@@ -1,4 +1,5 @@
 import { getDb, withWriteLock } from './db';
+import { CHILD_TABLES } from './child-tables';
 import { createClient } from '@libsql/client';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -89,28 +90,66 @@ const MIN_TABLES = 10;
  * 注意这里另开一个连接读产物文件：不能用主连接（它连的是源库，不是产物），
  * 也不能在同一个连接上 ATTACH（WAL 下会与正在进行的写相互影响）。
  */
-async function verifyBackupFile(
+export async function verifyBackupFile(
   file: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   let client: ReturnType<typeof createClient> | null = null;
   try {
     client = createClient({ url: 'file:' + file });
+
     const integrity = await client.execute('PRAGMA integrity_check');
     const first = integrity.rows[0];
     const verdict = first ? String(first[0] ?? '') : '';
     if (verdict !== 'ok') {
       return { ok: false, error: 'integrity_check 返回 ' + (verdict || '(空)') };
     }
+
+    // 「表数够」只是第一道粗筛：一个只留了 10 张空表的产物同样能过。
+    // 真正要问的是「这份产物恢复到机器上，孩子的东西还在不在、开机会不会炸」。
     const tables = await client.execute(
-      "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
     );
-    const n = Number(tables.rows[0]?.[0] ?? 0);
-    if (!Number.isFinite(n) || n < MIN_TABLES) {
+    const names = new Set(tables.rows.map((r) => String(r[0] ?? '')));
+    if (names.size < MIN_TABLES) {
       return {
         ok: false,
-        error: '产物里只有 ' + n + ' 张业务表（至少应有 ' + MIN_TABLES + ' 张）',
+        error: '产物里只有 ' + names.size + ' 张业务表（至少应有 ' + MIN_TABLES + ' 张）',
       };
     }
+
+    // ① 含 child_id 的表必须一张不少 —— 少了就是「恢复了，但孩子的成长记录缺一块」，
+    //    而 parents 那边的账号/设置全都好好的，看起来像「只是有一些数据没回来」。
+    const missingChildTables = CHILD_TABLES.filter((t) => !names.has(t));
+    if (missingChildTables.length > 0) {
+      return {
+        ok: false,
+        error: '产物缺少孩子数据表：' + missingChildTables.join('、'),
+      };
+    }
+
+    // ② 外键必须自洽 —— 备份产物不会因为「源库活着」而被豁免，
+    //    恢复后第一件事就是拿它当权威数据。
+    const fk = await client.execute('PRAGMA foreign_key_check');
+    if (fk.rows.length > 0) {
+      return { ok: false, error: '产物外键违规 ' + fk.rows.length + ' 条' };
+    }
+
+    // ③ 迁移记录里不能有 failed 行：这样的库恢复到机器上，下一次冷启动
+    //    会在 ensureSchema 里抛错，全站 500（就是 2026-10 那次事故的形态）。
+    if (names.has('schema_migrations')) {
+      const bad = await client.execute(
+        "SELECT version, status FROM schema_migrations WHERE status <> 'applied' ORDER BY version"
+      );
+      if (bad.rows.length > 0) {
+        return {
+          ok: false,
+          error:
+            '产物迁移记录里有非 applied 行：' +
+            bad.rows.map((r) => 'v' + String(r[0]) + '=' + String(r[1])).join('、'),
+        };
+      }
+    }
+
     return { ok: true };
   } catch (e) {
     return { ok: false, error: '打不开备份文件：' + msg(e) };

@@ -103,4 +103,48 @@ describe('数据库巡检', () => {
     const { fails } = evaluateSnapshot({ ...green, childTables: ['wishes', 'ghost_table'] });
     expect(fails.join('\n')).toContain('ghost_table');
   });
+
+  /**
+   * 启动前自检（preboot）与巡检（postboot）的差别只有一条，但它是决定性的：
+   * 容器刚拿到一个「上一次版本留下的库」时，新版迁移还没跑，那些新表当然不存在。
+   * 若这时按 postboot 口径判失败，升级镜像就会陷入「自检不过 → 拒绝启动 → 迁移永远
+   * 没机会跑」的死循环 —— 一个为了防事故而做的东西，反倒造出了一个必然事故。
+   */
+  it('preboot 口径下「登记的表还没建出来」只是警告，不拦启动', () => {
+    const snapshot = { ...green, childTables: ['wishes', 'ghost_table'] };
+    const post = evaluateSnapshot(snapshot, { phase: 'postboot' });
+    const pre = evaluateSnapshot(snapshot, { phase: 'preboot' });
+    expect(post.fails.join('\n')).toContain('ghost_table');
+    expect(pre.fails).toEqual([]);
+    expect(pre.warns.join('\n')).toContain('ghost_table');
+  });
+
+  it('preboot 也不放过真损坏：integrity 坏照样拒绝启动', () => {
+    const pre = evaluateSnapshot(
+      { ...green, integrity: 'database disk image is malformed' },
+      { phase: 'preboot' }
+    );
+    expect(pre.fails.join('\n')).toContain('integrity_check');
+  });
+
+  it('镜像里没有源码时跳过登记核对，但库本身的检查照旧', () => {
+    const report = evaluateSnapshot(
+      { ...green, childIdTables: ['wishes', 'unregistered_table'] },
+      { hasSources: false }
+    );
+    // 没有源码就无从知道「该登记哪些表」，此时把 unregistered 判失败属于假警报
+    expect(report.fails).toEqual([]);
+    expect(report.ok.join('\n')).toContain('跳过登记核对');
+
+    const broken = evaluateSnapshot(
+      { ...green, fkViolations: 3 },
+      { hasSources: false, phase: 'preboot' }
+    );
+    expect(broken.fails.join('\n')).toContain('外键违规');
+  });
+
+  it('没有源码时不冒出「没读到 MIGRATIONS」这类只对开发机成立的警告', () => {
+    const report = evaluateSnapshot({ ...green, sourceVersions: [] }, { hasSources: false });
+    expect(report.warns.join('\n')).not.toContain('MIGRATIONS');
+  });
 });
