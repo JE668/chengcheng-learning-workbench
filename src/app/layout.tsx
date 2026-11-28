@@ -1,6 +1,7 @@
 import './globals.css';
 import { ensureDbReady } from '@/lib/schema-init';
 import PwaRegister from '@/components/PwaRegister';
+import ToastViewport from '@/components/design-system/ToastViewport';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import OfflineSync from '@/components/OfflineSync';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -80,6 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <OfflineIndicator />
         <OfflineSync />
         <PwaRegister />
+        <ToastViewport />
         <WebVitalsReporter />
       </body>
     </html>
