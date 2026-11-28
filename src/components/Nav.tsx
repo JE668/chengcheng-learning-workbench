@@ -176,6 +176,7 @@ export default function Nav({ user }: { user: User }) {
                   <span className="text-white font-black text-lg">🧩 更多功能</span>
                   <button
                     onClick={() => setMoreOpen(false)}
+                    aria-label="关闭更多功能"
                     className="w-8 h-8 rounded-full bg-white/20 text-white font-bold text-lg flex items-center justify-center tap"
                   >
                     ✕

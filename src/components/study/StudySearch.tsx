@@ -40,6 +40,7 @@ export default function StudySearch({
           {query && (
             <button
               onClick={() => setQuery('')}
+              aria-label="清空搜索"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-moko-rose text-xl"
             >
               ✕

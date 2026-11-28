@@ -126,6 +126,7 @@ function EnListenQuiz() {
       <div className="text-center mb-4">
         <button
           onClick={() => speakEn(q.target.word, level === 'hard' ? 0.95 : 0.75)}
+          aria-label="再听一遍这个单词"
           className="w-24 h-24 mx-auto rounded-full bg-white text-moko-yellow text-5xl shadow-lg active:scale-95 transition flex items-center justify-center"
         >
           🔊

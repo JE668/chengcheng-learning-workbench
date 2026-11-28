@@ -95,6 +95,7 @@ export function GuideModal({
               <h2 className="text-2xl font-black text-moko-violet">⭐ 萌可学习小攻略</h2>
               <button
                 onClick={() => setOpen(false)}
+                aria-label="关闭攻略"
                 className="text-gray-400 hover:text-gray-700 text-2xl leading-none"
               >
                 ✕

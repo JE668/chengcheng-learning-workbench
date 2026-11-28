@@ -72,23 +72,35 @@ function attrText(attr: ts.JsxAttributeLike | undefined): string {
   return attr ? attr.getText() : '';
 }
 
-/** 元素的可读文字：所有 JsxText 与字符串字面量拼接，去掉符号表情 */
-function readableText(node: ts.Node): string {
+/**
+ * 一个 <button> 的可访问名称：aria-label / aria-labelledby / title，或者按钮自己的文字。
+ *
+ * 关键点：**只看子节点，不看属性**。
+ * 老版本把整棵子树里的字符串字面量都算作文字，于是 className="w-24 h-24 bg-white …"
+ * 里的 w / h / bg / white 被当成了可读文字 —— 护栏形同虚设，
+ * 一个只有 🔊 图标的按钮（EnListenModule）就这么漏过去了。
+ *
+ * 动态子节点（{label}、<Icon />）无法静态判断，按「有」处理，宁可漏报不误报。
+ */
+function buttonAccessibleName(opening: ts.JsxOpeningElement, node: ts.JsxElement): string {
+  for (const attr of ['aria-label', 'aria-labelledby', 'title']) {
+    const value = getAttr(opening, attr);
+    if (value) return attr;
+  }
   const parts: string[] = [];
-  const visit = (n: ts.Node) => {
-    if (ts.isJsxText(n)) parts.push(n.getText());
-    else if (ts.isStringLiteral(n)) parts.push(n.text);
-    else if (ts.isJsxExpression(n) && n.expression) {
-      const e = n.expression;
-      if (ts.isStringLiteralLike(e)) parts.push(e.text);
-      else if (ts.isConditionalExpression(e)) {
-        parts.push(e.whenTrue.getText(), e.whenFalse.getText());
-      } else if (ts.isTemplateExpression(e)) parts.push(e.head.text);
+  for (const child of node.children) {
+    if (ts.isJsxText(child)) parts.push(child.text);
+    else if (ts.isJsxExpression(child) && child.expression) {
+      const expr = child.expression;
+      if (ts.isStringLiteralLike(expr)) parts.push(expr.text);
+      else if (ts.isConditionalExpression(expr)) {
+        parts.push(expr.whenTrue.getText(), expr.whenFalse.getText());
+      } else if (ts.isTemplateExpression(expr)) parts.push(expr.head.text);
+      else return 'dynamic';
+    } else if (ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child)) {
+      return 'nested';
     }
-    // 不做深递归到嵌套元素：按钮里的图标组件不算文字，嵌套的 <span>文字</span> 由下面的 JsxText 捕获
-    ts.forEachChild(n, visit);
-  };
-  ts.forEachChild(node, visit);
+  }
   return parts
     .join(' ')
     .replace(/[\p{Emoji_Presentation}\u{FE0F}\u{200D}]/gu, '')
@@ -96,6 +108,23 @@ function readableText(node: ts.Node): string {
     .trim();
 }
 
+function findUnnamedButtons(file: string, sf: ts.SourceFile): string[] {
+  const bad: string[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxElement(node)) {
+      const opening = node.openingElement;
+      if (opening.tagName.getText() === 'button') {
+        if (buttonAccessibleName(opening, node).length === 0) {
+          const { line } = sf.getLineAndCharacterOfPosition(opening.getStart(sf));
+          bad.push(`${file}:${line + 1} <button> 无文字也无 aria-label`);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return bad;
+}
 describe('无障碍模式护栏', () => {
   const files = sourceFiles();
 
@@ -142,23 +171,34 @@ describe('无障碍模式护栏', () => {
     const bad: string[] = [];
     for (const file of files) {
       const sf = parse(file);
-      const visit = (node: ts.Node) => {
-        if (ts.isJsxElement(node)) {
-          const opening = node.openingElement;
-          if (opening.tagName.getText() === 'button') {
-            const hasName =
-              Boolean(getAttr(opening, 'aria-label')) || Boolean(getAttr(opening, 'title'));
-            if (!hasName && readableText(node).length === 0) {
-              const { line } = sf.getLineAndCharacterOfPosition(opening.getStart(sf));
-              bad.push(`${file}:${line + 1} <button> 无文字也无 aria-label`);
-            }
-          }
-        }
-        ts.forEachChild(node, visit);
-      };
-      visit(sf);
+      bad.push(...findUnnamedButtons(file, sf));
     }
     expect(bad, bad.join('\n')).toEqual([]);
+  });
+
+  it('B 自检：className 里的字母不算按钮文字', () => {
+    // 老实现的漏洞：把子树里所有字符串字面量都算作可读文字，
+    // 于是 className="w-24 bg-white …" 让护栏永远通过。这条用例钉住修复。
+    const snippet = [
+      'const A = () => (',
+      '  <div>',
+      '    <button className="w-24 h-24 rounded-full bg-white">🔊</button>',
+      '    <button className="px-2" aria-label="播放">▶</button>',
+      '    <button className="px-2">下一题</button>',
+      '    <button className="px-2">{label}</button>',
+      '  </div>',
+      ');',
+    ].join('\n');
+    const sf = ts.createSourceFile(
+      'probe.tsx',
+      snippet,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    );
+    const found = findUnnamedButtons('probe.tsx', sf);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('probe.tsx:3');
   });
 
   it('C. 全屏遮罩必须是 dialog 语义', () => {
