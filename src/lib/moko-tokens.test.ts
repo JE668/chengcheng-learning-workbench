@@ -71,4 +71,24 @@ describe('moko-* 色板 token', () => {
       '这些 moko-* token 没有定义，Tailwind 不会生成任何规则：\n' + missing.join('\n')
     ).toEqual([]);
   });
+
+  // 第二类静默失效：两个名字指向同一个色值时，`from-a to-b` 的渐变渲染成纯色，
+  // 不会有任何报错。历史上 pink=rose / violet=purple / yellow=gold / cyan=mint 四组
+  // 别名一共让 117 处渐变变成死渐变，现在是同色族内各挪一档。
+  it('任意两个 moko-* 名字不得指向同一个色值（否则渐变渲染成纯色）', () => {
+    const src = readFileSync(CONFIG, 'utf8');
+    const block = src.match(/moko:\s*\{([\s\S]*?)\n\s{8}\}/);
+    if (!block) throw new Error('tailwind.config.ts 里找不到 colors.moko 配置块');
+    const byValue = new Map<string, string[]>();
+    for (const m of block[1].matchAll(/^\s*([a-zA-Z][a-zA-Z0-9]*):\s*'([^']+)'/gm)) {
+      const [, name, value] = m;
+      const at = byValue.get(value) ?? [];
+      at.push(name);
+      byValue.set(value, at);
+    }
+    const dup = [...byValue.entries()]
+      .filter(([, names]) => names.length > 1)
+      .map(([value, names]) => `${value} ← ${names.join(' / ')}`);
+    expect(dup, '这些名字同值，from/to 组合会退化成纯色：\n' + dup.join('\n')).toEqual([]);
+  });
 });

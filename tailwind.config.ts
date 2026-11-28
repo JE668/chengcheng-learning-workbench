@@ -81,15 +81,19 @@ const config: Config = {
         background: '#fefaf7',
         // 保留原有 moko 色彩作为别名（兼容现有代码）
         moko: {
+          // 2026-11-28：这 4 组名字以前是纯别名（rose=pink、purple=violet、
+          // gold=yellow、mint=cyan），于是全站 117 处 `from-X to-Y` 渐变渲染成一块纯色
+          // （进度条/按钮/卡片头全部"没有渐变感"就是这么来的）。
+          // 现在每组各挪同色族一档：单色观感基本不变，但渐变有了方向。
           pink: '#ff6fa5',
-          rose: '#ff6fa5',
+          rose: '#fb7185', // 比 pink 偏珊瑚一档：爱心/鼓励类
           violet: '#a78bfa',
           blue: '#38bdf8',
           cyan: '#4ade80',
           yellow: '#fcd34d',
-          gold: '#fcd34d',
-          mint: '#4ade80',
-          purple: '#a78bfa',
+          gold: '#fbbf24', // 比 yellow 深一档：奖励/星星币
+          mint: '#34d399', // 比 cyan 青一档：薄荷绿/已学完
+          purple: '#8b5cf6', // 比 violet 深一档：家长端主色
           cream: '#fefaf7',
           // —— 以下 5 个曾经"在代码里活着、在配置里不存在" ——
           // 事故：组件里用了 moko-green(39 处) / moko-orange(14 处) / moko-magic /
