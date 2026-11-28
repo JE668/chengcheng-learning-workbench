@@ -44,8 +44,6 @@ import {
   deleteSession,
   getCurrentUser,
   hashPassword,
-  requireChild,
-  requireParent,
   resolveChildId,
   setSessionCookie,
   verifyPassword,
@@ -144,22 +142,6 @@ describe('口令哈希 · 边界', () => {
     expect(() => verifyPassword('p', 'not-a-bcrypt-hash')).not.toThrow();
     expect(verifyPassword('p', 'not-a-bcrypt-hash')).toBe(false);
     expect(verifyPassword('p', '')).toBe(false);
-  });
-});
-
-describe('角色守卫 · requireParent / requireChild', () => {
-  it('四种组合：只有角色匹配才放行', () => {
-    expect(requireParent(asParent() as never)).not.toBeNull();
-    expect(requireChild(asChild() as never)).not.toBeNull();
-    // 孩子过 requireParent → null（路由据此回 403）
-    expect(requireParent(asChild() as never)).toBeNull();
-    // 家长过 requireChild → null（家长不能冒充孩子领奖励）
-    expect(requireChild(asParent() as never)).toBeNull();
-  });
-
-  it('未登录（null）两个守卫都必须拒绝', () => {
-    expect(requireParent(null)).toBeNull();
-    expect(requireChild(null)).toBeNull();
   });
 });
 

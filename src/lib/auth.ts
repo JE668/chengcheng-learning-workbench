@@ -145,13 +145,3 @@ export async function resolveChildId(user: User | null | undefined): Promise<num
   if (!user) return null;
   return getChildId(user);
 }
-
-/** 家长专用：非家长返回 null（调用方据此回 403）。 */
-export function requireParent(user: User | null): User | null {
-  return user && user.role === 'parent' ? user : null;
-}
-
-/** 孩子专用：非孩子返回 null。 */
-export function requireChild(user: User | null): User | null {
-  return user && user.role === 'child' ? user : null;
-}
