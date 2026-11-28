@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, verifyPassword } from '@/lib/auth';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { getDb, withWriteLock } from '@/lib/db';
+import { CHILD_TABLES } from '@/lib/child-tables';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,24 +23,19 @@ export const dynamic = 'force-dynamic';
  * ——备份是家长直接发到微信/网盘的东西，等同于把全家的登录态公开。
  * 现在导出与导入两侧都不含 sessions（见 IMPORT_TABLES 的说明），凭据一律不流动。
  */
-// 孩子数据表清单：与 parent/reset 的 CHILD_TABLES 保持同一份口径。
+// 孩子数据表清单：与「还原出厂设置」共用 src/lib/child-tables.ts 这一份口径。
 // 历史教训（第五轮审查 2026-11-12）：这里曾手工维护一份旧清单，漏掉了
 // algorithm_progress / algorithm_mistakes / learning_streak / speech_scores /
 // study_sessions / coop_challenge_progress / push_subscriptions ——
 // 结果「导出→还原出厂→导入」后打卡积分回来了，算法进度/学习时长/推送订阅
 // 却永久丢失，且导入侧不 DELETE 这些表，形成半新半旧的混合状态。
-// 从 reset 路由源码解析（同 reset-child-tables-guard.test.ts 的做法），
-// reset 那边补表时这边自动跟上，护栏测试再各守一侧。
-const CHILD_TABLES_SRC = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../parent/reset/route.ts'),
-  'utf8'
-);
-const childTables = (() => {
-  const arr = CHILD_TABLES_SRC.match(/const CHILD_TABLES = \[([\s\S]*?)\];/);
-  if (!arr) throw new Error('backup: 无法从 parent/reset/route.ts 解析 CHILD_TABLES');
-  return [...arr[1].matchAll(/'([a-zA-Z_][a-zA-Z0-9_]*)'/g)].map((m) => m[1]);
-})();
-const EXPORT_TABLES = ['users', 'tasks', ...childTables];
+//
+// ⚠️ 之后为了「自动跟上」改成在这里 readFileSync 读 reset 路由源码、正则解析 ——
+// 那是个只在开发环境成立的取巧：webpack 把 import.meta.url 烘成**构建机绝对路径**，
+// output:'standalone' 的产物里没有 src/，容器内 readFileSync 必 ENOENT →
+// 本模块加载失败 → 家长点「导出备份」永远 500，而 vitest 从源码跑所以全绿。
+// 现在就是普通 import，常量进 bundle，两种形态一致。
+const EXPORT_TABLES = ['users', 'tasks', ...CHILD_TABLES];
 const allowed = new Set(EXPORT_TABLES);
 
 /**

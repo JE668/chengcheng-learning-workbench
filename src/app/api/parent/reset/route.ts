@@ -3,6 +3,7 @@ import { getCurrentUser, verifyPassword } from '@/lib/auth';
 import { getDb, withWriteLock } from '@/lib/db';
 import { getChildrenOfParent } from '@/lib/users';
 import { rateLimit } from '@/lib/rate-limit';
+import { CHILD_TABLES } from '@/lib/child-tables';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,52 +15,10 @@ const RESET_LIMIT = { windowSeconds: 60, maxRequests: 5 };
  * 还原出厂设置：清空「当前家长名下所有孩子」的学习数据，保留账号。
  * 用于正式给孩子使用前清掉测试数据。需输入家长密码确认。
  *
- * ⚠️ 维护约定：**新增任何带 child_id 的表，都必须同步加进这个清单**，
- * 否则「还原出厂设置」会静默漏清。判断方法：在 schema.ts + migrations.ts 里
- * 搜所有含 child_id 的建表语句，与本清单逐一对照。
- *
- * 历史教训：本清单曾漏掉 learning_streak / speech_scores / algorithm_progress /
- * algorithm_mistakes —— 结果是「还原出厂设置」之后孩子的**连续学习天数**与
- * 语音评分、算法进度仍然残留。
+ * 要清哪些表不在本文件维护：清单是 src/lib/child-tables.ts，与备份/导出共用同一份
+ * 口径（此前两边各写一份，backup 用 readFileSync 读本文件源码 —— 生产环境必然 ENOENT）。
+ * 漏表由 src/lib/reset-child-tables-guard.test.ts 机械拦截。
  */
-const CHILD_TABLES = [
-  'story_read',
-  'story_quiz',
-  'cert_requests',
-  'module_progress',
-  'child_tasks',
-  'textbook_progress',
-  'completions',
-  'redemptions',
-  'wishes',
-  'moko_owned',
-  'daily_checkins',
-  'inventory',
-  'troublemakers',
-  'mistakes',
-  'growth_events',
-  'story_progress',
-  'capture_tickets',
-  'daily_practice',
-  'castle_state',
-  // —— 以下 4 张是后来补上的（此前漏清）——
-  'learning_streak',
-  'speech_scores',
-  'algorithm_progress',
-  'algorithm_mistakes',
-  // —— 第三次漏清：push_subscriptions 的 child_id 是 NOT NULL（见 migrations 的
-  //    create_push_subscriptions_table），属彻底的孩子数据，却一直没进这个清单。
-  //    后果：还原出厂设置后孩子的推送订阅仍在，设备继续挂在已清空的孩子身上。
-  //    这次同时补了护栏测试（reset-child-tables-guard.test.ts），防止第四次。
-  'push_subscriptions',
-  // —— 第四次由护栏测试自动抓到（2026-10-17）：v21/v22 的两张新表——
-  //    study_sessions（学习时长）/ coop_challenge_progress（组队进度）。
-  //    护栏的价值就在这：新表漏进清单 CI 直接红，不再靠人肉发现。
-  'study_sessions',
-  'coop_challenge_progress',
-  // —— 第五次由护栏测试抓到：v24 的掌握度证据表。 ——
-  'mastery_daily',
-];
 
 export async function POST(req: NextRequest) {
   try {
