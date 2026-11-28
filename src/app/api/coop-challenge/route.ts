@@ -39,14 +39,16 @@ export async function POST(req: NextRequest) {
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   const { moduleKey, moduleLabel } = await safeJson(req, {});
-  if (typeof moduleKey !== 'string' || !moduleKey.trim()) {
+  if (typeof moduleKey !== 'string' || !moduleKey.trim() || moduleKey.trim().length > 64) {
     return NextResponse.json({ error: '请选择一个模块' }, { status: 400 });
   }
   const db = getDb();
   const day = dateStr();
-  // 一日一条：已存在直接拒绝
+  // 一日一条：同一家庭（created_by = 家长）一天一条。
+  // ⚠️ 这里的 WHERE 必须带 created_by —— 表是全局的，多个家庭共用一个库；
+  // 只按 day 判重会让「别家今天发过挑战」变成本家永久 409。
   const existing = await db.execute({
-    sql: 'SELECT 1 FROM coop_challenges WHERE day = ?',
+    sql: 'SELECT 1 FROM coop_challenges WHERE day = ? AND created_by = ?',
     args: [day, user.id],
   });
   if (existing.rows.length) {
