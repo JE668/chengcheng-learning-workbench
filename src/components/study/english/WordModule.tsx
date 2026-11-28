@@ -54,6 +54,15 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
     >
       <div className="text-5xl mb-2">{item.emoji}</div>
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={`朗读单词 ${item.word}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            speakEn(item.word);
+          }
+        }}
         onClick={() => speakEn(item.word)}
         className="text-3xl font-black text-moko-violet cursor-pointer hover:scale-105 transition"
       >

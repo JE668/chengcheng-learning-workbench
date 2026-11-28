@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { ClayButton } from '@/components/design-system';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 
 /** 🌙 晚安模式遮罩：暗屏 + 当前集信息 + 停止按钮。
  *  全宽 fixed，不依赖页面结构；pointer-events 只在卡片上，点遮罩即停。
@@ -15,8 +16,14 @@ export function BedtimeOverlay({
   img: string;
   onStop: () => void;
 }) {
+  // Esc 也能退出晚安模式（原来只能点遮罩/按钮）
+  useEscapeToClose(onStop);
+
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="晚安故事播放中"
       className="fixed inset-0 z-[70] bg-gradient-to-b from-[#1a1a2e]/92 to-[#2d2d44]/96 flex items-center justify-center p-6"
       onClick={onStop}
     >

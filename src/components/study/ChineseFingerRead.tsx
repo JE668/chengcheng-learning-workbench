@@ -86,6 +86,15 @@ export function FingerReadModule() {
             return (
               <span
                 key={i}
+                role="button"
+                tabIndex={isPunct ? -1 : 0}
+                aria-label={`第 ${i + 1} 个字 ${c}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    tapChar(i);
+                  }
+                }}
                 onClick={() => tapChar(i)}
                 className={`px-1 rounded-lg transition cursor-pointer select-none ${
                   on

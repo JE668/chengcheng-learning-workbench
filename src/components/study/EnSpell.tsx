@@ -154,6 +154,7 @@ export function EnSpellModule() {
                 key={c}
                 disabled={!!picked}
                 onClick={() => pick(c)}
+                aria-label={`字母 ${c}`}
                 className={`${cls} active:scale-95 transition`}
               >
                 {c}

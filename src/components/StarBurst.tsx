@@ -77,7 +77,12 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
     <div className="fixed inset-0 z-[9999] flex items-center justify-center pointer-events-none">
       {/* 背景遮罩 */}
       {stars >= 3 && (
-        <div className="absolute inset-0 bg-black/20 pointer-events-auto" onClick={handleClose} />
+        <div
+          className="absolute inset-0 bg-black/20 pointer-events-auto"
+          role="presentation"
+          aria-hidden="true"
+          onClick={handleClose}
+        />
       )}
 
       {/* 礼花粒子 */}
@@ -141,7 +146,11 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
           {stars >= 3 ? '完美！🎉' : stars >= 2 ? '很棒！👏' : '继续加油！💪'}
         </h2>
         <p className="reveal-up text-white/80 font-bold text-sm" style={{ animationDelay: '0.7s' }}>
-          {stars >= 3 ? '所有星星都点亮了！' : stars >= 2 ? '离满星只差一步啦' : '再来一次就能拿更多星'}
+          {stars >= 3
+            ? '所有星星都点亮了！'
+            : stars >= 2
+              ? '离满星只差一步啦'
+              : '再来一次就能拿更多星'}
         </p>
       </div>
     </div>

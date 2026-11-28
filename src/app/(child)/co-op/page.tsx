@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { speakZh } from '@/lib/speak';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 import { EmptyState } from '@/components/EmptyState';
 import { ClayCard, ClayButton } from '@/components/design-system';
 
@@ -57,6 +58,8 @@ export default function CoOpPage() {
   const [giftTo, setGiftTo] = useState<{ id: string; name: string } | null>(null);
   const [giftAmount, setGiftAmount] = useState(5);
   const [giftBusy, setGiftBusy] = useState(false);
+  // Esc 关闭赠币弹层（P3 无障碍：全屏遮罩要能键盘关掉）
+  useEscapeToClose(() => setGiftTo(null), !!giftTo);
 
   const loadChallenge = () =>
     fetch('/api/coop-challenge')
@@ -182,6 +185,9 @@ export default function CoOpPage() {
       {/* 🎁 送星星币弹层 */}
       {giftTo && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`送星星币给 ${giftTo.name}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           onClick={() => setGiftTo(null)}
         >

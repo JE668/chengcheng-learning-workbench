@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 
 interface Props {
   /** 徽章列表（name, emoji） */
@@ -16,6 +17,13 @@ interface Props {
  */
 export function BadgeCelebrate({ badges, onClose }: Props) {
   const [visible, setVisible] = useState(false);
+  const close = () => {
+    setVisible(false);
+    setTimeout(onClose, 300);
+  };
+
+  // Esc 关闭徽章庆祝（hook 必须在下面的 early return 之前调用）
+  useEscapeToClose(close, badges.length > 0);
 
   useEffect(() => {
     // 略微延迟出现，让页面先加载
@@ -27,8 +35,11 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="获得新徽章"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-      onClick={() => { setVisible(false); setTimeout(onClose, 300); }}
+      onClick={close}
     >
       {/* 五彩纸屑粒子 */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -40,7 +51,7 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
               left: Math.random() * 100 + '%',
               top: '-5%',
               animationDelay: Math.random() * 1.5 + 's',
-              animationDuration: (1.5 + Math.random() * 2) + 's',
+              animationDuration: 1.5 + Math.random() * 2 + 's',
               background: ['#FF6B8A', '#C084FC', '#22D3EE', '#FBBF24', '#34D399', '#FB923C'][i % 6],
               width: 8 + Math.random() * 8 + 'px',
               height: 8 + Math.random() * 8 + 'px',
@@ -78,7 +89,10 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
         </div>
 
         <button
-          onClick={() => { setVisible(false); setTimeout(onClose, 300); }}
+          onClick={() => {
+            setVisible(false);
+            setTimeout(onClose, 300);
+          }}
           className="px-8 py-2.5 rounded-full bg-moko-gold text-white font-black text-sm shadow hover:scale-105 transition"
         >
           继续加油！

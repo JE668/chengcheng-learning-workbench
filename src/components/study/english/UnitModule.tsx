@@ -10,6 +10,15 @@ function UnitWordCard({ item }: { item: WordItem }) {
     <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
       <div className="text-4xl mb-1">{item.emoji}</div>
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={`朗读单词 ${item.word}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            speakEn(item.word);
+          }
+        }}
         onClick={() => speakEn(item.word)}
         className="text-2xl font-black text-moko-violet cursor-pointer hover:scale-105 transition"
       >

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { ClayButton } from '@/components/design-system';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 
 const DURATIONS = [10, 15, 20, 30, 40];
 const STORE_ENABLED = 'eyeRestEnabled';
@@ -14,7 +15,8 @@ export default function EyeRest() {
   const [remaining, setRemaining] = useState(20 * 60);
   const [showModal, setShowModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const startRef = useRef(0); // 本次会话计时起点（用 ref，避免 reset 后 tick 闭包读到旧起点导致反复弹窗）
+  const startRef = useRef(0);
+  useEscapeToClose(() => setShowSettings(false), showSettings); // 本次会话计时起点（用 ref，避免 reset 后 tick 闭包读到旧起点导致反复弹窗）
 
   // 初始化：从 localStorage 读取偏好，从 sessionStorage 恢复本次会话的计时起点
   useEffect(() => {
@@ -87,6 +89,9 @@ export default function EyeRest() {
       {/* 设置弹层 */}
       {showSettings && !showModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="护眼休息设置"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           onClick={() => setShowSettings(false)}
         >
