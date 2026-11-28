@@ -137,8 +137,53 @@ interface ClayButtonProps
    * `as={Link}` 这样的组件函数；传 href 后由本组件统一渲染 Next Link。
    */
   href?: string;
-  // Allow additional attributes like href when used as Link
-  [key: string]: any;
+  /**
+   * 渲染为 <a>/<Link>（有 href 时）的链接目标窗口。
+   * 与 href 同理，这里显式声明而不是靠 index signature —— 一行 `[key: string]: any`
+   * 换来的"什么都能传"，代价是整个组件的类型检查失效。
+   */
+  target?: React.HTMLAttributeAnchorTarget;
+  /** 渲染为 <a>/<Link> 时的 rel（如 noreferrer） */
+  rel?: string;
+}
+
+/**
+ * 已知变体白名单 —— 与上方 cva 的 `variants.variant` 同源。
+ *
+ * 原先这里有一个 `[key: string]: any`（理由是「as=Link 时要能传 href」），
+ * 它让 `variant` 的类型检查彻底失效：`variant="cyan"`、`variant="pink"` 都能编译，
+ * cva 对未知变体**不报错**，只是返回空串 —— 于是一颗没有背景色的透明按钮出现在
+ * 学习页上（src/app/(child)/study/trace/page.tsx 两处）。类型标注在、护栏不在。
+ *
+ * 现在：href 单独声明，类型检查恢复；运行时再兜一层，未知变体回退 brand 并告警。
+ */
+const CLAY_BUTTON_VARIANTS = [
+  'brand',
+  'gold',
+  'violet',
+  'mint',
+  'outline',
+  'ghost',
+  'destructive',
+  'secondary',
+] as const;
+
+export type ClayButtonVariant = (typeof CLAY_BUTTON_VARIANTS)[number];
+
+function resolveVariant(variant: string | null | undefined): ClayButtonVariant | undefined {
+  if (variant == null) return undefined; // 交给 cva 的 defaultVariants
+  if ((CLAY_BUTTON_VARIANTS as readonly string[]).includes(variant)) {
+    return variant as ClayButtonVariant;
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn(
+      '[ClayButton] 未知 variant：' +
+        variant +
+        '，已回退到 brand。可选：' +
+        CLAY_BUTTON_VARIANTS.join(' | ')
+    );
+  }
+  return 'brand';
 }
 
 const ClayButton = React.forwardRef<HTMLButtonElement, ClayButtonProps>(
@@ -170,7 +215,10 @@ const ClayButton = React.forwardRef<HTMLButtonElement, ClayButtonProps>(
     return (
       <Comp
         ref={isLink ? undefined : ref}
-        className={cn(clayButtonVariants({ variant, size, fullWidth, loading }), className)}
+        className={cn(
+          clayButtonVariants({ variant: resolveVariant(variant), size, fullWidth, loading }),
+          className
+        )}
         href={href}
         disabled={isLink ? undefined : isLoading || disabled}
         aria-busy={isLoading}

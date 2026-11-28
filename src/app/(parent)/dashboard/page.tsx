@@ -4,7 +4,7 @@ import { getTodayPractice } from '@/lib/daily-practice';
 import { dateStr, LOCAL_DAY_COL } from '@/lib/date';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import TimeGlassApproveList from '@/components/parent/TimeGlassApproveList';
-import { ClayCard } from '@/components/design-system';
+import { ClayCard, type ClayCardTheme } from '@/components/design-system';
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -164,6 +164,21 @@ export default async function DashboardPage() {
     /* 忽略 */
   }
 
+  /**
+   * 首屏 4 张统计卡。
+   *
+   * theme 显式标注成 ClayCardTheme 而不是让它从字面量推断 —— 这里曾经数组少写
+   * `as const`，theme 被宽化成 string 传进 ClayCard，而 ClayCard 当时有
+   * `[key: string]: any`，于是 'rose'（THEME_MAP 里没有）一路编译通过，
+   * 4 张卡里第 1 张静默变成白卡。类型标注在，护栏才在。
+   */
+  const statCards: { label: string; value: number; theme: ClayCardTheme }[] = [
+    { label: '孩子积分', value: points, theme: 'pink' },
+    { label: '发布任务', value: Number(tasks.rows[0]?.n || 0), theme: 'blue' },
+    { label: '完成次数', value: Number(comps.rows[0]?.n || 0), theme: 'gold' },
+    { label: '待审兑换', value: Number(pending.rows[0]?.n || 0), theme: 'purple' },
+  ];
+
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
@@ -177,12 +192,7 @@ export default async function DashboardPage() {
          * 而且是「已发布任 / 务」这种**词中折断**，与相邻不折的卡片参差不齐。
          * 原先是「已发布任务」「待审核兑换」（5 字）→ 已各去掉一个字。
          */}
-        {[
-          { label: '孩子积分', value: points, theme: 'rose' },
-          { label: '发布任务', value: Number(tasks.rows[0]?.n || 0), theme: 'blue' },
-          { label: '完成次数', value: Number(comps.rows[0]?.n || 0), theme: 'gold' },
-          { label: '待审兑换', value: Number(pending.rows[0]?.n || 0), theme: 'purple' },
-        ].map((s) => (
+        {statCards.map((s) => (
           <ClayCard key={s.label} theme={s.theme} className="p-4 text-center">
             <div className="text-4xl font-black">{s.value}</div>
             <div className="text-sm opacity-90 mt-1">{s.label}</div>

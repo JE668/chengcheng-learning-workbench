@@ -4,6 +4,6 @@
  * 使用方式：
  *   import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
  */
-export { ClayCard, type ClayCardProps } from './ClayCard';
-export { ClayButton, type ClayButtonProps } from './ClayButton';
+export { ClayCard, type ClayCardProps, type ClayCardTheme } from './ClayCard';
+export { ClayButton, type ClayButtonProps, type ClayButtonVariant } from './ClayButton';
 export { ClayInput, type ClayInputProps } from './ClayInput';

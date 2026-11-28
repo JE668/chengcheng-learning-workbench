@@ -25,7 +25,9 @@ export function EnglishTheatre() {
       <div className="text-center py-10">
         <div className="text-6xl mb-3">🏆</div>
         <div className="text-xl font-black text-moko-gold mb-1">
-          {rightCount === DIALOGUE_SCENES.length ? '全对！你是英语小达人！' : `剧场演完啦！答对 ${rightCount} 课`}
+          {rightCount === DIALOGUE_SCENES.length
+            ? '全对！你是英语小达人！'
+            : `剧场演完啦！答对 ${rightCount} 课`}
         </div>
         <p className="text-gray-500 text-sm mb-4">明天再来演一遍，口语会越来越棒哦～</p>
         <button
@@ -53,7 +55,7 @@ export function EnglishTheatre() {
       </div>
 
       {/* 情景卡 */}
-      <div className="rounded-3xl p-5 bg-white clay-card clay-theme clay-yellow text-center mb-4">
+      <div className="rounded-3xl p-5 bg-white clay-card clay-theme clay-gold text-center mb-4">
         <div className="text-5xl mb-2">{scene.emoji}</div>
         <div className="text-sm font-black text-moko-gold mb-2">🎭 {scene.scene}</div>
         {/* 萌可台词：大字英文 + 点击朗读 */}
@@ -82,10 +84,12 @@ export function EnglishTheatre() {
                 } catch {}
                 setRightCount((c) => c + 1);
                 // 答对：朗读孩子选的句子（跟读巩固），然后进下一课
-                void playTtsEnd(opt, 'en', { wsRate: 0.7, pauseMs: 400, preferStatic: true }).then(() => {
-                  setIdx((n) => n + 1);
-                  setPicked(null);
-                });
+                void playTtsEnd(opt, 'en', { wsRate: 0.7, pauseMs: 400, preferStatic: true }).then(
+                  () => {
+                    setIdx((n) => n + 1);
+                    setPicked(null);
+                  }
+                );
               } else {
                 sfxWrong();
                 try {
