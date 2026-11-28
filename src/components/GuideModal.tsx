@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 
 const GUIDE_SECTIONS: { icon: string; title: string; text: string }[] = [
   {
@@ -48,7 +49,7 @@ const GUIDE_SECTIONS: { icon: string; title: string; text: string }[] = [
     title: '学习星怎么拿？',
     text: '在学堂里挑一个模块做题，一轮做完做够就至少 1 颗星（正确率高到 70% 给 2 颗、90% 给 3 颗，不会掉星）。每天一练通过的那科，也会帮它点亮核心模块 1 颗星！星星越多，封面越好看哦～',
   },
-{
+  {
     icon: '📕',
     title: '做错的题去哪了？',
     text: '答错的小题会自动收进「错题本」，爸爸妈妈能看到，复习本里也会每天让你练一练。错过的题多练几次，就再也不会错啦～',
@@ -60,8 +61,15 @@ const GUIDE_SECTIONS: { icon: string; title: string; text: string }[] = [
   },
 ];
 
-export function GuideModal({ trigger, className }: { trigger: React.ReactNode; className?: string }) {
+export function GuideModal({
+  trigger,
+  className,
+}: {
+  trigger: React.ReactNode;
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
+  useEscapeToClose(() => setOpen(false), open);
   return (
     <>
       <button
@@ -72,14 +80,25 @@ export function GuideModal({ trigger, className }: { trigger: React.ReactNode; c
         {trigger}
       </button>
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50" onClick={() => setOpen(false)}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="萌可学习小攻略"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+          onClick={() => setOpen(false)}
+        >
           <div
             className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-black text-moko-violet">⭐ 萌可学习小攻略</h2>
-              <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">✕</button>
+              <button
+                onClick={() => setOpen(false)}
+                className="text-gray-400 hover:text-gray-700 text-2xl leading-none"
+              >
+                ✕
+              </button>
             </div>
             <div className="space-y-4">
               {GUIDE_SECTIONS.map((s) => (

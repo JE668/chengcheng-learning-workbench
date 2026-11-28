@@ -32,7 +32,9 @@ export default function Nav({ user }: { user: User }) {
     try {
       navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_CACHES' });
       if ('caches' in window) {
-        void caches.keys().then((keys) => keys.forEach((k) => k.startsWith('ccwb-') && caches.delete(k)));
+        void caches
+          .keys()
+          .then((keys) => keys.forEach((k) => k.startsWith('ccwb-') && caches.delete(k)));
       }
     } catch {
       /* 缓存清理失败不阻塞登出 */
@@ -40,7 +42,17 @@ export default function Nav({ user }: { user: User }) {
   };
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const Item = ({ href, label, moko, icon }: { href: string; label: string; moko?: { img: string; emoji: string }; icon?: string }) => {
+  const Item = ({
+    href,
+    label,
+    moko,
+    icon,
+  }: {
+    href: string;
+    label: string;
+    moko?: { img: string; emoji: string };
+    icon?: string;
+  }) => {
     const active = pathname === href || pathname.startsWith(href + '/');
     return (
       <Link
@@ -80,15 +92,20 @@ export default function Nav({ user }: { user: User }) {
           />
           <div>
             <div className="font-bold text-xl leading-tight">程程学习工作台</div>
-            <p className="text-xs opacity-80">{user.displayName} · {isParent ? '爸爸妈妈' : '小朋友'}</p>
+            <p className="text-xs opacity-80">
+              {user.displayName} · {isParent ? '爸爸妈妈' : '小朋友'}
+            </p>
           </div>
         </div>
         <nav className="flex-1 space-y-1 min-h-0 overflow-y-auto no-scrollbar pr-1">
-          {(isParent ? parentLinks : MOKO_NAV_ENTRIES).map((l: any) => <Item key={l.href} {...l} />)}
+          {(isParent ? parentLinks : MOKO_NAV_ENTRIES).map((l: any) => (
+            <Item key={l.href} {...l} />
+          ))}
         </nav>
         <form action={logoutAction} method="POST" onSubmit={clearSwCaches}>
           <button className="w-full text-left flex items-center gap-3 px-4 py-3 rounded-2xl text-white/90 hover:bg-white/20">
-            <span>🚪</span><span>退出</span>
+            <span>🚪</span>
+            <span>退出</span>
           </button>
         </form>
       </aside>
@@ -101,15 +118,26 @@ export default function Nav({ user }: { user: User }) {
             {parentLinks.map((l) => {
               const active = pathname === l.href || pathname.startsWith(l.href + '/');
               return (
-                <Link key={l.href} href={l.href} aria-label={l.label}
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-label={l.label}
                   className={`flex flex-col items-center justify-center flex-shrink-0 w-14 py-1.5 rounded-2xl transition tap ${active ? 'bg-white text-moko-rose shadow' : 'text-white/90 hover:bg-white/15'}`}
                 >
                   <span className="text-2xl leading-none">{l.icon}</span>
                 </Link>
               );
             })}
-            <form action="/api/auth/logout" method="POST" className="flex-shrink-0" onSubmit={clearSwCaches}>
-              <button aria-label="退出" className="flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-white/90 hover:bg-white/15 tap">
+            <form
+              action="/api/auth/logout"
+              method="POST"
+              className="flex-shrink-0"
+              onSubmit={clearSwCaches}
+            >
+              <button
+                aria-label="退出"
+                className="flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-white/90 hover:bg-white/15 tap"
+              >
                 <span className="text-2xl leading-none">🚪</span>
               </button>
             </form>
@@ -130,7 +158,13 @@ export default function Nav({ user }: { user: User }) {
 
           {/* 更多抽屉 */}
           {moreOpen && (
-            <div className="fixed inset-0 z-[60]" onClick={() => setMoreOpen(false)}>
+            // 纯点击遮罩：对读屏隐藏，避免多读一个无意义的「按钮」
+            <div
+              className="fixed inset-0 z-[60]"
+              role="presentation"
+              aria-hidden="true"
+              onClick={() => setMoreOpen(false)}
+            >
               {/* 半透明遮罩 */}
               <div className="absolute inset-0 bg-black/40" />
               {/* 抽屉面板 */}
@@ -140,7 +174,10 @@ export default function Nav({ user }: { user: User }) {
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-white font-black text-lg">🧩 更多功能</span>
-                  <button onClick={() => setMoreOpen(false)} className="w-8 h-8 rounded-full bg-white/20 text-white font-bold text-lg flex items-center justify-center tap">
+                  <button
+                    onClick={() => setMoreOpen(false)}
+                    className="w-8 h-8 rounded-full bg-white/20 text-white font-bold text-lg flex items-center justify-center tap"
+                  >
                     ✕
                   </button>
                 </div>
@@ -148,19 +185,36 @@ export default function Nav({ user }: { user: User }) {
                   {childSecondary.map((entry) => {
                     const active = pathname === entry.href || pathname.startsWith(entry.href + '/');
                     return (
-                      <Link key={entry.href} href={entry.href} onClick={() => setMoreOpen(false)}
+                      <Link
+                        key={entry.href}
+                        href={entry.href}
+                        onClick={() => setMoreOpen(false)}
                         className={`flex flex-col items-center justify-center py-3 rounded-2xl transition tap ${active ? 'bg-white/30 text-white shadow' : 'text-white/90 hover:bg-white/15'}`}
                       >
                         <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 mb-1">
-                          <Image src={entry.moko.img} alt={entry.label} fill className="object-cover" sizes="40px" />
+                          <Image
+                            src={entry.moko.img}
+                            alt={entry.label}
+                            fill
+                            className="object-cover"
+                            sizes="40px"
+                          />
                         </div>
-                        <span className="text-[11px] font-bold mt-1 text-center leading-tight">{entry.label}</span>
+                        <span className="text-[11px] font-bold mt-1 text-center leading-tight">
+                          {entry.label}
+                        </span>
                       </Link>
                     );
                   })}
                   {/* 退出按钮 */}
-                  <form action={logoutAction} method="POST" className="contents" onSubmit={clearSwCaches}>
-                    <button aria-label="退出"
+                  <form
+                    action={logoutAction}
+                    method="POST"
+                    className="contents"
+                    onSubmit={clearSwCaches}
+                  >
+                    <button
+                      aria-label="退出"
                       className="flex flex-col items-center justify-center py-3 rounded-2xl text-white/60 hover:bg-white/15 tap"
                     >
                       <span className="text-3xl">🚪</span>

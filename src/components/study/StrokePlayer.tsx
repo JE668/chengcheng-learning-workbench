@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CharacterJson } from 'hanzi-writer';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 
 /**
  * 🖌 笔顺动画（⑥号内容升级 2026-10-21）
@@ -59,8 +60,14 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
     };
   }, [char]);
 
+  // Esc 关闭笔顺动画（全屏遮罩 + 孩子端，键盘退出是基本可达性）
+  useEscapeToClose(onClose);
+
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`「${char}」的笔顺动画`}
       className="fixed inset-0 z-[70] bg-gradient-to-b from-[#fff5f0]/97 to-[#ffe8dc]/97 flex items-center justify-center p-6"
       onClick={onClose}
     >

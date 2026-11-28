@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { dateStr } from '@/lib/date';
 import { formatBackfillDayLabel } from '@/lib/backfill-date';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 
 interface CalendarDay {
   day: string;
@@ -32,6 +33,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
   const [busy, setBusy] = useState(false);
   const [confirmDay, setConfirmDay] = useState<string | null>(null);
   const mounted = useRef(false);
+  useEscapeToClose(() => setConfirmDay(null), !!confirmDay);
 
   // ⚠️ 必须用 dateStr()（本地日），不能用 toISOString().slice(0,10)（UTC 日）。
   // 下面 isBrokenDay 用它判断「这天已经过去、却没打满卡」→ 会标红提示补打卡。
@@ -115,6 +117,9 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
     confirmDay && mounted.current && typeof document !== 'undefined'
       ? createPortal(
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="申请时光沙漏补打卡"
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40"
             onClick={() => setConfirmDay(null)}
           >
@@ -176,9 +181,14 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
             return c.day === '' ? (
               <div key={ci} className="h-10 rounded-xl bg-transparent" />
             ) : isBrokenDay(c) ? (
-              <div
+              // 断签日是可点的 —— 必须是 <button> 而不是 <div onClick>：
+              // div 不进 Tab 序列、读屏不念「按钮」、空格/回车也不触发。
+              // 孩子端本来就用平板键盘/外接键盘，这条路径原来完全走不通。
+              <button
                 key={ci}
+                type="button"
                 title={`「${formatBackfillDayLabel(c.day)}」只打了 ${c.count}/3 科，点一下申请时光沙漏补打卡`}
+                aria-label={`${formatBackfillDayLabel(c.day)} 只打了 ${c.count}/3 科，申请时光沙漏补打卡`}
                 onClick={() => setConfirmDay(c.day)}
                 className={
                   'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition cursor-pointer border-2 border-dashed border-moko-violet/40 hover:border-moko-violet hover:scale-105 ' +
@@ -186,8 +196,10 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
                 }
               >
                 <span>{new Date(c.day + 'T00:00:00').getDate()}</span>
-                <span className="text-[9px] mt-0.5 opacity-90">⏳</span>
-              </div>
+                <span className="text-[9px] mt-0.5 opacity-90" aria-hidden="true">
+                  ⏳
+                </span>
+              </button>
             ) : (
               <div
                 key={ci}

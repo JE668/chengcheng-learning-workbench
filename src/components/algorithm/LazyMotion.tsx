@@ -73,7 +73,8 @@ export function SimpleMotion({
   if (translateX !== 0) transform.push(`translateX(${translateX}px)`);
 
   const hoverTransform = whileHover.scale !== undefined ? `scale(${whileHover.scale})` : undefined;
-  const hoverRotate = whileHover.rotate !== undefined ? `rotate(${whileHover.rotate}deg)` : undefined;
+  const hoverRotate =
+    whileHover.rotate !== undefined ? `rotate(${whileHover.rotate}deg)` : undefined;
 
   const tapTransform = whileTap.scale !== undefined ? `scale(${whileTap.scale})` : undefined;
   const tapRotate = whileTap.rotate !== undefined ? `rotate(${whileTap.rotate}deg)` : undefined;
@@ -93,6 +94,19 @@ export function SimpleMotion({
         ...style,
       }}
       onClick={onClick}
+      // 传了 onClick 才是可交互元素：补 role/tabIndex，并让回车/空格可用
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e: React.KeyboardEvent<HTMLDivElement>) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
     >
       {children}
     </div>
@@ -148,10 +162,7 @@ export function FloatY({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: animations }} />
-      <div
-        className={className}
-        style={{ animation: `floatY ${duration}s ease-in-out infinite` }}
-      >
+      <div className={className} style={{ animation: `floatY ${duration}s ease-in-out infinite` }}>
         {children}
       </div>
     </>
@@ -159,7 +170,13 @@ export function FloatY({
 }
 
 /** 摇晃动画（用于错误提示） */
-export function Shake({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+export function Shake({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   const animations = `
     @keyframes shake { 
       0%, 100% { transform: translateX(0); } 
@@ -170,10 +187,7 @@ export function Shake({ children, className = '' }: { children: React.ReactNode;
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: animations }} />
-      <div
-        className={className}
-        style={{ animation: 'shake 0.4s ease-in-out' }}
-      >
+      <div className={className} style={{ animation: 'shake 0.4s ease-in-out' }}>
         {children}
       </div>
     </>
@@ -191,10 +205,7 @@ export function Spin({
   duration?: number;
 }) {
   return (
-    <div
-      className={className}
-      style={{ animation: `spin ${duration}s linear infinite` }}
-    >
+    <div className={className} style={{ animation: `spin ${duration}s linear infinite` }}>
       {children}
     </div>
   );
