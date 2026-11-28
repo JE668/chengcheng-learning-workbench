@@ -66,6 +66,11 @@ test.describe('家长管理流程', () => {
   test('数据导出', async ({ page }) => {
     await page.goto('/settings');
 
+    // ⚠️ 2026-11-28：GET /api/backup 加了密码闸，前端会弹 window.prompt 输密码。
+    // Playwright 默认会 dismiss 所有 dialog（导致 prompt 返回 null、fetch 不发出），
+    // 所以必须在点按钮**之前**注册 handler，输入家长密码后 accept。
+    page.on('dialog', (dialog) => dialog.accept('12345678'));
+
     // 点击导出 CSV
     const downloadPromise = page.waitForEvent('download');
     // ⚠️ 按钮实际文案是「📥 下载 CSV 学习数据」（设置页「导出学习数据」卡片），
