@@ -23,6 +23,7 @@
  * 一是避免往真实仓库写文件，二是让「谁被删了」变成可直接断言的数组。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHILD_TABLES } from './child-tables';
 
 const fsState = vi.hoisted(() => ({
   /** path -> { content, mtimeMs }，模拟真实磁盘 */
@@ -83,7 +84,8 @@ vi.mock('./db', () => ({
  */
 const verifyState = vi.hoisted(() => ({
   verdict: 'ok',
-  tables: 36,
+  /** 产物里"有哪些表" —— 自检要逐张核对孩子数据表，光给个数字已经不成立了 */
+  names: [] as string[],
   opened: [] as string[],
   closed: 0,
 }));
@@ -94,7 +96,8 @@ vi.mock('@libsql/client', () => ({
     return {
       execute: async (sql: string) => {
         if (/integrity_check/.test(sql)) return { rows: [[verifyState.verdict]] };
-        if (/sqlite_master/.test(sql)) return { rows: [[String(verifyState.tables)]] };
+        // 自检现在问的是「有哪些表」（要逐张核对 child 数据表），不再只数个数。
+        if (/sqlite_master/.test(sql)) return { rows: verifyState.names.map((n) => [n]) };
         return { rows: [] };
       },
       close: () => {
@@ -134,7 +137,8 @@ beforeEach(() => {
   fsState.emptyVacuum = false;
   dbState.lockCalls = 0;
   verifyState.verdict = 'ok';
-  verifyState.tables = 36;
+  // 默认：一份"健康产物"该有的表 —— 孩子数据表一张不少 + 迁移表 + users
+  verifyState.names = [...CHILD_TABLES, 'schema_migrations', 'users'];
   verifyState.opened = [];
   verifyState.closed = 0;
   dbState.execute.mockReset();
@@ -245,11 +249,19 @@ describe('产物自检（integrity_check）与持锁', () => {
   });
 
   it('自检能打开但业务表太少（空库/半截库）同样判失败', async () => {
-    verifyState.tables = 2;
+    verifyState.names = ['users', 'wishes'];
     const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
     const res = await backupDatabase();
     expect(res.ok).toBe(false);
     expect(res.error).toContain('只有 2 张业务表');
+  });
+
+  it('产物里缺孩子数据表就判失败（恢复了但孩子的东西缺一块）', async () => {
+    verifyState.names = verifyState.names.filter((n) => n !== 'wishes');
+    const { backupDatabase } = await loadBackup({ TURSO_URL: 'file:/data/local.db' });
+    const res = await backupDatabase();
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('wishes');
   });
 
   it('降级路径的产物也要过自检', async () => {

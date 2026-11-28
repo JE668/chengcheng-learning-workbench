@@ -398,6 +398,15 @@ jobs:
           # 种子脚本必须和服务端使用同一个测试库。
           TURSO_URL: file:${{ github.workspace }}/.e2e-db/local.db
 
+      - name: 业务写入之后的数据库巡检（E2E 跑完再验一次）
+        # 前一次巡检验的是「刚迁移完的干净库」；这一次验的是「被真实业务流程写过一遍的库」。
+        # 孤儿行、漏清的 child_id 数据、写坏的迁移记录，只有在这一步才会现形 ——
+        # E2E 会真的建孩子、写错题、发奖励、走还原出厂设置，这些路径全都经过真实 SQL。
+        # 库在这之后必须仍然干净：否则「线上跑几个月才慢慢变脏」就没人拦得住了。
+        env:
+          TURSO_URL: file:${{ github.workspace }}/.e2e-db/local.db
+        run: pnpm check:db
+
       - name: 上传 E2E 失败截图/视频
         if: failure()
         uses: actions/upload-artifact@v7

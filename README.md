@@ -105,18 +105,40 @@
 - 📊 **导出 CSV 学习数据** —— 下载学习记录，可在 Excel 中打开分析
 - 🔄 支持修改密码
 
+**自动备份（cron 触发 `/api/cron/backup`）**：默认保留 14 份（`BACKUP_KEEP_COUNT`），
+落到 `data/backups/local-<时间戳>.db`。每份产物落盘后会**被重新打开验一遍**再进入保留池：
+
+| 验收项                           | 拦住的坏备份                                                 |
+| -------------------------------- | ------------------------------------------------------------ |
+| `PRAGMA integrity_check`         | 截断 / 半写入 / 页损坏                                       |
+| 业务表数 ≥ 10                    | 空库、只建了表没内容的壳                                     |
+| `CHILD_TABLES` 一张不少          | 「恢复了，但孩子的成长记录缺一块」（账号设置都在，最难发现） |
+| `PRAGMA foreign_key_check` 为空  | 孤儿行，恢复后会被业务逻辑放大                               |
+| `schema_migrations` 无 failed 行 | 恢复后下一次冷启动在 `ensureSchema` 抛错，全站 500           |
+
+不通过的产物当场删除、**不进保留池** —— 否则一份坏备份会按 mtime 把上一份好备份挤掉。
+
+**启动前自检**：容器启动时先跑 `node scripts/db-health.mjs --preboot`（见
+`scripts/docker-start.sh`），库带着未修复的损坏就**拒绝启动**并打印恢复指引。
+`--preboot` 口径只把「新版迁移还没跑、表还没建出来」降级为警告，真损坏（integrity /
+外键 / failed 迁移记录 / 孤儿行）照样拦。确要带病启动：`DB_HEALTH_SKIP=1`。
+
+**恢复一份备份**（NAS 上）：`docker compose down` → 把 `data/backups/local-*.db` 复制成
+`data/local.db`（同目录的 `-wal`/`-shm` 一起删掉）→ `node scripts/db-health.mjs data/local.db`
+确认「0 失败」→ `docker compose up -d`。
+
 ---
 
 ## 🏗️ 技术栈
 
 | 层面     | 技术                                                                                                                                                                                                  |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 前端     | Next.js 16.4.4 (App Router) + React 19 + TypeScript 5.9 (strict) + Tailwind CSS + 自研 Atomic 组件库                                                                                                  |
+| 前端     | Next.js 16.4.5 (App Router) + React 19 + TypeScript 5.9 (strict) + Tailwind CSS + 自研 Atomic 组件库                                                                                                  |
 | 数据库   | Turso (LibSQL) / 本地 SQLite（首次启动自动建库，WAL 模式；原生 SQL + 版本化迁移 `schema_migrations`）                                                                                                 |
 | 认证     | 自定义 session cookie（bcrypt 哈希，家长/孩子双角色，7天过期）                                                                                                                                        |
 | 状态管理 | Zustand（含离线打卡：断网时排队，重连后自动同步）                                                                                                                                                     |
 | TTS      | 四层策略：**预生成本地 MP3（零延迟）** → Web Speech 严格 → Web Speech 宽松 → Python edge-tts 持久化进程；1481 条静态内容（汉字/单词/古诗/故事全文）离线内置，动态文本批量预取 + localStorage 持久缓存 |
-| 测试     | Vitest（1176 用例 / 149 个测试文件）+ Playwright E2E（7 spec / 39 用例，已纳入 CI 门禁）+ axe-core 无障碍；ESLint 0 警告，TypeScript strict 0 错误                                                    |
+| 测试     | Vitest（1187 用例 / 150 个测试文件）+ Playwright E2E（7 spec / 39 用例，已纳入 CI 门禁）+ axe-core 无障碍；ESLint 0 警告，TypeScript strict 0 错误                                                    |
 | 部署     | GitHub Actions → Docker 多阶段构建（~550MB）→ GHCR；面向飞牛 NAS 等自托管环境                                                                                                                         |
 
 ## ✨ 特色功能
@@ -188,22 +210,22 @@ docker run -d -p 3000:3000 \
 
 ## 🔧 开发命令
 
-| 命令                   | 说明                                                                    |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`             | 启动开发服务器（端口 3000）                                             |
-| `pnpm build`           | 生产构建                                                                |
-| `pnpm typecheck`       | 全量类型检查（`tsc --noEmit`，不传文件名以保留 tsconfig 的 paths 配置） |
-| `pnpm lint`            | ESLint 检查                                                             |
-| `pnpm format`          | Prettier 格式化全仓                                                     |
-| `pnpm verify`          | 一键自检：`typecheck + lint + test`（新机器先跑这条确认环境正常）       |
-| `pnpm test`            | 运行单元测试（Vitest，1176 用例）                                       |
-| `pnpm test:coverage`   | 运行单元测试并输出覆盖率（阈值不达标会失败）                            |
-| `pnpm check:perf`      | 读取 webpack 路由清单检查首屏 JS 预算（先执行 `pnpm build`）            |
-| `pnpm check:styles`    | 断言源码用到的样式类在编译后的 CSS 里真有规则（先执行 `pnpm build`）    |
-| `pnpm gen:design-vars` | 从 `tailwind.config.ts` 的 `colors.moko` 重新生成 CSS 变量与组件调色板  |
-| `pnpm check:db`        | 数据库巡检：完整性 / 外键 / 迁移记录 / child_id 登记 / 孤儿行（只读）   |
-| `pnpm e2e`             | 运行 Playwright E2E（39 个用例；macOS 13 见下方说明）                   |
-| `pnpm seed`            | **写入**默认账号（parent / 12345678、cara / 0000）并补齐缺失的表        |
+| 命令                   | 说明                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- |
+| `pnpm dev`             | 启动开发服务器（端口 3000）                                                                          |
+| `pnpm build`           | 生产构建                                                                                             |
+| `pnpm typecheck`       | 全量类型检查（`tsc --noEmit`，不传文件名以保留 tsconfig 的 paths 配置）                              |
+| `pnpm lint`            | ESLint 检查                                                                                          |
+| `pnpm format`          | Prettier 格式化全仓                                                                                  |
+| `pnpm verify`          | 一键自检：`typecheck + lint + test`（新机器先跑这条确认环境正常）                                    |
+| `pnpm test`            | 运行单元测试（Vitest，1187 用例）                                                                    |
+| `pnpm test:coverage`   | 运行单元测试并输出覆盖率（阈值不达标会失败）                                                         |
+| `pnpm check:perf`      | 读取 webpack 路由清单检查首屏 JS 预算（先执行 `pnpm build`）                                         |
+| `pnpm check:styles`    | 断言源码用到的样式类在编译后的 CSS 里真有规则（先执行 `pnpm build`）                                 |
+| `pnpm gen:design-vars` | 从 `tailwind.config.ts` 的 `colors.moko` 重新生成 CSS 变量与组件调色板                               |
+| `pnpm check:db`        | 数据库巡检：完整性 / 外键 / 迁移记录 / child_id 登记 / 孤儿行（只读；加 `--preboot` 用于启动前自检） |
+| `pnpm e2e`             | 运行 Playwright E2E（39 个用例；macOS 13 见下方说明）                                                |
+| `pnpm seed`            | **写入**默认账号（parent / 12345678、cara / 0000）并补齐缺失的表                                     |
 
 > ⚠️ **`pnpm seed` 不会清空或重置已有数据。** 它只做 `CREATE TABLE IF NOT EXISTS` +
 > `INSERT`（已存在就跳过），不会执行任何 `DROP` / `DELETE`。想把学习数据清空，
