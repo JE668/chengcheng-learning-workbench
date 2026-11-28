@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb } from '@/lib/db';
 import { dateStr } from '@/lib/date';
 import { safeJson } from '@/lib/safe-json';
 
@@ -31,15 +31,17 @@ export async function POST(req: NextRequest) {
   const db = getDb();
   const day = dateStr();
   try {
-    await withWriteLock(async () => {
-      await db.execute({
-        sql: `INSERT INTO study_sessions (child_id, day, minutes, updated_at)
-              VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-              ON CONFLICT(child_id, day) DO UPDATE SET
-                minutes = MIN(minutes + ?, ${MAX_MINUTES_PER_DAY}),
-                updated_at = CURRENT_TIMESTAMP`,
-        args: [user.id, day, minutes, minutes],
-      });
+    // 单条 upsert 本身就是原子的，不再进 withWriteLock：
+    // 那把锁的作用是让「BEGIN … COMMIT」之间的多条语句不被别的请求穿插，
+    // 而心跳只有一条语句。原实现让全站**每分钟一次**的心跳去排全局写锁，
+    // 与打卡/审批/结算挤同一条队列，纯属自伤。
+    await db.execute({
+      sql: `INSERT INTO study_sessions (child_id, day, minutes, updated_at)
+            VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(child_id, day) DO UPDATE SET
+              minutes = MIN(minutes + ?, ${MAX_MINUTES_PER_DAY}),
+              updated_at = CURRENT_TIMESTAMP`,
+      args: [user.id, day, minutes, minutes],
     });
   } catch {
     /* 旧库未跑迁移（study_sessions 不存在）——静默，不打断心跳方 */

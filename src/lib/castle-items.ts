@@ -316,18 +316,31 @@ export async function restoreDay(
     (exemptRows.rows as Array<{ day?: unknown }>).map((r) => String(r.day))
   );
   let newStreak = 1; // 至少恢复 1 天
+  // 一次查回窗口内的「三科全勤日」，而不是逐日 COUNT(*)。
+  //
+  // 原实现是 `while (true)` 逐日查、**没有上限**，而它的调用方是家长审批
+  // （approve-timeglass 的 withWriteLock + BEGIN IMMEDIATE 内）。孩子的打卡记录
+  // 越长，这一次审批就持锁越久——整段时间里全站所有写操作都在排队，包括孩子端
+  // 的提交。40 天打卡 = 40 次往返 + 40 次持锁。
+  // 现在：最多回看 MAX_RESTORE_LOOKBACK 天，且只发一条查询，结果在内存里走。
+  // 上限取 400（> 一年），对"连续天数"这个语义足够；超过则按 400 天封顶。
+  const MAX_RESTORE_LOOKBACK = 400;
+  const lookbackFloor = addDays(day, -MAX_RESTORE_LOOKBACK);
+  const confirmedRows = await db.execute({
+    sql: "SELECT day FROM daily_checkins WHERE child_id = ? AND day < ? AND day >= ? AND status = 'confirmed' GROUP BY day HAVING COUNT(*) >= 3",
+    args: [childId, day, lookbackFloor],
+  });
+  const fullDays = new Set<string>(
+    (confirmedRows.rows as Array<{ day?: unknown }>).map((r) => String(r.day))
+  );
   let checkCursor = addDays(day, -1);
-  while (true) {
+  while (checkCursor >= lookbackFloor) {
     if (exempt.has(checkCursor)) {
       // 豁免日：跨过，不计入连胜
       checkCursor = addDays(checkCursor, -1);
       continue;
     }
-    const count = await db.execute({
-      sql: "SELECT COUNT(*) AS n FROM daily_checkins WHERE child_id = ? AND day = ? AND status = 'confirmed'",
-      args: [childId, checkCursor],
-    });
-    if (Number(count.rows[0]?.n) < 3) break;
+    if (!fullDays.has(checkCursor)) break;
     newStreak++;
     checkCursor = addDays(checkCursor, -1);
   }
