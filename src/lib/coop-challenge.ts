@@ -93,18 +93,27 @@ export async function getTodayChallengeView(parentId: number) {
   const day = dateStr();
   const ch = await db.execute({
     sql: 'SELECT day, module_key, module_label, rewarded FROM coop_challenges WHERE day = ? AND created_by = ?',
-    args: [day],
+    args: [day, parentId],
   });
   if (!ch.rows.length) return null;
   const siblings = await db.execute({
     sql: "SELECT id, display_name FROM users WHERE role = 'child' AND parent_id = ?",
     args: [parentId],
   });
-  const done = await db.execute({
-    sql: 'SELECT child_id FROM coop_challenge_progress WHERE day = ?',
-    args: [day],
-  });
-  const doneSet = new Set(done.rows.map((r) => Number(r.child_id)));
+  // 完成态只取**本家**孩子：coop_challenge_progress 是全局表，只按 day 查会把
+  // 别家孩子的完成情况算进来（多家庭共用同一个库）。
+  const siblingIds = siblings.rows.map((r) => Number(r.id));
+  let doneSet = new Set<number>();
+  if (siblingIds.length) {
+    const done = await db.execute({
+      sql:
+        'SELECT child_id FROM coop_challenge_progress WHERE day = ? AND child_id IN (' +
+        siblingIds.map(() => '?').join(',') +
+        ')',
+      args: [day, ...siblingIds],
+    });
+    doneSet = new Set(done.rows.map((r) => Number(r.child_id)));
+  }
   return {
     day,
     moduleKey: String(ch.rows[0].module_key),
