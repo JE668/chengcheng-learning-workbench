@@ -29,8 +29,6 @@ interface ClayCardProps extends React.HTMLAttributes<HTMLDivElement> {
     | 'cyan'
     | 'blue'
     | 'dark'
-    | 'purple' // @deprecated 用 candy-wisdom / candy-magic 替代
-    | 'secondary' // @deprecated 用 violet / candy-* 替代
     | 'candy-love'
     | 'candy-wisdom'
     | 'candy-brave'
@@ -67,9 +65,6 @@ const THEME_MAP: Record<NonNullable<ClayCardProps['theme']>, string> = {
   cyan: 'clay-cyan',
   blue: 'clay-blue',
   dark: 'clay-dark',
-  // 向后兼容：家长端历史代码用了 purple / secondary
-  purple: 'clay-violet',
-  secondary: 'clay-violet',
   // 🍬 Clay 软糖色板（6 只萌可 / 学科房间）
   'candy-love': 'candy-love',
   'candy-wisdom': 'candy-wisdom',

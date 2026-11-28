@@ -192,7 +192,7 @@ export default async function DashboardPage() {
 
       {/* 👨‍👩‍👧 多娃对比 */}
       {allChildren.length > 1 && (
-        <ClayCard theme="candy-wisdom" className="mb-6 p-4">
+        <ClayCard theme="purple" className="mb-6 p-4">
           <h2 className="text-xl font-black text-moko-violet mb-3">👨‍👩‍👧 多娃对比</h2>
           <div className="space-y-3">
             {(() => {
@@ -302,7 +302,7 @@ export default async function DashboardPage() {
             </div>
           );
         })()}
-      <ClayCard theme="candy-wisdom" className="mt-6 p-4">
+      <ClayCard theme="purple" className="mt-6 p-4">
         <h2 className="text-xl font-bold text-moko-violet mb-2">💡 使用提示</h2>
         <ul className="list-disc list-inside text-gray-600 space-y-1">
           <li>孩子完成「今日一练」三科全对 → 自动打卡，解锁对应萌可 + 阳光能量</li>
@@ -314,7 +314,7 @@ export default async function DashboardPage() {
 
       {/* 本周积分趋势图 */}
       {weeklyPoints.length > 0 && (
-        <ClayCard theme="candy-wisdom" className="mt-6 p-4">
+        <ClayCard theme="purple" className="mt-6 p-4">
           <h2 className="text-xl font-bold text-moko-violet mb-3">📈 本周积分趋势</h2>
           <div className="relative h-24">
             <svg viewBox="0 0 700 120" className="w-full h-full" preserveAspectRatio="none">

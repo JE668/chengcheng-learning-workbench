@@ -136,7 +136,7 @@ export default function SettingsPage() {
         <ChildSwitcher />
       </div>
 
-      <ClayCard theme="candy-wisdom" className="p-6">
+      <ClayCard theme="purple" className="p-6">
         <h2 className="text-xl font-bold text-moko-violet mb-4">修改孩子密码</h2>
         {msg && (
           <div className="mb-4 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
@@ -169,7 +169,7 @@ export default function SettingsPage() {
       </ClayCard>
 
       {/* 💾 数据备份与恢复 */}
-      <ClayCard theme="candy-brave" className="mt-6 p-6">
+      <ClayCard theme="blue" className="mt-6 p-6">
         <h2 className="text-xl font-bold text-moko-violet mb-2">💾 数据备份与恢复</h2>
         <p className="text-sm text-gray-600 mb-4">
           导出全部学习数据（积分、萌可、任务、错题本等，含账号密码）为 JSON 文件；换设备 /
@@ -231,7 +231,7 @@ export default function SettingsPage() {
       </ClayCard>
 
       {/* CSV 导出 */}
-      <ClayCard theme="candy-brave" className="mt-6 p-6">
+      <ClayCard theme="blue" className="mt-6 p-6">
         <h2 className="text-xl font-bold text-moko-violet mb-2">📊 导出学习数据</h2>
         <p className="text-sm text-gray-600 mb-4">下载学习记录为 CSV 文件，可在 Excel 中打开分析</p>
         <ClayButton
