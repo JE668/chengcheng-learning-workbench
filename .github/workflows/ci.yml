@@ -131,6 +131,11 @@ jobs:
       - name: 性能预算检查
         run: node scripts/check-perf-budget.mjs
 
+      # 源码写得出、编译得过、跑起来整块失效的类（缺 token、主题类没定义、purge 掉）
+      # 在这一步会吵出来：直接问构建产物要答案，而不是问配置。
+      - name: 构建产物样式护栏
+        run: node scripts/check-built-styles.mjs
+
       - name: API 路由鉴权自动检查
         run: |
           ALLOWED_MISSING=(
