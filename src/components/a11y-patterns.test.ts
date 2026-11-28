@@ -9,6 +9,7 @@ import ts from 'typescript';
 // A. div / span 上挂 onClick，必须同时给 role 和 tabIndex，否则读屏与键盘都点不到
 // B. 纯图标 <button>（没有可读文字）必须有 aria-label 或 title
 // C. 全屏遮罩（fixed inset-0）必须是 role="dialog"，否则焦点会穿到背后的页面
+// D. role="dialog" 必须配 aria-modal="true"，且所在组件要挂 useEscapeToClose（孩子端只能点小按钮关不掉）
 //
 // ALLOW_C: 只做视觉遮罩、不需要对话框语义的组件白名单
 
@@ -125,6 +126,69 @@ function findUnnamedButtons(file: string, sf: ts.SourceFile): string[] {
   visit(sf);
   return bad;
 }
+
+/** 从节点往上找最近的函数体（组件或内联渲染函数） */
+function enclosingComponent(node: ts.Node): ts.Node | undefined {
+  let cur: ts.Node | undefined = node.parent;
+  while (cur) {
+    if (
+      ts.isFunctionDeclaration(cur) ||
+      ts.isFunctionExpression(cur) ||
+      ts.isArrowFunction(cur) ||
+      ts.isMethodDeclaration(cur)
+    ) {
+      return cur;
+    }
+    cur = cur.parent;
+  }
+  return undefined;
+}
+
+/** 某个子树里出现过的所有调用名（只取标识符最后一段，兼容 useEscapeToClose / lib.useEscapeToClose） */
+function calledNames(root: ts.Node): Set<string> {
+  const names = new Set<string>();
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node)) {
+      const text = node.expression.getText();
+      const last = text.split('.').pop() ?? text;
+      names.add(last);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(root);
+  return names;
+}
+
+/**
+ * 弹层的可操作性：role="dialog" 必须配 aria-modal="true"，且它所在的那个组件要挂 Esc 关闭。
+ *
+ * 为什么盯 Esc：孩子端几个全屏遮罩（笔顺动画、晚安故事、护眼设置）关掉只能点那个
+ * 小小的「关闭」按钮，对小手来说等于关不掉。仓库里早就有 useEscapeToClose，
+ * 但没有任何东西检查它到底被没被调用 —— 结果 7 个 dialog 里只有 2 个真的挂了 Esc。
+ */
+function findDialogsMissingEsc(file: string, sf: ts.SourceFile): string[] {
+  const bad: string[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (stringValue(getAttr(node, 'role')) === 'dialog') {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+        const modal = stringValue(getAttr(node, 'aria-modal'));
+        if (modal !== 'true') {
+          bad.push(`${file}:${line + 1} role="dialog" 缺 aria-modal="true"`);
+        }
+        const owner = enclosingComponent(node);
+        const names = owner ? calledNames(owner) : calledNames(sf);
+        if (!names.has('useEscapeToClose')) {
+          bad.push(`${file}:${line + 1} role="dialog" 所在组件没有调用 useEscapeToClose`);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return bad;
+}
+
 describe('无障碍模式护栏', () => {
   const files = sourceFiles();
 
@@ -226,5 +290,42 @@ describe('无障碍模式护栏', () => {
       visit(sf);
     }
     expect(bad, bad.join('\n')).toEqual([]);
+  });
+
+  it('D. role="dialog" 的弹层必须 aria-modal 且挂 Esc 关闭', () => {
+    const bad: string[] = [];
+    for (const file of files) {
+      const sf = parse(file);
+      bad.push(...findDialogsMissingEsc(file, sf));
+    }
+    expect(bad, bad.join('\n')).toEqual([]);
+  });
+
+  it('D 自检：漏 aria-modal 与漏 Esc 都会被报出来', () => {
+    const snippet = [
+      "import { useEscapeToClose } from '@/lib/use-escape-key';",
+      'export function WithEsc({ onClose }: { onClose: () => void }) {',
+      '  useEscapeToClose(onClose);',
+      '  return <div role="dialog" aria-modal="true" />;',
+      '}',
+      'export function NoEsc({ onClose }: { onClose: () => void }) {',
+      '  return <div role="dialog" aria-modal="true" onClick={onClose} />;',
+      '}',
+      'export function NoModal({ onClose }: { onClose: () => void }) {',
+      '  useEscapeToClose(onClose);',
+      '  return <div role="dialog" />;',
+      '}',
+    ].join('\n');
+    const sf = ts.createSourceFile(
+      'probe.tsx',
+      snippet,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    );
+    const found = findDialogsMissingEsc('probe.tsx', sf);
+    expect(found).toHaveLength(2);
+    expect(found.join('\n')).toContain('probe.tsx:7');
+    expect(found.join('\n')).toContain('probe.tsx:11');
   });
 });

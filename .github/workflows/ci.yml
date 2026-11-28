@@ -304,14 +304,6 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/.e2e-db"
           pnpm seed
 
-      - name: 数据库巡检（结构 / 迁移记录 / 孤儿数据）
-        # seed 出来的就是「真实形态」的库：表、索引、迁移记录、child_id 登记。
-        # 这一步把「含 child_id 的表漏登记」「迁移记录有 failed 行」这类
-        # 只在运行时才发作的问题挡在这里。
-        env:
-          TURSO_URL: file:${{ github.workspace }}/.e2e-db/local.db
-        run: pnpm check:db
-
       - name: 安装 Playwright 浏览器（chromium）
         # 单独设 timeout：浏览器下载受 CI 网络影响很大，曾把整个 job 拖到超时
         # （2026-10-07 那次 45 分钟里全耗在这一步，一个用例都没跑）。
@@ -384,6 +376,15 @@ jobs:
             -H 'content-type: application/json' \
             -d '{"username":"cara","password":"0000"}' | grep -q '"ok":true' \
             || (echo '❌ cara/0000 登录失败——种子账号未生成'; cat .next/e2e-server.log; exit 1)
+
+      - name: 数据库巡检（结构 / 迁移记录 / 孤儿数据）
+        # 放在服务起来之后：standalone 启动时会跑 ensureSchema + 全量迁移，
+        # 这时库里才是「真实形态」——35 张表、28 条迁移记录、child_id 登记齐全。
+        # 把「含 child_id 的表漏登记」「迁移记录有 failed 行」「孤儿数据」
+        # 这类只在运行时发作的问题挡在这里。
+        env:
+          TURSO_URL: file:${{ github.workspace }}/.e2e-db/local.db
+        run: pnpm check:db
 
       - name: 运行 E2E 测试（跑全部 spec，不再点名子集）
         # 不再只点名 3 个文件：learning/parent 两个 spec 此前从未在 CI 里跑过。
