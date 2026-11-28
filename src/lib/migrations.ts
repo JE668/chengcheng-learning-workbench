@@ -746,34 +746,6 @@ export const MIGRATIONS: Migration[] = [
     },
   },
   {
-    version: 27,
-    name: 'app_error_log',
-    description:
-      '应用错误轻量落库：客户端/服务端异常计数，周报附带健康摘要（Sentry 之外的本地回路）',
-    up: async (db) => {
-      await db.execute({
-        sql: `CREATE TABLE IF NOT EXISTS app_error_log (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          day TEXT NOT NULL,
-          source TEXT NOT NULL,
-          message TEXT NOT NULL,
-          count INTEGER NOT NULL DEFAULT 1,
-          first_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
-          last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
-          UNIQUE (day, source, message)
-        )`,
-        args: [],
-      });
-      await db.execute({
-        sql: 'CREATE INDEX IF NOT EXISTS idx_app_error_log_day ON app_error_log (day)',
-        args: [],
-      });
-    },
-    down: async (db) => {
-      await db.execute({ sql: 'DROP TABLE IF EXISTS app_error_log', args: [] });
-    },
-  },
-  {
     version: 26,
     name: 'coop_challenges_family',
     description: '组队挑战按家庭收敛：day 唯一键改为 (family, day)，跨家庭互不可见/不可刷',
@@ -782,24 +754,61 @@ export const MIGRATIONS: Migration[] = [
       // 原表 day TEXT PRIMARY KEY 使挑战按「天」全局唯一：A 家发起后 B 家孩子
       // 也能看到、完成后领星星币；B 家家长再发起则被 409（第五轮审查）。
       // SQLite 不支持 DROP PRIMARY KEY 约束，重建表迁移数据。
-      await db.execute({
-        sql: `CREATE TABLE coop_challenges_new (
-          day TEXT NOT NULL,
-          created_by INTEGER NOT NULL,
-          module_key TEXT NOT NULL,
-          module_label TEXT,
-          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-          rewarded INTEGER DEFAULT 0,
-          PRIMARY KEY (day, created_by)
-        )`,
-        args: [],
-      });
-      await db.execute({
-        sql: `INSERT INTO coop_challenges_new (day, created_by, module_key, module_label, created_at, rewarded)
-              SELECT day, created_by, module_key, module_label, created_at, rewarded FROM coop_challenges`,
-        args: [],
-      });
-      await db.execute({ sql: 'DROP TABLE coop_challenges', args: [] });
+      //
+      // ⚠️ 这个 up **必须可重入**，它原先不是：`CREATE TABLE coop_challenges_new` 没有
+      // IF NOT EXISTS，而失败路径写下的 status='failed' 行会被主键占住、成功路径的
+      // `INSERT OR IGNORE ... 'applied'` 又被静默吞掉 —— 于是「失败一次」= 每次冷启动
+      // 都重跑这一版 = table coop_challenges_new already exists → ensureSchema 抛错 →
+      // 全站 500，且没有自愈路径。
+      // 现在三段各自判断存在性，连「旧表已 DROP、新表还没 RENAME」的中间态也能接上。
+      const COLS = 'day, created_by, module_key, module_label, created_at, rewarded';
+      const tableExists = async (name: string) =>
+        (
+          await db.execute({
+            sql: "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+            args: [name],
+          })
+        ).rows.length > 0;
+
+      if (!(await tableExists('coop_challenges')) && !(await tableExists('coop_challenges_new'))) {
+        // 极端情况：两张表都不在（老库从没建过 / 被手工删过）。直接按目标结构建。
+        await db.execute({
+          sql: `CREATE TABLE coop_challenges (
+            day TEXT NOT NULL,
+            created_by INTEGER NOT NULL,
+            module_key TEXT NOT NULL,
+            module_label TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            rewarded INTEGER DEFAULT 0,
+            PRIMARY KEY (day, created_by)
+          )`,
+          args: [],
+        });
+        return;
+      }
+
+      if (await tableExists('coop_challenges')) {
+        await db.execute({
+          sql: `CREATE TABLE IF NOT EXISTS coop_challenges_new (
+            day TEXT NOT NULL,
+            created_by INTEGER NOT NULL,
+            module_key TEXT NOT NULL,
+            module_label TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            rewarded INTEGER DEFAULT 0,
+            PRIMARY KEY (day, created_by)
+          )`,
+          args: [],
+        });
+        // OR IGNORE：重入时 (day, created_by) 可能已在 _new 里，重复插入不该让整个迁移失败。
+        await db.execute({
+          sql: `INSERT OR IGNORE INTO coop_challenges_new (${COLS})
+                SELECT ${COLS} FROM coop_challenges`,
+          args: [],
+        });
+        await db.execute({ sql: 'DROP TABLE coop_challenges', args: [] });
+      }
+
       await db.execute({
         sql: 'ALTER TABLE coop_challenges_new RENAME TO coop_challenges',
         args: [],
@@ -829,6 +838,34 @@ export const MIGRATIONS: Migration[] = [
         sql: 'ALTER TABLE coop_challenges_old RENAME TO coop_challenges',
         args: [],
       });
+    },
+  },
+  {
+    version: 27,
+    name: 'app_error_log',
+    description:
+      '应用错误轻量落库：客户端/服务端异常计数，周报附带健康摘要（Sentry 之外的本地回路）',
+    up: async (db) => {
+      await db.execute({
+        sql: `CREATE TABLE IF NOT EXISTS app_error_log (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          day TEXT NOT NULL,
+          source TEXT NOT NULL,
+          message TEXT NOT NULL,
+          count INTEGER NOT NULL DEFAULT 1,
+          first_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+          last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE (day, source, message)
+        )`,
+        args: [],
+      });
+      await db.execute({
+        sql: 'CREATE INDEX IF NOT EXISTS idx_app_error_log_day ON app_error_log (day)',
+        args: [],
+      });
+    },
+    down: async (db) => {
+      await db.execute({ sql: 'DROP TABLE IF EXISTS app_error_log', args: [] });
     },
   },
 ];
@@ -889,7 +926,11 @@ export async function runMigrations(db: Client): Promise<void> {
     args: [],
   });
   const applied = new Set(res.rows.map((r) => Number(r.version)));
-  for (const m of MIGRATIONS) {
+  // 按 version 升序执行，不依赖数组字面量的书写顺序。
+  // 历史上数组里 27 写在 26 前面（合入时间晚、插在末尾），runMigrations 直接 for...of，
+  // 于是「版本号顺序」与「执行顺序」静默脱钩 —— 现在两条只建表/重建表互不依赖才没炸，
+  // 下一个依赖前序迁移的版本就会踩空。排序 + migrations-order.test.ts 双保险。
+  for (const m of [...MIGRATIONS].sort((a, b) => a.version - b.version)) {
     if (applied.has(m.version)) continue;
     const startedAt = Date.now();
     // 失败一律上抛且**不记录版本** —— 下次启动自动重试。
@@ -903,18 +944,33 @@ export async function runMigrations(db: Client): Promise<void> {
       // 故用 OR IGNORE），随后上抛 —— 绝不写 'applied'。
       await db
         .execute({
-          sql: "INSERT OR IGNORE INTO schema_migrations (version, name, description, applied_at, status, error) VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'failed', ?)",
+          sql: `INSERT INTO schema_migrations (version, name, description, applied_at, status, error)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'failed', ?)
+                ON CONFLICT(version) DO UPDATE SET
+                  status = 'failed',
+                  error = excluded.error,
+                  applied_at = CURRENT_TIMESTAMP
+                WHERE schema_migrations.status <> 'applied'`,
           args: [m.version, m.name, m.description ?? '', msg.slice(0, 500)],
         })
         .catch(() => {});
       throw new Error(`迁移 v${m.version}（${m.name}）失败：${msg}`);
     }
-    // INSERT OR IGNORE：version 是主键。并发冷启动时两个请求可能同时判定
-    // 「该迁移未应用」并各自 up() + INSERT，用普通 INSERT 会让其中一个直接抛
-    // 主键冲突（进而让用户看到「数据库初始化失败」页）。up() 本身要求幂等，
-    // 所以这里忽略重复写入即可。
+    // 用 UPSERT 而不是 INSERT OR IGNORE —— 这是一个真实发生过的死锁：
+    // version 是主键，失败路径先写下一行 status='failed' 占住主键，成功执行时
+    // `INSERT OR IGNORE ... status='applied'` 被主键冲突**静默丢弃**，于是
+    // getCurrentVersion 永远停在前一版、每次冷启动重跑该迁移，而 v26 的建表语句
+    // 不可重入 → 全站 500 且没有自愈路径。
+    // UPSERT 同时保留了原先想要的并发语义：两个冷启动各自 up() 后都写这一行，
+    // 后到的把前一条覆盖成同样的 'applied'，不会抛主键冲突。
     await db.execute({
-      sql: "INSERT OR IGNORE INTO schema_migrations (version, name, description, applied_at, status, duration_ms) VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'applied', ?)",
+      sql: `INSERT INTO schema_migrations (version, name, description, applied_at, status, error, duration_ms)
+            VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'applied', NULL, ?)
+            ON CONFLICT(version) DO UPDATE SET
+              status = 'applied',
+              error = NULL,
+              duration_ms = excluded.duration_ms,
+              applied_at = CURRENT_TIMESTAMP`,
       args: [m.version, m.name, m.description ?? '', Date.now() - startedAt],
     });
   }
@@ -979,9 +1035,29 @@ export async function rollbackLast(db: Client): Promise<void> {
   if (!migration || !migration.down) {
     throw new Error('Migration has no down function, cannot rollback');
   }
-  await migration.down(db);
-  await db.execute({
-    sql: 'DELETE FROM schema_migrations WHERE version = ?',
-    args: [currentVersion],
-  });
+  // 整条回滚放进一个事务里：v5 / v19 / v26 的 down 都是「CTAS 建新表 → DROP 旧表 →
+  // RENAME」，中途失败（外键约束、磁盘、进程被杀）会留下 `*_rollback` 残表，
+  // 而版本号已经删不掉了 —— 第二次回滚换个错误继续失败，只能手工收拾残局。
+  // 事务让「迁移记录被删」和「结构真的回滚了」永远同时成立。
+  //
+  // defer_foreign_keys：down 里的重建顺序必然短暂违反外键（先 DROP 被引用表再 RENAME）。
+  // 原先不 defer 时实测报 `FOREIGN KEY constraint failed`；它把这个检查推迟到 COMMIT，
+  // 事务结束时结构已合法，检查自然通过。
+  try {
+    await db.execute({ sql: 'BEGIN IMMEDIATE', args: [] });
+    await db.execute({
+      sql: 'PRAGMA defer_foreign_keys = ON',
+      args: [],
+    });
+    await migration.down(db);
+    await db.execute({
+      sql: 'DELETE FROM schema_migrations WHERE version = ?',
+      args: [currentVersion],
+    });
+    await db.execute({ sql: 'COMMIT', args: [] });
+  } catch (e) {
+    await db.execute({ sql: 'ROLLBACK', args: [] }).catch(() => {});
+    const msg = e instanceof Error ? e.message : String(e);
+    throw new Error(`回滚 v${currentVersion}（${migration.name}）失败，已回滚事务：${msg}`);
+  }
 }
