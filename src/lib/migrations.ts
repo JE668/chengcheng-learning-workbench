@@ -868,6 +868,58 @@ export const MIGRATIONS: Migration[] = [
       await db.execute({ sql: 'DROP TABLE IF EXISTS app_error_log', args: [] });
     },
   },
+  {
+    version: 28,
+    name: 'query_indexes',
+    description:
+      '补 5 个缺失索引：redemptions(孩子+时间)、completions(任务)、sessions(用户)、wishes(孩子+状态)、tasks(创建者)',
+    up: async (db) => {
+      /**
+       * 只补索引，不改任何表结构、不动数据。
+       *
+       * 这 5 条都是**每次读都会扫全表**的热路径（EXPLAIN QUERY PLAN 实测为 SCAN）：
+       *
+       * ① redemptions(child_id, created_at)
+       *    孩子端「兑换记录」与家长端「待审批」都是 WHERE child_id = ? ORDER BY created_at DESC。
+       *    带 created_at 是为了同时吃掉排序（避免临时 B 树）。
+       *    注意 wishes 已有一个 idx_wishes_child_ref，但它是 _部分索引_
+       *    （WHERE client_ref IS NOT NULL），按 child_id+status 查用不上它。
+       *
+       * ② completions(task_id)
+       *    任务详情/删除任务时 WHERE task_id = ? 数完成情况。
+       *
+       * ③ sessions(user_id)
+       *    改密码、切换孩子、注销全部会话时 DELETE FROM sessions WHERE user_id = ?。
+       *    token 是主键（自有索引），但按 user_id 清除会话没有。
+       *
+       * ④ wishes(child_id, status)
+       *    家长端 dashboard 首屏就是 WHERE child_id = ? AND status = 'pending'。
+       *
+       * ⑤ tasks(created_by)
+       *    家长端「我布置的任务」列表，以及删除家长时的级联清理。
+       *
+       * 全部 IF NOT EXISTS：老库若手工建过同名索引，迁移不报错。
+       */
+      const statements = [
+        'CREATE INDEX IF NOT EXISTS idx_redemptions_child_created ON redemptions(child_id, created_at)',
+        'CREATE INDEX IF NOT EXISTS idx_completions_task ON completions(task_id)',
+        'CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)',
+        'CREATE INDEX IF NOT EXISTS idx_wishes_child_status ON wishes(child_id, status)',
+        'CREATE INDEX IF NOT EXISTS idx_tasks_created_by ON tasks(created_by)',
+      ];
+      for (const sql of statements) await db.execute({ sql, args: [] });
+    },
+    down: async (db) => {
+      const statements = [
+        'DROP INDEX IF EXISTS idx_tasks_created_by',
+        'DROP INDEX IF EXISTS idx_wishes_child_status',
+        'DROP INDEX IF EXISTS idx_sessions_user',
+        'DROP INDEX IF EXISTS idx_completions_task',
+        'DROP INDEX IF EXISTS idx_redemptions_child_created',
+      ];
+      for (const sql of statements) await db.execute({ sql, args: [] });
+    },
+  },
 ];
 
 export async function ensureMigrationTable(db: Client): Promise<void> {
