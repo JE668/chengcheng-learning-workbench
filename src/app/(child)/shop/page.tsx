@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { starShop } from '@/lib/moko';
 import { EmptyState } from '@/components/EmptyState';
 import { useOfflineStore, useUIStore } from '@/lib/stores';
+import { useEscapeToClose } from '@/lib/use-escape-key';
 import { ClayCard, ClayButton } from '@/components/design-system';
 
 /**
@@ -106,6 +107,9 @@ export default function ShopPage() {
       setMsg('网络不稳，兑换已离线保存，联网后自动同步～');
     }
   }
+
+  // 兑换确认弹层：Esc 可关闭（a11y 护栏测试要求 dialog 必须挂 Esc）
+  useEscapeToClose(() => setConfirming(null), confirming !== null);
 
   async function addWish() {
     const t = wishText.trim();
