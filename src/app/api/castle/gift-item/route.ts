@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { safeJson } from '@/lib/safe-json';
-import { getChildId } from '@/lib/db';
+import { getChildId, withWriteLock } from '@/lib/db';
 import { getDb } from '@/lib/db-core';
 import { logGrowthEvent } from '@/lib/castle';
 import { rateLimit } from '@/lib/rate-limit';
@@ -35,16 +35,27 @@ export async function POST(req: Request) {
   }
 
   const db = getDb();
-  await db.execute({
-    sql: 'INSERT INTO inventory (child_id, item_key, qty) VALUES (?, ?, 1) ON CONFLICT(child_id, item_key) DO UPDATE SET qty = qty + 1',
-    args: [childId, 'timeglass'],
+  // 入库与成长事件必须同进同退：只写进背包而成长事件失败时，
+  // 孩子看到道具却没有任何提示；反过来只写事件则会凭空多一条记录。
+  await withWriteLock(async () => {
+    await db.execute('BEGIN IMMEDIATE');
+    try {
+      await db.execute({
+        sql: 'INSERT INTO inventory (child_id, item_key, qty) VALUES (?, ?, 1) ON CONFLICT(child_id, item_key) DO UPDATE SET qty = qty + 1',
+        args: [childId, 'timeglass'],
+      });
+      await logGrowthEvent(
+        childId,
+        'gift',
+        '⏳',
+        '收到爸爸妈妈送的时光沙漏！',
+        '可以用来补打卡漏做的日期哦～'
+      );
+      await db.execute('COMMIT');
+    } catch (err) {
+      await db.execute('ROLLBACK');
+      throw err;
+    }
   });
-  await logGrowthEvent(
-    childId,
-    'gift',
-    '⏳',
-    '收到爸爸妈妈送的时光沙漏！',
-    '可以用来补打卡漏做的日期哦～'
-  );
   return NextResponse.json({ ok: true, message: '已送给孩子 1 个时光沙漏，去城堡背包查看吧～' });
 }
