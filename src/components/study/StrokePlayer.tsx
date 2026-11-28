@@ -90,7 +90,7 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
           <button
             onClick={() => writerInst?.animateCharacter()}
             disabled={loadState !== 'ready'}
-            className="px-6 py-2.5 rounded-full bg-moko-rose text-white font-black clay-btn clay-theme clay-rose transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2.5 rounded-full bg-moko-rose text-white font-black clay-btn clay-theme clay-pink transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             🔄 再看一遍
           </button>

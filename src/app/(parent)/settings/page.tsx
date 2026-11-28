@@ -200,7 +200,7 @@ export default function SettingsPage() {
                 setMsg('导出失败，请检查连接');
               }
             }}
-            variant="blue"
+            variant="violet"
             className="w-full py-3 text-base font-extrabold shadow hover:scale-[1.02] transition active:scale-95"
           >
             📤 导出数据（下载备份）
@@ -265,7 +265,7 @@ export default function SettingsPage() {
               setMsg('导出失败');
             }
           }}
-          variant="blue"
+          variant="violet"
           className="w-full py-3 text-base font-extrabold shadow hover:scale-[1.02] transition active:scale-95"
         >
           📥 下载 CSV 学习数据

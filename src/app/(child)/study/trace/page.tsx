@@ -170,7 +170,7 @@ export default function TracePage() {
           <ClayButton variant="brand" size="lg" onClick={read}>
             🔊 听读音
           </ClayButton>
-          <ClayButton variant="cyan" size="lg" onClick={readPhrase}>
+          <ClayButton variant="mint" size="lg" onClick={readPhrase}>
             📖 听词语
           </ClayButton>
           <ClayButton variant="outline" size="lg" onClick={clear}>
@@ -185,7 +185,7 @@ export default function TracePage() {
           <span className="text-gray-500 font-black">
             {idx + 1} / {TRACE_CHARS.length}
           </span>
-          <ClayButton variant="pink" size="xl" onClick={next}>
+          <ClayButton variant="brand" size="xl" onClick={next}>
             ›
           </ClayButton>
         </div>

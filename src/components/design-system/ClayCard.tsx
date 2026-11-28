@@ -53,11 +53,45 @@ interface ClayCardProps extends React.HTMLAttributes<HTMLDivElement> {
    * `as={Link}` 这样的组件函数；传 href 后由本组件统一渲染 Next Link。
    */
   href?: string;
-  // Allow additional attributes like href when used as Link
-  [key: string]: any;
 }
 
-const THEME_MAP: Record<NonNullable<ClayCardProps['theme']>, string> = {
+export type ClayCardTheme = NonNullable<ClayCardProps['theme']>;
+
+type ClayTheme = ClayCardTheme;
+
+/**
+ * 未知 theme 的兜底。
+ *
+ * 这里曾经有一个 `[key: string]: any` —— 出于「让 as={Link} 时能传 href」的好意，
+ * 代价是**整个 props 的类型检查全部失效**：`theme: 'rose'`（THEME_MAP 里没有）、
+ * `theme: 'yellow'`（当时也没有）都能编译通过，运行时查表得到 undefined，
+ * 卡片退化成无主题色的白卡 —— 构建期沉默，运行时掉色。
+ * 已实测付出的代价：(parent)/dashboard 的 4 张统计卡第 1 张没有颜色，因为那一处
+ * 数组少写了 `as const`，字面量被宽化成 string。
+ *
+ * 现在 href 单独声明、类型检查恢复；同时保留运行时兜底 + 开发期告警，
+ * 让「从 any 溜进来的未知值」也至少看得见颜色、且能被 console 揪出来。
+ */
+const FALLBACK_THEME: ClayTheme = 'violet';
+
+function resolveTheme(theme: string | undefined): string | undefined {
+  if (!theme) return undefined;
+  const hit = (THEME_MAP as Record<string, string | undefined>)[theme];
+  if (hit) return hit;
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn(
+      '[ClayCard] 未知 theme：' +
+        theme +
+        '，已回退到 ' +
+        FALLBACK_THEME +
+        '。可选：' +
+        Object.keys(THEME_MAP).join(' | ')
+    );
+  }
+  return THEME_MAP[FALLBACK_THEME];
+}
+
+const THEME_MAP: Record<ClayTheme, string> = {
   pink: 'clay-pink',
   violet: 'clay-violet',
   gold: 'clay-gold',
@@ -85,7 +119,7 @@ const ClayCard = React.forwardRef<HTMLDivElement, ClayCardProps>(
     const Component = as ?? (href ? Link : 'div');
     const base = cn(
       'clay-card',
-      theme ? (THEME_MAP as Record<string, string>)[theme] : undefined,
+      resolveTheme(theme),
       hoverable &&
         'transition-all duration-300 hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.15)] active:scale-[0.98]',
       className
