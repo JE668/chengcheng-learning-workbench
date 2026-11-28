@@ -27,6 +27,10 @@ export default function TasksPage() {
   const [points, setPoints] = useState(5);
   const [assignedTo, setAssignedTo] = useState<string>(''); // '' = 全家任务
   const [msg, setMsg] = useState('');
+  // 消息语义：成功绿色 / 失败红色，不再共用一个绿色横幅。
+  const [msgType, setMsgType] = useState<'ok' | 'err'>('ok');
+  const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [childrenOpts, setChildrenOpts] = useState<ChildOpt[]>([]);
 
   const [tasks, setTasks] = useState<PTask[]>([]);
@@ -39,19 +43,26 @@ export default function TasksPage() {
   const [eAssignedTo, setEAssignedTo] = useState<string>('');
 
   async function load() {
-    const res = await fetch('/api/tasks');
-    const data = (await res.json()) as { tasks?: Array<Record<string, unknown>> };
-    setTasks(
-      (data.tasks || []).map((r) => ({
-        id: Number(r.id),
-        title: String(r.title ?? ''),
-        subject: String(r.subject ?? ''),
-        description: String(r.description ?? ''),
-        points: Number(r.points ?? 0),
-        created_at: String(r.created_at ?? ''),
-        assigned_to: r.assigned_to == null ? null : Number(r.assigned_to),
-      }))
-    );
+    try {
+      const res = await fetch('/api/tasks');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { tasks?: Array<Record<string, unknown>> };
+      setTasks(
+        (data.tasks || []).map((r) => ({
+          id: Number(r.id),
+          title: String(r.title ?? ''),
+          subject: String(r.subject ?? ''),
+          description: String(r.description ?? ''),
+          points: Number(r.points ?? 0),
+          created_at: String(r.created_at ?? ''),
+          assigned_to: r.assigned_to == null ? null : Number(r.assigned_to),
+        }))
+      );
+      setLoadError(false);
+    } catch {
+      // 加载失败要可见，不能让列表静默变空白（家长会误以为没有任务）。
+      setLoadError(true);
+    }
   }
   useEffect(() => {
     load();
@@ -66,26 +77,39 @@ export default function TasksPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch('/api/tasks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title,
-        subject,
-        description: desc,
-        points,
-        assignedTo: assignedTo || undefined,
-      }),
-    });
-    if (res.ok) {
-      setMsg('任务发布成功！');
-      setTitle('');
-      setDesc('');
-      setPoints(5);
-      setSubject('语文');
-      setAssignedTo('');
-      await load();
-    } else setMsg('发布失败，请重试');
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          subject,
+          description: desc,
+          points,
+          assignedTo: assignedTo || undefined,
+        }),
+      });
+      if (res.ok) {
+        setMsg('任务发布成功！');
+        setMsgType('ok');
+        setTitle('');
+        setDesc('');
+        setPoints(5);
+        setSubject('语文');
+        setAssignedTo('');
+        await load();
+      } else {
+        setMsg('发布失败，请重试');
+        setMsgType('err');
+      }
+    } catch {
+      setMsg('网络错误，请检查连接后重试');
+      setMsgType('err');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function startEdit(t: PTask) {
@@ -99,22 +123,35 @@ export default function TasksPage() {
   }
   async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch(`/api/tasks/${editing!.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: eTitle,
-        subject: eSubject,
-        description: eDesc,
-        points: ePoints,
-        assignedTo: eAssignedTo || undefined,
-      }),
-    });
-    if (res.ok) {
-      setEditing(null);
-      setMsg('已保存修改');
-      await load();
-    } else setMsg('修改失败，请重试');
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/tasks/${editing!.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: eTitle,
+          subject: eSubject,
+          description: eDesc,
+          points: ePoints,
+          assignedTo: eAssignedTo || undefined,
+        }),
+      });
+      if (res.ok) {
+        setEditing(null);
+        setMsg('已保存修改');
+        setMsgType('ok');
+        await load();
+      } else {
+        setMsg('修改失败，请重试');
+        setMsgType('err');
+      }
+    } catch {
+      setMsg('网络错误，请检查连接后重试');
+      setMsgType('err');
+    } finally {
+      setSubmitting(false);
+    }
   }
   async function remove(id: number) {
     const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
@@ -168,7 +205,10 @@ export default function TasksPage() {
               min={1}
               max={50}
               value={ePoints}
-              onChange={(e) => setEPoints(Number(e.target.value))}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setEPoints(Number.isFinite(n) ? Math.min(50, Math.max(1, n)) : 1);
+              }}
             />
             {childrenOpts.length > 0 && (
               <div>
@@ -200,7 +240,11 @@ export default function TasksPage() {
           <div>
             <form onSubmit={submit} className="space-y-4">
               {msg && (
-                <div className="mb-2 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+                <div
+                  className={`mb-2 p-3 rounded-2xl text-white font-bold text-center ${
+                    msgType === 'ok' ? 'bg-moko-mint' : 'bg-moko-red'
+                  }`}
+                >
                   {msg}
                 </div>
               )}
@@ -229,7 +273,11 @@ export default function TasksPage() {
                 min={1}
                 max={50}
                 value={points}
-                onChange={(e) => setPoints(Number(e.target.value))}
+                onChange={(e) => {
+                  // 清空/非法输入时 Number() 会得到 0 或 NaN，提交前钳回合法区间。
+                  const n = Number(e.target.value);
+                  setPoints(Number.isFinite(n) ? Math.min(50, Math.max(1, n)) : 1);
+                }}
               />
               {childrenOpts.length > 0 && (
                 <div>
@@ -248,8 +296,8 @@ export default function TasksPage() {
                   </select>
                 </div>
               )}
-              <ClayButton variant="brand" size="xl" fullWidth type="submit">
-                发布任务
+              <ClayButton variant="brand" size="xl" fullWidth type="submit" disabled={submitting}>
+                {submitting ? '发布中…' : '发布任务'}
               </ClayButton>
               {/* 一键布置每日一练 */}
               <ClayButton
@@ -281,6 +329,14 @@ export default function TasksPage() {
         )}
       </ClayCard>
       <h2 className="text-2xl font-black text-moko-violet mb-3">已发布任务（{tasks.length}）</h2>
+      {loadError && (
+        <div className="mb-3 p-3 rounded-2xl bg-moko-red/10 text-moko-rose font-bold text-sm flex items-center justify-between gap-3">
+          <span>任务列表加载失败</span>
+          <ClayButton variant="outline" size="sm" onClick={() => void load()}>
+            重试
+          </ClayButton>
+        </div>
+      )}
       <div className="space-y-2">
         {tasks.map((t) => (
           <ClayCard

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { starShop } from '@/lib/moko';
 import { EmptyState } from '@/components/EmptyState';
-import { useOfflineStore } from '@/lib/stores';
+import { useOfflineStore, useUIStore } from '@/lib/stores';
 import { ClayCard, ClayButton } from '@/components/design-system';
 
 /**
@@ -51,6 +51,7 @@ export default function ShopPage() {
   const [state, setState] = useState<StateView | null>(null);
   const [msg, setMsg] = useState('');
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const [wishesError, setWishesError] = useState(false);
   const [wishText, setWishText] = useState('');
 
   const load = useCallback(async () => {
@@ -59,16 +60,31 @@ export default function ShopPage() {
     setState({ starCoins: j.starCoins, inventory: j.inventory });
   }, []);
   const loadWishes = useCallback(async () => {
-    const r = await fetch('/api/wishes');
-    const j = await r.json();
-    setWishes((j.wishes || []) as Wish[]);
+    try {
+      const r = await fetch('/api/wishes');
+      const j = await r.json();
+      setWishes((j.wishes || []) as Wish[]);
+      setWishesError(false);
+    } catch {
+      // 加载失败时与「空存钱罐」区分开，给出重试入口（原先静默置空）。
+      setWishesError(true);
+    }
   }, []);
   useEffect(() => {
     load();
     loadWishes();
   }, [load, loadWishes]);
 
-  async function buy(key: string, cost: number) {
+  // 防双击：请求期间禁用所有兑换按钮，连点会重复扣星星币。
+  const [buying, setBuying] = useState<string | null>(null);
+  // 兑换前确认：花币是「消费」动作，误触即扣，先让孩子确认一次。
+  const [confirming, setConfirming] = useState<{ key: string; cost: number; name: string } | null>(
+    null
+  );
+
+  async function buy(key: string) {
+    if (buying) return;
+    setBuying(key);
     setMsg('');
     try {
       const r = await fetch('/api/castle/buy', {
@@ -78,6 +94,7 @@ export default function ShopPage() {
       });
       const j = await r.json();
       setMsg(j.message || (j.ok ? '兑换成功！' : j.error || ''));
+      if (j.ok) useUIStore.getState().showToast('兑换成功！', 'success');
       await load();
       router.refresh();
     } catch {
@@ -163,6 +180,14 @@ export default function ShopPage() {
             </button>
           ))}
         </div>
+        {wishesError && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-moko-red/10 px-3 py-2">
+            <span className="text-sm font-semibold text-moko-rose">愿望加载失败了 🥺</span>
+            <ClayButton variant="outline" size="sm" onClick={() => void loadWishes()}>
+              再试一次
+            </ClayButton>
+          </div>
+        )}
         <div className="space-y-2">
           {wishes.map((w) => {
             const m = WISH_META[w.status];
@@ -219,16 +244,54 @@ export default function ShopPage() {
                 <ClayButton
                   variant={afford ? 'gold' : 'secondary'}
                   size="sm"
-                  disabled={!afford}
-                  onClick={() => buy(s.key, s.cost)}
+                  disabled={!afford || buying !== null}
+                  onClick={() => setConfirming({ key: s.key, cost: s.cost, name: s.name })}
                 >
-                  ⭐ {s.cost}
+                  {buying === s.key ? '兑换中…' : `⭐ ${s.cost}`}
                 </ClayButton>
               )}
             </ClayCard>
           );
         })}
       </div>
+
+      {/* 兑换确认：花星星币是消费动作，先确认再扣，防误触 */}
+      {confirming && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="确认兑换"
+          onClick={() => setConfirming(null)}
+        >
+          <div
+            className="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-4xl mb-2">🛍️</div>
+            <div className="font-black text-moko-violet mb-1">要兑换「{confirming.name}」吗？</div>
+            <div className="text-sm text-gray-500 mb-4">会花掉 ⭐ {confirming.cost} 颗星星币哦</div>
+            <div className="flex gap-2">
+              <ClayButton variant="ghost" size="md" fullWidth onClick={() => setConfirming(null)}>
+                再想想
+              </ClayButton>
+              <ClayButton
+                variant="gold"
+                size="md"
+                fullWidth
+                disabled={buying !== null}
+                onClick={async () => {
+                  const { key } = confirming;
+                  setConfirming(null);
+                  await buy(key);
+                }}
+              >
+                确认兑换
+              </ClayButton>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

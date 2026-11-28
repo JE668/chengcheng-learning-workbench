@@ -17,6 +17,7 @@ export default function SettingsPage() {
   const [resetPw, setResetPw] = useState('');
   const [resetMsg, setResetMsg] = useState('');
   const [resetting, setResetting] = useState(false);
+  const [saving, setSaving] = useState(false);
   const backupFileRef = useRef<HTMLInputElement>(null);
   const [restoring, setRestoring] = useState(false);
 
@@ -39,13 +40,23 @@ export default function SettingsPage() {
   }, []);
 
   async function save() {
-    const res = await fetch('/api/child/password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ childUsername, newPassword }),
-    });
-    const d = await res.json();
-    setMsg(d.ok ? '孩子密码已更新' : d.error || '更新失败');
+    // 对齐 resetFactory 的标准：busy 防连点 + try/catch + 网络错误兜底。
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/child/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ childUsername, newPassword }),
+      });
+      const d = await res.json().catch(() => ({}));
+      setMsg(d.ok ? '孩子密码已更新' : d.error || `更新失败（HTTP ${res.status}）`);
+      if (d.ok) setNewPassword('');
+    } catch {
+      setMsg('网络错误，请检查连接后重试');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function resetFactory() {
@@ -159,11 +170,11 @@ export default function SettingsPage() {
           />
           <ClayButton
             onClick={save}
-            disabled={newPassword.length < 4}
+            disabled={newPassword.length < 4 || saving}
             variant="gold"
             className="w-full py-3 text-xl font-extrabold shadow hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            保存修改
+            {saving ? '保存中…' : '保存修改'}
           </ClayButton>
         </div>
       </ClayCard>

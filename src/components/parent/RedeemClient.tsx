@@ -27,56 +27,120 @@ export function RedeemClient({ childId }: { childId: number }) {
   const [reward, setReward] = useState('萌可小玩具');
   const [cost, setCost] = useState(50);
   const [msg, setMsg] = useState('');
+  const [msgType, setMsgType] = useState<'ok' | 'err'>('ok');
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
 
   // 切换孩子后（childId 变化 → 服务端刷新本组件）重新拉取该孩子的兑换申请与愿望
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      const r = await fetch('/api/redeem');
-      const d = await r.json();
-      setItems((d.redemptions || []) as RedemptionItem[]);
-      const w = await fetch('/api/wishes');
-      const wd = await w.json();
-      setWishes((wd.wishes || []) as Wish[]);
-      setMsg('');
+      setLoading(true);
+      try {
+        const r = await fetch('/api/redeem');
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        const w = await fetch('/api/wishes');
+        const wd = await w.json();
+        if (cancelled) return;
+        setItems((d.redemptions || []) as RedemptionItem[]);
+        setWishes((wd.wishes || []) as Wish[]);
+        setLoadError(false);
+        setMsg('');
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [childId]);
 
   async function create() {
-    const res = await fetch('/api/redeem', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rewardName: reward, cost }),
-    });
-    const d = await res.json();
-    setMsg(d.ok ? '已为孩子创建兑换' : d.error);
-    if (d.ok) {
-      const r = await fetch('/api/redeem');
-      const dd = await r.json();
-      setItems((dd.redemptions || []) as RedemptionItem[]);
+    if (creating) return;
+    // 积分校验：防止 0 / 负数 / 过大值创建出脏数据。
+    const safeCost = Math.floor(cost);
+    if (!reward.trim() || !Number.isFinite(safeCost) || safeCost <= 0 || safeCost > 10000) {
+      setMsg('请填写奖励名称和 1～10000 之间的积分');
+      setMsgType('err');
+      return;
+    }
+    setCreating(true);
+    try {
+      const res = await fetch('/api/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rewardName: reward.trim(), cost: safeCost }),
+      });
+      const d = await res.json();
+      setMsg(d.ok ? '已为孩子创建兑换' : d.error || '创建失败');
+      setMsgType(d.ok ? 'ok' : 'err');
+      if (d.ok) {
+        const r = await fetch('/api/redeem');
+        const dd = await r.json();
+        setItems((dd.redemptions || []) as RedemptionItem[]);
+      }
+    } catch {
+      setMsg('网络错误，请检查连接后重试');
+      setMsgType('err');
+    } finally {
+      setCreating(false);
     }
   }
 
   async function update(id: number, status: string) {
-    await fetch('/api/redeem', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status }),
-    });
-    const r = await fetch('/api/redeem');
-    const d = await r.json();
-    setItems((d.redemptions || []) as RedemptionItem[]);
+    if (busyId !== null) return;
+    setBusyId(id);
+    try {
+      const res = await fetch('/api/redeem', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status }),
+      });
+      if (!res.ok) {
+        setMsg('操作失败，请重试');
+        setMsgType('err');
+        return;
+      }
+      const r = await fetch('/api/redeem');
+      const d = await r.json();
+      setItems((d.redemptions || []) as RedemptionItem[]);
+    } catch {
+      setMsg('网络错误，请检查连接后重试');
+      setMsgType('err');
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function updateWish(id: number, status: 'approved' | 'fulfilled') {
-    await fetch('/api/wishes', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status }),
-    });
-    const w = await fetch('/api/wishes');
-    const wd = await w.json();
-    setWishes((wd.wishes || []) as Wish[]);
+    if (busyId !== null) return;
+    setBusyId(id);
+    try {
+      const res = await fetch('/api/wishes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status }),
+      });
+      if (!res.ok) {
+        setMsg('操作失败，请重试');
+        setMsgType('err');
+        return;
+      }
+      const w = await fetch('/api/wishes');
+      const wd = await w.json();
+      setWishes((wd.wishes || []) as Wish[]);
+    } catch {
+      setMsg('网络错误，请检查连接后重试');
+      setMsgType('err');
+    } finally {
+      setBusyId(null);
+    }
   }
 
   function applyTemplate(name: string, tplCost: number) {
@@ -89,7 +153,11 @@ export function RedeemClient({ childId }: { childId: number }) {
       <ClayCard theme="violet" className="mb-6">
         <h2 className="text-xl font-bold text-moko-violet mb-3">直接给孩子发奖励</h2>
         {msg && (
-          <div className="mb-3 p-2 rounded-xl bg-moko-mint text-white font-bold text-center">
+          <div
+            className={`mb-3 p-2 rounded-xl text-white font-bold text-center ${
+              msgType === 'ok' ? 'bg-moko-mint' : 'bg-moko-red'
+            }`}
+          >
             {msg}
           </div>
         )}
@@ -105,8 +173,8 @@ export function RedeemClient({ childId }: { childId: number }) {
             onChange={(e) => setCost(Number(e.target.value))}
             className="w-24 rounded-2xl border-2 border-gray-200 px-4 py-2 focus:border-moko-pink outline-none"
           />
-          <ClayButton variant="brand" onClick={create}>
-            发放
+          <ClayButton variant="brand" onClick={create} disabled={creating}>
+            {creating ? '发放中…' : '发放'}
           </ClayButton>
         </div>
         <div className="mt-3">
@@ -127,6 +195,16 @@ export function RedeemClient({ childId }: { childId: number }) {
 
       {/* 🐷 愿望存钱罐 */}
       <h2 className="text-2xl font-black text-moko-violet mb-3">愿望存钱罐 🐷</h2>
+      {loading && (
+        <ClayCard theme="violet" className="text-gray-500">
+          加载中…
+        </ClayCard>
+      )}
+      {loadError && !loading && (
+        <ClayCard theme="violet" className="text-moko-rose font-bold">
+          数据加载失败，请刷新页面重试
+        </ClayCard>
+      )}
       <div className="space-y-3 mb-6">
         {wishes.map((w) => {
           const m = WISH_META[w.status];
@@ -145,12 +223,18 @@ export function RedeemClient({ childId }: { childId: number }) {
               </div>
               {w.status === 'pending' && (
                 <div className="flex gap-2">
-                  <ClayButton variant="mint" size="sm" onClick={() => updateWish(w.id, 'approved')}>
-                    同意兑换目标
+                  <ClayButton
+                    variant="mint"
+                    size="sm"
+                    disabled={busyId !== null}
+                    onClick={() => updateWish(w.id, 'approved')}
+                  >
+                    {busyId === w.id ? '处理中…' : '同意兑换目标'}
                   </ClayButton>
                   <ClayButton
                     variant="gold"
                     size="sm"
+                    disabled={busyId !== null}
                     onClick={() => updateWish(w.id, 'fulfilled')}
                   >
                     已实现
@@ -158,14 +242,19 @@ export function RedeemClient({ childId }: { childId: number }) {
                 </div>
               )}
               {w.status === 'approved' && (
-                <ClayButton variant="gold" size="sm" onClick={() => updateWish(w.id, 'fulfilled')}>
-                  已实现
+                <ClayButton
+                  variant="gold"
+                  size="sm"
+                  disabled={busyId !== null}
+                  onClick={() => updateWish(w.id, 'fulfilled')}
+                >
+                  {busyId === w.id ? '处理中…' : '已实现'}
                 </ClayButton>
               )}
             </ClayCard>
           );
         })}
-        {wishes.length === 0 && (
+        {!loading && !loadError && wishes.length === 0 && (
           <ClayCard theme="violet" className="text-gray-500">
             孩子还没往存钱罐里放愿望～
           </ClayCard>
@@ -189,12 +278,18 @@ export function RedeemClient({ childId }: { childId: number }) {
             </div>
             {r.status === 'pending' && (
               <div className="flex gap-2">
-                <ClayButton variant="mint" size="sm" onClick={() => update(r.id, 'approved')}>
-                  通过
+                <ClayButton
+                  variant="mint"
+                  size="sm"
+                  disabled={busyId !== null}
+                  onClick={() => update(r.id, 'approved')}
+                >
+                  {busyId === r.id ? '处理中…' : '通过'}
                 </ClayButton>
                 <ClayButton
                   variant="destructive"
                   size="sm"
+                  disabled={busyId !== null}
                   onClick={() => update(r.id, 'rejected')}
                 >
                   拒绝
