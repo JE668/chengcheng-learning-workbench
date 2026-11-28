@@ -125,7 +125,7 @@ export default function SettingsPage() {
         return;
       }
       setRestoring(true);
-      const r = await fetch('/api/backup/import', {
+      const r = await fetch('/api/backup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: parsed, password }),
@@ -187,11 +187,19 @@ export default function SettingsPage() {
           重装后可一键恢复。
         </p>
         <div className="flex flex-col gap-3">
-          {/* 导出 */}
+          {/* 导出 — 后端在 GET /api/backup，需要家长密码闸 */}
           <ClayButton
             onClick={async () => {
               try {
-                const r = await fetch('/api/backup/export');
+                // 与 POST 导入对齐：导出全量 PII 前校验家长密码（后端 2026-11-28 加闸）
+                const password = window.prompt(
+                  '请输入家长密码以确认导出（备份含全部学习数据，请妥善保存）'
+                );
+                if (!password) {
+                  setMsg('已取消导出');
+                  return;
+                }
+                const r = await fetch(`/api/backup?password=${encodeURIComponent(password)}`);
                 if (!r.ok) {
                   const j = await r.json().catch(() => ({}));
                   setMsg(j.error || '导出失败');
@@ -248,19 +256,34 @@ export default function SettingsPage() {
         <ClayButton
           onClick={async () => {
             try {
-              const r = await fetch('/api/backup');
+              // GET /api/backup 现在带密码闸（与 JSON 备份同端点、同校验）
+              const password = window.prompt('请输入家长密码以导出学习数据');
+              if (!password) {
+                setMsg('已取消导出');
+                return;
+              }
+              const r = await fetch(`/api/backup?password=${encodeURIComponent(password)}`);
               if (!r.ok) {
-                setMsg('获取数据失败');
+                const j = await r.json().catch(() => ({}));
+                setMsg(j.error || '获取数据失败');
                 return;
               }
               const j = await r.json();
               const rows = [['日期', '科目', '类型', '详情']];
-              if (j.checkins)
-                for (const c of j.checkins)
+              // ⚠️ key 必须用真实表名：打卡表是 daily_checkins（不是 checkins），
+              // completions 无 day 列、用 created_at。之前写的 j.checkins 一直对不上，
+              // CSV 能下载但打卡/完成数据都是空的。
+              if (Array.isArray(j.daily_checkins))
+                for (const c of j.daily_checkins)
                   rows.push([c.day || '', c.subject || '', c.status || '', '']);
-              if (j.completions)
+              if (Array.isArray(j.completions))
                 for (const c of j.completions)
-                  rows.push([c.day || '', c.subject || '', c.source || '', '积分:' + c.points]);
+                  rows.push([
+                    (c.created_at || '').slice(0, 10),
+                    '',
+                    c.source || '',
+                    '积分:' + c.points,
+                  ]);
               const csv = rows
                 .map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','))
                 .join('\n');
