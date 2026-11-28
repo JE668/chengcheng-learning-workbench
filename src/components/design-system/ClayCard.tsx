@@ -29,6 +29,11 @@ interface ClayCardProps extends React.HTMLAttributes<HTMLDivElement> {
     | 'cyan'
     | 'blue'
     | 'dark'
+    // —— 兼容别名（历史代码在用，映射到已有 clay-* 类）——
+    | 'purple'
+    | 'secondary'
+    | 'yellow'
+    | 'mint'
     | 'gradient-pink-violet'
     | 'gradient-gold-yellow'
     | 'gradient-violet-purple'
@@ -59,6 +64,12 @@ const THEME_MAP: Record<NonNullable<ClayCardProps['theme']>, string> = {
   cyan: 'clay-cyan',
   blue: 'clay-blue',
   dark: 'clay-dark',
+  // 兼容别名：历史调用方在用这些名字，映射到最接近的既有主题。
+  // 不改成调用方的好处是 33 处用法零改动，且以后想换真身只动这里。
+  purple: 'clay-violet', // 28 处：紫色系，等同 violet
+  secondary: 'clay-violet', // 2 处：中性次要卡片
+  yellow: 'clay-gold', // 2 处：黄色系，等同 gold
+  mint: 'clay-cyan', // 1 处：薄荷青，就近映射 cyan
   'gradient-pink-violet': 'clay-gradient-pink-violet',
   'gradient-gold-yellow': 'clay-gradient-gold-yellow',
   'gradient-violet-purple': 'clay-gradient-violet-purple',
