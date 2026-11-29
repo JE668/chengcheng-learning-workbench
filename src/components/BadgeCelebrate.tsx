@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 
 interface Props {
@@ -25,11 +25,20 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
   // Esc 关闭徽章庆祝（hook 必须在下面的 early return 之前调用）
   useEscapeToClose(close, badges.length > 0);
 
-  useEffect(() => {
-    // 略微延迟出现，让页面先加载
-    const t1 = setTimeout(() => setVisible(true), 100);
-    return () => clearTimeout(t1);
-  }, []);
+  // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算
+  // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算
+  const confetti = useMemo(() => Array.from({ length: 30 }).map((_, i) => ({
+    key: i,
+    left: Math.random() * 100 + '%',
+    top: '-5%',
+    animationDelay: Math.random() * 1.5 + 's',
+    animationDuration: 1.5 + Math.random() * 2 + 's',
+    background: ['#FF6B8A', '#C084FC', '#22D3EE', '#FBBF24', '#34D399', '#FB923C'][i % 6],
+    width: 8 + Math.random() * 8 + 'px',
+    height: 8 + Math.random() * 8 + 'px',
+    borderRadius: i % 3 === 0 ? '50%' : '2px',
+    transform: `rotate(${Math.random() * 360}deg)`,
+  })), []);
 
   if (!badges.length) return null;
 
@@ -41,26 +50,24 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={close}
     >
-      {/* 五彩纸屑粒子 */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {Array.from({ length: 30 }).map((_, i) => (
-          <div
-            key={i}
-            className="confetti"
-            style={{
-              left: Math.random() * 100 + '%',
-              top: '-5%',
-              animationDelay: Math.random() * 1.5 + 's',
-              animationDuration: 1.5 + Math.random() * 2 + 's',
-              background: ['#FF6B8A', '#C084FC', '#22D3EE', '#FBBF24', '#34D399', '#FB923C'][i % 6],
-              width: 8 + Math.random() * 8 + 'px',
-              height: 8 + Math.random() * 8 + 'px',
-              borderRadius: i % 3 === 0 ? '50%' : '2px',
-              transform: `rotate(${Math.random() * 360}deg)`,
-            }}
-          />
-        ))}
-      </div>
+      {/* 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算 */}
+      {confetti.map((c) => (
+        <div
+          key={c.key}
+          className="confetti"
+          style={{
+            left: c.left,
+            top: c.top,
+            animationDelay: c.animationDelay,
+            animationDuration: c.animationDuration,
+            background: c.background,
+            width: c.width,
+            height: c.height,
+            borderRadius: c.borderRadius,
+            transform: c.transform,
+          }}
+        />
+      ))}
 
       {/* 弹窗主体 */}
       <div
