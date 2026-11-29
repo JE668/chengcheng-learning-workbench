@@ -3,25 +3,11 @@
 // 背景：`next lint` 已废弃，并会在 Next.js 16 中被移除。改用官方推荐的 ESLint CLI
 //（迁移命令：npx @next/codemod@canary next-lint-to-eslint-cli .）。
 //
-// 过渡期说明：`eslint-config-next@15.5.x` 仍是 eslintrc 格式，没有导出 flat
-// 入口，所以用 @eslint/eslintrc 的 FlatCompat 桥接。等 Next 16 的配置提供原生
-// flat 入口后删掉 compat 这层即可 —— 直接升 Next 16 会连带改路由约定。
-//
-// ⚠️ pnpm 严格依赖布局：eslint-config-next 的传递依赖不在仓库 node_modules
-// 顶层，不能直接 import，必须由 FlatCompat 解析。
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { FlatCompat } from '@eslint/eslintrc';
-import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-});
+// ✅ 2026-11-29：eslint-config-next 升到 16.x，已原生导出 flat config（一个数组），
+// 不再需要 @eslint/eslintrc 的 FlatCompat 桥接。此前 15.5.x 只有 eslintrc 格式，
+// FlatCompat 拿 16 的 flat 数组当 eslintrc 字符串解析会撞循环引用报
+// "Converting circular structure to JSON"。现在直接展开即可。
+import nextConfig from 'eslint-config-next';
 
 export default [
   {
@@ -37,8 +23,11 @@ export default [
       '*.config.{js,mjs,mts,ts}',
     ],
   },
-  ...compat.extends('next/core-web-vitals'),
-  ...tseslint.configs.recommended,
+  // eslint-config-next@16 原生 flat：导出的数组已含 react/react-hooks/import/
+  // jsx-a11y/@next/next 以及 @typescript-eslint 插件（next/typescript），无需再
+  // 手动展开 tseslint.configs.recommended —— 那会重复注册 @typescript-eslint 报
+  // "Cannot redefine plugin"。
+  ...nextConfig,
   {
     rules: {
       // 未使用变量。

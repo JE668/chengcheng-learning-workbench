@@ -74,7 +74,7 @@
     "autoprefixer": "^10.4.19",
     "axe-core": "^4.13.0",
     "eslint": "^9.39.4",
-    "eslint-config-next": "15.5.24",
+    "eslint-config-next": "^16.4.6",
     "hanzi-writer-data": "^2.0.1",
     "husky": "^9.1.4",
     "jsdom": "^24.1.0",
