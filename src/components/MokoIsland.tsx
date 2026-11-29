@@ -46,7 +46,7 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
               background: gradientOf(item.moko.color),
             }}
           >
-            <div className="flex items-center gap-3 p-3">
+            <div className="flex items-center gap-3 p-3 min-w-0">
               {/* 萌可头像：原用 framer-motion 的 whileInView 入场 + whileHover 摇摆，
                   改为纯 CSS —— 外层负责错峰入场，内层负责悬停摇摆（两个 animation 不能同元素） */}
               <div
@@ -67,9 +67,9 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
               <div className="relative flex-1 min-w-0">
                 <div className="bg-white/90 backdrop-blur rounded-2xl rounded-bl-none px-3 py-2 shadow-sm relative">
                   <div className="absolute -left-2 top-3 w-3 h-3 bg-white/90 rotate-45" />
-                  <p className="text-sm font-bold text-gray-700 leading-snug">{item.line}</p>
+                  <p className="text-sm font-bold text-gray-700 leading-snug truncate">{item.line}</p>
                 </div>
-                <p className="text-[10px] text-white/80 font-bold mt-1 ml-1">
+                <p className="text-[10px] text-white/90 font-bold mt-1 ml-1 truncate">
                   {item.moko.name} 推荐 →
                 </p>
               </div>

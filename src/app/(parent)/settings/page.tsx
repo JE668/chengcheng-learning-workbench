@@ -15,6 +15,8 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState('');
   // 备份卡片自己的提示（否则会挤到「修改孩子密码」卡片里显示，错位）
   const [backupMsg, setBackupMsg] = useState('');
+  // 导入恢复专用提示（避免与 backupMsg 冲突跑到错误卡片）
+  const [restoreMsg, setRestoreMsg] = useState('');
 
   const [resetPw, setResetPw] = useState('');
   const [resetMsg, setResetMsg] = useState('');
@@ -105,7 +107,7 @@ export default function SettingsPage() {
   async function restoreFromFile() {
     const file = backupFileRef.current?.files?.[0];
     if (!file) {
-      setBackupMsg('请先选择备份文件');
+      setRestoreMsg('请先选择备份文件');
       return;
     }
     if (
@@ -118,12 +120,12 @@ export default function SettingsPage() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.users)) {
-        setBackupMsg('备份文件格式不正确（缺少 users 表）');
+        setRestoreMsg('备份文件格式不正确（缺少 users 表）');
         return;
       }
       const password = window.prompt('请输入家长密码以确认恢复（覆盖全部数据）');
       if (!password) {
-        setBackupMsg('已取消恢复');
+        setRestoreMsg('已取消恢复');
         return;
       }
       setRestoring(true);
@@ -133,10 +135,10 @@ export default function SettingsPage() {
         body: JSON.stringify({ data: parsed, password }),
       });
       const j = await r.json();
-      setBackupMsg(j.message || j.error || '恢复完成');
+      setRestoreMsg(j.message || j.error || '恢复完成');
       if (j.ok) setTimeout(() => window.location.reload(), 1200);
     } catch {
-      setBackupMsg('无法解析备份文件或网络错误');
+      setRestoreMsg('无法解析备份文件或网络错误');
     } finally {
       setRestoring(false);
     }
@@ -250,6 +252,12 @@ export default function SettingsPage() {
               {restoring ? '恢复中…' : '📥 恢复'}
             </ClayButton>
           </div>
+          {/* 导入恢复专用提示：显示在导入按钮附近，不干扰备份导出区域 */}
+          {restoreMsg && (
+            <div className="mb-3 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+              {restoreMsg}
+            </div>
+          )}
         </div>
         <p className="text-xs text-gray-400 mt-3">
           ⚠️ 恢复会<strong>覆盖当前全部数据</strong>
