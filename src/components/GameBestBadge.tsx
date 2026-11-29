@@ -36,7 +36,7 @@ export default function GameBestBadge({ gameId }: { gameId: string }) {
   // 否则外层 MokoCard 会因 badge 非 null 而留下一个空药丸）。
   if (best === null || best <= 0) return null;
   return (
-    <div className="absolute top-2 right-2 z-10 px-2 py-1 rounded-full bg-white/90 text-moko-violet text-xs font-black shadow">
+    <div className="absolute top-2 right-2 z-10 px-2 py-1 rounded-full bg-white/90 text-violet-900 text-xs font-black shadow">
       🏆 {best}
     </div>
   );

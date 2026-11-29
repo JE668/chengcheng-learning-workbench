@@ -129,7 +129,7 @@ function PoemCard({ item }: { item: PoemItem }) {
           提供「逐句 听范读→我来读→对比听」的精练闭环。默认收起，
           想精练某一句的孩子点开。 */}
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-bold text-moko-violet select-none">
+        <summary className="cursor-pointer text-sm font-bold text-violet-900 select-none">
           🔁 逐句复读机（想精练哪句点哪句）
         </summary>
         <div className="mt-2 space-y-3">
@@ -157,13 +157,13 @@ export function PoemModule() {
       <div className="flex justify-center gap-3">
         <button
           onClick={() => setIdx((i) => (i - 1 + POEMS.length) % POEMS.length)}
-          className="rounded-2xl px-5 py-2 bg-white shadow text-moko-violet font-black hover:scale-105 transition"
+          className="rounded-2xl px-5 py-2 bg-white shadow text-violet-900 font-black hover:scale-105 transition"
         >
           ‹ 上一首
         </button>
         <button
           onClick={() => setIdx((i) => (i + 1) % POEMS.length)}
-          className="rounded-2xl px-5 py-2 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
+          className="rounded-2xl px-5 py-2 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
         >
           下一首 ›
         </button>

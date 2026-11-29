@@ -130,7 +130,7 @@ export default function TracePage() {
 
   return (
     <div className="max-w-3xl mx-auto fade-up">
-      <Link href="/study" className="text-moko-violet font-black no-underline">
+      <Link href="/study" className="text-violet-900 font-black no-underline">
         ‹ 返回学习城堡
       </Link>
       <h1 className="page-title mt-2 mb-1">描红跟写 ✍️</h1>
@@ -157,7 +157,7 @@ export default function TracePage() {
         </div>
 
         <div className="text-center mt-4">
-          <div className="text-5xl font-black text-moko-violet">{char}</div>
+          <div className="text-5xl font-black text-violet-900">{char}</div>
           {info && (
             <div className="text-gray-600 mt-1">
               {info.meaning} · 共 {info.strokeCount} 画
@@ -192,7 +192,7 @@ export default function TracePage() {
       </ClayCard>
 
       <ClayCard className="mt-6 p-5">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 描红小窍门</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">💡 描红小窍门</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>用指尖或鼠标顺着灰色字慢慢写，笔顺和范字一样才漂亮。</li>
           <li>写之前先听两遍读音，记住这个字怎么读、什么意思。</li>

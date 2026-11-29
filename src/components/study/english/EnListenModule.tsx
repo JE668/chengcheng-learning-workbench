@@ -127,7 +127,7 @@ function EnListenQuiz() {
         <button
           onClick={() => speakEn(q.target.word, level === 'hard' ? 0.95 : 0.75)}
           aria-label="再听一遍这个单词"
-          className="w-24 h-24 mx-auto rounded-full bg-white text-moko-yellow text-5xl shadow-lg active:scale-95 transition flex items-center justify-center"
+          className="w-24 h-24 mx-auto rounded-full bg-white text-amber-700 text-5xl shadow-lg active:scale-95 transition flex items-center justify-center"
         >
           🔊
         </button>
@@ -137,11 +137,11 @@ function EnListenQuiz() {
         {q.options.map((opt) => {
           const isAnswer = opt.word === q.target.word;
           const isPicked = opt.word === picked;
-          let cls = 'bg-white text-moko-violet border-2 border-moko-yellow';
+          let cls = 'bg-white text-violet-900 border-2 border-moko-yellow';
           if (picked) {
             if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
             else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-            else cls = 'bg-white text-moko-violet border-2 border-moko-yellow opacity-60';
+            else cls = 'bg-white text-violet-900 border-2 border-moko-yellow opacity-60';
           }
           return (
             <button

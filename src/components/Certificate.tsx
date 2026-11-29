@@ -23,7 +23,7 @@ const THEMES: Theme[] = [
     name: '梦幻紫',
     border: 'border-moko-violet',
     bg: 'from-moko-cream to-white',
-    accent: 'text-purple-700',
+    accent: 'text-violet-900',
   },
   {
     key: 'rose',
@@ -121,7 +121,7 @@ export default function Certificate({
       {editable && (
         <div className="no-print mb-6 rounded-3xl p-5 bg-white shadow-lg space-y-5">
           <div>
-            <div className="font-bold text-purple-700 mb-2">🎨 选一只萌可站在你的奖状上</div>
+            <div className="font-bold text-violet-900 mb-2">🎨 选一只萌可站在你的奖状上</div>
             <div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
               {CHOICES.map((k) => {
                 const mc = mokoChars[k];
@@ -147,7 +147,7 @@ export default function Certificate({
             </div>
           </div>
           <div>
-            <div className="font-bold text-purple-700 mb-2">🌈 选一个主题颜色</div>
+            <div className="font-bold text-violet-900 mb-2">🌈 选一个主题颜色</div>
             <div className="flex gap-2 flex-wrap">
               {THEMES.map((t) => (
                 <button
@@ -161,7 +161,7 @@ export default function Certificate({
             </div>
           </div>
           <div>
-            <div className="font-bold text-purple-700 mb-2">✏️ 写上你的名字</div>
+            <div className="font-bold text-violet-900 mb-2">✏️ 写上你的名字</div>
             <input
               value={pref.name ?? ''}
               maxLength={8}
@@ -189,7 +189,7 @@ export default function Certificate({
           <div className="text-5xl">🏆</div>
           <MokoAvatar img={lemei.img} emoji={lemei.emoji} name="乐美" size={72} />
         </div>
-        <h2 className="text-2xl font-black text-purple-700">学 习 之 星 奖 状</h2>
+        <h2 className="text-2xl font-black text-violet-900">学 习 之 星 奖 状</h2>
         <div className="text-sm text-gray-500 mb-6">Certificate of Achievement</div>
         <p className="text-lg text-gray-700 leading-relaxed mb-4">
           亲爱的 <span className="font-black text-rose-600 text-xl">{shownName}</span> 小朋友：
@@ -198,10 +198,10 @@ export default function Certificate({
           在 <span className="font-bold">{data.weekLabel}</span> 这一周里，你表现超棒！ 本周获得{' '}
           <span className="font-black text-rose-600">{data.pointsWeek}</span> 积分， 全勤{' '}
           <span className="font-black text-sky-700">{data.fullDays}</span> 天， 攻克了{' '}
-          <span className="font-black text-moko-purple">{data.resolvedCount}</span> 道错题，
-          还收集了 <span className="font-black text-emerald-700">{data.mokoCount}</span>{' '}
-          只萌可、点亮 <span className="font-black text-amber-700">{data.earnedBadges.length}</span>{' '}
-          枚徽章！ 你用努力换来了城堡的繁荣，{moko.name}为你骄傲！🌟
+          <span className="font-black text-violet-900">{data.resolvedCount}</span> 道错题， 还收集了{' '}
+          <span className="font-black text-emerald-700">{data.mokoCount}</span> 只萌可、点亮{' '}
+          <span className="font-black text-amber-700">{data.earnedBadges.length}</span> 枚徽章！
+          你用努力换来了城堡的繁荣，{moko.name}为你骄傲！🌟
         </p>
         <div className="flex items-end justify-between mt-10 text-sm text-gray-600">
           <div className="text-left flex items-end gap-1">

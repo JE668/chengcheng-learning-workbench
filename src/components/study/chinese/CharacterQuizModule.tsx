@@ -209,11 +209,11 @@ export function CharacterQuizModule() {
         {q.options.map((opt) => {
           const isAnswer = opt === q.answer;
           const isPicked = opt === picked;
-          let cls = 'bg-white text-moko-rose border-2 border-moko-rose';
+          let cls = 'bg-white text-rose-600 border-2 border-moko-rose';
           if (picked) {
             if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
             else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-            else cls = 'bg-white text-moko-rose border-2 border-moko-rose opacity-60';
+            else cls = 'bg-white text-rose-600 border-2 border-moko-rose opacity-60';
           }
           return (
             <button

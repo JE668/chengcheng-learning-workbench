@@ -195,7 +195,7 @@ export default function OralMaster({
       {phase === 'ready' && (
         <div className="text-center max-w-md">
           <div className="text-6xl mb-3">⚡</div>
-          <h3 className="text-2xl font-black text-moko-violet mb-2">口算达人</h3>
+          <h3 className="text-2xl font-black text-violet-900 mb-2">口算达人</h3>
           <p className="text-gray-600 mb-1">60 秒限时挑战，答得又快又准就是达人！</p>
           <p className="text-sm text-gray-500 mb-6">
             {level === 0
@@ -219,12 +219,12 @@ export default function OralMaster({
         <>
           <div className="flex items-center gap-4 w-full max-w-md justify-between">
             <div
-              className={`font-black text-2xl tabular-nums ${left <= 10 ? 'text-red-500' : 'text-moko-violet'}`}
+              className={`font-black text-2xl tabular-nums ${left <= 10 ? 'text-red-500' : 'text-violet-900'}`}
             >
               ⏱ {left}s
             </div>
             <div className="font-black text-xl text-amber-700">⭐ {score}</div>
-            {combo >= 2 && <div className="font-black text-moko-rose">🔥 连击 ×{combo}</div>}
+            {combo >= 2 && <div className="font-black text-rose-600">🔥 连击 ×{combo}</div>}
           </div>
           {/* 进度条：剩余时间可视化（一岁孩子对“条变短”比数字敏感） */}
           <div className="w-full max-w-md h-3 rounded-full bg-moko-purple/10 overflow-hidden">
@@ -243,7 +243,7 @@ export default function OralMaster({
                   : 'bg-white clay-card'
             }`}
           >
-            <div className="text-5xl font-black text-moko-violet tabular-nums">{q?.prompt} = ?</div>
+            <div className="text-5xl font-black text-violet-900 tabular-nums">{q?.prompt} = ?</div>
             <div className="mt-4 min-h-16 text-3xl font-black text-gray-700 tabular-nums">
               {input || <span className="text-gray-500">…</span>}
             </div>
@@ -260,7 +260,7 @@ export default function OralMaster({
                     ? 'bg-emerald-600 text-white'
                     : k === '退'
                       ? 'bg-gray-200 text-gray-600 text-xl'
-                      : 'bg-white text-moko-violet clay-card'
+                      : 'bg-white text-violet-900 clay-card'
                 }`}
               >
                 {k}
@@ -275,7 +275,7 @@ export default function OralMaster({
           <div className="text-6xl mb-2">
             {stars === 3 ? '🏆' : stars === 2 ? '🥈' : stars === 1 ? '🥉' : '💪'}
           </div>
-          <h3 className="text-2xl font-black text-moko-violet mb-1">
+          <h3 className="text-2xl font-black text-violet-900 mb-1">
             {stars === 3
               ? '口算大达人！'
               : stars === 2

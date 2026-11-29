@@ -325,12 +325,12 @@ export function AlgorithmQuiz({
 
           {/* 大题目提示 + 语音开关（自动朗读可静音） */}
           <div className="text-center">
-            <div className="text-4xl sm:text-5xl font-black text-moko-violet mb-2">
+            <div className="text-4xl sm:text-5xl font-black text-violet-900 mb-2">
               {question.prompt}
             </div>
             <button
               onClick={() => setMuted((v) => !v)}
-              className="text-xs font-bold text-moko-violet bg-moko-purple/10 px-3 py-1 rounded-full hover:bg-moko-purple/20 transition mt-1"
+              className="text-xs font-bold text-violet-900 bg-moko-purple/10 px-3 py-1 rounded-full hover:bg-moko-purple/20 transition mt-1"
             >
               {muted ? '🔇 语音已关，点我打开' : '🔊 语音读题中，点我静音'}
             </button>
@@ -365,7 +365,7 @@ export function AlgorithmQuiz({
                     { wsRate: 0.95, pitch: 1.1 }
                   )
                 }
-                className="text-xs font-bold text-moko-violet bg-white/70 px-2.5 py-1 rounded-full hover:bg-white transition flex-shrink-0"
+                className="text-xs font-bold text-violet-900 bg-white/70 px-2.5 py-1 rounded-full hover:bg-white transition flex-shrink-0"
                 aria-label="重听这一步"
               >
                 🔊 重听
@@ -381,7 +381,7 @@ export function AlgorithmQuiz({
 
             {/* 展示区域：本步算式，超大字居中——孩子跟着读「9 加 1 等于 10」 */}
             {currentStep.display && (
-              <div className="text-2xl sm:text-3xl font-black text-center my-4 text-moko-violet bg-gradient-to-b from-moko-purple/10 to-moko-blue/10 rounded-2xl py-4 px-4 border-2 border-moko-purple/15 tracking-wider">
+              <div className="text-2xl sm:text-3xl font-black text-center my-4 text-violet-900 bg-gradient-to-b from-moko-purple/10 to-moko-blue/10 rounded-2xl py-4 px-4 border-2 border-moko-purple/15 tracking-wider">
                 {currentStep.display}
               </div>
             )}
@@ -535,7 +535,7 @@ export function AlgorithmQuiz({
               {/* 下一题按钮 */}
               <button
                 onClick={onNext}
-                className="mt-4 px-8 py-3 rounded-full bg-white text-moko-purple font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
+                className="mt-4 px-8 py-3 rounded-full bg-white text-violet-900 font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
               >
                 下一题 →
               </button>

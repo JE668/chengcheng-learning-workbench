@@ -93,7 +93,7 @@ export function EnListenPicModule() {
       items={items}
       subject="英语"
       color="bg-moko-yellow"
-      textColor="text-moko-yellow"
+      textColor="text-amber-700"
       autoSpeak="en"
       moduleKey="en-listen-pic"
       roundSize={8}
@@ -232,7 +232,7 @@ export function EnInitialSoundModule() {
       items={items}
       subject="英语"
       color="bg-moko-yellow"
-      textColor="text-moko-yellow"
+      textColor="text-amber-700"
       autoSpeak="en"
       moduleKey="en-initial"
       roundSize={8}
@@ -301,7 +301,7 @@ export function EnTprModule() {
     <div className="space-y-4">
       <div className="rounded-3xl p-6 bg-white shadow-xl text-center">
         <div className="text-6xl mb-3">{cur.emoji}</div>
-        <div className="text-2xl font-black text-moko-yellow mb-1">{cur.en}</div>
+        <div className="text-2xl font-black text-amber-700 mb-1">{cur.en}</div>
         <div className="text-gray-500 mb-4">中文：{cur.zh}（听完英文，照着做一做吧！）</div>
         <button
           onClick={() => speakEn(cur.en, 0.7)}

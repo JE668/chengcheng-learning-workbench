@@ -47,7 +47,7 @@ function buildFeihuaItems(): QuizItem[] {
       items.push({
         prompt: (
           <span>
-            哪句诗里有「<b className="text-moko-rose">{kw}</b>」字？
+            哪句诗里有「<b className="text-rose-600">{kw}</b>」字？
           </span>
         ),
         speak: `哪句诗里有${kw}字`,
@@ -118,7 +118,7 @@ function LineOrder() {
   return (
     <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
       <p className="text-gray-600 mb-1">🔢 把诗句按正确的顺序点出来，连成一首完整的诗！</p>
-      <p className="text-xs text-moko-violet font-bold mb-3">
+      <p className="text-xs text-violet-900 font-bold mb-3">
         《{poem.title}》· {poem.author}
       </p>
       <div className="min-h-[64px] rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/40 p-3 flex flex-col gap-1 justify-center">
@@ -147,7 +147,7 @@ function LineOrder() {
               className={`py-2.5 rounded-xl font-medium shadow active:scale-95 transition ${
                 used
                   ? 'bg-gray-100 text-gray-500'
-                  : 'bg-white text-moko-violet border-2 border-moko-violet'
+                  : 'bg-white text-violet-900 border-2 border-moko-violet'
               }`}
             >
               {poem.lines[origIdx]}
@@ -213,7 +213,7 @@ export function PoemFunModule() {
             className={`px-4 py-2 rounded-full font-bold text-sm active:scale-95 transition ${
               tab === t.key
                 ? 'bg-purple-600 text-white shadow'
-                : 'bg-white text-moko-violet border-2 border-moko-violet/30'
+                : 'bg-white text-violet-900 border-2 border-moko-violet/30'
             }`}
           >
             {t.emoji} {t.label}
@@ -226,7 +226,7 @@ export function PoemFunModule() {
           items={pictureItems}
           subject="语文"
           color="bg-moko-purple"
-          textColor="text-moko-purple"
+          textColor="text-violet-900"
           autoSpeak="zh"
           moduleKey="poem-fun"
           roundSize={6}
@@ -238,7 +238,7 @@ export function PoemFunModule() {
           items={feihuaItems}
           subject="语文"
           color="bg-moko-purple"
-          textColor="text-moko-purple"
+          textColor="text-violet-900"
           autoSpeak="zh"
           moduleKey="poem-fun"
           roundSize={8}

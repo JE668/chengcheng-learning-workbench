@@ -78,8 +78,8 @@ export default function AngleMagic({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="mb-4 flex justify-between">
-        <span className="font-bold text-moko-violet">目标角度：{target}°</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">目标角度：{target}°</span>
+        <span className="font-bold text-rose-600">
           {idx + 1}/{rounds.length}
         </span>
       </div>

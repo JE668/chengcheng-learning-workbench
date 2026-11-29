@@ -134,7 +134,7 @@ export default function ShopPage() {
 
   if (!state)
     return (
-      <div className="max-w-3xl mx-auto flex flex-col items-center justify-center py-20 gap-3 text-moko-violet font-bold">
+      <div className="max-w-3xl mx-auto flex flex-col items-center justify-center py-20 gap-3 text-violet-900 font-bold">
         <span className="moko-loader">
           <span></span>
           <span></span>
@@ -155,7 +155,7 @@ export default function ShopPage() {
       <ClayCard theme="pink" className="p-5 mb-5">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-2xl">🐷</span>
-          <h2 className="text-lg font-black text-moko-rose">我的愿望存钱罐</h2>
+          <h2 className="text-lg font-black text-violet-900">我的愿望存钱罐</h2>
         </div>
         <p className="text-xs text-gray-500 mb-3">
           把想换的奖励写进存钱罐，攒够星星币、爸爸妈妈同意就能实现啦～
@@ -187,7 +187,7 @@ export default function ShopPage() {
         </div>
         {wishesError && (
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-moko-red/10 px-3 py-2">
-            <span className="text-sm font-semibold text-moko-rose">愿望加载失败了 🥺</span>
+            <span className="text-sm font-semibold text-rose-600">愿望加载失败了 🥺</span>
             <ClayButton variant="outline" size="sm" onClick={() => void loadWishes()}>
               再试一次
             </ClayButton>
@@ -219,7 +219,7 @@ export default function ShopPage() {
       </ClayCard>
 
       <p className="text-gray-500 mb-4 text-sm">用好朋友萌可每天产出的星星币，兑换长期小奖励～</p>
-      {msg && <p className="text-sm text-moko-violet font-semibold mb-3">{msg}</p>}
+      {msg && <p className="text-sm text-violet-900 font-semibold mb-3">{msg}</p>}
       <div className="space-y-3">
         {starShop.map((s) => {
           const owned = Number(state.inventory[s.key] || 0) > 0;
@@ -233,7 +233,7 @@ export default function ShopPage() {
             <ClayCard key={s.key} className="flex items-center gap-3">
               <div className="text-4xl">{s.icon}</div>
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-moko-violet">{s.name}</div>
+                <div className="font-bold text-violet-900">{s.name}</div>
                 <div className="text-xs text-gray-500">{s.desc}</div>
                 {isSkin && (
                   <div
@@ -274,7 +274,7 @@ export default function ShopPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-4xl mb-2">🛍️</div>
-            <div className="font-black text-moko-violet mb-1">要兑换「{confirming.name}」吗？</div>
+            <div className="font-black text-violet-900 mb-1">要兑换「{confirming.name}」吗？</div>
             <div className="text-sm text-gray-500 mb-4">会花掉 ⭐ {confirming.cost} 颗星星币哦</div>
             <div className="flex gap-2">
               <ClayButton variant="ghost" size="md" fullWidth onClick={() => setConfirming(null)}>

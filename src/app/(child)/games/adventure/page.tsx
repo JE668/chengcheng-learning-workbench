@@ -25,14 +25,14 @@ export default function AdventurePage() {
   return (
     <div className="max-w-3xl mx-auto pb-28">
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/games" className="text-moko-violet font-bold hover:underline">
+        <Link href="/games" className="text-violet-900 font-bold hover:underline">
           ‹ 游戏乐园
         </Link>
       </div>
       <h1 className="page-title mb-2">🗺️ 萌可冒险地图</h1>
       <p className="text-gray-600 mb-6">
         沿着萌可小路一路闯关！城堡越繁荣，解锁的关卡越多。当前繁荣度：
-        <span className="font-black text-moko-rose"> {loaded ? prosperity : '…'}</span>
+        <span className="font-black text-rose-600"> {loaded ? prosperity : '…'}</span>
       </p>
 
       <div className="relative">
@@ -63,7 +63,7 @@ export default function AdventurePage() {
                       className={`w-16 h-16 rounded-2xl object-cover border-2 border-white shadow ${unlocked ? '' : 'grayscale'}`}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="font-black text-moko-violet text-lg">
+                      <div className="font-black text-violet-900 text-lg">
                         第 {i + 1} 关 · {g.title}
                       </div>
                       <div className="text-xs text-gray-500">{g.desc}</div>

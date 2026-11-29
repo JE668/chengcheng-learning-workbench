@@ -72,12 +72,12 @@ export default function CoopChallengePanel() {
 
   return (
     <ClayCard theme="violet" className="mb-6">
-      <h2 className="text-xl font-black text-moko-violet mb-3">🤝 今日组队挑战</h2>
+      <h2 className="text-xl font-black text-violet-900 mb-3">🤝 今日组队挑战</h2>
       {!loaded ? (
         <p className="text-gray-500 text-sm">加载中…</p>
       ) : challenge ? (
         <>
-          <p className="font-bold text-moko-violet mb-3">
+          <p className="font-bold text-violet-900 mb-3">
             {challenge.moduleLabel || challenge.moduleKey}
             {challenge.rewarded && (
               <span className="ml-2 rounded-full bg-emerald-600 text-white text-xs font-black px-2 py-0.5">
@@ -94,7 +94,7 @@ export default function CoopChallengePanel() {
                 }`}
               >
                 <div className="text-2xl mb-0.5">{ch.completed ? '✅' : '⏳'}</div>
-                <div className="font-bold text-moko-violet text-sm">{ch.name}</div>
+                <div className="font-bold text-violet-900 text-sm">{ch.name}</div>
                 <div className="text-xs text-gray-500">{ch.completed ? '完成啦' : '还没完成'}</div>
               </div>
             ))}
@@ -111,7 +111,7 @@ export default function CoopChallengePanel() {
                 key={p.key}
                 disabled={busy}
                 onClick={() => launch(p.key, p.label)}
-                className="px-4 py-2 rounded-2xl bg-white border-2 border-moko-purple/20 text-moko-violet font-bold text-sm hover:bg-moko-violet/10 transition disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-white border-2 border-moko-purple/20 text-violet-900 font-bold text-sm hover:bg-moko-violet/10 transition disabled:opacity-50"
               >
                 {p.label}
               </button>
@@ -119,7 +119,7 @@ export default function CoopChallengePanel() {
           </div>
         </>
       )}
-      {msg && <p className="mt-3 text-sm font-bold text-moko-rose">{msg}</p>}
+      {msg && <p className="mt-3 text-sm font-bold text-rose-600">{msg}</p>}
     </ClayCard>
   );
 }

@@ -13,7 +13,7 @@ export function AlgorithmHomeClient() {
 
       {/* 头部 */}
       <div className="mb-6 flex items-center gap-3">
-        <ClayCard href="/home" className="px-4 py-2 text-moko-violet font-bold hover:underline">
+        <ClayCard href="/home" className="px-4 py-2 text-violet-900 font-bold hover:underline">
           ‹ 萌可小屋
         </ClayCard>
       </div>
@@ -60,7 +60,7 @@ export function AlgorithmHomeClient() {
             <div className="font-black text-gray-800">错题本</div>
             <div className="text-xs text-gray-500">回顾做错的题，巩固薄弱环节</div>
           </div>
-          <span className="text-moko-violet font-black text-lg">→</span>
+          <span className="text-violet-900 font-black text-lg">→</span>
         </div>
       </ClayCard>
 

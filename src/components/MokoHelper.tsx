@@ -69,7 +69,7 @@ export function MokoHelper({ subject, tips }: { subject: string; tips?: string[]
       <div className={`flex-1 min-w-0 rounded-2xl px-3 py-2 border-2 ${m.bubble}`}>
         <div className="text-xs font-black text-gray-600 mb-0.5">{m.name} 说：</div>
         <div className="text-sm text-gray-700 font-medium leading-snug">
-          {list[i]} <span className="font-black text-purple-700">{m.sign}</span>
+          {list[i]} <span className="font-black text-violet-900">{m.sign}</span>
         </div>
       </div>
       <button

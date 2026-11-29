@@ -5,9 +5,9 @@ import { ClayCard } from '@/components/design-system';
 import type { ModuleProgressRow } from '@/lib/progress-store';
 
 const SUBJ_META: Record<string, { label: string; color: string; text: string; emoji: string }> = {
-  chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-moko-rose', emoji: '❤️' },
+  chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-rose-600', emoji: '❤️' },
   math: { label: '数学', color: 'bg-moko-blue', text: 'text-sky-700', emoji: '🔢' },
-  english: { label: '英语', color: 'bg-moko-yellow', text: 'text-moko-yellow', emoji: '🔤' },
+  english: { label: '英语', color: 'bg-moko-yellow', text: 'text-amber-700', emoji: '🔤' },
 };
 
 const SUBJECTS = ['chinese', 'math', 'english'] as const;
@@ -161,7 +161,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
           <div className="text-gray-500 text-sm">收集星星</div>
         </ClayCard>
         <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-moko-rose">🏅 {summary.totalMastered}</div>
+          <div className="text-3xl font-black text-rose-600">🏅 {summary.totalMastered}</div>
           <div className="text-gray-500 text-sm">满星模块</div>
         </ClayCard>
         <ClayCard theme="violet" className="text-center">
@@ -169,7 +169,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
           <div className="text-gray-500 text-sm">本周在学</div>
         </ClayCard>
         <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-moko-violet">
+          <div className="text-3xl font-black text-violet-900">
             {summary.strongest ? SUBJ_META[summary.strongest]?.emoji : '—'}
           </div>
           <div className="text-gray-500 text-sm">最强学科</div>
@@ -180,7 +180,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
       <div className="rounded-3xl p-5 bg-gradient-to-b from-sky-50 to-green-50 border-2 border-green-200 shadow">
         <div className="flex items-center justify-center gap-2 mb-3">
           <span className="text-2xl">🌳</span>
-          <h3 className="text-lg font-black text-green-700">程程的成长树</h3>
+          <h3 className="text-lg font-black text-violet-900">程程的成长树</h3>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           {summary.per.map((subj) => {

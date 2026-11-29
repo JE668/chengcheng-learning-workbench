@@ -20,7 +20,7 @@ function UnitWordCard({ item }: { item: WordItem }) {
           }
         }}
         onClick={() => speakEn(item.word)}
-        className="text-2xl font-black text-moko-violet cursor-pointer hover:scale-105 transition"
+        className="text-2xl font-black text-violet-900 cursor-pointer hover:scale-105 transition"
       >
         {item.word}
       </div>
@@ -57,13 +57,13 @@ export function UnitModule() {
                 <span className="block text-sm text-gray-500">
                   {u.unit}
                   {u.extra ? (
-                    <span className="ml-1 text-[10px] text-moko-yellow font-bold">拓展</span>
+                    <span className="ml-1 text-[10px] text-amber-700 font-bold">拓展</span>
                   ) : null}
                   <span className="ml-1 text-[10px] text-gray-500">{words.length} 词</span>
                 </span>
-                <span className="block text-lg font-black text-moko-violet">{u.title}</span>
+                <span className="block text-lg font-black text-violet-900">{u.title}</span>
               </span>
-              <span className="text-moko-yellow text-2xl">{isOpen ? '▾' : '▸'}</span>
+              <span className="text-amber-700 text-2xl">{isOpen ? '▾' : '▸'}</span>
             </button>
             {isOpen && (
               <div className="px-4 pb-4">

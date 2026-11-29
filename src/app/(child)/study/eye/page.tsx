@@ -8,7 +8,7 @@ import { ClayCard } from '@/components/design-system';
 export default function EyeCarePage() {
   return (
     <div className="max-w-3xl mx-auto fade-up">
-      <Link href="/study" className="text-moko-violet font-black no-underline">
+      <Link href="/study" className="text-violet-900 font-black no-underline">
         ‹ 返回学习城堡
       </Link>
       <h1 className="page-title mt-2 mb-1">护眼小操 💆</h1>
@@ -27,7 +27,7 @@ export default function EyeCarePage() {
         <EyeCareModule />
       </ClayCard>
       <ClayCard theme="violet" className="p-6">
-        <h3 className="text-lg font-black text-purple-700 mb-2">💡 护眼小提醒</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">💡 护眼小提醒</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>手指甲要剪短，按揉前把手洗干净。</li>
           <li>四节都做完才算一遍，每天坚持眼睛亮晶晶。</li>

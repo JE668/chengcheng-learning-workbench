@@ -202,7 +202,7 @@ export default function PinyinBlendPage() {
 
   return (
     <div className="relative max-w-3xl mx-auto min-h-screen p-4 fade-up">
-      <Link href="/home" className="text-sm text-moko-rose font-bold">
+      <Link href="/home" className="text-sm text-rose-600 font-bold">
         ‹ 返回首页
       </Link>
       <h1 className="page-title mt-2 mb-1">🀄 拼音拼读乐园</h1>
@@ -231,15 +231,15 @@ export default function PinyinBlendPage() {
           <div className="text-center py-4">
             <div className="flex items-center justify-center gap-3 mb-6">
               <div className="w-28 h-28 rounded-3xl bg-moko-rose/20 flex flex-col items-center justify-center shadow">
-                <span className="text-5xl font-black text-moko-rose">{cur.initial}</span>
+                <span className="text-5xl font-black text-rose-600">{cur.initial}</span>
                 <span className="text-sm text-gray-500 mt-1">声母</span>
               </div>
-              <span className="text-4xl font-black text-moko-violet">+</span>
+              <span className="text-4xl font-black text-violet-900">+</span>
               <div className="w-28 h-28 rounded-3xl bg-moko-blue/20 flex flex-col items-center justify-center shadow">
                 <span className="text-5xl font-black text-sky-700">{cur.final}</span>
                 <span className="text-sm text-gray-500 mt-1">韵母</span>
               </div>
-              <span className="text-4xl font-black text-moko-violet">=</span>
+              <span className="text-4xl font-black text-violet-900">=</span>
               <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-moko-gold to-moko-yellow flex flex-col items-center justify-center shadow text-white">
                 <span className="text-5xl font-black">{cur.syllable}</span>
                 <span className="text-sm mt-1 opacity-90">音节</span>
@@ -249,7 +249,7 @@ export default function PinyinBlendPage() {
               <ClayButton
                 onClick={listenInitial}
                 variant="outline"
-                className="px-5 py-3 rounded-2xl border-2 border-moko-rose text-moko-rose font-black"
+                className="px-5 py-3 rounded-2xl border-2 border-moko-rose text-rose-600 font-black"
               >
                 🔊 听声母
               </ClayButton>
@@ -276,10 +276,10 @@ export default function PinyinBlendPage() {
           <div className="py-4">
             <div className="flex items-center justify-center gap-3 mb-5">
               <div className="px-6 py-4 rounded-3xl bg-moko-rose/20 shadow">
-                <span className="text-4xl font-black text-moko-rose">{cur.initial}</span>
+                <span className="text-4xl font-black text-rose-600">{cur.initial}</span>
                 <span className="text-sm text-gray-500 ml-2">声母</span>
               </div>
-              <span className="text-3xl font-black text-moko-violet">+ ? =</span>
+              <span className="text-3xl font-black text-violet-900">+ ? =</span>
               <ClayButton
                 onClick={listenSyllable}
                 variant="gold"
@@ -321,7 +321,7 @@ export default function PinyinBlendPage() {
                 );
               })}
             </div>
-            {msg && <p className="text-center font-black text-moko-violet text-lg mb-2">{msg}</p>}
+            {msg && <p className="text-center font-black text-violet-900 text-lg mb-2">{msg}</p>}
           </div>
         )}
       </ClayCard>

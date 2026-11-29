@@ -72,7 +72,7 @@ export default function EyeRest() {
       {!showModal && (
         <button
           onClick={() => setShowSettings(true)}
-          className="flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur shadow-lg px-3 py-1.5 text-sm font-bold text-moko-violet border border-moko-pink/40 hover:scale-105 transition"
+          className="flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur shadow-lg px-3 py-1.5 text-sm font-bold text-violet-900 border border-moko-pink/40 hover:scale-105 transition"
           title="护眼休息提醒设置"
         >
           <span>👀</span>
@@ -105,7 +105,7 @@ export default function EyeRest() {
               秒）
             </p>
             <div className="flex items-center justify-between mb-4">
-              <span className="font-bold text-moko-violet">提醒开关</span>
+              <span className="font-bold text-violet-900">提醒开关</span>
               <button
                 onClick={toggleEnabled}
                 className={`px-4 py-1.5 rounded-full font-bold text-sm ${enabled ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'}`}
@@ -114,7 +114,7 @@ export default function EyeRest() {
               </button>
             </div>
             <div className="mb-5">
-              <div className="font-bold text-moko-violet mb-2">每隔多久提醒</div>
+              <div className="font-bold text-violet-900 mb-2">每隔多久提醒</div>
               <div className="flex gap-2">
                 {DURATIONS.map((d) => (
                   <button
@@ -155,13 +155,13 @@ export default function EyeRest() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-5xl mb-3">🌿</div>
-            <h3 className="text-2xl font-extrabold text-moko-violet mb-2">该让眼睛休息一下啦！</h3>
+            <h3 className="text-2xl font-extrabold text-violet-900 mb-2">该让眼睛休息一下啦！</h3>
             <p className="text-gray-600 mb-4 leading-relaxed">
               已专注 {minutes} 分钟～抬头看远处 20 秒、转转眼球、喝口水
             </p>
             <button
               onClick={resetTimer}
-              className="px-6 py-2.5 rounded-full bg-purple-600 text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
+              className="px-6 py-2.5 rounded-full bg-rose-600 text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
             >
               休息好啦 💪
             </button>

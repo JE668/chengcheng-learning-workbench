@@ -150,8 +150,8 @@ export default function PinyinEliminate({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-4 md:p-6">
       <div className="flex justify-between items-center mb-4">
-        <span className="text-lg font-bold text-moko-violet">⏱️ 剩余 {time} 秒</span>
-        <span className="text-lg font-bold text-moko-rose">
+        <span className="text-lg font-bold text-violet-900">⏱️ 剩余 {time} 秒</span>
+        <span className="text-lg font-bold text-rose-600">
           已消除 {cards.filter((c) => c.matched).length / 2}/{pairCount}
         </span>
       </div>

@@ -88,7 +88,7 @@ export function NurseryRhymeModule() {
       <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-yellow/40">
         <div className="text-center mb-3">
           <div className="text-4xl">{rhyme.emoji}</div>
-          <h3 className="text-xl font-black text-pink-700 mt-1">《{rhyme.title}》</h3>
+          <h3 className="text-xl font-black text-rose-600 mt-1">《{rhyme.title}》</h3>
           <p className="text-xs text-gray-500">
             第 {idx + 1} 首 · 共 {NURSERY_RHYMES.length} 首
           </p>
@@ -127,7 +127,7 @@ export function NurseryRhymeModule() {
         </button>
       ) : (
         <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-pink/30">
-          <p className="font-black text-pink-700 mb-1">欢欢萌可的小问题：</p>
+          <p className="font-black text-rose-600 mb-1">欢欢萌可的小问题：</p>
           <p className="text-gray-700 font-bold mb-3">{rhyme.question}</p>
           <div className="grid gap-2">
             {rhyme.options.map((opt) => {
@@ -153,7 +153,7 @@ export function NurseryRhymeModule() {
           </div>
           {picked && (
             <div className="mt-4 rounded-2xl bg-moko-yellow/15 p-3 text-sm">
-              <p className="font-bold text-pink-700 mb-1">💡 唱唱萌可的小提示：</p>
+              <p className="font-bold text-rose-600 mb-1">💡 唱唱萌可的小提示：</p>
               <p className="text-gray-600">{rhyme.tip}</p>
             </div>
           )}

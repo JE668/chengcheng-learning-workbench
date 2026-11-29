@@ -396,8 +396,8 @@ export default function WordChain({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
         </span>
       </div>
@@ -405,7 +405,7 @@ export default function WordChain({
         词语接龙：下一个词要以「
         <span className="font-extrabold text-sky-700">{lastChar(q.prompt)}</span>」开头
       </p>
-      <div className="text-4xl md:text-5xl font-black text-moko-violet mb-2 py-3">{q.prompt}</div>
+      <div className="text-4xl md:text-5xl font-black text-violet-900 mb-2 py-3">{q.prompt}</div>
       <button onClick={() => speakZh(q.prompt, 0.8)} className="mb-5 text-2xl" aria-label="朗读">
         🔊
       </button>

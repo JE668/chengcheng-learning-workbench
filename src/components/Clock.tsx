@@ -71,10 +71,10 @@ export default function Clock() {
       aria-label="当前时间"
     >
       <div className="flex items-center justify-end gap-2">
-        <div className="text-sm font-black text-moko-violet tabular-nums">{now.time}</div>
+        <div className="text-sm font-black text-violet-900 tabular-nums">{now.time}</div>
         <button
           onClick={() => setCollapsed(true)}
-          className="text-gray-500 hover:text-moko-rose text-xs transition"
+          className="text-gray-500 hover:text-rose-600 text-xs transition"
           aria-label="隐藏时钟"
           title="点击隐藏时钟"
         >

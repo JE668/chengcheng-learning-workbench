@@ -178,8 +178,8 @@ export default function LoginPage() {
           <span className="absolute -bottom-1 -right-1 text-3xl z-20">👑</span>
         </div>
 
-        <h1 className="text-3xl font-black text-moko-violet mb-1">程程学习工作台</h1>
-        <p className="text-moko-rose font-bold text-sm mb-6">和奇妙萌可一起学习吧 ✨</p>
+        <h1 className="text-3xl font-black text-violet-900 mb-1">程程学习工作台</h1>
+        <p className="text-rose-600 font-bold text-sm mb-6">和奇妙萌可一起学习吧 ✨</p>
 
         {/* 快速选择：家长 / 孩子 */}
         <div className="grid grid-cols-2 gap-3 mb-6">

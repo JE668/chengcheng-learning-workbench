@@ -89,8 +89,8 @@ export default function Schulte({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {fmt}</span>
-        <span className="font-bold text-moko-rose">下一个：{next}</span>
+        <span className="font-bold text-violet-900">⏱️ {fmt}</span>
+        <span className="font-bold text-rose-600">下一个：{next}</span>
       </div>
       <p className="text-lg text-gray-600 mb-4">
         按顺序点出 <span className="font-extrabold text-sky-700">1 → {size * size}</span>
@@ -123,7 +123,7 @@ export default function Schulte({
       <div className="mt-4 flex items-center justify-center gap-3">
         <button
           onClick={restart}
-          className="px-5 py-2 rounded-full bg-moko-violet/10 text-moko-violet font-bold hover:bg-moko-violet/20 active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-violet/10 text-violet-900 font-bold hover:bg-moko-violet/20 active:scale-95 transition"
         >
           🔀 换一批
         </button>

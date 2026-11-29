@@ -23,7 +23,7 @@ export default function RootError({
   return (
     <div className="min-h-screen flex flex-col items-center justify-center text-center px-6 bg-moko-cream">
       <div className="text-6xl mb-4">🧸</div>
-      <h2 className="text-2xl font-black text-moko-violet mb-2">哎呀，萌可迷路了～</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-2">哎呀，萌可迷路了～</h2>
       <p className="text-gray-500 mb-1 max-w-md">页面出了点小问题，可以重试一下，或回萌可小屋。</p>
       <p className="text-xs text-gray-500 mb-6 max-w-md">
         （如反复出现，请按 F12 把 Console 里的红色报错发我）
@@ -31,13 +31,13 @@ export default function RootError({
       <div className="flex gap-3">
         <button
           onClick={reset}
-          className="px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold shadow hover:opacity-90 active:scale-95 transition"
+          className="px-5 py-3 rounded-2xl bg-rose-600 text-white font-bold shadow hover:opacity-90 active:scale-95 transition"
         >
           ↻ 重试
         </button>
         <Link
           href="/home"
-          className="px-5 py-3 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-moko-violet font-bold hover:bg-moko-purple/5"
+          className="px-5 py-3 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-violet-900 font-bold hover:bg-moko-purple/5"
         >
           🏠 回萌可小屋
         </Link>

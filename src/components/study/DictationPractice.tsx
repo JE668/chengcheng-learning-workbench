@@ -226,7 +226,7 @@ export default function DictationPractice() {
     return (
       <div className="space-y-4">
         <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
-          <div className="text-3xl font-black text-moko-rose mb-2">🎉 听写完成！</div>
+          <div className="text-3xl font-black text-rose-600 mb-2">🎉 听写完成！</div>
           <div className="flex justify-center gap-1 text-4xl mb-2">
             {[0, 1, 2].map((i) => (
               <span key={i} className={i < stars ? 'text-yellow-400' : 'text-gray-200'}>
@@ -237,7 +237,7 @@ export default function DictationPractice() {
           <p className="text-gray-600 mb-1">
             写对了 {score} / {items.length} 个，正确率 {acc}%
           </p>
-          <div className="flex items-center justify-center gap-1 mb-4 text-sm text-moko-violet">
+          <div className="flex items-center justify-center gap-1 mb-4 text-sm text-violet-900">
             <span>累计星星</span>
             <ModuleStars subject="chinese" moduleKey="dictation" />
           </div>
@@ -271,7 +271,7 @@ export default function DictationPractice() {
 
         {mode === 'pinyin' ? (
           <div className="text-center mb-4">
-            <div className="text-6xl font-black text-moko-rose mb-1">{item.text}</div>
+            <div className="text-6xl font-black text-rose-600 mb-1">{item.text}</div>
             <div className="text-xs text-gray-500">听读音，写出它的拼音</div>
           </div>
         ) : (
@@ -289,7 +289,7 @@ export default function DictationPractice() {
             if (e.key === 'Enter') submit();
           }}
           placeholder={mode === 'pinyin' ? '例如 tiān' : '在这里写下来'}
-          className="w-full rounded-2xl border-2 border-moko-rose/30 p-4 text-center text-2xl font-black text-moko-rose focus:outline-none focus:border-moko-rose"
+          className="w-full rounded-2xl border-2 border-moko-rose/30 p-4 text-center text-2xl font-black text-rose-600 focus:outline-none focus:border-moko-rose"
         />
 
         {!revealed ? (
@@ -311,7 +311,7 @@ export default function DictationPractice() {
                 此前这里无论成败都显示同一句承诺，等于对孩子说谎。 */}
             {!correct && (
               <p
-                className={`text-center text-xs font-bold ${wrongLogged ? 'text-moko-violet' : 'text-amber-600'}`}
+                className={`text-center text-xs font-bold ${wrongLogged ? 'text-violet-900' : 'text-amber-600'}`}
               >
                 {wrongLogged ? '📕 已记入复习本' : '📡 网络不稳，联网后会自动补记到复习本'}
               </p>

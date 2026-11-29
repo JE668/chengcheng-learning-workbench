@@ -24,7 +24,7 @@ function buildItems(): QuizItem[] {
     items.push({
       prompt: (
         <span>
-          给「<b className="text-moko-rose">{it.char}</b>」组一个词，下面哪个对？
+          给「<b className="text-rose-600">{it.char}</b>」组一个词，下面哪个对？
         </span>
       ),
       speak: `给${it.char}组一个词，下面哪个对`,
@@ -36,7 +36,7 @@ function buildItems(): QuizItem[] {
     items.push({
       prompt: (
         <span>
-          用「<b className="text-moko-rose">{it.word}</b>」说一句话，哪句说得通？
+          用「<b className="text-rose-600">{it.word}</b>」说一句话，哪句说得通？
         </span>
       ),
       speak: `用${it.word}说一句话，哪句说得通`,
@@ -51,7 +51,7 @@ function buildItems(): QuizItem[] {
     items.push({
       prompt: (
         <span>
-          给「<b className="text-moko-rose">{it.char}</b>」组一个词，下面哪个对？
+          给「<b className="text-rose-600">{it.char}</b>」组一个词，下面哪个对？
           <span className="block text-xs text-gray-500 font-normal mt-1">
             课本第 {it.chapter} 单元 · {it.unit}
           </span>
@@ -83,7 +83,7 @@ export function WordFormModule() {
         items={items}
         subject="语文"
         color="bg-moko-pink"
-        textColor="text-moko-rose"
+        textColor="text-rose-600"
         autoSpeak="zh"
         moduleKey="word-form"
         roundSize={8}

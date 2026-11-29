@@ -160,7 +160,7 @@ export function VerticalCalculation({
 
       {/* 加数/减数（带运算符列） */}
       <div className="flex justify-end items-center mt-1">
-        <span className={`${opCls} font-black w-7 sm:w-8 text-center text-moko-purple`}>
+        <span className={`${opCls} font-black w-7 sm:w-8 text-center text-violet-900`}>
           {operator}
         </span>
         {needHundreds && (
@@ -185,13 +185,13 @@ export function VerticalCalculation({
             =
           </span>
           {needHundreds && (
-            <span className={`${cell} text-moko-rose`}>{ansHundreds! > 0 ? ansHundreds : ''}</span>
+            <span className={`${cell} text-rose-600`}>{ansHundreds! > 0 ? ansHundreds : ''}</span>
           )}
           {/* 十位：答案 >=10 或需要补位时显示 */}
-          <span className={`${cell} text-moko-rose ${colActiveCls(tensActive)}`}>
+          <span className={`${cell} text-rose-600 ${colActiveCls(tensActive)}`}>
             {(answer ?? 0) >= 10 || carryIn === 1 ? ansTens : ''}
           </span>
-          <span className={`${cell} text-moko-rose relative ${colActiveCls(onesActive)}`}>
+          <span className={`${cell} text-rose-600 relative ${colActiveCls(onesActive)}`}>
             {ansOnes}
             {carryIn > 0 && showCarry && (
               <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] text-orange-400 font-black whitespace-nowrap">
@@ -206,7 +206,7 @@ export function VerticalCalculation({
       {showIntermediate && intermediateValue !== undefined && (
         <div className="mt-2 pt-2 border-t border-dashed border-moko-purple/30">
           <div className="text-sm text-gray-500 font-bold">第一步结果：</div>
-          <div className="text-2xl font-black text-moko-violet text-center mt-1">
+          <div className="text-2xl font-black text-violet-900 text-center mt-1">
             {intermediateValue}
           </div>
         </div>

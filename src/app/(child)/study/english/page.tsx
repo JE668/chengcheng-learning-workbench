@@ -34,31 +34,31 @@ export default async function EnglishStudyPage() {
                   {/* 单元关联的练习模块入口 */}
                   <Link
                     href="/study/english/letters"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-moko-yellow text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
                   >
                     🔤 字母乐园
                   </Link>
                   <Link
                     href="/study/english/words"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-moko-yellow text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
                   >
                     📚 单词世界
                   </Link>
                   <Link
                     href="/study/english/units"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-moko-yellow text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
                   >
                     🗂️ 单元通关
                   </Link>
                   <Link
                     href="/study/english/listen"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-moko-yellow text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
                   >
                     🎧 听音选词
                   </Link>
                   <Link
                     href="/study/english/speak"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-moko-yellow text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
                   >
                     🎙️ 口语跟读
                   </Link>

@@ -24,10 +24,10 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
     <div className="mt-3 rounded-2xl p-3 bg-moko-purple/5 border-2 border-moko-purple/15">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-xl">🌙</span>
-        <span className="font-black text-moko-violet text-sm">诗意小问答</span>
+        <span className="font-black text-violet-900 text-sm">诗意小问答</span>
         <button
           onClick={() => void playTtsEnd(quiz.q, 'zh', { wsRate: 0.75, preferStatic: true })}
-          className="ml-auto text-xs px-2 py-1 rounded-full bg-moko-purple/10 text-moko-violet font-bold active:scale-95 transition"
+          className="ml-auto text-xs px-2 py-1 rounded-full bg-moko-purple/10 text-violet-900 font-bold active:scale-95 transition"
         >
           🔊 听问题
         </button>

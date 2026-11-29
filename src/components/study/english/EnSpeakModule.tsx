@@ -56,7 +56,7 @@ export function EnSpeakModule() {
       <div className="flex justify-center gap-3 mt-4">
         <button
           onClick={() => speakEn(item.word)}
-          className="px-5 py-2 rounded-full bg-white text-moko-violet font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-white text-violet-900 font-bold text-sm active:scale-95 transition"
         >
           🔊 听
         </button>

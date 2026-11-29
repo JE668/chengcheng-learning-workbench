@@ -90,12 +90,12 @@ export default function CountChallenge({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           {idx + 1}/{total} 积分 {score}
         </span>
       </div>
-      <p className="text-xl font-bold text-moko-violet mb-4">{round.prompt}</p>
+      <p className="text-xl font-bold text-violet-900 mb-4">{round.prompt}</p>
       {round.type === 'count' && (
         <div className="flex flex-wrap justify-center gap-2 mb-6 text-3xl">
           {/* 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限已降到 12）。
@@ -106,11 +106,11 @@ export default function CountChallenge({
         </div>
       )}
       {round.type === 'skip' && (
-        <div className="text-3xl font-black text-moko-yellow mb-6 flex justify-center gap-3">
+        <div className="text-3xl font-black text-amber-700 mb-6 flex justify-center gap-3">
           {round.seq.slice(0, -1).map((n, i) => (
             <span key={i}>{n}</span>
           ))}
-          <span className="text-moko-rose">?</span>
+          <span className="text-rose-600">?</span>
         </div>
       )}
       <div className="flex justify-center gap-3">

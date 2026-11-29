@@ -141,7 +141,7 @@ export default function TalkPage() {
 
   return (
     <div className="relative max-w-3xl mx-auto min-h-screen p-4 fade-up">
-      <Link href="/study" className="text-sm text-moko-rose font-bold">
+      <Link href="/study" className="text-sm text-rose-600 font-bold">
         ‹ 返回学习
       </Link>
       <h1 className="page-title mt-2 mb-1">🗣️ 看图说话</h1>
@@ -152,11 +152,11 @@ export default function TalkPage() {
       <ClayCard theme="violet" className="text-center py-6">
         <div className="text-center">
           <div className="text-7xl mb-3">{scene.emoji}</div>
-          <div className="text-xl font-black text-moko-violet mb-4">场景：{scene.title}</div>
+          <div className="text-xl font-black text-violet-900 mb-4">场景：{scene.title}</div>
         </div>
         <div className="bg-moko-cyan/10 rounded-2xl p-4 mb-4">
           <div className="text-sm text-gray-500 mb-2">小提示（照着这 3 个问题说就行）：</div>
-          <ul className="space-y-1 text-moko-violet font-bold">
+          <ul className="space-y-1 text-violet-900 font-bold">
             {scene.questions.map((q) => (
               <li key={q}>· {q}</li>
             ))}

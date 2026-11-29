@@ -128,7 +128,7 @@ export function ProverbModule() {
         items={items}
         subject="语文"
         color="bg-moko-purple"
-        textColor="text-moko-purple"
+        textColor="text-violet-900"
         autoSpeak="zh"
         moduleKey="proverbs"
         roundSize={5}
@@ -157,7 +157,7 @@ export function AntonymModule() {
         items={items}
         subject="语文"
         color="bg-moko-rose"
-        textColor="text-moko-rose"
+        textColor="text-rose-600"
         autoSpeak="zh"
         moduleKey="antonyms"
         roundSize={8}
@@ -186,7 +186,7 @@ export function QuantifierModule() {
         items={items}
         subject="语文"
         color="bg-moko-violet"
-        textColor="text-moko-violet"
+        textColor="text-violet-900"
         autoSpeak="zh"
         moduleKey="quantifiers"
         roundSize={8}

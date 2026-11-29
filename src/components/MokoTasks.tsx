@@ -64,7 +64,7 @@ export default function MokoTasks() {
 
   return (
     <div className="mt-6 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-gold/20">
-      <h3 className="text-lg font-black text-purple-700 mb-1">🪄 萌可的小任务</h3>
+      <h3 className="text-lg font-black text-violet-900 mb-1">🪄 萌可的小任务</h3>
       <p className="text-sm text-gray-600 mb-3">
         萌可们有点小愿望，先把对应的学习练到 ⭐，再回来点「完成啦」，它们就会开心地和你道谢！
       </p>
@@ -87,7 +87,7 @@ export default function MokoTasks() {
             >
               <span className="text-4xl">{t.emoji}</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-purple-700 text-sm">{t.name}</div>
+                <div className="font-black text-violet-900 text-sm">{t.name}</div>
                 <div className="text-xs text-gray-600">{t.want}</div>
                 {!isDone && !isUnlocked && (
                   <div className="text-[11px] text-amber-800 font-bold mt-0.5">🔒 {t.lockHint}</div>
@@ -101,7 +101,7 @@ export default function MokoTasks() {
                 <>
                   <Link
                     href={t.href}
-                    className="px-3 py-1.5 rounded-full bg-purple-600 text-white font-bold text-xs active:scale-95 transition whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-full bg-rose-600 text-white font-bold text-xs active:scale-95 transition whitespace-nowrap"
                   >
                     去完成 ›
                   </Link>

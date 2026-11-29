@@ -261,7 +261,7 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-24 text-center text-3xl font-black text-moko-violet rounded-xl py-2"
+          className="w-24 text-center text-3xl font-black text-violet-900 rounded-xl py-2"
           placeholder="?"
         />
         <button

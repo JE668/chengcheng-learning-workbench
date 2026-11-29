@@ -60,7 +60,7 @@ export default function MokoHousePage() {
 
   return (
     <div className="max-w-4xl mx-auto fade-up">
-      <Link href="/home" className="text-purple-700 font-black no-underline">
+      <Link href="/home" className="text-violet-900 font-black no-underline">
         ‹ 返回首页
       </Link>
       <PageHeader
@@ -73,7 +73,7 @@ export default function MokoHousePage() {
                 key={t.key}
                 onClick={() => setTheme(t)}
                 className={`rounded-full px-3 py-1.5 text-sm font-black shadow transition ${
-                  theme.key === t.key ? 'bg-purple-600 text-white' : 'bg-white text-purple-700'
+                  theme.key === t.key ? 'bg-purple-600 text-white' : 'bg-white text-violet-900'
                 }`}
               >
                 {t.label}
@@ -90,7 +90,7 @@ export default function MokoHousePage() {
         className={`rounded-3xl p-6 shadow-xl border-2 border-white/50 bg-gradient-to-br ${theme.bg} min-h-[420px] flex flex-col`}
       >
         {loading ? (
-          <div className="flex-1 flex items-center justify-center gap-2 text-purple-700 font-black">
+          <div className="flex-1 flex items-center justify-center gap-2 text-violet-900 font-black">
             <span className="moko-loader">
               <span></span>
               <span></span>
@@ -101,11 +101,11 @@ export default function MokoHousePage() {
         ) : owned.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center">
             <div className="text-6xl mb-3">🪺</div>
-            <p className="text-purple-700 font-black">小屋还空空的～</p>
+            <p className="text-violet-900 font-black">小屋还空空的～</p>
             <p className="text-gray-600 text-sm mt-1">去「萌可剧情」捕捉第一只萌可吧！</p>
             <Link
               href="/story"
-              className="mt-4 rounded-2xl px-5 py-2 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
+              className="mt-4 rounded-2xl px-5 py-2 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
             >
               去捕捉 ›
             </Link>
@@ -131,7 +131,7 @@ export default function MokoHousePage() {
                     {m.emoji}
                   </span>
                 )}
-                <span className="text-xs font-bold text-purple-700 mt-1 text-center leading-tight">
+                <span className="text-xs font-bold text-violet-900 mt-1 text-center leading-tight">
                   {m.name}
                 </span>
               </button>
@@ -148,7 +148,7 @@ export default function MokoHousePage() {
           <span className="text-3xl">🔜</span>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-gray-500">下一只等待捕捉的萌可：</p>
-            <p className="text-purple-700 font-black">
+            <p className="text-violet-900 font-black">
               {nextMoko.emoji} {nextMoko.mokoName}
             </p>
           </div>
@@ -162,7 +162,7 @@ export default function MokoHousePage() {
       )}
 
       <div className="mt-6 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-purple-700 mb-2">💡 小屋玩法</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">💡 小屋玩法</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-insince-inside">
           <li>点萌可会听到它说一句专属台词，集齐越多越热闹。</li>
           <li>右上角可以切换白天 / 夜晚 / 节日三种房间氛围。</li>

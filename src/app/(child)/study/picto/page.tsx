@@ -48,7 +48,7 @@ export default function PictoPage() {
 
   return (
     <div className="relative max-w-3xl mx-auto min-h-screen p-4 fade-up">
-      <Link href="/study" className="text-sm text-moko-rose font-bold">
+      <Link href="/study" className="text-sm text-rose-600 font-bold">
         ‹ 返回学习
       </Link>
       <h1 className="page-title mt-2 mb-1">🌟 象形字变变变</h1>
@@ -64,7 +64,7 @@ export default function PictoPage() {
             {p.emoji}
           </span>
           <span
-            className={`absolute text-8xl font-black text-moko-rose transition-all duration-700 ${showChar ? 'opacity-100 scale-100' : 'opacity-0 scale-150'}`}
+            className={`absolute text-8xl font-black text-rose-600 transition-all duration-700 ${showChar ? 'opacity-100 scale-100' : 'opacity-0 scale-150'}`}
           >
             {p.char}
           </span>
@@ -80,7 +80,7 @@ export default function PictoPage() {
         </div>
       </ClayCard>
 
-      <h2 className="text-lg font-black text-moko-violet mt-6 mb-2">挑一个字看看：</h2>
+      <h2 className="text-lg font-black text-violet-900 mt-6 mb-2">挑一个字看看：</h2>
       <div className="grid grid-cols-5 gap-2">
         {PICTO.map((x, i) => (
           <ClayButton

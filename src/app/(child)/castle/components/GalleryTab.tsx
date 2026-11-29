@@ -60,7 +60,7 @@ export function GalleryTab({ state }: { state: StateView }) {
                     owned={g.owned}
                     className="mx-auto"
                   />
-                  <div className="font-bold text-moko-violet text-sm mt-1">{g.name}</div>
+                  <div className="font-bold text-violet-900 text-sm mt-1">{g.name}</div>
                   <div className="text-xs text-gray-500">{g.owned ? '已收集 ✅' : '未解锁 🔒'}</div>
                 </ClayCard>
               ))}

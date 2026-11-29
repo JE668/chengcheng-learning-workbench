@@ -111,7 +111,7 @@ function DictationCard({ task, data, onDone }: { task: Task; data: DictData; onD
         <p className="text-gray-600 mt-1">
           会了 {correct} 个，还不会 {wrong} 个（已放进错题本，记得复习哦）
         </p>
-        <div className="text-xs text-moko-rose font-bold mt-2">🎯 获得 {task.points} 积分</div>
+        <div className="text-xs text-rose-600 font-bold mt-2">🎯 获得 {task.points} 积分</div>
       </ClayCard>
     );
   }
@@ -124,7 +124,7 @@ function DictationCard({ task, data, onDone }: { task: Task; data: DictData; onD
         >
           {task.subject}·听写
         </span>
-        <span className="font-black text-moko-rose">
+        <span className="font-black text-rose-600">
           {idx + 1}/{total}
         </span>
       </div>
@@ -212,7 +212,7 @@ function QuizCard({ task, data, onDone }: { task: Task; data: QuizData; onDone: 
           答对 {right} 题
           {wrong > 0 ? `，答错 ${wrong} 题（已放进错题本，记得复习哦）` : '，全对真棒！'}
         </p>
-        <div className="text-xs text-moko-rose font-bold mt-2">🎯 获得 {task.points} 积分</div>
+        <div className="text-xs text-rose-600 font-bold mt-2">🎯 获得 {task.points} 积分</div>
       </ClayCard>
     );
   }
@@ -225,7 +225,7 @@ function QuizCard({ task, data, onDone }: { task: Task; data: QuizData; onDone: 
         >
           {task.subject}·小测验
         </span>
-        <span className="font-black text-moko-rose">
+        <span className="font-black text-rose-600">
           {idx + 1}/{total}
         </span>
       </div>
@@ -322,8 +322,8 @@ export default function ChildTaskList({
 
       <ClayCard theme="violet" className="">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-bold text-moko-violet">完成进度</span>
-          <span className="font-black text-moko-rose">
+          <span className="font-bold text-violet-900">完成进度</span>
+          <span className="font-black text-rose-600">
             {doneCount}/{total}
           </span>
         </div>
@@ -334,7 +334,7 @@ export default function ChildTaskList({
           />
         </div>
         <div className="mt-2 text-sm text-gray-500">
-          当前积分：<span className="font-black text-moko-rose">{points}</span>
+          当前积分：<span className="font-black text-rose-600">{points}</span>
         </div>
       </ClayCard>
 
@@ -346,7 +346,7 @@ export default function ChildTaskList({
             className={`px-3 py-1.5 rounded-full font-bold text-sm transition ${
               filter === s
                 ? 'bg-purple-600 text-white'
-                : 'bg-white text-purple-700 border-2 border-moko-purple/20'
+                : 'bg-white text-violet-900 border-2 border-moko-purple/20'
             }`}
           >
             {s}
@@ -378,13 +378,13 @@ export default function ChildTaskList({
                     >
                       {t.subject}
                     </span>
-                    <span className="font-black text-lg text-moko-violet truncate">{t.title}</span>
+                    <span className="font-black text-lg text-violet-900 truncate">{t.title}</span>
                   </div>
                   {/* AI 测验/听写的 description 是 JSON 数据，不该当普通文本展示 */}
                   {t.description && !dict && !quiz && (
                     <p className="text-sm text-gray-600 mb-2">{t.description}</p>
                   )}
-                  <div className="text-xs text-moko-rose font-bold">🎯 {t.points} 积分</div>
+                  <div className="text-xs text-rose-600 font-bold">🎯 {t.points} 积分</div>
                 </div>
                 <button
                   disabled={t.completed}

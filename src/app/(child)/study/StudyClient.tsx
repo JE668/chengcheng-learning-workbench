@@ -37,7 +37,7 @@ const cards = [
     sub: '正正萌可带你认数、比较、看角、练加减',
     img: '/moko/courageping.webp',
     theme: 'blue' as const,
-    grad: 'from-blue-600 to-indigo-600',
+    grad: 'from-sky-700 to-blue-600',
   },
   {
     key: 'english',
@@ -53,7 +53,7 @@ function MokoHelperClient({ subject, tips }: { subject: string; tips: string[] }
   return (
     <ClayCard theme="pink" className="p-4 sm:p-5 text-center bg-white">
       <div className="text-3xl sm:text-4xl mb-1">🏠</div>
-      <h2 className="text-xl sm:text-2xl font-black text-purple-700">{subject}萌可</h2>
+      <h2 className="text-xl sm:text-2xl font-black text-violet-900">{subject}萌可</h2>
       <p className="text-sm text-gray-600 mt-1 leading-relaxed">{tips[0]}</p>
     </ClayCard>
   );
@@ -144,7 +144,7 @@ export function StudyClient({ rec }: StudyClientProps) {
       </div>
 
       {/* 趣味表达与练习 */}
-      <h2 className="text-2xl font-black text-moko-violet mt-10 mb-3">🎨 趣味表达与练习</h2>
+      <h2 className="text-2xl font-black text-violet-900 mt-10 mb-3">🎨 趣味表达与练习</h2>
       {/* 工具卡：ClayCard 自己就是 flex 行。
           此前是 <Link class="flex"><ClayCard>——卡片本身不是 flex，
           emoji、标题、箭头被拆成三行堆叠，看起来像“图在文字上面”。 */}
@@ -158,10 +158,10 @@ export function StudyClient({ rec }: StudyClientProps) {
           >
             <span className="text-3xl flex-shrink-0">{t.emoji}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="font-black text-moko-violet leading-tight">{t.title}</h3>
+              <h3 className="font-black text-violet-900 leading-tight">{t.title}</h3>
               <p className="text-sm text-gray-500 leading-snug mt-0.5">{t.sub}</p>
             </div>
-            <span className="text-moko-violet font-black flex-shrink-0 text-sm">打开 ›</span>
+            <span className="text-violet-900 font-black flex-shrink-0 text-sm">打开 ›</span>
           </ClayCard>
         ))}
       </div>
@@ -174,18 +174,18 @@ export function StudyClient({ rec }: StudyClientProps) {
       >
         <span className="text-4xl flex-shrink-0">📖</span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl sm:text-2xl font-black text-moko-violet leading-tight">
+          <h2 className="text-xl sm:text-2xl font-black text-violet-900 leading-tight">
             电子课本 &amp; 英语绘本
           </h2>
           <p className="text-sm text-gray-500 leading-snug mt-1">
             一年级上册语文·数学课本，还有 RAZ 英语绘本跟读
           </p>
         </div>
-        <span className="flex-shrink-0 font-bold text-moko-violet">打开 ›</span>
+        <span className="flex-shrink-0 font-bold text-violet-900">打开 ›</span>
       </ClayCard>
 
       <ClayCard theme="violet" className="mt-8 p-5">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 给程程的小提示</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">💡 给程程的小提示</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>自主学习内容每天都可以点开来玩，不消耗积分。</li>
           <li>完成爸爸妈妈布置的「学习任务」打卡，才能解锁对应学科的萌可哦。</li>

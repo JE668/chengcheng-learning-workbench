@@ -126,8 +126,8 @@ export default function WordMatch({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-4 md:p-6">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           已解锁 {cards.filter((c) => c.matched).length / 2}/{pairCount}
         </span>
       </div>

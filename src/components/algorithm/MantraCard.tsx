@@ -44,14 +44,14 @@ export function MantraCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-3xl">{emoji}</span>
-              <h3 className="text-lg font-black text-moko-violet">速算口诀</h3>
+              <h3 className="text-lg font-black text-violet-900">速算口诀</h3>
               <span className="flex-1" />
               <TtsButton text={`速算口诀，${mantra}`} />
             </div>
             <p className="text-sm font-bold text-gray-700 leading-relaxed whitespace-pre-line">
               {mantra}
             </p>
-            <p className="text-xs text-moko-purple/60 font-bold mt-2">—— {mokoName}</p>
+            <p className="text-xs text-violet-900/60 font-bold mt-2">—— {mokoName}</p>
           </div>
         </div>
       </div>

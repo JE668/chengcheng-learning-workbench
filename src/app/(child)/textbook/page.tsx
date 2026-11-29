@@ -7,7 +7,7 @@ export default function TextbookPage() {
   return (
     <div className="max-w-4xl mx-auto fade-up">
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/study" className="text-moko-violet font-bold hover:underline">
+        <Link href="/study" className="text-violet-900 font-bold hover:underline">
           ‹ 学习首页
         </Link>
       </div>
@@ -27,18 +27,18 @@ export default function TextbookPage() {
 
       {/* 语文 · 数学 电子课本（按章阅读 + 进度记忆） */}
       <div className="mt-6">
-        <h2 className="text-2xl font-black text-moko-rose mb-3">📚 语文 · 数学 课本</h2>
+        <h2 className="text-2xl font-black text-violet-900 mb-3">📚 语文 · 数学 课本</h2>
         <TextbookViewer />
       </div>
 
       {/* 英语绘本 · RAZ AA（原在「英语乐园」，现归入课本，排在英语位） */}
       <section className="mt-10">
-        <h2 className="text-2xl font-black text-amber-700 mb-3">🇬🇧 英语绘本 · RAZ AA</h2>
+        <h2 className="text-2xl font-black text-violet-900 mb-3">🇬🇧 英语绘本 · RAZ AA</h2>
         <RazReaderModule />
       </section>
 
       <div className="mt-8 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-purple-700 mb-2">💡 小提示</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">💡 小提示</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>
             课本已按章节切成小册：点左侧目录的某一章，才加载那一章的 PDF，更省流量、打开更快。

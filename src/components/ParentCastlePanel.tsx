@@ -85,7 +85,7 @@ export default function ParentCastlePanel() {
     return (
       <ClayCard
         theme="violet"
-        className="text-center text-moko-violet flex flex-col items-center justify-center gap-2"
+        className="text-center text-violet-900 flex flex-col items-center justify-center gap-2"
       >
         <span className="moko-loader">
           <span></span>
@@ -124,7 +124,7 @@ export default function ParentCastlePanel() {
 
       {/* 今日打卡（由「今日一练」自动完成，家长端只读） */}
       <ClayCard theme="violet" className="">
-        <h2 className="text-lg font-black text-moko-violet mb-1">🌟 今日学习打卡</h2>
+        <h2 className="text-lg font-black text-violet-900 mb-1">🌟 今日学习打卡</h2>
         <p className="text-xs text-gray-500 mb-3">
           孩子完成「今日一练」三科全对即自动打卡，无需家长确认。
         </p>
@@ -139,7 +139,7 @@ export default function ParentCastlePanel() {
                 key={sub}
                 className="flex items-center justify-between bg-moko-cream rounded-2xl px-4 py-2"
               >
-                <span className="font-bold text-moko-violet">{sub}</span>
+                <span className="font-bold text-violet-900">{sub}</span>
                 <span className={`text-sm ml-auto ${cls}`}>{label}</span>
               </div>
             );
@@ -150,7 +150,7 @@ export default function ParentCastlePanel() {
       {/* 补作业（过去未完成） */}
       {state.missedDays.length > 0 && (
         <ClayCard theme="violet" className="">
-          <h2 className="text-lg font-black text-moko-violet mb-2">🛠️ 补作业（过去未完成日期）</h2>
+          <h2 className="text-lg font-black text-violet-900 mb-2">🛠️ 补作业（过去未完成日期）</h2>
           <p className="text-xs text-gray-500 mb-2">
             补完某天三科并确认后，孩子会收到乐美送来的魔法喷雾，用来把捣蛋萌可捉回。
           </p>
@@ -158,9 +158,7 @@ export default function ParentCastlePanel() {
             {state.missedDays.map((d) => (
               <div key={d.day} className="border rounded-2xl p-3 bg-moko-cream">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-moko-violet">
-                    {formatBackfillDayLabel(d.day)}
-                  </span>
+                  <span className="font-bold text-violet-900">{formatBackfillDayLabel(d.day)}</span>
                   {d.hasTrouble && <span className="text-xs text-red-500">⚠️ 有捣蛋萌可捣乱</span>}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -169,7 +167,7 @@ export default function ParentCastlePanel() {
                       <button
                         key={sub}
                         onClick={() => confirm(d.day, sub)}
-                        className="px-3 py-1 rounded-full bg-white shadow text-sm font-bold text-moko-rose"
+                        className="px-3 py-1 rounded-full bg-white shadow text-sm font-bold text-rose-600"
                       >
                         补 {sub}
                       </button>
@@ -192,7 +190,7 @@ export default function ParentCastlePanel() {
       <div className="rounded-3xl p-4 shadow-lg border-2 border-moko-violet/20 bg-moko-violet/5 flex items-center gap-3">
         <div className="text-4xl">⏳</div>
         <div className="flex-1">
-          <div className="font-bold text-moko-violet">送孩子一个时光沙漏</div>
+          <div className="font-bold text-violet-900">送孩子一个时光沙漏</div>
           <div className="text-xs text-gray-500">
             孩子收到后可在城堡背包里使用，选一个漏做的日期补打卡。不消耗孩子的星星币。
           </div>
@@ -207,14 +205,14 @@ export default function ParentCastlePanel() {
 
       {/* 家长发放资源 */}
       <div className="rounded-3xl p-4 shadow-lg border-2 border-moko-gold/20 bg-moko-gold/5">
-        <div className="font-bold text-moko-violet mb-2">🎁 发放资源</div>
+        <div className="font-bold text-violet-900 mb-2">🎁 发放资源</div>
         <p className="text-xs text-gray-500 mb-3">
           直接给孩子发放资源（不消耗任何东西），测试消耗后可以补回来 👇
         </p>
         <div className="space-y-3">
           {/* 阳光能量 */}
           <div>
-            <div className="text-xs font-bold text-moko-violet mb-1.5">☀️ 阳光能量</div>
+            <div className="text-xs font-bold text-violet-900 mb-1.5">☀️ 阳光能量</div>
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('sunlight', 3)}
@@ -244,7 +242,7 @@ export default function ParentCastlePanel() {
           </div>
           {/* 星星币 */}
           <div>
-            <div className="text-xs font-bold text-moko-violet mb-1.5">⭐ 星星币</div>
+            <div className="text-xs font-bold text-violet-900 mb-1.5">⭐ 星星币</div>
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('starCoins', 5)}
@@ -274,7 +272,7 @@ export default function ParentCastlePanel() {
           </div>
           {/* 捕捉券 */}
           <div>
-            <div className="text-xs font-bold text-moko-violet mb-1.5">🎟️ 捕捉券</div>
+            <div className="text-xs font-bold text-violet-900 mb-1.5">🎟️ 捕捉券</div>
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('tickets', 1)}
@@ -308,7 +306,7 @@ export default function ParentCastlePanel() {
         </p>
       </div>
 
-      {msg && <p className="text-sm text-moko-violet font-semibold">{msg}</p>}
+      {msg && <p className="text-sm text-violet-900 font-semibold">{msg}</p>}
     </div>
   );
 }

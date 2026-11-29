@@ -146,11 +146,11 @@ export default function PinyinModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveGroup(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-moko-rose font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-rose-600 font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
           >
             ‹ 返回拼音组
           </button>
-          <h2 className="text-xl font-black text-moko-rose">🔤 {activeData.group}</h2>
+          <h2 className="text-xl font-black text-rose-600">🔤 {activeData.group}</h2>
           <span className="text-sm font-bold text-gray-500">
             已会 {doneItems.size}/{activeData.items.length}
           </span>
@@ -185,7 +185,7 @@ export default function PinyinModule() {
     <div className="space-y-6">
       <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/15 text-center">
         <p className="text-gray-600 text-sm">
-          拼音按<span className="font-black text-moko-rose"> 小组 </span>排队啦！一组一组学，学会 2
+          拼音按<span className="font-black text-rose-600"> 小组 </span>排队啦！一组一组学，学会 2
           组拿 1 颗⭐，全学会 3 颗星！
         </p>
       </div>
@@ -203,7 +203,7 @@ export default function PinyinModule() {
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : '🔤'}</div>
-              <div className={`font-black ${done ? 'text-green-600' : 'text-moko-rose'}`}>
+              <div className={`font-black ${done ? 'text-green-600' : 'text-rose-600'}`}>
                 {g.group}
               </div>
               <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>

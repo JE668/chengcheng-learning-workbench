@@ -4,7 +4,7 @@ import DictationPractice from '@/components/study/DictationPractice';
 export default function DictationSelfPage() {
   return (
     <div className="max-w-3xl mx-auto pb-28 fade-up">
-      <Link href="/study/chinese" className="text-moko-rose font-bold hover:underline">
+      <Link href="/study/chinese" className="text-rose-600 font-bold hover:underline">
         ‹ 语文城堡
       </Link>
       <h1 className="page-title mb-2">🎧 自己听写</h1>

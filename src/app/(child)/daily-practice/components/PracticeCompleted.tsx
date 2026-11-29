@@ -29,10 +29,7 @@ export function PracticeCompleted({
           <b>{data.nextMilestone}</b> 天解锁新萌可 🧸
         </p>
         <div className="flex gap-3 justify-center mt-6">
-          <Link
-            href="/home"
-            className="px-6 py-3 rounded-full bg-white text-moko-violet font-black"
-          >
+          <Link href="/home" className="px-6 py-3 rounded-full bg-white text-violet-900 font-black">
             返回首页
           </Link>
           <Link href="/castle" className="px-6 py-3 rounded-full bg-rose-600 text-white font-black">
@@ -57,7 +54,7 @@ export function PracticeCompleted({
       <div className="mt-4 text-center">
         <GuideModal
           trigger={
-            <span className="inline-block px-4 py-2 rounded-full bg-white shadow text-moko-violet font-bold cursor-pointer">
+            <span className="inline-block px-4 py-2 rounded-full bg-white shadow text-violet-900 font-bold cursor-pointer">
               📖 查看攻略说明
             </span>
           }

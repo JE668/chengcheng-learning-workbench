@@ -151,7 +151,7 @@ export function RedeemClient({ childId }: { childId: number }) {
   return (
     <div className="max-w-3xl mx-auto">
       <ClayCard theme="violet" className="mb-6">
-        <h2 className="text-xl font-bold text-moko-violet mb-3">直接给孩子发奖励</h2>
+        <h2 className="text-xl font-bold text-violet-900 mb-3">直接给孩子发奖励</h2>
         {msg && (
           <div
             className={`mb-3 p-2 rounded-xl text-white font-bold text-center ${
@@ -184,7 +184,7 @@ export function RedeemClient({ childId }: { childId: number }) {
               <button
                 key={t.name}
                 onClick={() => applyTemplate(t.name, t.cost)}
-                className="px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 hover:bg-moko-pink/20 hover:text-moko-rose transition"
+                className="px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 hover:bg-moko-pink/20 hover:text-rose-600 transition"
               >
                 {t.name} · {t.cost}分
               </button>
@@ -194,14 +194,14 @@ export function RedeemClient({ childId }: { childId: number }) {
       </ClayCard>
 
       {/* 🐷 愿望存钱罐 */}
-      <h2 className="text-2xl font-black text-moko-violet mb-3">愿望存钱罐 🐷</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">愿望存钱罐 🐷</h2>
       {loading && (
         <ClayCard theme="violet" className="text-gray-500">
           加载中…
         </ClayCard>
       )}
       {loadError && !loading && (
-        <ClayCard theme="violet" className="text-moko-rose font-bold">
+        <ClayCard theme="violet" className="text-rose-600 font-bold">
           数据加载失败，请刷新页面重试
         </ClayCard>
       )}
@@ -261,7 +261,7 @@ export function RedeemClient({ childId }: { childId: number }) {
         )}
       </div>
 
-      <h2 className="text-2xl font-black text-moko-violet mb-3">兑换申请</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">兑换申请</h2>
       <div className="space-y-3">
         {items.map((r) => (
           <ClayCard

@@ -68,8 +68,8 @@ export function ChildSwitcher() {
         className="flex items-center gap-2 rounded-2xl px-4 py-2 bg-white/80 shadow border-2 border-moko-purple/30 hover:bg-white transition"
       >
         <span className="text-2xl">👧</span>
-        <span className="font-black text-moko-violet">当前孩子：{current?.name ?? '—'}</span>
-        <span className="text-moko-purple">▾</span>
+        <span className="font-black text-violet-900">当前孩子：{current?.name ?? '—'}</span>
+        <span className="text-violet-900">▾</span>
       </button>
 
       {open && (
@@ -81,7 +81,7 @@ export function ChildSwitcher() {
               className={`w-full text-left rounded-xl px-3 py-2 flex items-center justify-between hover:bg-moko-purple/10 ${c.selected ? 'bg-moko-purple/15 font-black' : ''}`}
             >
               <span>👧 {c.name}</span>
-              {c.selected && <span className="text-moko-purple">✓</span>}
+              {c.selected && <span className="text-violet-900">✓</span>}
             </button>
           ))}
 
@@ -132,7 +132,7 @@ export function ChildSwitcher() {
               </div>
             </form>
           )}
-          {msg && <p className="text-xs text-moko-rose px-2 pt-1">{msg}</p>}
+          {msg && <p className="text-xs text-rose-600 px-2 pt-1">{msg}</p>}
         </div>
       )}
     </div>

@@ -113,7 +113,7 @@ export default async function ParentMistakesPage({
       className={`px-3 py-1.5 rounded-full text-sm font-bold transition ${
         active
           ? 'bg-purple-600 text-white shadow'
-          : 'bg-white text-moko-violet border border-moko-violet/30 hover:bg-moko-violet/10'
+          : 'bg-white text-violet-900 border border-moko-violet/30 hover:bg-moko-violet/10'
       }`}
     >
       {emoji ? emoji + ' ' : ''}
@@ -199,10 +199,10 @@ export default async function ParentMistakesPage({
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span>{SUBJECT_EMOJI[m.subject] || '📘'}</span>
-                  <span className="font-bold text-moko-violet">{m.subject}</span>
+                  <span className="font-bold text-violet-900">{m.subject}</span>
                   <span className="text-xs text-gray-500">· {m.kind}</span>
                   {m.resolved === 0 ? (
-                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-moko-rose/15 text-moko-rose font-bold">
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-moko-rose/15 text-rose-600 font-bold">
                       待复习
                     </span>
                   ) : (
@@ -212,7 +212,7 @@ export default async function ParentMistakesPage({
                   )}
                 </div>
                 {label && (
-                  <div className="text-xs text-moko-violet/80 mb-1">
+                  <div className="text-xs text-violet-900/80 mb-1">
                     来源：{label}
                     {m.chapter ? ` · ${m.chapter}` : ''}
                   </div>
@@ -225,7 +225,7 @@ export default async function ParentMistakesPage({
                 <div className="mt-3 flex gap-2">
                   <Link
                     href={practiceHref(m)}
-                    className="flex-1 text-center py-2 rounded-full bg-purple-600 text-white font-bold text-sm active:scale-95 transition"
+                    className="flex-1 text-center py-2 rounded-full bg-rose-600 text-white font-bold text-sm active:scale-95 transition"
                   >
                     去练习 ›
                   </Link>

@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/EmptyState';
 
 export function PracticeLoading() {
   return (
-    <div className="max-w-2xl mx-auto p-10 flex flex-col items-center gap-3 text-moko-violet font-bold">
+    <div className="max-w-2xl mx-auto p-10 flex flex-col items-center gap-3 text-violet-900 font-bold">
       <span className="moko-loader">
         <span></span>
         <span></span>
@@ -46,10 +46,7 @@ export function PracticeOfflineQueued() {
           现在是离线状态，你的打卡已安全保存在本机，联网后会自动提交、不影响连续天数～
         </p>
         <div className="flex gap-3 justify-center mt-6">
-          <Link
-            href="/home"
-            className="px-6 py-3 rounded-full bg-white text-moko-violet font-black"
-          >
+          <Link href="/home" className="px-6 py-3 rounded-full bg-white text-violet-900 font-black">
             返回首页
           </Link>
         </div>

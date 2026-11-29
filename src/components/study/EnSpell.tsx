@@ -102,7 +102,7 @@ export function EnSpellModule() {
     return (
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
         <div className="text-4xl mb-2">🎉</div>
-        <h2 className="text-xl font-black text-moko-violet mb-2">拼写练习完成！</h2>
+        <h2 className="text-xl font-black text-violet-900 mb-2">拼写练习完成！</h2>
         <p className="text-gray-500 mb-4">一共拼对了 {correct} / 8 个字母</p>
         <button
           onClick={() => {
@@ -130,14 +130,14 @@ export function EnSpellModule() {
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
         <div className="text-5xl mb-3">{item.emoji}</div>
         <div className="text-lg font-bold text-gray-500 mb-1">{item.cn}</div>
-        <div className="text-3xl font-black tracking-[0.2em] text-moko-violet mb-1">{display}</div>
+        <div className="text-3xl font-black tracking-[0.2em] text-violet-900 mb-1">{display}</div>
         <div className="text-xs text-gray-500 mb-4">少了一个字母，点选正确的填上</div>
         <div className="flex justify-center gap-3">
           {options.map((c) => {
             const isAns = c === item.word[blankIdx];
             const isPicked = c === picked;
             let cls =
-              'w-12 h-12 rounded-2xl bg-moko-yellow/10 text-moko-violet border-2 border-moko-yellow/30 text-2xl font-black';
+              'w-12 h-12 rounded-2xl bg-moko-yellow/10 text-violet-900 border-2 border-moko-yellow/30 text-2xl font-black';
             if (picked) {
               if (isAns)
                 cls =

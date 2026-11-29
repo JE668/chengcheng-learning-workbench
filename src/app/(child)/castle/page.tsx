@@ -70,7 +70,7 @@ export default function CastlePage() {
       <PageHeader
         title="🏰 萌可城堡"
         actions={
-          <div className="text-xs sm:text-sm font-bold text-moko-rose">
+          <div className="text-xs sm:text-sm font-bold text-rose-600">
             ☀️ {state.sunlight} · ⭐ {state.starCoins} · 🛡️ {state.shieldEquipped}
             {state.freezeCount > 0 && ` · 🧊 ×${state.freezeCount}`}
           </div>
@@ -100,7 +100,7 @@ export default function CastlePage() {
               style={{ width: `${Math.min(100, state.prosperity * 4)}%` }}
             />
           </div>
-          <span className="text-sm font-bold text-moko-violet">{state.prosperity}</span>
+          <span className="text-sm font-bold text-violet-900">{state.prosperity}</span>
         </div>
         <div className="mt-3">
           <HarvestBtn
@@ -130,14 +130,14 @@ export default function CastlePage() {
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={`px-4 py-2 rounded-full font-bold whitespace-nowrap ${tab === k ? 'bg-rose-600 text-white' : 'bg-white text-purple-700 shadow'}`}
+            className={`px-4 py-2 rounded-full font-bold whitespace-nowrap ${tab === k ? 'bg-rose-600 text-white' : 'bg-white text-violet-900 shadow'}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      {msg && <p className="text-sm text-moko-violet font-semibold mb-3">{msg}</p>}
+      {msg && <p className="text-sm text-violet-900 font-semibold mb-3">{msg}</p>}
 
       {/* ===== 大厅 ===== */}
       {tab === 'hall' && <HallTab state={state} />}

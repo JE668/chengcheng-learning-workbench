@@ -112,7 +112,7 @@ export function SentenceBuildModule() {
               className={`py-3 rounded-xl font-black text-2xl shadow active:scale-95 transition ${
                 used
                   ? 'bg-gray-100 text-gray-500'
-                  : 'bg-white text-moko-rose border-2 border-moko-rose'
+                  : 'bg-white text-rose-600 border-2 border-moko-rose'
               }`}
             >
               {s.words[origIdx]}

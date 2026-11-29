@@ -64,7 +64,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
           }
         }}
         onClick={() => speakEn(item.word)}
-        className="text-3xl font-black text-moko-violet cursor-pointer hover:scale-105 transition"
+        className="text-3xl font-black text-violet-900 cursor-pointer hover:scale-105 transition"
       >
         {item.word}
       </div>
@@ -91,7 +91,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
         <button
           onClick={scorePronunciation}
           disabled={scoring}
-          className="flex-1 py-2 rounded-full bg-purple-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-60"
+          className="flex-1 py-2 rounded-full bg-rose-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-60"
         >
           {scoring ? '🎯 听…' : '🎯 评发音'}
         </button>
@@ -99,7 +99,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
           <button
             onClick={onDone}
             disabled={done}
-            className={`flex-1 py-2 rounded-full font-bold text-sm transition ${done ? 'bg-green-200 text-green-700' : 'bg-moko-yellow/15 text-moko-yellow border-2 border-moko-yellow/40'}`}
+            className={`flex-1 py-2 rounded-full font-bold text-sm transition ${done ? 'bg-green-200 text-green-700' : 'bg-moko-yellow/15 text-amber-700 border-2 border-moko-yellow/40'}`}
           >
             {done ? '✅ 认识啦' : '👆 我认识'}
           </button>
@@ -177,11 +177,11 @@ export function WordModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveTopic(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-moko-violet font-bold text-sm shadow border-2 border-moko-violet/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-violet-900 font-bold text-sm shadow border-2 border-moko-violet/20 active:scale-95 transition"
           >
             ‹ 返回主题
           </button>
-          <h2 className="text-xl font-black text-moko-violet">📚 {activeTopic}</h2>
+          <h2 className="text-xl font-black text-violet-900">📚 {activeTopic}</h2>
           <span className="text-sm font-bold text-gray-500">
             已认识 {doneWords.size}/{activeWords.length}
           </span>
@@ -215,8 +215,8 @@ export function WordModule() {
     <div className="space-y-6">
       <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-yellow/20 text-center">
         <p className="text-gray-600 text-sm">
-          单词按<span className="font-black text-moko-yellow"> 主题 </span>排队啦！一次认一组，认完
-          4 组拿 1 颗⭐，全认完 3 颗星！
+          单词按<span className="font-black text-amber-700"> 主题 </span>排队啦！一次认一组，认完 4
+          组拿 1 颗⭐，全认完 3 颗星！
         </p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -235,7 +235,7 @@ export function WordModule() {
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : emoji}</div>
-              <div className={`font-black ${done ? 'text-green-600' : 'text-moko-violet'}`}>
+              <div className={`font-black ${done ? 'text-green-600' : 'text-violet-900'}`}>
                 {topic}
               </div>
               <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>

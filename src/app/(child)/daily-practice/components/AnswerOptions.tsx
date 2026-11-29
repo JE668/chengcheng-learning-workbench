@@ -33,7 +33,7 @@ export function AnswerOptions({
         {question.options.map((option, i) => {
           const correct = i === question.answer;
           const picked = selectedIndex === i;
-          let cls = 'bg-white/90 text-moko-violet hover:scale-105';
+          let cls = 'bg-white/90 text-violet-900 hover:scale-105';
           if (picked && correct)
             cls = 'bg-white text-green-600 font-black scale-105 ring-4 ring-green-300';
           else if (picked && !correct)
@@ -54,7 +54,7 @@ export function AnswerOptions({
       </div>
 
       {isWrong && (
-        <p className="text-center text-sm mt-3 bg-moko-yellow/80 text-moko-violet rounded-full py-1">
+        <p className="text-center text-sm mt-3 bg-moko-yellow/80 text-violet-900 rounded-full py-1">
           没关系，再想想，点一下正确的选项吧～答错可以重选哦！
         </p>
       )}

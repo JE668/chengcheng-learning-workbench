@@ -49,15 +49,15 @@ export function NextStepGuide({ subject, moduleKey }: { subject: string; moduleK
     <div className="rounded-2xl p-4 bg-gradient-to-r from-moko-purple/10 to-moko-pink/10 border-2 border-moko-purple/20 mt-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <div className="text-xs font-bold text-moko-purple mb-0.5">✨ 接下来可以试试</div>
-          <div className="font-black text-moko-violet">
+          <div className="text-xs font-bold text-violet-900 mb-0.5">✨ 接下来可以试试</div>
+          <div className="font-black text-violet-900">
             {meta.emoji} {meta.label}
           </div>
           <div className="text-xs text-gray-500 mt-0.5">{next.reason}</div>
         </div>
         <Link
           href={`/study/${next.subject}/${next.key}`}
-          className="shrink-0 px-4 py-2 rounded-full bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
+          className="shrink-0 px-4 py-2 rounded-full bg-rose-600 text-white font-bold text-sm shadow active:scale-95 transition"
         >
           去看看 ›
         </Link>

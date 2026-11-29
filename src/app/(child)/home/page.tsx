@@ -224,7 +224,7 @@ export default async function HomePage() {
       {todayModules.length > 0 && (
         <ClayCard theme="violet" className="p-4 mb-6 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <span className="font-bold text-moko-violet">
+            <span className="font-bold text-violet-900">
               📚 今日已学 {todayModules.length} 个模块
             </span>
             <span className="text-sm font-bold text-amber-700">⭐ {todayStars}</span>
@@ -233,7 +233,7 @@ export default async function HomePage() {
             {todayModules.slice(0, 8).map((m) => (
               <span
                 key={m.subject + m.moduleKey}
-                className="px-2 py-1 rounded-full bg-moko-purple/10 text-moko-violet text-xs font-bold"
+                className="px-2 py-1 rounded-full bg-moko-purple/10 text-violet-900 text-xs font-bold"
               >
                 {m.subject === 'chinese' ? '📖' : m.subject === 'math' ? '🔢' : '🔤'} {m.moduleKey}{' '}
                 {'⭐'.repeat(m.stars)}
@@ -254,15 +254,15 @@ export default async function HomePage() {
         <div className="mt-3">
           {practice.completed ? (
             <div className="flex items-center justify-between">
-              <div className="text-moko-rose font-bold">
+              <div className="text-rose-600 font-bold">
                 今天已完成啦 🌟（已连续 {practice.practiceStreak} 天）
               </div>
-              <Link href="/daily-practice" className="text-sm font-bold text-moko-rose">
+              <Link href="/daily-practice" className="text-sm font-bold text-rose-600">
                 查看 ›
               </Link>
             </div>
           ) : (
-            <ClayButton variant="gold" size="xl" fullWidth href="/daily-practice">
+            <ClayButton variant="primary" size="xl" fullWidth href="/daily-practice">
               ▶ 开始今日一练（语文 · 数学 · 英语）
             </ClayButton>
           )}
@@ -278,7 +278,7 @@ export default async function HomePage() {
           title="我的任务"
           icon="📝"
           action={
-            <Link href="/my-tasks" className="text-sm font-bold text-moko-rose">
+            <Link href="/my-tasks" className="text-sm font-bold text-rose-600">
               全部 ›
             </Link>
           }
@@ -302,9 +302,9 @@ export default async function HomePage() {
                           ? '🔤'
                           : '📝'}
                   </span>
-                  <span className="font-bold text-moko-violet truncate">{t.title}</span>
+                  <span className="font-bold text-violet-900 truncate">{t.title}</span>
                 </div>
-                <span className="flex-shrink-0 ml-2 text-sm text-moko-rose font-black">
+                <span className="flex-shrink-0 ml-2 text-sm text-rose-600 font-black">
                   +{t.points} 🏅
                 </span>
               </li>
@@ -320,7 +320,7 @@ export default async function HomePage() {
             title="萌可城堡"
             icon="🏰"
             action={
-              <Link href="/castle" className="text-sm font-bold text-moko-rose">
+              <Link href="/castle" className="text-sm font-bold text-rose-600">
                 进入 ›
               </Link>
             }
@@ -333,7 +333,7 @@ export default async function HomePage() {
                 style={{ width: `${Math.min(100, castle.prosperity * 4)}%` }}
               />
             </div>
-            <span className="text-sm font-bold text-moko-violet">{castle.prosperity}</span>
+            <span className="text-sm font-bold text-violet-900">{castle.prosperity}</span>
           </div>
           <div className="flex flex-wrap gap-2 mb-3">
             {castle.residents.slice(0, 6).map((r) => (
@@ -376,7 +376,7 @@ export default async function HomePage() {
             >
               <span className="text-2xl">①🎯</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-moko-violet">
+                <div className="font-black text-violet-900">
                   {practiceDone ? '做今日一练（已完成 ✓）' : '做今日一练'}
                 </div>
                 <div className="text-xs text-gray-500">
@@ -394,7 +394,7 @@ export default async function HomePage() {
             >
               <span className="text-2xl">②📚</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-moko-violet">
+                <div className="font-black text-violet-900">
                   {todayModules.length > 0
                     ? `去学习（已练 ${todayModules.length} 个模块）`
                     : '去学习'}
@@ -410,7 +410,7 @@ export default async function HomePage() {
             >
               <span className="text-2xl">③🎮</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-moko-violet">
+                <div className="font-black text-violet-900">
                   {playedGames > 0 ? `玩游戏（已玩 ${playedGames} 款）` : '玩游戏'}
                 </div>
                 <div className="text-xs text-gray-500">得分就是积分，每天每款 1 次</div>
@@ -424,7 +424,7 @@ export default async function HomePage() {
             >
               <span className="text-2xl">④📜</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-moko-violet">捕捉萌可</div>
+                <div className="font-black text-violet-900">捕捉萌可</div>
                 <div className="text-xs text-gray-500">
                   积分 +10/只 · 萌可入驻城堡（第 2 集起耗捕捉券）
                 </div>
@@ -438,7 +438,7 @@ export default async function HomePage() {
             >
               <span className="text-2xl">⑤🏰</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-moko-violet">城堡收获</div>
+                <div className="font-black text-violet-900">城堡收获</div>
                 <div className="text-xs text-gray-500">好朋友萌可每天送 ⭐星星币 +5/只</div>
               </div>
               <span className="text-xs text-gray-500">›</span>
@@ -451,7 +451,7 @@ export default async function HomePage() {
               >
                 <span className="text-xl">🛍️</span>
                 <div className="min-w-0">
-                  <div className="font-bold text-purple-700 text-sm">花星星币</div>
+                  <div className="font-bold text-violet-900 text-sm">花星星币</div>
                   <div className="text-[10px] text-gray-500">去商城</div>
                 </div>
               </Link>
@@ -461,7 +461,7 @@ export default async function HomePage() {
               >
                 <span className="text-xl">📊</span>
                 <div className="min-w-0">
-                  <div className="font-bold text-purple-700 text-sm">资源明细</div>
+                  <div className="font-bold text-violet-900 text-sm">资源明细</div>
                   <div className="text-[10px] text-gray-500">看怎么来的</div>
                 </div>
               </Link>

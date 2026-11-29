@@ -79,12 +79,12 @@ function DemoShell({
     <div className="mt-4 bg-gradient-to-r from-moko-purple/5 to-moko-blue/5 rounded-2xl p-3 border border-moko-purple/15">
       <style>{STEP_DEMO_KF}</style>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-black text-moko-violet">👀 看萌可摆一摆</span>
+        <span className="text-xs font-black text-violet-900">👀 看萌可摆一摆</span>
         <div className="flex items-center gap-1">
           {canReplay && (
             <button
               onClick={onReplay}
-              className="text-xs font-bold text-moko-violet bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
+              className="text-xs font-bold text-violet-900 bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
             >
               🔁 再看一遍
             </button>
@@ -235,7 +235,7 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
       {/* 拆数树：a → 10 + ones */}
       <div className="flex items-center gap-2">
         <Chip text={`${a}`} tone="violet" delay={0} />
-        <span className="text-moko-violet font-black">→</span>
+        <span className="text-violet-900 font-black">→</span>
         {reveal >= 1 ? (
           <>
             <Chip text="10" tone="orange" delay={0.15} />
@@ -310,7 +310,7 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
         <Chip text={`${a}`} tone="violet" delay={0} />
         {reveal >= 1 && (
           <>
-            <span className="text-moko-violet font-black">−{ones}→</span>
+            <span className="text-violet-900 font-black">−{ones}→</span>
             <Chip text="10" tone="orange" delay={0.2} />
           </>
         )}
@@ -318,7 +318,7 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
             泄露给正要做「10 − b2 = ?」的孩子 */}
         {reveal >= 3 && (
           <>
-            <span className="text-moko-violet font-black">−{b2}→</span>
+            <span className="text-violet-900 font-black">−{b2}→</span>
             <Chip text={`${a - b}`} tone="green" delay={0.2} />
           </>
         )}
@@ -368,14 +368,14 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     commutative: (
       <>
         <span className="text-lg">45+38</span>
-        <span className="text-moko-violet">⇄</span>
+        <span className="text-violet-900">⇄</span>
         <span className="text-lg">38+45</span>
       </>
     ),
     associative: (
       <>
         <span>8+62+47</span>
-        <span className="text-moko-violet">→</span>
+        <span className="text-violet-900">→</span>
         <span>(8+62)</span>
         <span>+47</span>
       </>
@@ -383,14 +383,14 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     'subtraction-parens': (
       <>
         <span>100-(35+18)</span>
-        <span className="text-moko-violet">→</span>
+        <span className="text-violet-900">→</span>
         <span>100-35-18</span>
       </>
     ),
     'addition-parens': (
       <>
         <span>27+13+47</span>
-        <span className="text-moko-violet">→</span>
+        <span className="text-violet-900">→</span>
         <span>(27+47)</span>
         <span>+13</span>
       </>
@@ -398,7 +398,7 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     rounding: (
       <>
         <span className="text-lg">88+17</span>
-        <span className="text-moko-violet">→</span>
+        <span className="text-violet-900">→</span>
         <span>(87+13)</span>
         <span className="text-emerald-600">=100</span>
       </>
@@ -406,7 +406,7 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     'symbol-move': (
       <>
         <span>56+24-18</span>
-        <span className="text-moko-violet">→</span>
+        <span className="text-violet-900">→</span>
         <span>56-18+24</span>
       </>
     ),
@@ -428,7 +428,7 @@ function Chip({
   delay: number;
 }) {
   const CLS: Record<string, string> = {
-    violet: 'bg-moko-purple/10 border-moko-purple/30 text-moko-violet',
+    violet: 'bg-moko-purple/10 border-moko-purple/30 text-violet-900',
     green: 'bg-emerald-50 border-emerald-300 text-emerald-700',
     orange: 'bg-orange-50 border-orange-300 text-orange-600',
     blue: 'bg-sky-50 border-sky-300 text-sky-600',

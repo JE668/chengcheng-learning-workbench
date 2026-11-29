@@ -39,10 +39,10 @@ function StrokeCard({
       onClick={() => speakZh(`${name}，${example.replace(/\s+/g, '')}。${dir}`)}
       className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-pink/20 text-center active:scale-95 transition"
     >
-      <div className="text-4xl font-black text-moko-rose mb-1">{stroke}</div>
+      <div className="text-4xl font-black text-rose-600 mb-1">{stroke}</div>
       <div className="text-sm font-bold text-gray-700">{name}</div>
       <div className="text-[10px] text-gray-500 mt-0.5">{example}</div>
-      <div className="text-[10px] text-moko-rose/70 mt-0.5">{dir}</div>
+      <div className="text-[10px] text-rose-600/70 mt-0.5">{dir}</div>
     </button>
   );
 }
@@ -61,7 +61,7 @@ function RadicalCard({
       onClick={() => speakZh(`${name}，${examples.join('')}`)}
       className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-purple/20 text-center active:scale-95 transition"
     >
-      <div className="text-3xl font-black text-moko-violet mb-1">{radical}</div>
+      <div className="text-3xl font-black text-violet-900 mb-1">{radical}</div>
       <div className="text-sm font-bold text-gray-700">{name}</div>
       <div className="text-[11px] text-gray-500 mt-0.5">{examples.join(' ')}</div>
     </button>
@@ -72,7 +72,7 @@ export function StrokeRadicalModule() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-black text-moko-rose mb-1">📏 笔顺规则口诀</h2>
+        <h2 className="text-xl font-black text-rose-600 mb-1">📏 笔顺规则口诀</h2>
         <p className="text-sm text-gray-500 mb-3">记住口诀，写字就不容易写错顺序啦～</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           {STROKE_RULES.map((r) => (
@@ -81,7 +81,7 @@ export function StrokeRadicalModule() {
               className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-rose/20 text-center"
             >
               <div className="text-2xl mb-1">{r.emoji}</div>
-              <div className="font-bold text-moko-rose text-sm">{r.name}</div>
+              <div className="font-bold text-rose-600 text-sm">{r.name}</div>
               <div className="text-xs text-gray-500 mt-1 leading-relaxed">{r.rhyme}</div>
               <div className="text-xs text-gray-500 mt-1">例字：{r.examples.join(' ')}</div>
             </div>
@@ -89,7 +89,7 @@ export function StrokeRadicalModule() {
         </div>
       </section>
       <section>
-        <h2 className="text-xl font-black text-moko-rose mb-1">✍️ 基本笔画</h2>
+        <h2 className="text-xl font-black text-rose-600 mb-1">✍️ 基本笔画</h2>
         <p className="text-sm text-gray-500 mb-3">点一点，听一听每一笔怎么写～</p>
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
           {STROKES.map((s) => (
@@ -119,7 +119,7 @@ function TextCharCard({ item }: { item: TextCharItem }) {
       onClick={() => speakZh(`${item.char}，${item.phrase}`)}
       className="rounded-xl px-3 py-2 bg-moko-pink/10 border-2 border-moko-pink/30 text-center active:scale-95 transition"
     >
-      <div className="text-2xl font-black text-moko-rose">{item.char}</div>
+      <div className="text-2xl font-black text-rose-600">{item.char}</div>
       <div className="text-[10px] text-gray-500">{item.phrase}</div>
     </button>
   );
@@ -135,7 +135,7 @@ export function TextCharModule() {
         >
           <div className="flex items-center gap-2 mb-3">
             <span className="text-2xl">{lesson.emoji}</span>
-            <h3 className="text-lg font-black text-moko-rose">{lesson.title}</h3>
+            <h3 className="text-lg font-black text-rose-600">{lesson.title}</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {lesson.items.map((it) => (
@@ -286,7 +286,7 @@ function ReaderCard({ book }: { book: RazBook }) {
           <div className="flex gap-2">
             <button
               onClick={() => speakEn(book.title)}
-              className="flex-1 py-2 rounded-full bg-white text-purple-700 font-bold text-sm active:scale-95 transition"
+              className="flex-1 py-2 rounded-full bg-white text-violet-900 font-bold text-sm active:scale-95 transition"
             >
               🔊 读标题
             </button>
@@ -295,7 +295,7 @@ function ReaderCard({ book }: { book: RazBook }) {
                 href={mediaUrl(`/raz/books/${book.id}.pdf`)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 text-center py-2 rounded-full bg-white text-purple-700 font-bold text-sm active:scale-95 transition"
+                className="flex-1 text-center py-2 rounded-full bg-white text-violet-900 font-bold text-sm active:scale-95 transition"
               >
                 ↗ 新窗口读绘本
               </a>

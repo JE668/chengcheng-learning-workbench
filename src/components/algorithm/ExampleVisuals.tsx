@@ -44,7 +44,7 @@ type Tone = 'gray' | 'violet' | 'pink' | 'orange' | 'blue' | 'green' | 'rose';
 
 const TONE_CLS: Record<Tone, string> = {
   gray: 'bg-gray-100 text-gray-700 border-gray-300',
-  violet: 'bg-moko-purple/15 text-moko-violet border-moko-purple/40',
+  violet: 'bg-moko-purple/15 text-violet-900 border-moko-purple/40',
   pink: 'bg-pink-100 text-pink-600 border-pink-300',
   orange: 'bg-orange-100 text-orange-600 border-orange-300',
   blue: 'bg-sky-100 text-sky-600 border-sky-300',
@@ -83,7 +83,7 @@ function Tile({
 
 function OpMark({ o, style }: { o: string; style?: React.CSSProperties }) {
   return (
-    <span className="text-2xl font-black text-moko-purple select-none" style={style}>
+    <span className="text-2xl font-black text-violet-900 select-none" style={style}>
       {o}
     </span>
   );
@@ -728,13 +728,13 @@ function BraceGroupVisual({
         {mode === 'bracket' && unlocked && (
           <>
             <span
-              className="absolute text-6xl font-black text-moko-violet"
+              className="absolute text-6xl font-black text-violet-900"
               style={{ left: lefts[g0] - 28, top: tops - 10, ...pop(0.2) }}
             >
               (
             </span>
             <span
-              className="absolute text-6xl font-black text-moko-violet"
+              className="absolute text-6xl font-black text-violet-900"
               style={{ left: lefts[g1] + 64, top: tops - 10, ...pop(0.2) }}
             >
               )
@@ -781,7 +781,7 @@ function BraceGroupVisual({
       {unlocked ? (
         <div className="flex items-center gap-2 flex-wrap justify-center">
           {mode === 'bracket' && (
-            <span className="text-sm font-black text-moko-violet" style={fadeUp(0.4)}>
+            <span className="text-sm font-black text-violet-900" style={fadeUp(0.4)}>
               🎀 添上括号！
             </span>
           )}
@@ -837,9 +837,9 @@ function ParenFlipVisual({
 
   const tokenCls = (t: string) =>
     t === '(' || t === ')'
-      ? 'w-7 h-11 text-3xl text-moko-purple font-black inline-flex items-center justify-center select-none'
+      ? 'w-7 h-11 text-3xl text-violet-900 font-black inline-flex items-center justify-center select-none'
       : isSign(t)
-        ? 'w-9 h-9 text-xl rounded-xl bg-moko-purple/15 text-moko-violet border-2 border-moko-purple/40 font-black inline-flex items-center justify-center select-none'
+        ? 'w-9 h-9 text-xl rounded-xl bg-moko-purple/15 text-violet-900 border-2 border-moko-purple/40 font-black inline-flex items-center justify-center select-none'
         : 'w-11 h-11 text-xl rounded-xl bg-gray-100 text-gray-700 border-2 border-gray-300 font-black inline-flex items-center justify-center select-none';
 
   return (
@@ -978,7 +978,7 @@ function HundredPairVisual({ a, b, unlocked }: { a: number; b: number; unlocked:
         {unlocked && (
           <>
             <span
-              className="absolute rounded-full bg-moko-purple/15 text-moko-violet text-xs font-black px-2 py-0.5"
+              className="absolute rounded-full bg-moko-purple/15 text-violet-900 text-xs font-black px-2 py-0.5"
               style={{ left: 116, top: 4, ...pop(0.6) }}
             >
               {aT} + {bT} = 9 💜 十位
