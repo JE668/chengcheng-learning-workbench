@@ -67,7 +67,7 @@ export default function Clock() {
 
   return (
     <div
-      className="text-right bg-white/85 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-moko-purple/20 leading-tight select-none"
+      className="fixed top-4 right-4 z-50 text-right bg-white/85 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-moko-purple/20 leading-tight select-none w-fit"
       aria-label="当前时间"
     >
       <div className="flex items-center justify-end gap-2">
