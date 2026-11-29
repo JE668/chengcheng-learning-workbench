@@ -141,19 +141,31 @@ export default function EyeRest() {
         </div>
       )}
 
-      {/* 休息提醒：顶部非阻塞横幅（不遮挡内容，不打断学习） */}
+      {/* 休息提醒：居中弹窗（类似设置弹窗，避免与右上角 Clock 重叠） */}
       {showModal && (
-        <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-sky-400 to-indigo-400 text-white shadow-lg px-4 py-2.5 flex items-center justify-center gap-3">
-          <span className="text-2xl">🌿</span>
-          <div className="text-sm font-bold leading-tight">
-            该让眼睛休息一下啦！已专注 {minutes} 分钟～抬头看远处 20 秒、转转眼球、喝口水
-          </div>
-          <button
-            onClick={resetTimer}
-            className="ml-1 shrink-0 px-3 py-1.5 rounded-full bg-white text-moko-violet font-bold text-sm shadow hover:scale-105 active:scale-95 transition"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="护眼休息提醒"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => resetTimer()}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl p-6 w-full max-w-sm text-center"
+            onClick={(e) => e.stopPropagation()}
           >
-            休息好啦 💪
-          </button>
+            <div className="text-5xl mb-3">🌿</div>
+            <h3 className="text-2xl font-extrabold text-moko-violet mb-2">该让眼睛休息一下啦！</h3>
+            <p className="text-gray-600 mb-4 leading-relaxed">
+              已专注 {minutes} 分钟～抬头看远处 20 秒、转转眼球、喝口水
+            </p>
+            <button
+              onClick={resetTimer}
+              className="px-6 py-2.5 rounded-full bg-moko-violet text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
+            >
+              休息好啦 💪
+            </button>
+          </div>
         </div>
       )}
     </>
