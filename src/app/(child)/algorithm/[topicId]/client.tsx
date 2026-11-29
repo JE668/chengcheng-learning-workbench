@@ -92,7 +92,7 @@ export function AlgorithmTopicClient({
         <Link href="/algorithm" className="text-moko-violet font-bold hover:underline">
           ‹ 萌可算法学院
         </Link>
-        <span className="mx-2 text-gray-400">/</span>
+        <span className="mx-2 text-gray-500">/</span>
         <span className="text-gray-700 font-black">{topic.name}</span>
       </div>
 
@@ -238,7 +238,7 @@ export function AlgorithmTopicClient({
                   </span>
                 ))}
               </div>
-              <div className="text-xs text-gray-400 mt-1">
+              <div className="text-xs text-gray-500 mt-1">
                 {completed ? `${p?.correctCount}/${p?.totalCount} ✓` : `${set.questionCount} 道题`}
               </div>
             </Link>

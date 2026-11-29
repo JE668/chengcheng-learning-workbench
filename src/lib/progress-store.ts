@@ -46,7 +46,7 @@ export async function getModuleProgressAll(childId: number): Promise<ModuleProgr
 export async function getModuleProgress(
   childId: number,
   subject: string,
-  moduleKey: string,
+  moduleKey: string
 ): Promise<ModuleProgressRow | null> {
   const db = getDb();
   const res = await db.execute({
@@ -73,7 +73,7 @@ export async function upsertModuleProgress(
   childId: number,
   subject: string,
   moduleKey: string,
-  stars: number,
+  stars: number
 ): Promise<ModuleProgressRow> {
   const db = getDb();
   // 原子写法：把「取历史最佳」和「轮次 +1」交给 SQL 完成。
@@ -149,7 +149,11 @@ export async function getTextbookProgress(childId: number): Promise<Record<strin
 }
 
 /** 记录某课本读到的章节 idx（每次打开章节时调用）。 */
-export async function setTextbookProgress(childId: number, bookKey: string, chapterIdx: number): Promise<void> {
+export async function setTextbookProgress(
+  childId: number,
+  bookKey: string,
+  chapterIdx: number
+): Promise<void> {
   const db = getDb();
   await db.execute({
     sql: `INSERT INTO textbook_progress (child_id, book_key, chapter_idx) VALUES (?, ?, ?)

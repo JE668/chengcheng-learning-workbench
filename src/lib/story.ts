@@ -318,7 +318,7 @@ export const HERO_NAMES = new Set(HERO_CHAPTERS.map((c) => c.mokoName));
 
 // 主线 9 集的题做确定性洗牌，让正确选项位置每次都不同（但仍可答对）
 const HERO_CHAPTERS_Q = HERO_CHAPTERS.map((c) =>
-  c.quiz ? { ...c, quiz: shuffleQuiz(c.quiz, c.id) } : c,
+  c.quiz ? { ...c, quiz: shuffleQuiz(c.quiz, c.id) } : c
 );
 
 /* ------------------------------------------------------------------ *
@@ -373,7 +373,7 @@ function shuffleQuiz(q: StoryQuiz, seedStr: string): StoryQuiz {
 //（防止二宝照抄大宝背好的答案）；不传保持全局题（向后兼容既有调用方）。
 function buildAutoQuiz(m: MokoChar, childId?: number): StoryQuiz {
   const seed =
-    childId != null ? ((hashStr(m.key) ^ Math.imul(childId, 0x9e3779b1)) >>> 0) : hashStr(m.key);
+    childId != null ? (hashStr(m.key) ^ Math.imul(childId, 0x9e3779b1)) >>> 0 : hashStr(m.key);
   const rng = seededRng(seed);
 
   // 结合萌可主题物出题，让应用题贴合当前捕捉的萌可
@@ -397,12 +397,21 @@ function buildAutoQuiz(m: MokoChar, childId?: number): StoryQuiz {
     const pool = mokoCollection.map((x) => x.name).filter((n) => n !== m.name);
     const distractors = seededShuffle(pool, seed).slice(0, 3);
     const options = seededShuffle([m.name, ...distractors], seed ^ 0x9e3779b9);
-    return { q: `这一集，程程遇到了哪只${CAT_LABEL[m.category] ?? '萌可'}？`, options, answer: options.indexOf(m.name), type: 'identify' };
+    return {
+      q: `这一集，程程遇到了哪只${CAT_LABEL[m.category] ?? '萌可'}？`,
+      options,
+      answer: options.indexOf(m.name),
+      type: 'identify',
+    };
   }
 
   // ---- 确定性数学应用题：加 / 减 / 乘法表 / 比大小（一年级难度，可适当加大） ----
   const kind = seededInt(rng, 0, 3); // 0 加 / 1 减 / 2 乘法表 / 3 比大小
-  let a = 0, b = 0, ans = 0, q = '', explain = '';
+  let a = 0,
+    b = 0,
+    ans = 0,
+    q = '',
+    explain = '';
 
   if (kind === 0) {
     // 两位数加法（不进位偏多，结果 ≤ 50）

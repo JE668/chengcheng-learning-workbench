@@ -236,7 +236,7 @@ export default function PinyinBlendPage() {
               </div>
               <span className="text-4xl font-black text-moko-violet">+</span>
               <div className="w-28 h-28 rounded-3xl bg-moko-blue/20 flex flex-col items-center justify-center shadow">
-                <span className="text-5xl font-black text-moko-blue">{cur.final}</span>
+                <span className="text-5xl font-black text-sky-700">{cur.final}</span>
                 <span className="text-sm text-gray-500 mt-1">韵母</span>
               </div>
               <span className="text-4xl font-black text-moko-violet">=</span>
@@ -256,7 +256,7 @@ export default function PinyinBlendPage() {
               <ClayButton
                 onClick={listenFinal}
                 variant="outline"
-                className="px-5 py-3 rounded-2xl border-2 border-moko-blue text-moko-blue font-black"
+                className="px-5 py-3 rounded-2xl border-2 border-moko-blue text-sky-700 font-black"
               >
                 🔊 听韵母
               </ClayButton>
@@ -268,7 +268,7 @@ export default function PinyinBlendPage() {
                 🔊 拼一拼
               </ClayButton>
             </div>
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-500 text-sm">
               提示：先听声母、再听韵母，最后点「拼一拼」跟读～
             </p>
           </div>
@@ -289,8 +289,8 @@ export default function PinyinBlendPage() {
               </ClayButton>
             </div>
             <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="text-sm text-gray-400">难度</span>
-              <span className="text-moko-gold">
+              <span className="text-sm text-gray-500">难度</span>
+              <span className="text-amber-700">
                 {level >= 1 ? '⭐'.repeat(level) : ''}
                 {'☆'.repeat(3 - level)}
               </span>
@@ -302,12 +302,12 @@ export default function PinyinBlendPage() {
               {pickOptions.map((f) => {
                 const chosen = picked === f;
                 const correct = f === cur.final;
-                let cls = 'bg-white border-2 border-moko-blue text-moko-blue';
+                let cls = 'bg-white border-2 border-moko-blue text-sky-700';
                 if (picked != null) {
-                  if (chosen && correct) cls = 'bg-moko-blue text-white';
+                  if (chosen && correct) cls = 'bg-sky-700 text-white';
                   else if (chosen && !correct) cls = 'bg-red-400 text-white';
-                  else if (correct) cls = 'bg-moko-blue text-white';
-                  else cls = 'bg-white border-2 border-gray-200 text-gray-400';
+                  else if (correct) cls = 'bg-sky-700 text-white';
+                  else cls = 'bg-white border-2 border-gray-200 text-gray-500';
                 }
                 return (
                   <ClayButton

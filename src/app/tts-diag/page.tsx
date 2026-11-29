@@ -151,7 +151,11 @@ export default function TtsDiagPage() {
           resolve(false);
         }
       });
-      push(ok ? '✅ 播放成功（服务端合成+客户端播放全链 OK）' : '❌ 拿到音频但播放失败（解码/自动播放策略）');
+      push(
+        ok
+          ? '✅ 播放成功（服务端合成+客户端播放全链 OK）'
+          : '❌ 拿到音频但播放失败（解码/自动播放策略）'
+      );
       push('结论：✅ → 服务端健康；❌ → 截图发开发者。');
     } catch (e) {
       push(`❌ fetch 异常: ${(e as Error).message}`);

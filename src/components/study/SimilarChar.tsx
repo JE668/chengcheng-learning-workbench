@@ -35,7 +35,11 @@ export function SimilarCharModule() {
     if (picked) return;
     setPicked(side);
     const ok = side === 'a';
-    try { if (ok) sfxCorrect(); else sfxWrong(); navigator.vibrate?.(ok ? 30 : [40, 40, 40]); } catch {}
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
     if (side === 'a') {
       speakZh(g.a);
       praise();
@@ -68,7 +72,7 @@ export function SimilarCharModule() {
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'a'
                 ? 'bg-moko-green text-white ring-4 ring-moko-green/30'
-                : 'bg-moko-cyan/10 text-moko-blue hover:bg-moko-cyan/20'
+                : 'bg-moko-cyan/10 text-sky-700 hover:bg-moko-cyan/20'
             }`}
           >
             {g.a}
@@ -77,7 +81,7 @@ export function SimilarCharModule() {
             onClick={() => pick('b')}
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'b'
-                ? 'bg-moko-rose text-white ring-4 ring-moko-rose/30'
+                ? 'bg-rose-600 text-white ring-4 ring-moko-rose/30'
                 : 'bg-moko-pink/10 text-moko-rose hover:bg-moko-pink/20'
             }`}
           >
@@ -87,7 +91,7 @@ export function SimilarCharModule() {
         {picked && (
           <div className="space-y-2 mb-4 text-left">
             <div className="rounded-xl p-3 bg-moko-cyan/5 border border-moko-cyan/20">
-              <span className="font-bold text-moko-blue">「{g.a}」</span>：{g.aMean}
+              <span className="font-bold text-sky-700">「{g.a}」</span>：{g.aMean}
             </div>
             <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
               <span className="font-bold text-moko-rose">「{g.b}」</span>：{g.bMean}
@@ -105,7 +109,7 @@ export function SimilarCharModule() {
         >
           下一组 →
         </button>
-        <div className="mt-3 text-xs text-gray-400">
+        <div className="mt-3 text-xs text-gray-500">
           连对 <span className="font-bold text-moko-green">{streak}</span> 组 · 进度 {idx + 1}/
           {SIMILAR_CHARS.length}
         </div>

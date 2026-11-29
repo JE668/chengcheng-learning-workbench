@@ -54,13 +54,19 @@ export function warmAudioCache(): void {
   }
 
   const idle =
-    (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
-      .requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 800));
+    (
+      window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      }
+    ).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 800));
 
   warming = true;
-  idle(() => {
-    void startWarming(today);
-  }, { timeout: 4000 });
+  idle(
+    () => {
+      void startWarming(today);
+    },
+    { timeout: 4000 }
+  );
 }
 
 async function startWarming(day: string): Promise<void> {

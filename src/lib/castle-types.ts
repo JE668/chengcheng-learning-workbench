@@ -38,7 +38,16 @@ export interface CastleStateView {
   skin: string;
   checkins: Record<Subject, 'pending' | 'child_done' | 'confirmed'>;
   residents: ResidentMoko[];
-  gallery: { key: string; name: string; img: string; emoji: string; color: string; category?: string; subject?: string; owned: boolean }[];
+  gallery: {
+    key: string;
+    name: string;
+    img: string;
+    emoji: string;
+    color: string;
+    category?: string;
+    subject?: string;
+    owned: boolean;
+  }[];
   troublemakers: { key: string; name: string; img: string }[];
   inventory: Record<string, number>;
   missedDays: { day: string; missed: Subject[]; hasTrouble: boolean }[];

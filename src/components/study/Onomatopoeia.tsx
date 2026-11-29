@@ -72,8 +72,8 @@ export function OnomatopoeiaModule() {
           disabled={showAnswer}
           className={`mt-3 px-6 py-2 rounded-full font-bold text-sm transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              : 'bg-moko-violet text-white hover:scale-105'
+              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              : 'bg-purple-600 text-white hover:scale-105'
           }`}
         >
           {showAnswer ? '已显示' : '💡 显示答案'}
@@ -84,7 +84,7 @@ export function OnomatopoeiaModule() {
         >
           下一个 →
         </button>
-        <div className="mt-3 text-xs text-gray-400">
+        <div className="mt-3 text-xs text-gray-500">
           连对 <span className="font-bold text-moko-green">{streak}</span> 个 · 进度 {idx + 1}/
           {ONOMATOPOEIA.length}
         </div>

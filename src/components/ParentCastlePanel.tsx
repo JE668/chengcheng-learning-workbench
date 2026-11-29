@@ -199,7 +199,7 @@ export default function ParentCastlePanel() {
         </div>
         <button
           onClick={giftTimeGlass}
-          className="px-4 py-2 rounded-full bg-moko-violet text-white font-bold text-sm shadow active:scale-95 transition"
+          className="px-4 py-2 rounded-full bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
         >
           赠送
         </button>
@@ -218,25 +218,25 @@ export default function ParentCastlePanel() {
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('sunlight', 3)}
-                className="py-2 rounded-xl bg-moko-yellow text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +3
               </button>
               <button
                 onClick={() => grant('sunlight', 10)}
-                className="py-2 rounded-xl bg-moko-yellow text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +10
               </button>
               <button
                 onClick={() => grant('sunlight', 30)}
-                className="py-2 rounded-xl bg-moko-yellow text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +30
               </button>
               <button
                 onClick={() => grant('sunlight', 100)}
-                className="py-2 rounded-xl bg-moko-yellow text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +100
               </button>
@@ -248,25 +248,25 @@ export default function ParentCastlePanel() {
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('starCoins', 5)}
-                className="py-2 rounded-xl bg-moko-gold text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +5
               </button>
               <button
                 onClick={() => grant('starCoins', 20)}
-                className="py-2 rounded-xl bg-moko-gold text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +20
               </button>
               <button
                 onClick={() => grant('starCoins', 50)}
-                className="py-2 rounded-xl bg-moko-gold text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +50
               </button>
               <button
                 onClick={() => grant('starCoins', 200)}
-                className="py-2 rounded-xl bg-moko-gold text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +200
               </button>
@@ -278,32 +278,32 @@ export default function ParentCastlePanel() {
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('tickets', 1)}
-                className="py-2 rounded-xl bg-moko-purple text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
               >
                 +1
               </button>
               <button
                 onClick={() => grant('tickets', 3)}
-                className="py-2 rounded-xl bg-moko-purple text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
               >
                 +3
               </button>
               <button
                 onClick={() => grant('tickets', 10)}
-                className="py-2 rounded-xl bg-moko-purple text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
               >
                 +10
               </button>
               <button
                 onClick={() => grant('tickets', 30)}
-                className="py-2 rounded-xl bg-moko-purple text-white font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
               >
                 +30
               </button>
             </div>
           </div>
         </div>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-gray-500 mt-2">
           💡 测试消耗后，点对应按钮即可补回。上限 100，超出会自动截断。
         </p>
       </div>

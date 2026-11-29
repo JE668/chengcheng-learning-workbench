@@ -25,14 +25,24 @@ const FRAME_STYLES: Record<string, string> = {
   frame_rainbow: 'ring-4 ring-offset-2 rounded-2xl rainbow-ring animate-rainbow',
   frame_star: 'ring-4 ring-moko-cyan ring-offset-2 rounded-2xl shadow-lg shadow-cyan-300/50',
   frame_heart: 'ring-4 ring-moko-pink ring-offset-2 rounded-2xl shadow-lg shadow-pink-300/50',
-  frame_crown: 'ring-4 ring-moko-gold ring-offset-2 rounded-2xl shadow-lg shadow-yellow-300/50 crown-glow',
+  frame_crown:
+    'ring-4 ring-moko-gold ring-offset-2 rounded-2xl shadow-lg shadow-yellow-300/50 crown-glow',
 };
 const BADGE_EMOJIS: Record<string, string> = {
   badge_star: '⭐',
   badge_heart: '💗',
 };
 
-export function MokoAvatar({ img, emoji, name, size = 80, owned = true, className = '', frameKey, badgeKey }: MokoAvatarProps) {
+export function MokoAvatar({
+  img,
+  emoji,
+  name,
+  size = 80,
+  owned = true,
+  className = '',
+  frameKey,
+  badgeKey,
+}: MokoAvatarProps) {
   const frameCls = frameKey && FRAME_STYLES[frameKey] ? FRAME_STYLES[frameKey] : '';
   const badgeEmoji = badgeKey && BADGE_EMOJIS[badgeKey] ? BADGE_EMOJIS[badgeKey] : '';
   const base = `rounded-2xl border-4 border-white shadow object-cover ${frameCls} ${className}`;
@@ -48,7 +58,9 @@ export function MokoAvatar({ img, emoji, name, size = 80, owned = true, classNam
           className={`${base} ${owned ? '' : 'grayscale'}`}
           style={{ width: size, height: size }}
         />
-        {badgeEmoji && <span className="absolute -top-1 -right-1 text-lg z-10 drop-shadow-lg">{badgeEmoji}</span>}
+        {badgeEmoji && (
+          <span className="absolute -top-1 -right-1 text-lg z-10 drop-shadow-lg">{badgeEmoji}</span>
+        )}
       </div>
     );
   }

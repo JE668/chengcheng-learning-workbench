@@ -151,11 +151,11 @@ export default function PinyinModule() {
             ‹ 返回拼音组
           </button>
           <h2 className="text-xl font-black text-moko-rose">🔤 {activeData.group}</h2>
-          <span className="text-sm font-bold text-gray-400">
+          <span className="text-sm font-bold text-gray-500">
             已会 {doneItems.size}/{activeData.items.length}
           </span>
         </div>
-        <p className="text-sm text-gray-400 -mt-2">{activeData.sub}</p>
+        <p className="text-sm text-gray-500 -mt-2">{activeData.sub}</p>
 
         {celebrate === activeData.group && (
           <div className="rounded-2xl p-4 bg-green-100 border-2 border-green-400 text-center text-green-700 font-black text-lg fade-up">
@@ -173,7 +173,7 @@ export default function PinyinModule() {
             />
           ))}
         </div>
-        <p className="text-center text-xs text-gray-400">
+        <p className="text-center text-xs text-gray-500">
           把每个拼音点一遍（听读音），这一组就会啦～
         </p>
       </div>
@@ -206,14 +206,14 @@ export default function PinyinModule() {
               <div className={`font-black ${done ? 'text-green-600' : 'text-moko-rose'}`}>
                 {g.group}
               </div>
-              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-400'}`}>
+              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>
                 {done ? '学会啦' : `${g.items.length} 个 · ${g.sub ?? ''}`}
               </div>
             </button>
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-400 font-bold">
+      <p className="text-center text-sm text-gray-500 font-bold">
         已学会 {doneGroups.size} / {PINYIN_GROUPS.length} 组
       </p>
     </div>

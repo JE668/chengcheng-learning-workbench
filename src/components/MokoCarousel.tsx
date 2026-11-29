@@ -60,7 +60,9 @@ export function MokoCarousel({ items }: { items: CarouselItem[] }) {
       <CarouselHeader total={total} />
       <div
         className="relative overflow-hidden"
-        style={{ maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)' }}
+        style={{
+          maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
+        }}
       >
         <div className="moko-marquee-track" style={{ ['--marquee-speed' as string]: `${speed}s` }}>
           {doubled.map((item, i) => (
@@ -74,10 +76,12 @@ export function MokoCarousel({ items }: { items: CarouselItem[] }) {
 
 function CarouselHeader({ total }: { total: number }) {
   return (
-    <div className="flex items-center gap-2 mb-2">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-2">
       <span className="text-lg">🎠</span>
       <span className="font-bold text-moko-violet text-sm">萌可大集合</span>
-      <span className="text-xs text-gray-400 ml-auto">共 {total} 只 · 遇到新朋友就会自动加入</span>
+      <span className="text-[11px] sm:text-xs text-gray-500 sm:ml-auto">
+        共 {total} 只 · 遇到新朋友就会自动加入
+      </span>
     </div>
   );
 }

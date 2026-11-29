@@ -197,7 +197,7 @@ export default function OralMaster({
           <div className="text-6xl mb-3">⚡</div>
           <h3 className="text-2xl font-black text-moko-violet mb-2">口算达人</h3>
           <p className="text-gray-600 mb-1">60 秒限时挑战，答得又快又准就是达人！</p>
-          <p className="text-sm text-gray-400 mb-6">
+          <p className="text-sm text-gray-500 mb-6">
             {level === 0
               ? '本档：10 以内加法'
               : level === 1
@@ -208,7 +208,7 @@ export default function OralMaster({
           </p>
           <button
             onClick={start}
-            className="px-8 py-3 rounded-full bg-moko-blue text-white font-black text-lg clay-btn clay-theme clay-blue transition"
+            className="px-8 py-3 rounded-full bg-sky-700 text-white font-black text-lg clay-btn clay-theme clay-blue transition"
           >
             ▶ 开始挑战
           </button>
@@ -223,7 +223,7 @@ export default function OralMaster({
             >
               ⏱ {left}s
             </div>
-            <div className="font-black text-xl text-moko-gold">⭐ {score}</div>
+            <div className="font-black text-xl text-amber-700">⭐ {score}</div>
             {combo >= 2 && <div className="font-black text-moko-rose">🔥 连击 ×{combo}</div>}
           </div>
           {/* 进度条：剩余时间可视化（一岁孩子对“条变短”比数字敏感） */}
@@ -245,7 +245,7 @@ export default function OralMaster({
           >
             <div className="text-5xl font-black text-moko-violet tabular-nums">{q?.prompt} = ?</div>
             <div className="mt-4 min-h-16 text-3xl font-black text-gray-700 tabular-nums">
-              {input || <span className="text-gray-300">…</span>}
+              {input || <span className="text-gray-500">…</span>}
             </div>
           </div>
 
@@ -257,7 +257,7 @@ export default function OralMaster({
                 onClick={() => press(k)}
                 className={`py-4 rounded-2xl font-black text-2xl transition active:scale-95 ${
                   k === '✓'
-                    ? 'bg-moko-mint text-white'
+                    ? 'bg-emerald-600 text-white'
                     : k === '退'
                       ? 'bg-gray-200 text-gray-600 text-xl'
                       : 'bg-white text-moko-violet clay-card'
@@ -290,10 +290,10 @@ export default function OralMaster({
             <span>答对 {correctCount}</span>
             <span>正确率 {total > 0 ? Math.round((correctCount / total) * 100) : 0}%</span>
           </div>
-          <p className="text-sm text-gray-400 mb-6">积分已自动入账，明天再来刷新纪录吧～</p>
+          <p className="text-sm text-gray-500 mb-6">积分已自动入账，明天再来刷新纪录吧～</p>
           <button
             onClick={start}
-            className="px-8 py-3 rounded-full bg-moko-blue text-white font-black text-lg clay-btn clay-theme clay-blue transition"
+            className="px-8 py-3 rounded-full bg-sky-700 text-white font-black text-lg clay-btn clay-theme clay-blue transition"
           >
             🔄 再来一次
           </button>

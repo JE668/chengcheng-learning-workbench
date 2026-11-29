@@ -21,11 +21,11 @@ export const clayInputVariants = cva(
     'w-full',
     'rounded-xl border-2',
     'bg-white',
-    'placeholder:text-gray-400',
+    'placeholder:text-gray-500',
     transitionBase,
     focusRing,
     disabledStyles,
-    'text-gray-900 placeholder:text-gray-400',
+    'text-gray-900 placeholder:text-gray-500',
     'border-input',
     shadows.card,
   ],
@@ -146,7 +146,7 @@ const ClayInput = React.forwardRef<HTMLInputElement, ClayInputProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500">
               {leftIcon}
             </div>
           )}
@@ -170,7 +170,7 @@ const ClayInput = React.forwardRef<HTMLInputElement, ClayInputProps>(
             {...props}
           />
           {rightIcon && (
-            <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
+            <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-500">
               {rightIcon}
             </div>
           )}
@@ -178,7 +178,7 @@ const ClayInput = React.forwardRef<HTMLInputElement, ClayInputProps>(
             <button
               type="button"
               onClick={handleClear}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-600 transition-colors"
               aria-label="清除内容"
             >
               <svg

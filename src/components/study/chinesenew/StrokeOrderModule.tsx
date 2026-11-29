@@ -1,7 +1,11 @@
 'use client';
 
 import { useRef, useState, useEffect, useMemo } from 'react';
-import { CHAR_UNIT_OPTIONS, STROKE_ORDER_CHARS, strokeOrderByChapter } from '@/lib/study-data/units';
+import {
+  CHAR_UNIT_OPTIONS,
+  STROKE_ORDER_CHARS,
+  strokeOrderByChapter,
+} from '@/lib/study-data/units';
 import { speakZh } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
 
@@ -65,32 +69,32 @@ function StrokeOrderCard({
       <div className="relative mx-auto w-[220px] h-[220px]">
         <div ref={elRef} className="w-full h-full" />
         {loadState === 'loading' && (
-          <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+          <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
             ✍️ 笔画加载中…
           </div>
         )}
         {loadState === 'error' && (
-          <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm px-4">
+          <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm px-4">
             😢「{item.char}」的笔画数据加载失败，请刷新重试
           </div>
         )}
       </div>
       <div className="text-2xl font-black text-moko-rose mt-1">
-        {item.char} <span className="text-sm text-gray-400">{item.py}</span>
+        {item.char} <span className="text-sm text-gray-500">{item.py}</span>
       </div>
       <div className="text-sm text-gray-500 mb-3">{item.mean}</div>
       <div className="flex justify-center gap-2 flex-wrap">
         <button
           onClick={() => loadState === 'ready' && writerRef.current?.animateCharacter()}
           disabled={loadState !== 'ready'}
-          className="px-3 py-1 rounded-full bg-moko-pink text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1 rounded-full bg-pink-600 text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           ▶️ 写一写
         </button>
         <button
           onClick={() => loadState === 'ready' && writerRef.current?.loopCharacterAnimation()}
           disabled={loadState !== 'ready'}
-          className="px-3 py-1 rounded-full bg-moko-rose text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1 rounded-full bg-rose-600 text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           👀 笔顺
         </button>
@@ -136,7 +140,7 @@ export function StrokeOrderModule() {
           onClick={() => pickChapter(0)}
           className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
             chapter === 0
-              ? 'bg-moko-rose text-white'
+              ? 'bg-rose-600 text-white'
               : 'bg-white text-moko-rose border-2 border-moko-rose/40'
           }`}
         >
@@ -148,7 +152,7 @@ export function StrokeOrderModule() {
             onClick={() => pickChapter(u.chapter)}
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
               chapter === u.chapter
-                ? 'bg-moko-rose text-white'
+                ? 'bg-rose-600 text-white'
                 : 'bg-white text-moko-rose border-2 border-moko-rose/40'
             }`}
           >
@@ -168,7 +172,7 @@ export function StrokeOrderModule() {
         >
           ‹ 上一个
         </button>
-        <span className="text-xs text-gray-400 font-bold">
+        <span className="text-xs text-gray-500 font-bold">
           {(idx % chars.length) + 1} / {chars.length}
         </span>
         <button

@@ -27,14 +27,14 @@ export function QuizHeader({
 }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <span className="text-xs font-bold text-gray-400">
+      <span className="text-xs font-bold text-gray-500">
         已答对 {rightCount} · 正确率 {progressPct}%
         {moduleKey ? ` · 本轮第 ${Math.min(questionsAnswered + 1, roundSize)}/${roundSize} 题` : ''}
       </span>
       {item.speak || item.speakEn ? (
         <button
           onClick={onSpeak}
-          className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-white font-bold active:scale-95 transition"
+          className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold active:scale-95 transition"
         >
           🔊 听题目
         </button>
@@ -120,11 +120,11 @@ export function RoundSummary({
         <p className="text-sm text-moko-violet font-bold mb-3">
           🏰 封面累计：
           <span className="text-yellow-400">{'★'.repeat(displayStars)}</span>
-          <span className="text-gray-300">{'☆'.repeat(Math.max(0, 3 - displayStars))}</span>
+          <span className="text-gray-500">{'☆'.repeat(Math.max(0, 3 - displayStars))}</span>
         </p>
         <button
           onClick={onContinue}
-          className="px-6 py-2 rounded-full bg-moko-yellow text-white font-bold text-sm active:scale-95 transition"
+          className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           再来一轮 ›
         </button>

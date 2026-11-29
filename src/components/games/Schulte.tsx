@@ -93,7 +93,7 @@ export default function Schulte({
         <span className="font-bold text-moko-rose">下一个：{next}</span>
       </div>
       <p className="text-lg text-gray-600 mb-4">
-        按顺序点出 <span className="font-extrabold text-moko-blue">1 → {size * size}</span>
+        按顺序点出 <span className="font-extrabold text-sky-700">1 → {size * size}</span>
         ，越快越好！
       </p>
       <div
@@ -109,7 +109,7 @@ export default function Schulte({
               onClick={() => tap(n)}
               className={`aspect-square rounded-2xl text-2xl md:text-3xl font-black flex items-center justify-center transition ${
                 isDone
-                  ? 'bg-moko-mint text-white opacity-60'
+                  ? 'bg-emerald-600 text-white opacity-60'
                   : isNext
                     ? 'bg-gradient-to-br from-moko-yellow to-moko-gold text-white shadow-lg scale-105'
                     : 'bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow hover:scale-105'
@@ -129,7 +129,7 @@ export default function Schulte({
         </button>
       </div>
       {mistakes > 0 && (
-        <p className="text-sm text-gray-400 mt-3">点错 {mistakes} 次（不影响流程，但会扣一点分）</p>
+        <p className="text-sm text-gray-500 mt-3">点错 {mistakes} 次（不影响流程，但会扣一点分）</p>
       )}
     </div>
   );

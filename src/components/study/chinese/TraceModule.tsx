@@ -101,7 +101,7 @@ function TracingCard({ char }: { char: string }) {
         </button>
         <button
           onClick={() => speakZh(char)}
-          className="flex-1 py-2 rounded-full bg-moko-pink text-white font-bold text-sm"
+          className="flex-1 py-2 rounded-full bg-pink-600 text-white font-bold text-sm"
         >
           🔊 读字
         </button>
@@ -122,7 +122,7 @@ export function TraceModule() {
             onClick={() => setTraceChar(c)}
             className={`w-10 h-10 rounded-full font-black text-lg transition ${
               traceChar === c
-                ? 'bg-moko-rose text-white'
+                ? 'bg-rose-600 text-white'
                 : 'bg-white text-moko-rose border-2 border-moko-rose'
             }`}
           >
@@ -134,4 +134,3 @@ export function TraceModule() {
     </div>
   );
 }
-

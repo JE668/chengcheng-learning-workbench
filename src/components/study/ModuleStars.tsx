@@ -40,7 +40,7 @@ export function ModuleStars({
           ★
         </span>
       ))}
-      {known && stars === 0 && <span className="text-[10px] text-gray-300 ml-1">未完成</span>}
+      {known && stars === 0 && <span className="text-[10px] text-gray-500 ml-1">未完成</span>}
     </div>
   );
 }

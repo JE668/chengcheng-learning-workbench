@@ -154,7 +154,7 @@ export default function SettingsPage() {
       <ClayCard theme="purple" className="p-6">
         <h2 className="text-xl font-bold text-moko-violet mb-4">修改孩子密码</h2>
         {msg && (
-          <div className="mb-4 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+          <div className="mb-4 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
             {msg}
           </div>
         )}
@@ -192,7 +192,7 @@ export default function SettingsPage() {
         </p>
         {/* 备份卡片自己的提示：避免跑到上面「修改孩子密码」卡片里显示（错位 bug） */}
         {backupMsg && (
-          <div className="mb-3 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+          <div className="mb-3 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
             {backupMsg}
           </div>
         )}
@@ -254,12 +254,12 @@ export default function SettingsPage() {
           </div>
           {/* 导入恢复专用提示：显示在导入按钮附近，不干扰备份导出区域 */}
           {restoreMsg && (
-            <div className="mb-3 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+            <div className="mb-3 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
               {restoreMsg}
             </div>
           )}
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-gray-500 mt-3">
           ⚠️ 恢复会<strong>覆盖当前全部数据</strong>
           （含账号），操作前请先导出备份。恢复后建议刷新页面。
         </p>
@@ -369,7 +369,7 @@ export default function SettingsPage() {
           </ClayButton>
         </div>
         {exemptions.length === 0 ? (
-          <p className="text-sm text-gray-400">还没有豁免日。有出游计划时提前加上～</p>
+          <p className="text-sm text-gray-500">还没有豁免日。有出游计划时提前加上～</p>
         ) : (
           <ul className="space-y-2">
             {exemptions.map((ex) => (
@@ -380,7 +380,7 @@ export default function SettingsPage() {
                 <span className="font-bold text-moko-violet">
                   {ex.day}
                   {ex.note && (
-                    <span className="text-gray-400 font-normal text-sm"> · {ex.note}</span>
+                    <span className="text-gray-500 font-normal text-sm"> · {ex.note}</span>
                   )}
                 </span>
                 <ClayButton
@@ -411,7 +411,7 @@ export default function SettingsPage() {
           测试完成后可用它一键还原，再正式给孩子使用。需要输入家长密码确认。
         </p>
         {resetMsg && (
-          <div className="mb-4 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+          <div className="mb-4 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
             {resetMsg}
           </div>
         )}

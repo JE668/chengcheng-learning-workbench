@@ -267,8 +267,8 @@ export function AlgorithmQuiz({
                     done
                       ? 'bg-green-400 text-white'
                       : active
-                        ? 'bg-moko-blue text-white ring-4 ring-moko-blue/25'
-                        : 'bg-gray-200 text-gray-400'
+                        ? 'bg-sky-700 text-white ring-4 ring-moko-blue/25'
+                        : 'bg-gray-200 text-gray-600'
                   }`}
                 >
                   {done ? '✓' : i + 1}
@@ -353,10 +353,10 @@ export function AlgorithmQuiz({
           <div className="bg-gradient-to-br from-moko-blue/10 to-moko-cyan/10 rounded-3xl p-5 border-2 border-moko-blue/25 shadow-lg">
             {/* 步骤标题 + 重听本步 */}
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-8 h-8 rounded-full bg-moko-blue text-white flex items-center justify-center font-black text-sm flex-shrink-0">
+              <span className="w-8 h-8 rounded-full bg-sky-700 text-white flex items-center justify-center font-black text-sm flex-shrink-0">
                 {stepIdx + 1}
               </span>
-              <h3 className="text-lg font-black text-moko-blue flex-1">{currentStep.title}</h3>
+              <h3 className="text-lg font-black text-sky-700 flex-1">{currentStep.title}</h3>
               <button
                 onClick={() =>
                   void playTts(
@@ -465,7 +465,7 @@ export function AlgorithmQuiz({
             {currentStep.inputs.length === 0 && (
               <button
                 onClick={handleSubmitStep}
-                className="w-full mt-4 py-3 rounded-full bg-moko-blue text-white font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
+                className="w-full mt-4 py-3 rounded-full bg-sky-700 text-white font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
               >
                 我懂了，下一步 →
               </button>

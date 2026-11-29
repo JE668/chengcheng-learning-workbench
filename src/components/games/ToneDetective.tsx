@@ -75,7 +75,13 @@ function pickItem(lv: number): Item {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export default function ToneDetective({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function ToneDetective({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const lv = Math.min(3, Math.max(1, level));
   const timeLimit = [80, 75, 70][lv - 1];
   const [score, setScore] = useState(0);
@@ -126,12 +132,14 @@ export default function ToneDetective({ onFinish, level = 1 }: { onFinish: (scor
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
         <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">积分 {score} {streak >= 2 ? '🔥x' + streak : ''}</span>
+        <span className="font-bold text-moko-rose">
+          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
+        </span>
       </div>
       <p className="text-lg text-gray-600 mb-2">👂 听一听，选一选这是第几声</p>
       <button
         onClick={() => speakPinyin(item.syl, item.tone, item.han)}
-        className="mx-auto mb-3 w-20 h-20 rounded-full bg-moko-pink text-white text-4xl shadow hover:scale-105 transition flex items-center justify-center"
+        className="mx-auto mb-3 w-20 h-20 rounded-full bg-pink-600 text-white text-4xl shadow hover:scale-105 transition flex items-center justify-center"
         aria-label="再听一次"
       >
         🔊
@@ -145,10 +153,10 @@ export default function ToneDetective({ onFinish, level = 1 }: { onFinish: (scor
             disabled={!!feedback}
             className={`py-5 rounded-2xl text-4xl font-black shadow transition ${
               feedback && x.t === item.tone
-                ? 'bg-moko-mint text-white'
+                ? 'bg-emerald-600 text-white'
                 : feedback && feedback.ok === false && x.t !== item.tone
-                ? 'bg-gray-200 text-gray-400'
-                : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
+                  ? 'bg-gray-200 text-gray-600'
+                  : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
             }`}
           >
             {x.mark}

@@ -60,7 +60,7 @@ export function TextComprehensionModule() {
           <div className="flex items-center gap-2 mb-3">
             <span className="text-3xl">{text.emoji}</span>
             <h3 className="text-lg font-black text-moko-purple">《{text.title}》</h3>
-            <span className="text-sm text-gray-400">— {text.author}</span>
+            <span className="text-sm text-gray-500">— {text.author}</span>
           </div>
           <div className="text-center text-lg font-bold text-gray-700 space-y-1 mb-3">
             {text.lines.map((line, i) => (
@@ -94,7 +94,7 @@ export function TextComprehensionModule() {
                     : isCorrect
                       ? 'bg-moko-green text-white border border-moko-green'
                       : isSelected
-                        ? 'bg-moko-rose text-white border border-moko-rose'
+                        ? 'bg-rose-600 text-white border border-moko-rose'
                         : 'bg-gray-50 border border-gray-100 opacity-50'
                 }`}
               >
@@ -116,7 +116,7 @@ export function TextComprehensionModule() {
         >
           下一题 →
         </button>
-        <div className="mt-2 text-xs text-gray-400 text-center">
+        <div className="mt-2 text-xs text-gray-500 text-center">
           连对 <span className="font-bold text-moko-green">{streak}</span> 题 · 进度 {idx + 1}/
           {TEXT_COMPREHENSION_QS.length}
         </div>

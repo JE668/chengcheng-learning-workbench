@@ -26,9 +26,9 @@ export function GalleryTab({ state }: { state: StateView }) {
             <div className="flex items-center gap-2 mb-3">
               <span className="text-2xl">{cat.emoji}</span>
               <h2 className="section-title">{cat.label}</h2>
-              <span className="text-xs text-gray-400 hidden sm:inline">{cat.desc}</span>
+              <span className="text-xs text-gray-500 hidden sm:inline">{cat.desc}</span>
               <span
-                className={`text-[11px] font-black px-2 py-0.5 rounded-full ml-auto ${complete ? 'bg-moko-gold text-white' : 'bg-gray-100 text-gray-500'}`}
+                className={`text-[11px] font-black px-2 py-0.5 rounded-full ml-auto ${complete ? 'bg-moko-gold text-amber-950' : 'bg-gray-100 text-gray-500'}`}
               >
                 {complete ? '👑 系列全齐' : `${ownedCount}/${items.length}`}
               </span>

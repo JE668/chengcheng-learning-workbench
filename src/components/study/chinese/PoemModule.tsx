@@ -81,7 +81,7 @@ function PoemCard({ item }: { item: PoemItem }) {
         ) : (
           <button
             onClick={startRecite}
-            className="flex-1 py-2 rounded-full font-bold text-sm transition bg-moko-rose text-white"
+            className="flex-1 py-2 rounded-full font-bold text-sm transition bg-rose-600 text-white"
           >
             🎙️ 我来背诵
           </button>
@@ -118,7 +118,7 @@ function PoemCard({ item }: { item: PoemItem }) {
             </p>
           )}
           {reciteText && (
-            <p className="text-[11px] text-gray-400 mt-1 break-all">我听到的是：{reciteText}</p>
+            <p className="text-[11px] text-gray-500 mt-1 break-all">我听到的是：{reciteText}</p>
           )}
         </div>
       )}
@@ -148,7 +148,7 @@ export function PoemModule() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="text-sm text-gray-400">
+        <div className="text-sm text-gray-500">
           第 {idx + 1} / {POEMS.length} 首 · 一首一首读，慢慢来
         </div>
         <ModuleStars subject="chinese" moduleKey="poems" />
@@ -163,7 +163,7 @@ export function PoemModule() {
         </button>
         <button
           onClick={() => setIdx((i) => (i + 1) % POEMS.length)}
-          className="rounded-2xl px-5 py-2 bg-moko-purple text-white font-black shadow hover:scale-105 transition"
+          className="rounded-2xl px-5 py-2 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
         >
           下一首 ›
         </button>

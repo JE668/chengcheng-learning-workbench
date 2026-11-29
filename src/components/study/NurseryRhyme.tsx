@@ -88,13 +88,13 @@ export function NurseryRhymeModule() {
       <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-yellow/40">
         <div className="text-center mb-3">
           <div className="text-4xl">{rhyme.emoji}</div>
-          <h3 className="text-xl font-black text-moko-pink mt-1">《{rhyme.title}》</h3>
-          <p className="text-xs text-gray-400">
+          <h3 className="text-xl font-black text-pink-700 mt-1">《{rhyme.title}》</h3>
+          <p className="text-xs text-gray-500">
             第 {idx + 1} 首 · 共 {NURSERY_RHYMES.length} 首
           </p>
           <button
             onClick={readAll}
-            className="mt-2 px-4 py-1.5 rounded-full bg-moko-yellow text-white font-bold text-sm shadow active:scale-95 transition"
+            className="mt-2 px-4 py-1.5 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
           >
             🎤 唱给我听
           </button>
@@ -107,7 +107,7 @@ export function NurseryRhymeModule() {
               onClick={() => readLine(i)}
               className={`w-full text-left px-3 py-2 rounded-xl transition font-medium ${
                 activeLine === i
-                  ? 'bg-moko-yellow text-white shadow scale-[1.01]'
+                  ? 'bg-moko-yellow text-amber-950 shadow scale-[1.01]'
                   : 'bg-white text-gray-700 hover:bg-moko-yellow/20'
               }`}
             >
@@ -121,13 +121,13 @@ export function NurseryRhymeModule() {
       {!quizMode ? (
         <button
           onClick={() => setQuizMode(true)}
-          className="w-full py-3 rounded-2xl bg-moko-pink text-white font-black shadow-lg active:scale-[0.98] transition text-lg"
+          className="w-full py-3 rounded-2xl bg-pink-600 text-white font-black shadow-lg active:scale-[0.98] transition text-lg"
         >
           🧠 读完了？答个小问题！
         </button>
       ) : (
         <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-pink/30">
-          <p className="font-black text-moko-pink mb-1">欢欢萌可的小问题：</p>
+          <p className="font-black text-pink-700 mb-1">欢欢萌可的小问题：</p>
           <p className="text-gray-700 font-bold mb-3">{rhyme.question}</p>
           <div className="grid gap-2">
             {rhyme.options.map((opt) => {
@@ -137,7 +137,7 @@ export function NurseryRhymeModule() {
                   ? 'bg-green-100 border-green-400 text-green-700'
                   : opt === picked
                     ? 'bg-red-100 border-red-300 text-red-500'
-                    : 'bg-gray-50 border-gray-200 text-gray-400'
+                    : 'bg-gray-50 border-gray-200 text-gray-500'
                 : 'bg-white border-moko-pink/40 hover:bg-moko-pink/5';
               return (
                 <button
@@ -153,7 +153,7 @@ export function NurseryRhymeModule() {
           </div>
           {picked && (
             <div className="mt-4 rounded-2xl bg-moko-yellow/15 p-3 text-sm">
-              <p className="font-bold text-moko-pink mb-1">💡 唱唱萌可的小提示：</p>
+              <p className="font-bold text-pink-700 mb-1">💡 唱唱萌可的小提示：</p>
               <p className="text-gray-600">{rhyme.tip}</p>
             </div>
           )}
@@ -170,7 +170,7 @@ export function NurseryRhymeModule() {
         </button>
         <button
           onClick={next}
-          className="px-5 py-2 rounded-full bg-moko-pink text-white font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition"
         >
           下一首 ➡️
         </button>

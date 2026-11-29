@@ -29,7 +29,7 @@ interface Props {
   items: QuizItem[];
   subject: '语文' | '数学' | '英语';
   color?: string; // 主色 bg token（如 bg-moko-blue）
-  textColor?: string; // 选项文字色 token（如 text-moko-blue）
+  textColor?: string; // 选项文字色 token（如 text-sky-700）
   shuffleOptions?: boolean; // 选项是否打乱（默认 true）
   autoSpeak?: 'zh' | 'en'; // 进入每题自动朗读题目
   randomOrder?: boolean; // 题目是否随机顺序循环（默认 true）
@@ -69,7 +69,7 @@ export function StudyQuiz({
   items,
   subject,
   color = 'bg-moko-blue',
-  textColor = 'text-moko-blue',
+  textColor = 'text-sky-700',
   shuffleOptions = true,
   autoSpeak,
   randomOrder = true,

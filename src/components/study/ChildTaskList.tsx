@@ -7,9 +7,9 @@ import { speakZh, speakEn } from '@/lib/speak';
 import { logMistake } from '@/lib/mistake-log';
 
 const SUBJECT_COLOR: Record<Subject, string> = {
-  语文: 'bg-moko-pink text-white',
-  数学: 'bg-moko-blue text-white',
-  英语: 'bg-moko-mint text-white',
+  语文: 'bg-pink-600 text-white',
+  数学: 'bg-sky-700 text-white',
+  英语: 'bg-emerald-600 text-white',
 };
 
 const FILTERS: ('全部' | Subject)[] = ['全部', '语文', '数学', '英语'];
@@ -146,7 +146,7 @@ function DictationCard({ task, data, onDone }: { task: Task; data: DictData; onD
       <div className="flex gap-3">
         <button
           onClick={() => answer(true)}
-          className="flex-1 py-3 rounded-2xl bg-moko-mint text-white font-black shadow hover:scale-105 transition"
+          className="flex-1 py-3 rounded-2xl bg-emerald-600 text-white font-black shadow hover:scale-105 transition"
         >
           ✅ 会了
         </button>
@@ -249,7 +249,7 @@ function QuizCard({ task, data, onDone }: { task: Task; data: QuizData; onDone: 
               className={`text-left px-4 py-3 rounded-xl border-2 font-bold transition ${
                 showState
                   ? isAnswer
-                    ? 'bg-moko-mint/20 border-moko-mint text-moko-mint'
+                    ? 'bg-moko-mint/20 border-moko-mint text-emerald-700'
                     : 'bg-red-100 border-red-300 text-red-400'
                   : 'bg-white border-moko-violet/30 text-gray-800 hover:bg-moko-violet/10'
               }`}
@@ -345,8 +345,8 @@ export default function ChildTaskList({
             onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-full font-bold text-sm transition ${
               filter === s
-                ? 'bg-moko-violet text-white'
-                : 'bg-white text-moko-violet border-2 border-moko-purple/20'
+                ? 'bg-purple-600 text-white'
+                : 'bg-white text-purple-700 border-2 border-moko-purple/20'
             }`}
           >
             {s}

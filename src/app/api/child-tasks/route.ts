@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 async function computeUnlocked(childId: number): Promise<Record<string, boolean>> {
   const progress = await getModuleProgressAll(childId);
   const starred = new Set(
-    progress.filter((p) => p.stars >= 1).map((p) => `${p.subject}:${p.moduleKey}`),
+    progress.filter((p) => p.stars >= 1).map((p) => `${p.subject}:${p.moduleKey}`)
   );
 
   const gameIds = MOKO_TASKS.map((t) => t.req.game).filter((g): g is string => !!g);

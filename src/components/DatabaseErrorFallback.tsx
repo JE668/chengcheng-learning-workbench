@@ -47,7 +47,18 @@ export default function DatabaseErrorFallback({ error }: DatabaseErrorFallbackPr
           无法连接数据库。请检查 TURSO_URL 配置、/data 目录权限，或确认数据库文件未被损坏。
         </p>
         {process.env.NODE_ENV !== 'production' && (
-          <pre style={{ background: '#fef2f2', color: '#991b1b', padding: 12, borderRadius: 8, maxWidth: 500, overflow: 'auto', fontSize: 12, textAlign: 'left' }}>
+          <pre
+            style={{
+              background: '#fef2f2',
+              color: '#991b1b',
+              padding: 12,
+              borderRadius: 8,
+              maxWidth: 500,
+              overflow: 'auto',
+              fontSize: 12,
+              textAlign: 'left',
+            }}
+          >
             {error.message}
             {error.stack && `\n\n${error.stack}`}
           </pre>

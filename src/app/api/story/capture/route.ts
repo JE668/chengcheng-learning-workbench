@@ -8,7 +8,8 @@ import { storyChapters, getChapter, getChapterIndex, resolveChapterMokoKey } fro
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'child') return NextResponse.json({ error: 'unauthorized' }, { status: 403 });
+  if (!user || user.role !== 'child')
+    return NextResponse.json({ error: 'unauthorized' }, { status: 403 });
 
   const { chapterId } = await safeJson(req, {});
   const chapter = getChapter(chapterId);
@@ -27,10 +28,14 @@ export async function POST(req: NextRequest) {
     args: [user.id, chapterId],
   });
   if (rd.rows.length === 0) {
-    return NextResponse.json({
-      ok: false, code: 'not_read',
-      error: 'Please read the story first before capturing!'
-    }, { status: 409 });
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'not_read',
+        error: 'Please read the story first before capturing!',
+      },
+      { status: 409 }
+    );
   }
 
   // Must answer quiz
@@ -39,10 +44,14 @@ export async function POST(req: NextRequest) {
     args: [user.id, chapterId],
   });
   if (qz.rows.length === 0) {
-    return NextResponse.json({
-      ok: false, code: 'not_quiz',
-      error: 'Please answer the quiz first!'
-    }, { status: 409 });
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'not_quiz',
+        error: 'Please answer the quiz first!',
+      },
+      { status: 409 }
+    );
   }
 
   // Sequential unlock check
@@ -52,7 +61,10 @@ export async function POST(req: NextRequest) {
       args: [user.id, storyChapters[idx - 1].id],
     });
     if (prev.rows.length === 0) {
-      return NextResponse.json({ ok: false, error: 'Please capture previous chapter first' }, { status: 409 });
+      return NextResponse.json(
+        { ok: false, error: 'Please capture previous chapter first' },
+        { status: 409 }
+      );
     }
   }
 
@@ -72,7 +84,10 @@ export async function POST(req: NextRequest) {
       const isNewCapture = Number(progressResult.rowsAffected ?? 0) > 0;
       if (!isNewCapture) {
         await db.execute('COMMIT');
-        return NextResponse.json({ ok: false, code: 'already', error: 'Already captured!' }, { status: 409 });
+        return NextResponse.json(
+          { ok: false, code: 'already', error: 'Already captured!' },
+          { status: 409 }
+        );
       }
 
       // 2) Consume capture ticket for chapters after first
@@ -88,10 +103,14 @@ export async function POST(req: NextRequest) {
         });
         if (Number(dec.rowsAffected ?? 0) === 0) {
           await db.execute('ROLLBACK');
-          return NextResponse.json({
-            ok: false, code: 'no_ticket',
-            error: 'Need capture ticket! Do practice to earn tickets.'
-          }, { status: 409 });
+          return NextResponse.json(
+            {
+              ok: false,
+              code: 'no_ticket',
+              error: 'Need capture ticket! Do practice to earn tickets.',
+            },
+            { status: 409 }
+          );
         }
       }
 
@@ -105,15 +124,17 @@ export async function POST(req: NextRequest) {
 
       // 4) Growth log
       await logGrowthEvent(
-        user.id, 'story_capture', chapter.emoji,
+        user.id,
+        'story_capture',
+        chapter.emoji,
         `Captured ${chapter.mokoName}!`,
-        `Followed story "${chapter.title}" to bring ${chapter.mokoName} home.`,
+        `Followed story "${chapter.title}" to bring ${chapter.mokoName} home.`
       );
 
       // 5) Capture points (only for new captures)
       await db.execute({
         sql: 'INSERT INTO completions (child_id, points, source) VALUES (?, ?, ?)',
-        args: [user.id, POINTS_PER_CAPTURE, `story:${chapterId}`]
+        args: [user.id, POINTS_PER_CAPTURE, `story:${chapterId}`],
       });
 
       await db.execute('COMMIT');

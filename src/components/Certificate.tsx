@@ -18,10 +18,34 @@ export type CertData = {
 
 type Theme = { key: string; name: string; border: string; bg: string; accent: string };
 const THEMES: Theme[] = [
-  { key: 'violet', name: '梦幻紫', border: 'border-moko-violet', bg: 'from-moko-cream to-white', accent: 'text-moko-violet' },
-  { key: 'rose', name: '爱心粉', border: 'border-moko-rose', bg: 'from-pink-50 to-white', accent: 'text-moko-rose' },
-  { key: 'blue', name: '勇气蓝', border: 'border-moko-blue', bg: 'from-sky-50 to-white', accent: 'text-moko-blue' },
-  { key: 'gold', name: '星光金', border: 'border-moko-gold', bg: 'from-amber-50 to-white', accent: 'text-moko-gold' },
+  {
+    key: 'violet',
+    name: '梦幻紫',
+    border: 'border-moko-violet',
+    bg: 'from-moko-cream to-white',
+    accent: 'text-purple-700',
+  },
+  {
+    key: 'rose',
+    name: '爱心粉',
+    border: 'border-moko-rose',
+    bg: 'from-pink-50 to-white',
+    accent: 'text-rose-600',
+  },
+  {
+    key: 'blue',
+    name: '勇气蓝',
+    border: 'border-moko-blue',
+    bg: 'from-sky-50 to-white',
+    accent: 'text-sky-700',
+  },
+  {
+    key: 'gold',
+    name: '星光金',
+    border: 'border-moko-gold',
+    bg: 'from-amber-50 to-white',
+    accent: 'text-amber-700',
+  },
 ];
 
 // 可选萌可：优先用有真实图片的（真实萌可图案），其余用 emoji 兜底
@@ -97,7 +121,7 @@ export default function Certificate({
       {editable && (
         <div className="no-print mb-6 rounded-3xl p-5 bg-white shadow-lg space-y-5">
           <div>
-            <div className="font-bold text-moko-violet mb-2">🎨 选一只萌可站在你的奖状上</div>
+            <div className="font-bold text-purple-700 mb-2">🎨 选一只萌可站在你的奖状上</div>
             <div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
               {CHOICES.map((k) => {
                 const mc = mokoChars[k];
@@ -108,15 +132,22 @@ export default function Certificate({
                     onClick={() => save({ ...pref, mokoKey: k })}
                     className={`rounded-2xl p-2 border-2 transition flex flex-col items-center ${active ? 'border-moko-rose bg-moko-rose/10' : 'border-gray-200 hover:border-moko-pink'}`}
                   >
-                    <MokoAvatar img={mc?.img} emoji={mc?.emoji ?? '✨'} name={mc?.name ?? ''} size={48} />
-                    <div className="text-xs mt-1 text-gray-600 max-w-[60px] truncate">{mc?.name}</div>
+                    <MokoAvatar
+                      img={mc?.img}
+                      emoji={mc?.emoji ?? '✨'}
+                      name={mc?.name ?? ''}
+                      size={48}
+                    />
+                    <div className="text-xs mt-1 text-gray-600 max-w-[60px] truncate">
+                      {mc?.name}
+                    </div>
                   </button>
                 );
               })}
             </div>
           </div>
           <div>
-            <div className="font-bold text-moko-violet mb-2">🌈 选一个主题颜色</div>
+            <div className="font-bold text-purple-700 mb-2">🌈 选一个主题颜色</div>
             <div className="flex gap-2 flex-wrap">
               {THEMES.map((t) => (
                 <button
@@ -130,7 +161,7 @@ export default function Certificate({
             </div>
           </div>
           <div>
-            <div className="font-bold text-moko-violet mb-2">✏️ 写上你的名字</div>
+            <div className="font-bold text-purple-700 mb-2">✏️ 写上你的名字</div>
             <input
               value={pref.name ?? ''}
               maxLength={8}
@@ -138,9 +169,13 @@ export default function Certificate({
               placeholder="例如：程程"
               className="w-full rounded-2xl border-2 border-gray-200 px-4 py-2 focus:border-moko-pink outline-none text-lg"
             />
-            <div className="text-xs text-gray-400 mt-1">名字会显示在奖状上，爸爸妈妈打印时也会用这个名字～</div>
+            <div className="text-xs text-gray-500 mt-1">
+              名字会显示在奖状上，爸爸妈妈打印时也会用这个名字～
+            </div>
           </div>
-          <p className="text-xs text-gray-400">你的选择已保存到云端，爸爸妈妈打印的奖状也会用这个样式～</p>
+          <p className="text-xs text-gray-500">
+            你的选择已保存到云端，爸爸妈妈打印的奖状也会用这个样式～
+          </p>
         </div>
       )}
 
@@ -154,19 +189,19 @@ export default function Certificate({
           <div className="text-5xl">🏆</div>
           <MokoAvatar img={lemei.img} emoji={lemei.emoji} name="乐美" size={72} />
         </div>
-        <h2 className="text-2xl font-black text-moko-violet">学 习 之 星 奖 状</h2>
+        <h2 className="text-2xl font-black text-purple-700">学 习 之 星 奖 状</h2>
         <div className="text-sm text-gray-500 mb-6">Certificate of Achievement</div>
         <p className="text-lg text-gray-700 leading-relaxed mb-4">
-          亲爱的 <span className="font-black text-moko-rose text-xl">{shownName}</span> 小朋友：
+          亲爱的 <span className="font-black text-rose-600 text-xl">{shownName}</span> 小朋友：
         </p>
         <p className="text-base text-gray-700 leading-relaxed mb-6 text-left mx-auto max-w-md">
-          在 <span className="font-bold">{data.weekLabel}</span> 这一周里，你表现超棒！
-          本周获得 <span className="font-black text-moko-rose">{data.pointsWeek}</span> 积分，
-          全勤 <span className="font-black text-moko-blue">{data.fullDays}</span> 天，
-          攻克了 <span className="font-black text-moko-purple">{data.resolvedCount}</span> 道错题，
-          还收集了 <span className="font-black text-moko-cyan">{data.mokoCount}</span> 只萌可、点亮{' '}
-          <span className="font-black text-moko-gold">{data.earnedBadges.length}</span> 枚徽章！
-          你用努力换来了城堡的繁荣，{moko.name}为你骄傲！🌟
+          在 <span className="font-bold">{data.weekLabel}</span> 这一周里，你表现超棒！ 本周获得{' '}
+          <span className="font-black text-rose-600">{data.pointsWeek}</span> 积分， 全勤{' '}
+          <span className="font-black text-sky-700">{data.fullDays}</span> 天， 攻克了{' '}
+          <span className="font-black text-moko-purple">{data.resolvedCount}</span> 道错题，
+          还收集了 <span className="font-black text-emerald-700">{data.mokoCount}</span>{' '}
+          只萌可、点亮 <span className="font-black text-amber-700">{data.earnedBadges.length}</span>{' '}
+          枚徽章！ 你用努力换来了城堡的繁荣，{moko.name}为你骄傲！🌟
         </p>
         <div className="flex items-end justify-between mt-10 text-sm text-gray-600">
           <div className="text-left flex items-end gap-1">
@@ -177,7 +212,9 @@ export default function Certificate({
             <div className="border-t border-gray-400 pt-1 px-2">爸爸妈妈见证</div>
           </div>
         </div>
-        <div className="mt-6 text-xs text-gray-400">程程学习工作台 · 奇妙萌可主题 · 颁发日期 {data.date}</div>
+        <div className="mt-6 text-xs text-gray-500">
+          程程学习工作台 · 奇妙萌可主题 · 颁发日期 {data.date}
+        </div>
       </div>
     </div>
   );

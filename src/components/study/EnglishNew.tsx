@@ -25,7 +25,7 @@ export function EnglishPhonicsModule() {
       prompt: (
         <div className="space-y-1">
           <div className="text-3xl font-black text-moko-violet tracking-[0.2em]">{c.sound}</div>
-          <div className="text-xs text-gray-400">听一听，选出对应的图</div>
+          <div className="text-xs text-gray-500">听一听，选出对应的图</div>
         </div>
       ),
       speakEn: c.word,

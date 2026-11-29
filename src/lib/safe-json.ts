@@ -27,4 +27,3 @@ export async function safeJson(req: Request, fallback: unknown = {}): Promise<an
     return fallback;
   }
 }
-

@@ -3,10 +3,31 @@
 import { useState, useEffect } from 'react';
 
 /** 每个学科对应的萌可吉祥物（真实图片 + 鼓励语 + 口头禅） */
-const MOKO: Record<string, { name: string; img: string; ring: string; bubble: string; sign: string }> = {
-  语文: { name: '爱心萌可', img: '/moko/heartping.webp', ring: 'ring-moko-rose/40', bubble: 'bg-moko-pink/10 border-moko-pink/30', sign: '啾～' },
-  数学: { name: '正正萌可', img: '/moko/courageping.webp', ring: 'ring-moko-blue/40', bubble: 'bg-moko-blue/10 border-moko-blue/30', sign: '哈哈！' },
-  英语: { name: '唱唱萌可', img: '/moko/singping.webp', ring: 'ring-moko-yellow/40', bubble: 'bg-moko-yellow/10 border-moko-yellow/30', sign: '啦啦啦～' },
+const MOKO: Record<
+  string,
+  { name: string; img: string; ring: string; bubble: string; sign: string }
+> = {
+  语文: {
+    name: '爱心萌可',
+    img: '/moko/heartping.webp',
+    ring: 'ring-moko-rose/40',
+    bubble: 'bg-moko-pink/10 border-moko-pink/30',
+    sign: '啾～',
+  },
+  数学: {
+    name: '正正萌可',
+    img: '/moko/courageping.webp',
+    ring: 'ring-moko-blue/40',
+    bubble: 'bg-moko-blue/10 border-moko-blue/30',
+    sign: '哈哈！',
+  },
+  英语: {
+    name: '唱唱萌可',
+    img: '/moko/singping.webp',
+    ring: 'ring-moko-yellow/40',
+    bubble: 'bg-moko-yellow/10 border-moko-yellow/30',
+    sign: '啦啦啦～',
+  },
 };
 
 const DEFAULT_TIPS: Record<string, string[]> = {
@@ -29,7 +50,7 @@ const DEFAULT_TIPS: Record<string, string[]> = {
 
 export function MokoHelper({ subject, tips }: { subject: string; tips?: string[] }) {
   const m = MOKO[subject] ?? MOKO['语文'];
-  const list = tips && tips.length ? tips : DEFAULT_TIPS[subject] ?? DEFAULT_TIPS['语文'];
+  const list = tips && tips.length ? tips : (DEFAULT_TIPS[subject] ?? DEFAULT_TIPS['语文']);
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -46,9 +67,9 @@ export function MokoHelper({ subject, tips }: { subject: string; tips?: string[]
         className={`w-14 h-14 rounded-full object-cover ring-4 ${m.ring} shadow flex-shrink-0`}
       />
       <div className={`flex-1 min-w-0 rounded-2xl px-3 py-2 border-2 ${m.bubble}`}>
-        <div className="text-xs font-black text-gray-500 mb-0.5">{m.name} 说：</div>
+        <div className="text-xs font-black text-gray-600 mb-0.5">{m.name} 说：</div>
         <div className="text-sm text-gray-700 font-medium leading-snug">
-          {list[i]} <span className="font-black text-moko-violet">{m.sign}</span>
+          {list[i]} <span className="font-black text-purple-700">{m.sign}</span>
         </div>
       </div>
       <button

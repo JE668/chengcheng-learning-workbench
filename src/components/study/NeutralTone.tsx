@@ -53,11 +53,11 @@ export function NeutralToneModule() {
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="rounded-2xl bg-moko-yellow/10 border-2 border-moko-yellow/30 px-6 py-4">
             <div className="text-4xl font-black text-moko-yellow">{item.word[0]}</div>
-            <div className="text-sm text-gray-400 mt-1">{item.normal[0]}</div>
+            <div className="text-sm text-gray-500 mt-1">{item.normal[0]}</div>
           </div>
           <div className="rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/30 px-6 py-4">
-            <div className="text-4xl font-black text-moko-pink">{item.word[1]}</div>
-            <div className="text-sm text-gray-400 mt-1">{showAnswer ? item.light[1] : '? ? ?'}</div>
+            <div className="text-4xl font-black text-pink-700">{item.word[1]}</div>
+            <div className="text-sm text-gray-500 mt-1">{showAnswer ? item.light[1] : '? ? ?'}</div>
           </div>
         </div>
         <button
@@ -71,7 +71,7 @@ export function NeutralToneModule() {
           disabled={showAnswer}
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
           }`}
         >
@@ -88,7 +88,7 @@ export function NeutralToneModule() {
         >
           下一个词 →
         </button>
-        <div className="mt-3 text-xs text-gray-400">
+        <div className="mt-3 text-xs text-gray-500">
           已学会 <span className="font-bold text-moko-green">{streak}</span> /{' '}
           {NEUTRAL_TONE_WORDS.length} 个 · 进度 {idx + 1}/{NEUTRAL_TONE_WORDS.length}
         </div>

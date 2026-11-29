@@ -29,13 +29,33 @@ type MotifFn = () => ReactNode;
 
 const MOTIFS: Record<string, MotifFn> = {
   book: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M50 28 C42 18 22 18 12 22 L12 78 C22 74 42 74 50 80 C58 74 78 74 88 78 L88 22 C78 18 58 18 50 28 Z" fill="currentColor" fillOpacity="0.22" />
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path
+        d="M50 28 C42 18 22 18 12 22 L12 78 C22 74 42 74 50 80 C58 74 78 74 88 78 L88 22 C78 18 58 18 50 28 Z"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
       <path d="M50 28 V80" />
     </svg>
   ),
   brush: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" fill="none">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      fill="none"
+    >
       <g transform="rotate(40 50 50)">
         <rect x="44" y="14" width="12" height="50" rx="6" fill="currentColor" fillOpacity="0.25" />
         <path d="M44 64 L56 64 L50 86 Z" fill="currentColor" fillOpacity="0.45" />
@@ -43,7 +63,14 @@ const MOTIFS: Record<string, MotifFn> = {
     </svg>
   ),
   clock: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+    >
       <circle cx="50" cy="50" r="34" fill="currentColor" fillOpacity="0.18" />
       <line x1="50" y1="50" x2="50" y2="28" />
       <line x1="50" y1="50" x2="66" y2="56" />
@@ -51,7 +78,15 @@ const MOTIFS: Record<string, MotifFn> = {
     </svg>
   ),
   scale: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M50 20 V70" />
       <path d="M24 30 H76" />
       <path d="M24 30 L14 52 H34 Z" fill="currentColor" fillOpacity="0.25" />
@@ -60,7 +95,14 @@ const MOTIFS: Record<string, MotifFn> = {
     </svg>
   ),
   calendar: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+    >
       <rect x="20" y="26" width="60" height="58" rx="9" fill="currentColor" fillOpacity="0.18" />
       <line x1="20" y1="40" x2="80" y2="40" strokeWidth="4" />
       <line x1="33" y1="16" x2="33" y2="32" />
@@ -72,20 +114,39 @@ const MOTIFS: Record<string, MotifFn> = {
   ),
   abc: () => (
     <svg viewBox="0 0 100 100" className="w-full h-full" fontFamily="sans-serif" fontWeight="800">
-      <text x="26" y="62" fontSize="40" fill="currentColor" fillOpacity="0.38" textAnchor="middle">A</text>
-      <text x="50" y="62" fontSize="40" fill="currentColor" fillOpacity="0.32" textAnchor="middle">B</text>
-      <text x="74" y="62" fontSize="40" fill="currentColor" fillOpacity="0.26" textAnchor="middle">C</text>
+      <text x="26" y="62" fontSize="40" fill="currentColor" fillOpacity="0.38" textAnchor="middle">
+        A
+      </text>
+      <text x="50" y="62" fontSize="40" fill="currentColor" fillOpacity="0.32" textAnchor="middle">
+        B
+      </text>
+      <text x="74" y="62" fontSize="40" fill="currentColor" fillOpacity="0.26" textAnchor="middle">
+        C
+      </text>
     </svg>
   ),
   blocks: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="4">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+    >
       <rect x="20" y="46" width="26" height="26" rx="5" fill="currentColor" fillOpacity="0.3" />
       <rect x="54" y="46" width="26" height="26" rx="5" fill="currentColor" fillOpacity="0.18" />
       <rect x="37" y="20" width="26" height="26" rx="5" fill="currentColor" fillOpacity="0.42" />
     </svg>
   ),
   bag: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+    >
       <rect x="26" y="34" width="48" height="50" rx="14" fill="currentColor" fillOpacity="0.22" />
       <path d="M36 40 Q50 22 64 40" />
       <rect x="40" y="54" width="20" height="18" rx="6" />
@@ -93,37 +154,87 @@ const MOTIFS: Record<string, MotifFn> = {
     </svg>
   ),
   star: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
-      <path d="M50 16 L61 42 L88 44 L67 63 L74 90 L50 74 L26 90 L33 63 L12 44 L39 42 Z" fill="currentColor" fillOpacity="0.32" />
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    >
+      <path
+        d="M50 16 L61 42 L88 44 L67 63 L74 90 L50 74 L26 90 L33 63 L12 44 L39 42 Z"
+        fill="currentColor"
+        fillOpacity="0.32"
+      />
     </svg>
   ),
   sound: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M22 40 H34 L52 26 V74 L34 60 H22 Z" fill="currentColor" fillOpacity="0.35" />
       <path d="M60 38 Q70 50 60 62" />
       <path d="M68 30 Q84 50 68 70" />
     </svg>
   ),
   puzzle: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round">
-      <path d="M34 18 H66 V32 C66 38 60 38 60 44 C60 50 66 50 66 56 V82 H34 V68 C34 62 28 62 28 56 C28 50 34 50 34 44 V18 Z" fill="currentColor" fillOpacity="0.22" />
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinejoin="round"
+    >
+      <path
+        d="M34 18 H66 V32 C66 38 60 38 60 44 C60 50 66 50 66 56 V82 H34 V68 C34 62 28 62 28 56 C28 50 34 50 34 44 V18 Z"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
     </svg>
   ),
   shape: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinejoin="round"
+    >
       <circle cx="35" cy="37" r="16" fill="currentColor" fillOpacity="0.3" />
       <rect x="53" y="21" width="30" height="30" rx="4" fill="currentColor" fillOpacity="0.16" />
       <path d="M27 80 L50 44 L73 80 Z" fill="currentColor" fillOpacity="0.2" />
     </svg>
   ),
   magnifier: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+    >
       <circle cx="44" cy="44" r="22" fill="currentColor" fillOpacity="0.18" />
       <line x1="60" y1="60" x2="80" y2="80" strokeWidth="7" />
     </svg>
   ),
   ruler: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+    >
       <rect x="18" y="42" width="64" height="16" rx="3" fill="currentColor" fillOpacity="0.2" />
       <line x1="32" y1="42" x2="32" y2="50" />
       <line x1="44" y1="42" x2="44" y2="54" />
@@ -133,35 +244,84 @@ const MOTIFS: Record<string, MotifFn> = {
   ),
   numbers: () => (
     <svg viewBox="0 0 100 100" className="w-full h-full" fontFamily="sans-serif" fontWeight="800">
-      <text x="28" y="64" fontSize="40" fill="currentColor" fillOpacity="0.38" textAnchor="middle">1</text>
-      <text x="50" y="64" fontSize="40" fill="currentColor" fillOpacity="0.3" textAnchor="middle">2</text>
-      <text x="72" y="64" fontSize="40" fill="currentColor" fillOpacity="0.22" textAnchor="middle">3</text>
+      <text x="28" y="64" fontSize="40" fill="currentColor" fillOpacity="0.38" textAnchor="middle">
+        1
+      </text>
+      <text x="50" y="64" fontSize="40" fill="currentColor" fillOpacity="0.3" textAnchor="middle">
+        2
+      </text>
+      <text x="72" y="64" fontSize="40" fill="currentColor" fillOpacity="0.22" textAnchor="middle">
+        3
+      </text>
     </svg>
   ),
   pinyin: () => (
-    <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="4" fontFamily="sans-serif" fontWeight="800">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      fontFamily="sans-serif"
+      fontWeight="800"
+    >
       <rect x="16" y="36" width="26" height="30" rx="6" fill="currentColor" fillOpacity="0.25" />
       <rect x="58" y="36" width="26" height="30" rx="6" fill="currentColor" fillOpacity="0.25" />
-      <text x="29" y="60" fontSize="22" fill="currentColor" textAnchor="middle">b</text>
-      <text x="71" y="60" fontSize="22" fill="currentColor" textAnchor="middle">a</text>
-      <text x="50" y="58" fontSize="22" fill="currentColor" textAnchor="middle">+</text>
+      <text x="29" y="60" fontSize="22" fill="currentColor" textAnchor="middle">
+        b
+      </text>
+      <text x="71" y="60" fontSize="22" fill="currentColor" textAnchor="middle">
+        a
+      </text>
+      <text x="50" y="58" fontSize="22" fill="currentColor" textAnchor="middle">
+        +
+      </text>
     </svg>
   ),
 };
 
 const MOTIF_MAP: Record<string, string> = {
   // 语文
-  pinyin: 'pinyin', lessons: 'book', characters: 'book', strokes: 'brush', texts: 'book',
-  textchars: 'book', poems: 'book', trace: 'brush', quiz: 'star', pinyin_blend: 'pinyin',
-  strokes_order: 'brush', reading: 'book', sentence: 'sound', school_prep: 'bag',
+  pinyin: 'pinyin',
+  lessons: 'book',
+  characters: 'book',
+  strokes: 'brush',
+  texts: 'book',
+  textchars: 'book',
+  poems: 'book',
+  trace: 'brush',
+  quiz: 'star',
+  pinyin_blend: 'pinyin',
+  strokes_order: 'brush',
+  reading: 'book',
+  sentence: 'sound',
+  school_prep: 'bag',
   // 数学
-  count: 'numbers', compare: 'scale', position: 'magnifier', shape: 'shape', solid: 'shape',
-  split: 'blocks', '1120': 'numbers', calc: 'blocks', carry: 'blocks', clock: 'clock',
-  angle: 'ruler', pattern: 'puzzle', word_problem: 'blocks', ordinal: 'star', clock_half: 'clock',
-  compare_more: 'scale', calendar: 'calendar',
+  count: 'numbers',
+  compare: 'scale',
+  position: 'magnifier',
+  shape: 'shape',
+  solid: 'shape',
+  split: 'blocks',
+  '1120': 'numbers',
+  calc: 'blocks',
+  carry: 'blocks',
+  clock: 'clock',
+  angle: 'ruler',
+  pattern: 'puzzle',
+  word_problem: 'blocks',
+  ordinal: 'star',
+  clock_half: 'clock',
+  compare_more: 'scale',
+  calendar: 'calendar',
   // 英语
-  letters: 'abc', units: 'book', words: 'abc', listen: 'sound', speak: 'sound',
-  phonics: 'abc', sentences: 'sound',
+  letters: 'abc',
+  units: 'book',
+  words: 'abc',
+  listen: 'sound',
+  speak: 'sound',
+  phonics: 'abc',
+  sentences: 'sound',
 };
 
 function motifFor(subject: string, moduleKey: string): string {
@@ -201,14 +361,20 @@ export function ModuleCover({
       <div className="absolute top-3 left-4 w-3 h-3 rounded-full bg-white/25" aria-hidden />
       <div className="absolute top-7 right-9 w-2 h-2 rounded-full bg-white/20" aria-hidden />
       <div className="absolute bottom-6 right-12 w-4 h-4 rounded-full bg-white/15" aria-hidden />
-      <div className="absolute bottom-9 left-6 text-white/25 text-lg leading-none" aria-hidden>✦</div>
-      {/* 主题图形（右下角，淡色） */}
-      <div className="absolute -bottom-6 -right-6 w-32 h-32 text-white/25">
-        {motifNode}
+      <div className="absolute bottom-9 left-6 text-white/25 text-lg leading-none" aria-hidden>
+        ✦
       </div>
+      {/* 主题图形（右下角，淡色） */}
+      <div className="absolute -bottom-6 -right-6 w-32 h-32 text-white/25">{motifNode}</div>
       {/* 大 emoji 主角 */}
       <div className="absolute inset-0 flex items-center justify-center min-w-0">
-        <span className={variant === 'banner' ? 'text-7xl drop-shadow-md min-w-0' : 'text-5xl sm:text-6xl drop-shadow-md truncate min-w-0'}>
+        <span
+          className={
+            variant === 'banner'
+              ? 'text-7xl drop-shadow-md min-w-0'
+              : 'text-5xl sm:text-6xl drop-shadow-md truncate min-w-0'
+          }
+        >
           {emoji}
         </span>
       </div>

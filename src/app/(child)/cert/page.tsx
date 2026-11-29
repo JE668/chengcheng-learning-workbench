@@ -53,7 +53,7 @@ export default async function ChildCertPage() {
       />
       <CertRequestButton initialStatus={requestStatus} />
       <div className="no-print text-center mt-6">
-        <Link href="/record" className="text-moko-violet font-bold hover:underline">
+        <Link href="/record" className="text-purple-700 font-bold hover:underline">
           ‹ 返回学习记录
         </Link>
       </div>

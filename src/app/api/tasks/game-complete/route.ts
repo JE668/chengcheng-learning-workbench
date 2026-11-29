@@ -23,7 +23,8 @@ const MAX_GAME_SCORE = 500;
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'child') return NextResponse.json({ error: '无权限' }, { status: 403 });
+  if (!user || user.role !== 'child')
+    return NextResponse.json({ error: '无权限' }, { status: 403 });
   const { gameId, score } = await safeJson(req, {});
   if (typeof gameId !== 'string' || !KNOWN_GAME_IDS.has(gameId)) {
     return NextResponse.json({ error: '未知的游戏标识' }, { status: 400 });
@@ -35,8 +36,12 @@ export async function POST(req: NextRequest) {
   }
   if (rawScore > MAX_GAME_SCORE) {
     console.warn(
-      '[game-complete] 分数超出上限已截断：gameId=' + gameId +
-        ' childId=' + user.id + ' 上报=' + rawScore
+      '[game-complete] 分数超出上限已截断：gameId=' +
+        gameId +
+        ' childId=' +
+        user.id +
+        ' 上报=' +
+        rawScore
     );
   }
   const points = Math.min(rawScore, MAX_GAME_SCORE);
@@ -56,5 +61,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: '今天已经玩过这个游戏啦，明天再来挑战！' }, { status: 409 });
   }
   const balance = await getChildPoints(user.id);
-  return NextResponse.json({ ok: true, gained: points, balance, message: `游戏完成，获得 ${points} 积分！` });
+  return NextResponse.json({
+    ok: true,
+    gained: points,
+    balance,
+    message: `游戏完成，获得 ${points} 积分！`,
+  });
 }

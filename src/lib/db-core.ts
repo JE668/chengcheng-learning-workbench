@@ -17,7 +17,9 @@ export function getDb(): Client {
     client = new Proxy(raw, {
       get(target, prop) {
         if (prop === 'execute') {
-          return (stmt: string | { sql: string; args?: unknown[]; namedArgs?: Record<string, unknown> }) => {
+          return (
+            stmt: string | { sql: string; args?: unknown[]; namedArgs?: Record<string, unknown> }
+          ) => {
             const s = typeof stmt === 'string' ? { sql: stmt } : { ...stmt };
             if (s.args === undefined && s.namedArgs === undefined) s.args = [];
             return target.execute(s as Parameters<Client['execute']>[0]);
@@ -47,7 +49,7 @@ export function withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   // 无论成功失败都放行队列，避免一次异常卡死后续所有写操作。
   writeQueue = run.then(
     () => {},
-    () => {},
+    () => {}
   );
   return run;
 }

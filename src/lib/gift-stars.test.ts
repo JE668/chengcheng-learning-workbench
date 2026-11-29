@@ -20,7 +20,12 @@ const B1 = 7403;
 const C2 = 7404; // 家庭2 的孩子（IDOR 试探对象）
 
 vi.mock('@/lib/auth', () => ({
-  getCurrentUser: vi.fn(async () => ({ id: A1, username: 'a1', role: 'child', displayName: '大宝' })),
+  getCurrentUser: vi.fn(async () => ({
+    id: A1,
+    username: 'a1',
+    role: 'child',
+    displayName: '大宝',
+  })),
 }));
 
 function req(body: unknown) {

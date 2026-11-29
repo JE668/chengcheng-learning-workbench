@@ -50,13 +50,13 @@ export function SchoolPrepModule() {
               }`}
             >
               <div className="text-4xl">{it.emoji}</div>
-              <div className="font-black text-moko-blue mb-2">{it.name}</div>
+              <div className="font-black text-sky-700 mb-2">{it.name}</div>
               <div className="flex gap-1">
                 <button
                   onClick={() => assign(it.name, 'bag')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'bag' ? 'bg-moko-blue text-white' : 'bg-moko-blue/10 text-moko-blue'
+                    c === 'bag' ? 'bg-sky-700 text-white' : 'bg-moko-blue/10 text-sky-700'
                   }`}
                 >
                   🎒 书包
@@ -65,7 +65,7 @@ export function SchoolPrepModule() {
                   onClick={() => assign(it.name, 'home')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'home' ? 'bg-moko-pink text-white' : 'bg-moko-pink/10 text-moko-pink'
+                    c === 'home' ? 'bg-pink-600 text-white' : 'bg-moko-pink/10 text-pink-700'
                   }`}
                 >
                   🏠 家里
@@ -80,14 +80,14 @@ export function SchoolPrepModule() {
           <button
             onClick={check}
             disabled={!allAssigned()}
-            className="px-6 py-2 rounded-full bg-moko-blue text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+            className="px-6 py-2 rounded-full bg-sky-700 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
           >
             ✅ 检查一下
           </button>
         ) : (
           <button
             onClick={reset}
-            className="px-6 py-2 rounded-full bg-moko-blue/10 text-moko-blue font-bold text-sm active:scale-95 transition"
+            className="px-6 py-2 rounded-full bg-moko-blue/10 text-sky-700 font-bold text-sm active:scale-95 transition"
           >
             🔄 再整理一次
           </button>

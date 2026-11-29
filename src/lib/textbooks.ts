@@ -26,7 +26,7 @@ export const TEXTBOOKS: Textbook[] = [
     title: '语文 · 一年级上册',
     sub: '义务教育教科书（2022 年版课程标准修订）',
     emoji: '📕',
-    color: 'bg-moko-pink',
+    color: 'bg-pink-600',
     border: 'border-moko-pink/40',
     img: '/moko/heartping.webp',
     chapters: [
@@ -109,7 +109,7 @@ export const TEXTBOOKS: Textbook[] = [
     title: '数学 · 一年级上册',
     sub: '义务教育教科书（2022 年版课程标准修订）',
     emoji: '📘',
-    color: 'bg-moko-blue',
+    color: 'bg-sky-700',
     border: 'border-moko-blue/40',
     img: '/moko/courageping.webp',
     chapters: [
@@ -176,7 +176,7 @@ export const TEXTBOOKS: Textbook[] = [
     title: '语文 · 一课一贴（练习册）',
     sub: '一年级上册配套练习，彩色印刷',
     emoji: '📝',
-    color: 'bg-moko-purple',
+    color: 'bg-purple-600',
     border: 'border-moko-purple/40',
     img: '/moko/gemsping.webp',
     chapters: [

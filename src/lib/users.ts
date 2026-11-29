@@ -19,7 +19,10 @@ export async function getChildrenOfParent(parentId: number): Promise<User[]> {
 /** 取家长当前选中的孩子 id；若无选中或选中无效，回退到名下第一个孩子。 */
 export async function getSelectedChildId(parentId: number): Promise<number | null> {
   const db = getDb();
-  const p = await db.execute({ sql: 'SELECT selected_child_id FROM users WHERE id = ?', args: [parentId] });
+  const p = await db.execute({
+    sql: 'SELECT selected_child_id FROM users WHERE id = ?',
+    args: [parentId],
+  });
   const sel = p.rows.length ? p.rows[0].selected_child_id : null;
   const children = await getChildrenOfParent(parentId);
   if (!children.length) return null;

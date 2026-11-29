@@ -18,8 +18,8 @@ interface Wish {
 }
 const WISH_META: Record<Wish['status'], { label: string; cls: string }> = {
   pending: { label: '待同意', cls: 'bg-gray-100 text-gray-500' },
-  approved: { label: '已同意', cls: 'bg-moko-mint text-white' },
-  fulfilled: { label: '已实现', cls: 'bg-moko-gold text-white' },
+  approved: { label: '已同意', cls: 'bg-emerald-600 text-white' },
+  fulfilled: { label: '已实现', cls: 'bg-moko-gold text-amber-950' },
 };
 
 export function RedeemClient({ childId }: { childId: number }) {

@@ -417,7 +417,7 @@ export default function StoryPage() {
       )}
 
       {toast && (
-        <div className="mb-5 rounded-2xl p-3 text-center font-bold bg-moko-rose/10 text-moko-rose border-2 border-moko-rose/20">
+        <div className="mb-5 rounded-2xl p-3 text-center font-bold bg-moko-rose/10 text-rose-700 border-2 border-moko-rose/20">
           {toast}
         </div>
       )}

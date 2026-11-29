@@ -198,7 +198,7 @@ export default async function ReportsPage() {
               <p className="text-gray-700">{insights.needsAttention}</p>
             </div>
             <div className="rounded-2xl bg-moko-blue/10 p-3">
-              <p className="font-bold text-moko-blue mb-1">今天可以陪练什么</p>
+              <p className="font-bold text-sky-700 mb-1">今天可以陪练什么</p>
               <p className="text-gray-700">{insights.practiceToday}</p>
               {insights.actions.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ export default async function ReportsPage() {
                         style={{ width: `${Math.min(100, (m / 120) * 100)}%` }}
                       />
                     </div>
-                    <span className="w-12 text-right font-bold text-moko-mint">{m} 分</span>
+                    <span className="w-12 text-right font-bold text-emerald-700">{m} 分</span>
                   </div>
                 );
               })
@@ -290,7 +290,7 @@ export default async function ReportsPage() {
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-xs text-gray-500 mt-2">
                 提示：错题本里的题目会按遗忘曲线自动回炉，点「错题复习」就能练。
               </p>
             </>
@@ -303,7 +303,7 @@ export default async function ReportsPage() {
             <span className="text-gray-600 text-sm">
               已收集 {mokoProgress.owned} / {mokoProgress.total} 只萌可
             </span>
-            <span className="font-black text-moko-cyan">
+            <span className="font-black text-emerald-700">
               {Math.round(mokoProgress.percent * 100)}%
             </span>
           </div>
@@ -313,7 +313,7 @@ export default async function ReportsPage() {
               style={{ width: `${Math.min(100, Math.round(mokoProgress.percent * 100))}%` }}
             ></div>
           </div>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="text-xs text-gray-500 mt-2">
             图鉴共 {mokoProgress.total}{' '}
             种萌可，按「唯一角色」去重统计（爱心/正正/唱唱等既来自打卡也来自剧情，只算 1 只）。
           </p>

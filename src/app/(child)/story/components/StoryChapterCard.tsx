@@ -48,7 +48,7 @@ export function StoryChapterLocked({
             </Link>
           </div>
         ) : (
-          <div className="text-xs text-gray-400 mt-1">先捕捉上一集的萌可，就能解锁这一集～</div>
+          <div className="text-xs text-gray-500 mt-1">先捕捉上一集的萌可，就能解锁这一集～</div>
         )}
       </div>
     </ClayCard>
@@ -157,7 +157,7 @@ export function StoryReadingPanel({
 
       {/* 答对：quizRightFor 才代表「刚刚这道题答对了」；isQuiz 只是「这一集已解锁过」 */}
       {isQuiz && quizRightFor && (
-        <div className="mt-4 mb-1 inline-flex items-center gap-2 rounded-full bg-moko-rose/10 text-moko-rose font-bold px-3 py-1 text-sm">
+        <div className="mt-4 mb-1 inline-flex items-center gap-2 rounded-full bg-moko-rose/10 text-rose-700 font-bold px-3 py-1 text-sm">
           ✅ 小问题答对啦，可以捕捉咯！
         </div>
       )}
@@ -380,13 +380,13 @@ export function StoryLoading({
           <p className="text-gray-500 font-bold">😣 {loadErr}</p>
           <button
             onClick={onRetry}
-            className="px-6 py-2.5 rounded-full bg-moko-violet text-white font-bold shadow hover:scale-105 transition"
+            className="px-6 py-2.5 rounded-full bg-purple-600 text-white font-bold shadow hover:scale-105 transition"
           >
             重新加载
           </button>
         </div>
       ) : (
-        <div className="text-gray-400">故事加载中…</div>
+        <div className="text-gray-500">故事加载中…</div>
       )}
     </div>
   );

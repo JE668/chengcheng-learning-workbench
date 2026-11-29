@@ -24,7 +24,7 @@ export function EnglishTheatre() {
     return (
       <div className="text-center py-10">
         <div className="text-6xl mb-3">🏆</div>
-        <div className="text-xl font-black text-moko-gold mb-1">
+        <div className="text-xl font-black text-amber-700 mb-1">
           {rightCount === DIALOGUE_SCENES.length
             ? '全对！你是英语小达人！'
             : `剧场演完啦！答对 ${rightCount} 课`}
@@ -36,7 +36,7 @@ export function EnglishTheatre() {
             setPicked(null);
             setRightCount(0);
           }}
-          className="px-6 py-2.5 rounded-full bg-moko-yellow text-white font-black clay-btn clay-theme clay-gold transition"
+          className="px-6 py-2.5 rounded-full bg-moko-yellow text-amber-950 font-black clay-btn clay-theme clay-gold transition"
         >
           🔄 再演一遍
         </button>
@@ -48,25 +48,25 @@ export function EnglishTheatre() {
     <div className="max-w-md mx-auto">
       {/* 课进度 */}
       <div className="flex items-center justify-between mb-3 text-sm">
-        <span className="font-black text-moko-gold">
+        <span className="font-black text-amber-700">
           第 {idx + 1}/{DIALOGUE_SCENES.length} 课
         </span>
-        <span className="text-gray-400">答对 {rightCount}</span>
+        <span className="text-gray-500">答对 {rightCount}</span>
       </div>
 
       {/* 情景卡 */}
       <div className="rounded-3xl p-5 bg-white clay-card clay-theme clay-gold text-center mb-4">
         <div className="text-5xl mb-2">{scene.emoji}</div>
-        <div className="text-sm font-black text-moko-gold mb-2">🎭 {scene.scene}</div>
+        <div className="text-sm font-black text-amber-700 mb-2">🎭 {scene.scene}</div>
         {/* 萌可台词：大字英文 + 点击朗读 */}
         <button
           onClick={() => void playTts(scene.mokoLine, 'en', { wsRate: 0.7, preferStatic: true })}
           className="w-full rounded-2xl px-4 py-3 bg-moko-yellow/10 border-2 border-moko-yellow/30 hover:bg-moko-yellow/20 transition"
         >
           <div className="text-lg font-black text-gray-800">“{scene.mokoLine}”</div>
-          <div className="text-xs text-gray-400 mt-1">🔊 点我听唱唱萌可说</div>
+          <div className="text-xs text-gray-500 mt-1">🔊 点我听唱唱萌可说</div>
         </button>
-        <div className="text-xs text-gray-400 mt-2">{scene.hint}</div>
+        <div className="text-xs text-gray-500 mt-2">{scene.hint}</div>
       </div>
 
       {/* 三个回应选项 */}
@@ -104,7 +104,7 @@ export function EnglishTheatre() {
                   ? 'bg-green-100 text-green-700 border-2 border-green-400'
                   : picked === i
                     ? 'bg-red-100 text-red-500 border-2 border-red-300'
-                    : 'bg-white text-gray-400 border-2 border-gray-200 opacity-60'
+                    : 'bg-white text-gray-500 border-2 border-gray-200 opacity-60'
             }`}
           >
             {opt}

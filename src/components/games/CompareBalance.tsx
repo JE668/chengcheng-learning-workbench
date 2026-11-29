@@ -11,7 +11,13 @@ function makeRound(lv: number) {
   return { a, b, answer, choices: ops.sort(() => 0.5 - Math.random()) };
 }
 
-export default function CompareBalance({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function CompareBalance({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const lv = Math.min(3, Math.max(1, level));
   const timeLimit = [60, 50, 45][lv - 1];
   const [round, setRound] = useState(makeRound(lv));
@@ -21,10 +27,13 @@ export default function CompareBalance({ onFinish, level = 1 }: { onFinish: (sco
   const [done, setDone] = useState(false);
   const total = 12;
 
-  const finish = useCallback((c: number) => {
-    setDone(true);
-    onFinish(c * 12 + Math.max(0, time));
-  }, [onFinish, time]);
+  const finish = useCallback(
+    (c: number) => {
+      setDone(true);
+      onFinish(c * 12 + Math.max(0, time));
+    },
+    [onFinish, time]
+  );
 
   useEffect(() => {
     if (done) return;
@@ -53,12 +62,18 @@ export default function CompareBalance({ onFinish, level = 1 }: { onFinish: (sco
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
         <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">{idx + 1}/{total} 对 {correct}</span>
+        <span className="font-bold text-moko-rose">
+          {idx + 1}/{total} 对 {correct}
+        </span>
       </div>
       <div className="flex items-center justify-center gap-6 mb-8 text-5xl md:text-6xl font-black text-moko-violet">
-        <div className="w-28 h-28 rounded-2xl bg-moko-pink text-white flex items-center justify-center shadow">{round.a}</div>
-        <span className="text-gray-400">?</span>
-        <div className="w-28 h-28 rounded-2xl bg-moko-blue text-white flex items-center justify-center shadow">{round.b}</div>
+        <div className="w-28 h-28 rounded-2xl bg-pink-600 text-white flex items-center justify-center shadow">
+          {round.a}
+        </div>
+        <span className="text-gray-500">?</span>
+        <div className="w-28 h-28 rounded-2xl bg-sky-700 text-white flex items-center justify-center shadow">
+          {round.b}
+        </div>
       </div>
       <div className="flex justify-center gap-4">
         {round.choices.map((c) => (

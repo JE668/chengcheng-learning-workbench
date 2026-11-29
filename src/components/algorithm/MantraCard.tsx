@@ -16,7 +16,13 @@ interface MantraCardProps {
  * 口诀卡片 - 展示计算方法的核心口诀，配合萌可角色
  * 在算法练习和学习页中使用
  */
-export function MantraCard({ emoji, mantra, mokoName, mokoImg, showLabel = true }: MantraCardProps) {
+export function MantraCard({
+  emoji,
+  mantra,
+  mokoName,
+  mokoImg,
+  showLabel = true,
+}: MantraCardProps) {
   return (
     <FadeIn delay={0.1} duration={0.3}>
       <div className="bg-gradient-to-br from-moko-purple/10 to-moko-violet/10 rounded-3xl p-5 border-2 border-moko-purple/20 shadow-lg">
@@ -42,7 +48,9 @@ export function MantraCard({ emoji, mantra, mokoName, mokoImg, showLabel = true 
               <span className="flex-1" />
               <TtsButton text={`速算口诀，${mantra}`} />
             </div>
-            <p className="text-sm font-bold text-gray-700 leading-relaxed whitespace-pre-line">{mantra}</p>
+            <p className="text-sm font-bold text-gray-700 leading-relaxed whitespace-pre-line">
+              {mantra}
+            </p>
             <p className="text-xs text-moko-purple/60 font-bold mt-2">—— {mokoName}</p>
           </div>
         </div>

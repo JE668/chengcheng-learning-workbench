@@ -20,7 +20,7 @@ export default function ClientOnly({ children }: { children: ReactNode }) {
   useEffect(() => setMounted(true), []);
   if (!mounted) {
     return (
-      <div className="rounded-2xl p-8 bg-white/60 border-2 border-moko-purple/10 text-center text-gray-400">
+      <div className="rounded-2xl p-8 bg-white/60 border-2 border-moko-purple/10 text-center text-gray-500">
         🐣 模块加载中…
       </div>
     );

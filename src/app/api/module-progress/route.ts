@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { safeJson } from '@/lib/safe-json';
-import { getModuleProgressAll, getModuleProgress, upsertModuleProgress } from '@/lib/progress-store';
+import {
+  getModuleProgressAll,
+  getModuleProgress,
+  upsertModuleProgress,
+} from '@/lib/progress-store';
 import { STUDY_MODULES } from '@/lib/study-modules';
 
 export const runtime = 'nodejs';
@@ -19,7 +23,7 @@ export async function GET(req: Request) {
   if (subject && moduleKey) {
     const row = await getModuleProgress(childId, subject, moduleKey);
     return NextResponse.json(
-      row ?? { subject, moduleKey, stars: 0, best: 0, rounds: 0, lastPlayed: 0 },
+      row ?? { subject, moduleKey, stars: 0, best: 0, rounds: 0, lastPlayed: 0 }
     );
   }
 
@@ -40,7 +44,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: '请求格式错误' }, { status: 400 });
   }
   const { subject, moduleKey } = body;
-  if (!subject || !moduleKey) return NextResponse.json({ error: '缺少 subject/moduleKey' }, { status: 400 });
+  if (!subject || !moduleKey)
+    return NextResponse.json({ error: '缺少 subject/moduleKey' }, { status: 400 });
 
   // 白名单校验：只接受 STUDY_MODULES 里真实存在的 (subject, moduleKey)，
   // 否则客户端可以往 module_progress 里写任意行。

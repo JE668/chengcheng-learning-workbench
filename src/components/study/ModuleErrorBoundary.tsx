@@ -53,7 +53,7 @@ export class ModuleErrorBoundary extends Component<Props, State> {
               返回科目页
             </Link>
           </div>
-          <div className="mt-4 text-xs text-gray-400">
+          <div className="mt-4 text-xs text-gray-500">
             模块: {this.props.moduleKey} · 错误详情已记录
           </div>
         </div>

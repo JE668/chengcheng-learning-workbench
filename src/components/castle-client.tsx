@@ -42,7 +42,7 @@ export function CheckinPanel({ initial }: { initial: Record<Subject, string> }) 
             <div className="text-xs opacity-90 mb-3">{m?.name ?? ''}</div>
             <div
               className={`w-full mt-auto py-1.5 rounded-xl font-bold text-sm text-center whitespace-nowrap ${
-                done ? 'bg-white/30' : 'bg-white text-moko-rose'
+                done ? 'bg-white/30' : 'bg-white text-rose-600'
               }`}
             >
               {done ? '已完成 🌟' : '待完成'}
@@ -104,7 +104,7 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
         {/* 可收获数量 */}
         <div className="flex items-center justify-between mb-2">
           <span className="font-bold text-moko-violet text-sm">⭐ 星星币收获</span>
-          <span className="font-black text-moko-gold text-lg">{harvestableStars} 颗</span>
+          <span className="font-black text-amber-700 text-lg">{harvestableStars} 颗</span>
         </div>
 
         {/* 进度条：萌可好友收获进度 */}
@@ -154,7 +154,7 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
             'btn font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg transition-all ' +
             (canHarvest
               ? 'bg-gradient-to-r from-moko-gold to-amber-400 text-white hover:scale-105 active:scale-95'
-              : 'bg-gray-200 text-gray-400 cursor-default')
+              : 'bg-gray-200 text-gray-600 cursor-default')
           }
         >
           {busy

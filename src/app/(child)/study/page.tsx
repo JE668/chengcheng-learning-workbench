@@ -8,13 +8,6 @@ import { StudyClient } from './StudyClient';
 
 export const dynamic = 'force-dynamic';
 
-interface Rec {
-  resumeHref: string;
-  resumeLabel: string;
-  nextHref: string;
-  nextLabel: string;
-}
-
 async function loadRecommend(): Promise<{
   resumeHref: string;
   resumeLabel: string;

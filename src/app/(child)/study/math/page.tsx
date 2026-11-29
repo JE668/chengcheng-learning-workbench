@@ -24,7 +24,7 @@ export default async function MathStudyPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{u.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[11px] text-gray-400 font-bold">第 {u.chapter} 单元</div>
+                    <div className="text-[11px] text-gray-500 font-bold">第 {u.chapter} 单元</div>
                     <div className="text-sm font-black text-gray-800 truncate">{u.unit}</div>
                   </div>
                 </div>
@@ -37,7 +37,7 @@ export default async function MathStudyPage() {
                       <Link
                         key={k}
                         href={`/study/math/${k}`}
-                        className="px-2.5 py-1 rounded-full bg-moko-blue/10 text-moko-blue text-xs font-bold hover:bg-moko-blue/20 transition"
+                        className="px-2.5 py-1 rounded-full bg-moko-blue/10 text-sky-700 text-xs font-bold hover:bg-moko-blue/20 transition"
                       >
                         {m.emoji} {m.label}
                       </Link>

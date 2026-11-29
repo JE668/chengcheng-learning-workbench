@@ -28,7 +28,7 @@ export function StoryHeader({
         流程：听故事 → 答对小问题 → 捕捉萌可（第 2 集起还要用 1 张捕捉券）
       </p>
       <div className="mb-3 flex items-center gap-2 flex-wrap">
-        <span className="inline-flex items-center gap-1 rounded-full bg-moko-gold/15 text-moko-gold font-black px-3 py-1 text-sm">
+        <span className="inline-flex items-center gap-1 rounded-full bg-moko-gold/15 text-amber-700 font-black px-3 py-1 text-sm">
           🎟️ 捕捉券 ×{tickets}
         </span>
         {tickets === 0 && (

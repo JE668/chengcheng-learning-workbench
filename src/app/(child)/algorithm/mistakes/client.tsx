@@ -102,8 +102,10 @@ export function MistakesClient() {
 
       {/* 头部 */}
       <div className="mb-6 flex items-center text-sm">
-        <Link href="/algorithm" className="text-moko-violet font-bold hover:underline">‹ 萌可算法学院</Link>
-        <span className="mx-2 text-gray-400">/</span>
+        <Link href="/algorithm" className="text-moko-violet font-bold hover:underline">
+          ‹ 萌可算法学院
+        </Link>
+        <span className="mx-2 text-gray-500">/</span>
         <span className="text-gray-700 font-black">错题回顾</span>
       </div>
 
@@ -149,7 +151,7 @@ export function MistakesClient() {
           onClick={() => setMasteredFilter('all')}
           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
             masteredFilter === 'all'
-              ? 'bg-moko-purple text-white border-2 border-moko-purple'
+              ? 'bg-purple-600 text-white border-2 border-moko-purple'
               : 'bg-white text-gray-600 border-2 border-gray-200'
           }`}
         >
@@ -198,7 +200,7 @@ export function MistakesClient() {
 
       {/* 错题列表 */}
       {loading ? (
-        <div className="text-center py-12 text-gray-400 font-bold">加载中...</div>
+        <div className="text-center py-12 text-gray-500 font-bold">加载中...</div>
       ) : mistakes.length === 0 ? (
         <div className="bg-white rounded-3xl p-8 text-center shadow border-2 border-emerald-200">
           <div className="text-6xl mb-4">🎉</div>
@@ -237,7 +239,7 @@ export function MistakesClient() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-black text-gray-800">{m.topicName}</span>
-                    <span className="text-xs text-gray-400">Lv.{m.level}</span>
+                    <span className="text-xs text-gray-500">Lv.{m.level}</span>
                     {m.isMastered ? (
                       <span className="text-xs bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded-full font-bold">
                         ✓ 已掌握
@@ -248,7 +250,7 @@ export function MistakesClient() {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-400 mt-0.5">
+                  <div className="text-xs text-gray-500 mt-0.5">
                     错 {m.wrongCount} 次 · {new Date(m.lastWrongAt).toLocaleDateString('zh-CN')}
                   </div>
                 </div>

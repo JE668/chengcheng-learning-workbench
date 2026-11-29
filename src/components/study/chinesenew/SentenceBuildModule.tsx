@@ -88,13 +88,13 @@ export function SentenceBuildModule() {
       <p className="text-gray-600 mb-3">🔤 把这些词语按正确顺序点一点，连成一句通顺的话！</p>
       <div className="min-h-[64px] rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/40 p-3 flex flex-wrap gap-2 items-center justify-center">
         {selected.length === 0 ? (
-          <span className="text-gray-400 text-sm">点下面的词语，排到这里～</span>
+          <span className="text-gray-500 text-sm">点下面的词语，排到这里～</span>
         ) : (
           selected.map((origIdx, pos) => (
             <button
               key={pos}
               onClick={() => tapSelected(pos)}
-              className="px-3 py-1 rounded-xl bg-moko-rose text-white font-black text-xl shadow active:scale-95 transition"
+              className="px-3 py-1 rounded-xl bg-rose-600 text-white font-black text-xl shadow active:scale-95 transition"
             >
               {s.words[origIdx]}
             </button>
@@ -111,7 +111,7 @@ export function SentenceBuildModule() {
               onClick={() => tapWord(origIdx)}
               className={`py-3 rounded-xl font-black text-2xl shadow active:scale-95 transition ${
                 used
-                  ? 'bg-gray-100 text-gray-300'
+                  ? 'bg-gray-100 text-gray-500'
                   : 'bg-white text-moko-rose border-2 border-moko-rose'
               }`}
             >
@@ -131,7 +131,7 @@ export function SentenceBuildModule() {
         <button
           onClick={check}
           disabled={selected.length === 0 || result !== 'idle'}
-          className="px-6 py-2 rounded-full bg-moko-pink text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+          className="px-6 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
         >
           ✅ 检查
         </button>

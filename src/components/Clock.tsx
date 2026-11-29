@@ -67,21 +67,22 @@ export default function Clock() {
 
   return (
     <div
-      className="fixed top-4 right-4 z-50 text-right bg-white/85 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-moko-purple/20 leading-tight select-none w-auto min-w-0 max-w-[200px]"
+      className="text-right bg-white/85 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-moko-purple/20 leading-tight select-none"
       aria-label="当前时间"
     >
       <div className="flex items-center justify-end gap-2">
         <div className="text-sm font-black text-moko-violet tabular-nums">{now.time}</div>
         <button
           onClick={() => setCollapsed(true)}
-          className="text-gray-400 hover:text-moko-rose text-xs transition"
+          className="text-gray-500 hover:text-moko-rose text-xs transition"
           aria-label="隐藏时钟"
           title="点击隐藏时钟"
         >
           ✕
         </button>
       </div>
-      <div className="text-[10px] text-gray-500">{now.date}</div>
+      {/* 手机窄屏只留时间，日期在 sm 以上再显示，避免右上角控件占掉半行 */}
+      <div className="hidden sm:block text-[10px] text-gray-500">{now.date}</div>
     </div>
   );
 }

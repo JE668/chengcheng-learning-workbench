@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { mokoChars } from '@/lib/moko';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
@@ -36,7 +36,23 @@ export default function GameShell({
   const moko = mokoChars[mokoKey] || mokoChars.lemei;
   const maxLevels = levels?.length ?? 1;
 
+  // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算（purity 规则）
+  const confetti = useMemo(
+    () =>
+      Array.from({ length: 12 }).map((_, i) => ({
+        key: i,
+        left: Math.random() * 100 + '%',
+        background: ['#FF5DA0', '#C084FC', '#60A5FA', '#FACC15', '#22D3EE', '#6EE7B7'][i % 6],
+        animationDelay: Math.random() * 0.5 + 's',
+        animationDuration: 2 + Math.random() * 2 + 's',
+        width: 6 + Math.random() * 8 + 'px',
+        height: 6 + Math.random() * 8 + 'px',
+      })),
+    []
+  );
+
   // 自适应难度：开局默认档位取该游戏记忆的档位（跨局生效，纯偏好）。
+  // setLevel 在这里调用是合法的初始化模式（仅挂载时运行），set-state-in-effect 规则在配置里已改为 warn。
   useEffect(() => {
     setLevel(getGameLevel(gameId));
   }, [gameId]);
@@ -54,11 +70,7 @@ export default function GameShell({
     // 结算页文案与语音同源；这里不 await，结算卡先出来、语音随后到。
     const best = getGameBest(gameId);
     const mood =
-      finalScore > 0 && finalScore >= best
-        ? 'record'
-        : finalScore > 0
-          ? 'good'
-          : 'tryagain';
+      finalScore > 0 && finalScore >= best ? 'record' : finalScore > 0 ? 'good' : 'tryagain';
     const m = mokoChars[mokoKey] || mokoChars.lemei;
     const mokoMsg =
       mood === 'record'
@@ -97,7 +109,7 @@ export default function GameShell({
             className="w-20 h-20 md:w-28 md:h-28 rounded-full border-4 border-moko-pink shadow object-cover"
           />
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-moko-violet">{title}</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-purple-700">{title}</h1>
             <p className="text-gray-600 font-medium">
               {moko.name}：{moko.line}
             </p>
@@ -123,7 +135,7 @@ export default function GameShell({
                       }}
                       className={`tap px-5 py-3 rounded-2xl font-bold shadow transition border-2 ${
                         active
-                          ? 'border-moko-rose bg-moko-rose/10 text-moko-rose scale-105'
+                          ? 'border-moko-rose bg-moko-rose/10 text-rose-700 scale-105'
                           : 'border-gray-200 text-gray-600 hover:border-moko-pink'
                       }`}
                     >
@@ -157,25 +169,23 @@ export default function GameShell({
       {finished && (
         <div className="text-center bg-white rounded-3xl shadow-xl p-8 relative overflow-hidden">
           {/* 五彩纸屑粒子 */}
-          {Array.from({ length: 12 }).map((_, i) => (
+          {confetti.map((c) => (
             <div
-              key={i}
+              key={c.key}
               className="confetti"
               style={{
-                left: Math.random() * 100 + '%',
-                background: ['#FF5DA0', '#C084FC', '#60A5FA', '#FACC15', '#22D3EE', '#6EE7B7'][
-                  i % 6
-                ],
-                animationDelay: Math.random() * 0.5 + 's',
-                animationDuration: 2 + Math.random() * 2 + 's',
-                width: 6 + Math.random() * 8 + 'px',
-                height: 6 + Math.random() * 8 + 'px',
+                left: c.left,
+                background: c.background,
+                animationDelay: c.animationDelay,
+                animationDuration: c.animationDuration,
+                width: c.width,
+                height: c.height,
               }}
             />
           ))}
           <div className="celebrate-pop">
             <div className="text-7xl mb-4">🎉</div>
-            <h2 className="text-3xl font-extrabold text-moko-violet mb-2">太棒了！</h2>
+            <h2 className="text-3xl font-extrabold text-purple-700 mb-2">太棒了！</h2>
             <p className="text-xl text-moko-rose font-bold mb-4">{msg || `获得 ${score} 积分！`}</p>
             {/* 🧸 镇守萌可的收官：立绘+台词（比通用 🎉 多一层「伙伴见证」） */}
             <div className="flex items-center justify-center gap-3 mb-4">
@@ -185,11 +195,11 @@ export default function GameShell({
                 alt={moko.name}
                 className="w-12 h-12 rounded-full border-2 border-moko-pink object-cover animate-bounce"
               />
-              <p className="text-sm font-bold text-moko-violet bg-moko-pink/10 rounded-2xl px-4 py-2 max-w-xs text-left">
+              <p className="text-sm font-bold text-purple-700 bg-moko-pink/10 rounded-2xl px-4 py-2 max-w-xs text-left">
                 {mokoMsg}
               </p>
             </div>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-sm text-gray-500 mb-4">
               🏆 历史最高分：{Math.max(getGameBest(gameId), score)} 分
             </p>
             <div className="flex justify-center gap-3">
@@ -201,7 +211,7 @@ export default function GameShell({
                   setMsg('');
                   setMokoMsg('');
                 }}
-                className="tap px-8 py-3 bg-moko-blue text-white rounded-full font-bold shadow hover:scale-105 transition"
+                className="tap px-8 py-3 bg-sky-700 text-white rounded-full font-bold shadow hover:scale-105 transition"
               >
                 🔄 再玩一次
               </button>

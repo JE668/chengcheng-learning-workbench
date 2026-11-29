@@ -191,7 +191,7 @@ export default function TasksPage() {
               <select
                 value={eSubject}
                 onChange={(e) => setESubject(e.target.value)}
-                className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
                 {SUBJECTS.map((s) => (
                   <option key={s}>{s}</option>
@@ -216,7 +216,7 @@ export default function TasksPage() {
                 <select
                   value={eAssignedTo}
                   onChange={(e) => setEAssignedTo(e.target.value)}
-                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 >
                   <option value="">👨‍👩‍👧 全家（谁都能做）</option>
                   {childrenOpts.map((c) => (
@@ -259,7 +259,7 @@ export default function TasksPage() {
                 <select
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s}>{s}</option>
@@ -285,7 +285,7 @@ export default function TasksPage() {
                   <select
                     value={assignedTo}
                     onChange={(e) => setAssignedTo(e.target.value)}
-                    className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                    className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                   >
                     <option value="">👨‍👩‍👧 全家（谁都能做）</option>
                     {childrenOpts.map((c) => (
@@ -347,7 +347,7 @@ export default function TasksPage() {
             <div className="flex-1 min-w-0">
               <div className="font-bold text-moko-violet truncate">
                 {t.title}{' '}
-                <span className="text-xs text-gray-400 font-normal">
+                <span className="text-xs text-gray-500 font-normal">
                   · {t.subject} · {t.points}分
                   {t.assigned_to != null &&
                     ` · 🎯 指派给${childrenOpts.find((c) => c.id === t.assigned_to)?.name ?? '孩子'}`}

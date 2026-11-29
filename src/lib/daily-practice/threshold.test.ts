@@ -3,9 +3,9 @@ import { passThreshold } from '../daily-practice/types';
 
 describe('passThreshold', () => {
   it('should pass when correct >= 80% (ceil)', () => {
-    expect(passThreshold(4, 5)).toBe(true);  // 80% - need 4, got 4
-    expect(passThreshold(4, 4)).toBe(true);  // 100% - need 4, got 4
-    expect(passThreshold(1, 1)).toBe(true);  // 100%
+    expect(passThreshold(4, 5)).toBe(true); // 80% - need 4, got 4
+    expect(passThreshold(4, 4)).toBe(true); // 100% - need 4, got 4
+    expect(passThreshold(1, 1)).toBe(true); // 100%
     expect(passThreshold(8, 10)).toBe(true); // 80% - need 8, got 8
   });
 

@@ -113,6 +113,8 @@ function buildRiddleItems(): QuizItem[] {
  * ================================================================== */
 export function ProverbModule() {
   const items = useMemo(buildProverbItems, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // buildProverbItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
       <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-purple to-moko-pink text-white shadow-lg text-center">
@@ -140,6 +142,8 @@ export function ProverbModule() {
  * ================================================================== */
 export function AntonymModule() {
   const items = useMemo(buildAntonymItems, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // buildAntonymItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
       <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-rose to-moko-pink text-white shadow-lg text-center">
@@ -167,6 +171,8 @@ export function AntonymModule() {
  * ================================================================== */
 export function QuantifierModule() {
   const items = useMemo(buildQuantifierItems, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // buildQuantifierItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
       <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-violet to-moko-purple text-white shadow-lg text-center">
@@ -194,6 +200,8 @@ export function QuantifierModule() {
  * ================================================================== */
 export function RiddleModule() {
   const items = useMemo(buildRiddleItems, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // buildRiddleItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
       <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-cyan to-moko-blue text-white shadow-lg text-center">
@@ -207,7 +215,7 @@ export function RiddleModule() {
         items={items}
         subject="语文"
         color="bg-moko-cyan"
-        textColor="text-moko-cyan"
+        textColor="text-emerald-700"
         autoSpeak="zh"
         moduleKey="riddles"
         roundSize={6}

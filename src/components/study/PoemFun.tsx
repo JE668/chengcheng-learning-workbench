@@ -123,13 +123,13 @@ function LineOrder() {
       </p>
       <div className="min-h-[64px] rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/40 p-3 flex flex-col gap-1 justify-center">
         {selected.length === 0 ? (
-          <span className="text-gray-400 text-sm text-center">点下面的诗句，排到这里～</span>
+          <span className="text-gray-500 text-sm text-center">点下面的诗句，排到这里～</span>
         ) : (
           selected.map((origIdx, pos) => (
             <button
               key={pos}
               onClick={() => tapSelected(pos)}
-              className="text-left px-3 py-1.5 rounded-xl bg-moko-rose text-white font-medium shadow active:scale-95 transition"
+              className="text-left px-3 py-1.5 rounded-xl bg-rose-600 text-white font-medium shadow active:scale-95 transition"
             >
               {poem.lines[origIdx]}
             </button>
@@ -146,7 +146,7 @@ function LineOrder() {
               onClick={() => tapLine(origIdx)}
               className={`py-2.5 rounded-xl font-medium shadow active:scale-95 transition ${
                 used
-                  ? 'bg-gray-100 text-gray-300'
+                  ? 'bg-gray-100 text-gray-500'
                   : 'bg-white text-moko-violet border-2 border-moko-violet'
               }`}
             >
@@ -166,7 +166,7 @@ function LineOrder() {
         <button
           onClick={check}
           disabled={selected.length === 0 || result !== 'idle'}
-          className="px-6 py-2 rounded-full bg-moko-pink text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+          className="px-6 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
         >
           ✅ 检查
         </button>
@@ -212,7 +212,7 @@ export function PoemFunModule() {
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 rounded-full font-bold text-sm active:scale-95 transition ${
               tab === t.key
-                ? 'bg-moko-violet text-white shadow'
+                ? 'bg-purple-600 text-white shadow'
                 : 'bg-white text-moko-violet border-2 border-moko-violet/30'
             }`}
           >

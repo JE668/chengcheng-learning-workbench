@@ -111,7 +111,7 @@ export function EnSpellModule() {
             setCorrect(0);
             setPicked(null);
           }}
-          className="px-5 py-2 rounded-full bg-moko-yellow text-white font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           再来一轮
         </button>
@@ -131,7 +131,7 @@ export function EnSpellModule() {
         <div className="text-5xl mb-3">{item.emoji}</div>
         <div className="text-lg font-bold text-gray-500 mb-1">{item.cn}</div>
         <div className="text-3xl font-black tracking-[0.2em] text-moko-violet mb-1">{display}</div>
-        <div className="text-xs text-gray-400 mb-4">少了一个字母，点选正确的填上</div>
+        <div className="text-xs text-gray-500 mb-4">少了一个字母，点选正确的填上</div>
         <div className="flex justify-center gap-3">
           {options.map((c) => {
             const isAns = c === item.word[blankIdx];
@@ -147,7 +147,7 @@ export function EnSpellModule() {
                   'w-12 h-12 rounded-2xl bg-red-100 text-red-600 border-2 border-red-500 text-2xl font-black';
               else
                 cls =
-                  'w-12 h-12 rounded-2xl bg-gray-100 text-gray-300 border-2 border-gray-200 text-2xl font-black';
+                  'w-12 h-12 rounded-2xl bg-gray-100 text-gray-500 border-2 border-gray-200 text-2xl font-black';
             }
             return (
               <button
@@ -164,12 +164,12 @@ export function EnSpellModule() {
         </div>
         <button
           onClick={() => speakEn(item.word)}
-          className="mt-4 text-xs px-3 py-1 rounded-full bg-moko-yellow text-white font-bold"
+          className="mt-4 text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold"
         >
           🔊 听完整单词
         </button>
       </div>
-      <p className="text-center text-xs text-gray-400">第 {done + 1} / 8 题（共 8 题一轮）</p>
+      <p className="text-center text-xs text-gray-500">第 {done + 1} / 8 题（共 8 题一轮）</p>
     </div>
   );
 }

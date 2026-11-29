@@ -141,7 +141,7 @@ export default function ReviewPage() {
       </p>
 
       {loading ? (
-        <div className="text-center text-gray-400 py-16 flex flex-col items-center justify-center gap-3">
+        <div className="text-center text-gray-500 py-16 flex flex-col items-center justify-center gap-3">
           <span className="moko-loader">
             <span></span>
             <span></span>
@@ -182,7 +182,7 @@ export default function ReviewPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <span>{subjectEmoji[it.subject] || '📘'}</span>
                   <span className="font-bold text-moko-violet">{it.subject}</span>
-                  <span className="text-xs text-gray-400">· {it.kind}</span>
+                  <span className="text-xs text-gray-500">· {it.kind}</span>
                 </div>
                 <div className="text-lg font-black text-gray-700">{it.prompt}</div>
                 {revealed[it.id] ? (
@@ -244,7 +244,7 @@ export default function ReviewPage() {
                           }}
                           className={`px-2 py-2 rounded-xl text-xs font-bold transition ${
                             errorType[it.id] === key
-                              ? 'bg-moko-violet text-white'
+                              ? 'bg-purple-600 text-white'
                               : 'bg-white text-moko-violet border border-moko-purple/20 hover:bg-moko-purple/10'
                           }`}
                         >

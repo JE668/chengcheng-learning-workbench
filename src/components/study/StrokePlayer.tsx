@@ -78,17 +78,17 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
         <div className="relative mx-auto w-[280px] h-[280px] rounded-3xl bg-white clay-card clay-theme clay-pink flex items-center justify-center overflow-hidden">
           <div ref={elRef} />
           {loadState === 'loading' && (
-            <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+            <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
               ✍️ 笔画加载中…
             </div>
           )}
           {loadState === 'error' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-400 text-sm px-4">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-500 text-sm px-4">
               <span>😢 笔画数据加载失败</span>
             </div>
           )}
         </div>
-        <div className="text-xs text-gray-400">
+        <div className="text-xs text-gray-500">
           {loadState === 'error'
             ? '网络不太好，关闭后重新打开试试～'
             : '看清楚每一笔的顺序，再跟着写一写～'}
@@ -97,7 +97,7 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
           <button
             onClick={() => writerInst?.animateCharacter()}
             disabled={loadState !== 'ready'}
-            className="px-6 py-2.5 rounded-full bg-moko-rose text-white font-black clay-btn clay-theme clay-pink transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2.5 rounded-full bg-rose-600 text-white font-black clay-btn clay-theme clay-pink transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             🔄 再看一遍
           </button>

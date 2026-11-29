@@ -39,7 +39,13 @@ function makeBreakProblem(): Q {
     const d = Math.floor(Math.random() * 10);
     if (d !== answer && !choices.includes(d)) choices.push(d);
   }
-  return { kind: 'break', text: `${M} − ${s} = ?`, frames: [10, r], answer, choices: shuffle(choices) };
+  return {
+    kind: 'break',
+    text: `${M} − ${s} = ?`,
+    frames: [10, r],
+    answer,
+    choices: shuffle(choices),
+  };
 }
 // L3：进位加法：a + b，a,b 各 6~9，和 11~18
 function makeCarryProblem(): Q {
@@ -51,7 +57,13 @@ function makeCarryProblem(): Q {
     const d = Math.floor(Math.random() * 10) + 9; // 9..18
     if (d !== answer && !choices.includes(d)) choices.push(d);
   }
-  return { kind: 'carry', text: `${a} + ${b} = ?`, frames: [a, b], answer, choices: shuffle(choices) };
+  return {
+    kind: 'carry',
+    text: `${a} + ${b} = ?`,
+    frames: [a, b],
+    answer,
+    choices: shuffle(choices),
+  };
 }
 // L4：退位减法（两位数减一位数，个位不够减需借位）20~49 范围
 function makeBorrowProblem(): Q {
@@ -79,7 +91,13 @@ function makeMixedProblem(): Q {
     const d = Math.floor(Math.random() * 15) + 1; // 1..15
     if (d !== answer && !choices.includes(d)) choices.push(d);
   }
-  return { kind: 'mixed', text: `${a} + ${b} − ${c} = ?`, frames: [], answer, choices: shuffle(choices) };
+  return {
+    kind: 'mixed',
+    text: `${a} + ${b} − ${c} = ?`,
+    frames: [],
+    answer,
+    choices: shuffle(choices),
+  };
 }
 function makeProblem(lv: number): Q {
   if (lv <= 1) return makeComposeProblem();
@@ -97,7 +115,7 @@ function TenFrame({ filled }: { filled: number }) {
         <div
           key={i}
           className={`w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center text-lg ${
-            on ? 'bg-moko-blue text-white' : 'border-2 border-dashed border-gray-300 text-gray-300'
+            on ? 'bg-sky-700 text-white' : 'border-2 border-dashed border-gray-300 text-gray-500'
           }`}
         >
           {on ? '●' : ''}
@@ -108,7 +126,13 @@ function TenFrame({ filled }: { filled: number }) {
 }
 
 // 十格阵魔法屋：凑十法（L1）/ 破十法（L2）/ 进位加法（L3），用十格阵直观呈现。
-export default function MakeTen({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function MakeTen({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const lv = Math.min(5, Math.max(1, level));
   const timeLimit = [80, 75, 70, 65, 60][lv - 1];
   const [q, setQ] = useState<Q>(() => makeProblem(lv));
@@ -117,7 +141,15 @@ export default function MakeTen({ onFinish, level = 1 }: { onFinish: (score: num
   const [done, setDone] = useState(false);
   const [streak, setStreak] = useState(0);
   const hint =
-    lv === 1 ? '凑十法：还差几个凑成 10？' : lv === 2 ? '破十法：先拆出 10 再减' : lv === 3 ? '进位加法：两个十格阵合起来' : lv === 4 ? '退位减法：借一个十来减' : '混合运算：加加减减两步走';
+    lv === 1
+      ? '凑十法：还差几个凑成 10？'
+      : lv === 2
+        ? '破十法：先拆出 10 再减'
+        : lv === 3
+          ? '进位加法：两个十格阵合起来'
+          : lv === 4
+            ? '退位减法：借一个十来减'
+            : '混合运算：加加减减两步走';
 
   useEffect(() => {
     if (done) return;
@@ -156,7 +188,9 @@ export default function MakeTen({ onFinish, level = 1 }: { onFinish: (score: num
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-3">
         <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">积分 {score} {streak >= 2 ? '🔥x' + streak : ''}</span>
+        <span className="font-bold text-moko-rose">
+          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
+        </span>
       </div>
       <p className="text-base text-gray-500 mb-3">{hint}</p>
       {q.frames.length > 0 && (

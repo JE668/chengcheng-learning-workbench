@@ -7,6 +7,7 @@ import { storyChapters } from '@/lib/story';
 import { mokoCollection } from '@/lib/moko-collection';
 import { playTts } from '@/lib/speak';
 import MokoTasks from '@/components/MokoTasks';
+import { PageHeader } from '@/components/PageHeader';
 
 const COLLECTION_MAP = new Map(mokoCollection.map((m) => [m.key, m]));
 
@@ -59,36 +60,55 @@ export default function MokoHousePage() {
 
   return (
     <div className="max-w-4xl mx-auto fade-up">
-      <Link href="/home" className="text-moko-violet font-black no-underline">‹ 返回首页</Link>
-      <div className="flex items-center justify-between mt-2 mb-1">
-        <h1 className="page-title">萌可小屋 🏠</h1>
-        <div className="flex gap-2">
-          {THEMES.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTheme(t)}
-              className={`rounded-full px-3 py-1.5 text-sm font-black shadow transition ${
-                theme.key === t.key ? 'bg-moko-violet text-white' : 'bg-white text-moko-violet'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Link href="/home" className="text-purple-700 font-black no-underline">
+        ‹ 返回首页
+      </Link>
+      <PageHeader
+        className="mt-2 mb-1"
+        title="萌可小屋 🏠"
+        actions={
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            {THEMES.map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setTheme(t)}
+                className={`rounded-full px-3 py-1.5 text-sm font-black shadow transition ${
+                  theme.key === t.key ? 'bg-purple-600 text-white' : 'bg-white text-purple-700'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
       <p className="text-gray-600 mb-4">
         点一点你收集到的萌可，它会跟你打招呼～ 已入住 {owned.length} / {total} 只。
       </p>
 
-      <div className={`rounded-3xl p-6 shadow-xl border-2 border-white/50 bg-gradient-to-br ${theme.bg} min-h-[420px] flex flex-col`}>
+      <div
+        className={`rounded-3xl p-6 shadow-xl border-2 border-white/50 bg-gradient-to-br ${theme.bg} min-h-[420px] flex flex-col`}
+      >
         {loading ? (
-          <div className="flex-1 flex items-center justify-center gap-2 text-moko-violet font-black"><span className="moko-loader"><span></span><span></span><span></span></span>加载中…</div>
+          <div className="flex-1 flex items-center justify-center gap-2 text-purple-700 font-black">
+            <span className="moko-loader">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            加载中…
+          </div>
         ) : owned.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center">
             <div className="text-6xl mb-3">🪺</div>
-            <p className="text-moko-violet font-black">小屋还空空的～</p>
+            <p className="text-purple-700 font-black">小屋还空空的～</p>
             <p className="text-gray-600 text-sm mt-1">去「萌可剧情」捕捉第一只萌可吧！</p>
-            <Link href="/story" className="mt-4 rounded-2xl px-5 py-2 bg-moko-violet text-white font-black shadow hover:scale-105 transition">去捕捉 ›</Link>
+            <Link
+              href="/story"
+              className="mt-4 rounded-2xl px-5 py-2 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
+            >
+              去捕捉 ›
+            </Link>
           </div>
         ) : (
           <div className="flex-1 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 content-start">
@@ -99,11 +119,21 @@ export default function MokoHousePage() {
                 className={`flex flex-col items-center bg-white/70 rounded-2xl p-2 shadow hover:scale-105 transition ${bouncing === m.key ? 'animate-bounce' : ''}`}
               >
                 {m.img ? (
-                  <Image src={m.img} alt={m.name} width={56} height={56} className="w-14 h-14 rounded-full object-cover" />
+                  <Image
+                    src={m.img}
+                    alt={m.name}
+                    width={56}
+                    height={56}
+                    className="w-14 h-14 rounded-full object-cover"
+                  />
                 ) : (
-                  <span className="w-14 h-14 flex items-center justify-center text-4xl">{m.emoji}</span>
+                  <span className="w-14 h-14 flex items-center justify-center text-4xl">
+                    {m.emoji}
+                  </span>
                 )}
-                <span className="text-xs font-bold text-moko-violet mt-1 text-center leading-tight">{m.name}</span>
+                <span className="text-xs font-bold text-purple-700 mt-1 text-center leading-tight">
+                  {m.name}
+                </span>
               </button>
             ))}
           </div>
@@ -118,14 +148,21 @@ export default function MokoHousePage() {
           <span className="text-3xl">🔜</span>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-gray-500">下一只等待捕捉的萌可：</p>
-            <p className="text-moko-violet font-black">{nextMoko.emoji} {nextMoko.mokoName}</p>
+            <p className="text-purple-700 font-black">
+              {nextMoko.emoji} {nextMoko.mokoName}
+            </p>
           </div>
-          <Link href="/story" className="rounded-2xl px-4 py-2 bg-moko-gold text-white font-black shadow hover:scale-105 transition text-sm">去剧情 ›</Link>
+          <Link
+            href="/story"
+            className="rounded-2xl px-4 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
+          >
+            去剧情 ›
+          </Link>
         </div>
       )}
 
       <div className="mt-6 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 小屋玩法</h3>
+        <h3 className="text-lg font-black text-purple-700 mb-2">💡 小屋玩法</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-insince-inside">
           <li>点萌可会听到它说一句专属台词，集齐越多越热闹。</li>
           <li>右上角可以切换白天 / 夜晚 / 节日三种房间氛围。</li>

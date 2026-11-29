@@ -305,7 +305,7 @@ export function EnTprModule() {
         <div className="text-gray-500 mb-4">中文：{cur.zh}（听完英文，照着做一做吧！）</div>
         <button
           onClick={() => speakEn(cur.en, 0.7)}
-          className="px-6 py-2 rounded-full bg-moko-yellow text-white font-bold mr-2 active:scale-95 transition"
+          className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold mr-2 active:scale-95 transition"
         >
           🔊 再听一次
         </button>
@@ -316,7 +316,7 @@ export function EnTprModule() {
           我做对啦！✅
         </button>
       </div>
-      <p className="text-center text-sm text-gray-400">TPR 全身反应法：听英语做动作，记得更牢～</p>
+      <p className="text-center text-sm text-gray-500">TPR 全身反应法：听英语做动作，记得更牢～</p>
     </div>
   );
 }

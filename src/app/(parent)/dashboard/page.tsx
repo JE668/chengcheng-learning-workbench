@@ -301,7 +301,7 @@ export default async function DashboardPage() {
                 {subjects.map((s) => (
                   <div
                     key={s.name}
-                    className={`rounded-2xl p-3 text-center ${s.done ? s.color + ' text-white' : 'bg-gray-50 text-gray-400'}`}
+                    className={`rounded-2xl p-3 text-center ${s.done ? s.color + ' text-white' : 'bg-gray-50 text-gray-500'}`}
                   >
                     <div className="text-2xl mb-1">{s.done ? '✅' : s.icon}</div>
                     <div className="font-bold text-sm">{s.name}</div>
@@ -418,7 +418,7 @@ export default async function DashboardPage() {
               </defs>
             </svg>
           </div>
-          <div className="flex justify-between text-[10px] text-gray-400 mt-1">
+          <div className="flex justify-between text-[10px] text-gray-500 mt-1">
             <span>7 天前</span>
             <span>今天</span>
           </div>

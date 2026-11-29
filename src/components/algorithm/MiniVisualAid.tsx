@@ -10,9 +10,7 @@ export function MiniVisualAid({ topicId, visible }: { topicId: string; visible: 
 
   return (
     <div className="bg-gradient-to-r from-moko-purple/5 to-moko-blue/5 rounded-2xl p-3 mb-3 border border-moko-purple/15">
-      <div className="flex items-center justify-center gap-2">
-        {renderMiniVisual(topicId)}
-      </div>
+      <div className="flex items-center justify-center gap-2">{renderMiniVisual(topicId)}</div>
     </div>
   );
 }
@@ -33,9 +31,9 @@ function renderMiniVisual(topicId: string) {
         <div className="flex items-center gap-2 text-sm font-black">
           <span className="text-lg">10</span>
           <span className="text-moko-violet">→</span>
-          <span className="text-lg text-moko-blue">🟢🟢🟢🟢🟢</span>
+          <span className="text-lg text-sky-700">🟢🟢🟢🟢🟢</span>
           <span>+</span>
-          <span className="text-lg text-moko-blue">🟢🟢🟢🟢🟢</span>
+          <span className="text-lg text-sky-700">🟢🟢🟢🟢🟢</span>
         </div>
       );
     case 'leveling-ten':
@@ -100,6 +98,6 @@ function renderMiniVisual(topicId: string) {
         </div>
       );
     default:
-      return <span className="text-sm text-gray-400">思维图</span>;
+      return <span className="text-sm text-gray-500">思维图</span>;
   }
 }

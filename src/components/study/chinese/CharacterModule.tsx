@@ -43,14 +43,14 @@ function CharacterCard({
             <button
               key={w}
               onClick={() => void playTts(w, 'zh', { wsRate: 0.7, preferStatic: true })}
-              className="text-xs px-2 py-0.5 rounded-full bg-moko-rose/10 text-moko-rose font-black active:scale-95 transition"
+              className="text-xs px-2 py-0.5 rounded-full bg-moko-rose/10 text-rose-700 font-black active:scale-95 transition"
             >
               {w}
             </button>
           ))}
         </div>
       )}
-      <div className="text-xs text-gray-400 mt-1">
+      <div className="text-xs text-gray-500 mt-1">
         {item.strokeCount} 画 · {item.phrase}
       </div>
       <div className="flex gap-1.5 mt-2">
@@ -66,7 +66,7 @@ function CharacterCard({
               speakZh(`${item.char}，${item.meaning}。${item.phrase}`);
             }
           }}
-          className="flex-1 text-xs px-2 py-1 rounded-full bg-moko-pink text-white font-bold"
+          className="flex-1 text-xs px-2 py-1 rounded-full bg-pink-600 text-white font-bold"
         >
           🔊 读一读
         </button>
@@ -176,7 +176,7 @@ export function CharacterModule() {
           <h2 className="text-xl font-black text-moko-rose">
             {CAT_EMOJI[activeCat] ?? CAT_FALLBACK} {activeCat}
           </h2>
-          <span className="text-sm font-bold text-gray-400">
+          <span className="text-sm font-bold text-gray-500">
             已认识 {doneChars.size}/{items.length}
           </span>
         </div>
@@ -197,7 +197,7 @@ export function CharacterModule() {
             />
           ))}
         </div>
-        <p className="text-center text-xs text-gray-400">
+        <p className="text-center text-xs text-gray-500">
           把每个字点成「我认识」，这一组就完成啦～
         </p>
       </div>
@@ -233,14 +233,14 @@ export function CharacterModule() {
               <div className={`font-black ${done ? 'text-green-600' : 'text-moko-rose'}`}>
                 {cat}
               </div>
-              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-400'}`}>
+              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>
                 {done ? '完成啦' : `${items.length} 个字 · 点开认一认`}
               </div>
             </button>
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-400 font-bold">
+      <p className="text-center text-sm text-gray-500 font-bold">
         已认完 {doneCats.size} /{' '}
         {CHARACTER_CATEGORIES.filter((c) => CHARACTERS.some((x) => x.category === c)).length} 组
       </p>

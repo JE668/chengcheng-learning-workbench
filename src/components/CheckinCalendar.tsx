@@ -109,7 +109,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
     if (count >= 3) return 'bg-green-500 text-white';
     if (count === 2) return 'bg-green-300 text-white';
     if (count === 1) return 'bg-green-100 text-green-700';
-    return 'bg-gray-100 text-gray-400';
+    return 'bg-gray-100 text-gray-600';
   };
 
   // 确认弹窗（通过 Portal 渲染到 body，避免被 transform 包含块裁剪）
@@ -167,7 +167,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
     <div>
       <div className="grid grid-cols-7 gap-1 mb-1.5">
         {weekday.map((w) => (
-          <div key={w} className="text-center text-[11px] font-bold text-gray-400">
+          <div key={w} className="text-center text-[11px] font-bold text-gray-500">
             {w}
           </div>
         ))}

@@ -92,7 +92,11 @@ export function FindPatternModule() {
     if (result !== 'idle') return;
     setPicked(i);
     const ok = i === p.answer;
-    try { if (ok) sfxCorrect(); else sfxWrong(); navigator.vibrate?.(ok ? 30 : [40, 40, 40]); } catch {}
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
     setResult(ok ? 'right' : 'wrong');
     speakZh(ok ? '答对啦！你发现规律了！' : '再观察一下规律～');
     if (ok) {
@@ -146,7 +150,7 @@ export function FindPatternModule() {
                 ? 'bg-green-500 text-white'
                 : result === 'wrong' && i === picked
                   ? 'bg-red-400 text-white'
-                  : 'bg-moko-blue text-white'
+                  : 'bg-sky-700 text-white'
             }`}
           >
             {o}
@@ -162,7 +166,7 @@ export function FindPatternModule() {
       )}
       <button
         onClick={() => speakZh(p.say)}
-        className="mt-4 mx-auto block px-4 py-2 rounded-full bg-moko-yellow text-white font-bold text-sm active:scale-95 transition"
+        className="mt-4 mx-auto block px-4 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
       >
         🔊 听题目
       </button>

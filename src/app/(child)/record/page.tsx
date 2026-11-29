@@ -93,7 +93,7 @@ export default async function RecordPage() {
       <h1 className="page-title mb-4">学习记录 🏆</h1>
       <Link
         href="/cert"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-moko-gold to-moko-rose text-white shadow-lg hover:scale-[1.01] transition"
+        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow-lg hover:scale-[1.01] transition"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -109,7 +109,7 @@ export default async function RecordPage() {
           <div className="text-gray-500">当前积分</div>
         </ClayCard>
         <ClayCard theme="blue" className="text-center">
-          <div className="text-4xl font-black text-moko-blue">{comps.rows.length}</div>
+          <div className="text-4xl font-black text-sky-700">{comps.rows.length}</div>
           <div className="text-gray-500">完成次数</div>
         </ClayCard>
       </div>
@@ -200,9 +200,9 @@ export default async function RecordPage() {
       )}
       {/* 📅 打卡日历（近 35 天） */}
       <ClayCard theme="purple" className="mb-6">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
           <h2 className="text-2xl font-black text-moko-violet">📅 打卡日历</h2>
-          <span className="text-sm text-gray-500">坚持每天三科打卡，日历越来越绿！</span>
+          <span className="text-xs sm:text-sm text-gray-500">坚持每天三科打卡，日历越来越绿！</span>
         </div>
         <CheckinCalendar days={calDays} />
       </ClayCard>
@@ -229,7 +229,7 @@ export default async function RecordPage() {
                 </span>
                 <div className="font-bold text-moko-violet">{e.title}</div>
                 {e.desc && <div className="text-sm text-gray-500">{e.desc}</div>}
-                <div className="text-xs text-gray-400 mt-0.5">
+                <div className="text-xs text-gray-500 mt-0.5">
                   {e.created_at?.slice(0, 16)?.replace('T', ' ')}
                 </div>
               </li>
@@ -277,7 +277,7 @@ export default async function RecordPage() {
           <ClayCard key={String(r.id)} className="flex justify-between">
             <span>{String(r.reward_name)}</span>
             <span
-              className={`font-bold ${String(r.status) === 'approved' ? 'text-moko-mint' : String(r.status) === 'rejected' ? 'text-red-400' : 'text-moko-yellow'}`}
+              className={`font-bold ${String(r.status) === 'approved' ? 'text-emerald-700' : String(r.status) === 'rejected' ? 'text-red-400' : 'text-moko-yellow'}`}
             >
               -{Number(r.cost)}{' '}
               {String(r.status) === 'pending'

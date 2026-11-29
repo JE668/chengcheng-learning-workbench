@@ -89,6 +89,18 @@ function OpMark({ o, style }: { o: string; style?: React.CSSProperties }) {
   );
 }
 
+// DigitBox: 数字卡片组件（提取到组件外层避免 static-components 警告）
+function DigitBox({ n, tone, style }: { n: number; tone: Tone; style?: React.CSSProperties }) {
+  return (
+    <span
+      className={`w-10 h-14 rounded-xl border-2 text-2xl font-black inline-flex items-center justify-center select-none ${TONE_CLS[tone]}`}
+      style={style}
+    >
+      {n}
+    </span>
+  );
+}
+
 // ============================================================================
 // 1. 十格阵（凑十法）：从 b 搬 10-a 颗豆子，把 a 凑满 10
 // ============================================================================
@@ -202,7 +214,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
           <Chip text={`10 + ${b - need} = ${a + b}`} delay={1.7} tone="green" />
         </div>
       ) : (
-        <div className="text-sm font-black text-gray-400">
+        <div className="text-sm font-black text-gray-500">
           答对上面的小问题，萌可就搬豆子给你看 ✨
         </div>
       )}
@@ -365,7 +377,7 @@ function NumberBondVisual({
         <div className="absolute" style={{ left: 182, top: 100 }}>
           {unlocked ? <Tile n={p2} tone="blue" style={pop(0.65)} /> : <Ghost />}
         </div>
-        <div className="absolute text-gray-400 text-sm font-black" style={{ left: 153, top: 116 }}>
+        <div className="absolute text-gray-500 text-sm font-black" style={{ left: 153, top: 116 }}>
           和
         </div>
       </div>
@@ -433,7 +445,7 @@ function DotTakeVisual({
           </span>
         </div>
       ) : (
-        <div className="text-sm font-black text-gray-400">
+        <div className="text-sm font-black text-gray-500">
           数一数：{total} 颗豆，划掉 {take} 颗，还剩几颗？
         </div>
       )}
@@ -615,13 +627,13 @@ function SwapPairVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
         <div className="absolute left-1/2 -translate-x-1/2 top-0">
           {unlocked ? (
             <span
-              className="inline-block rounded-full bg-moko-purple text-white text-sm font-black px-3 py-1"
+              className="inline-block rounded-full bg-purple-600 text-white text-sm font-black px-3 py-1"
               style={pop(0.1)}
             >
               ⇄ 交换位置
             </span>
           ) : (
-            <span className="inline-block rounded-full bg-gray-100 text-gray-400 text-sm font-black px-3 py-1">
+            <span className="inline-block rounded-full bg-gray-100 text-gray-600 text-sm font-black px-3 py-1">
               ⇄
             </span>
           )}
@@ -776,7 +788,7 @@ function BraceGroupVisual({
           <Chip text={`${nums[g0]} + ${nums[g1]} = ${sum}`} delay={0.6} tone="green" />
         </div>
       ) : (
-        <div className="text-sm font-black text-gray-400">
+        <div className="text-sm font-black text-gray-500">
           哪两个数是好朋友？答对上面的小问题看看～
         </div>
       )}
@@ -801,7 +813,10 @@ function ParenFlipVisual({
 }) {
   const [phase, setPhase] = useState<'before' | 'flipping' | 'after'>('before');
   useEffect(() => {
+    // 同步 phase 与 unlocked：unlocked=false 重置为 before；true 时先 flipping 再延迟 after。
+    // 这是受控/非受控切换的合法模式，set-state-in-effect 规则在配置里已改为 warn。
     if (!unlocked) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPhase('before');
       return;
     }
@@ -889,7 +904,7 @@ function ParenFlipVisual({
         </div>
       )}
       {!unlocked && (
-        <div className="text-sm font-black text-gray-400">
+        <div className="text-sm font-black text-gray-500">
           {flip ? '括号前面是减号…里面的符号会发生什么？' : '括号前面是加号…里面的符号会变吗？'}
         </div>
       )}
@@ -906,15 +921,6 @@ function HundredPairVisual({ a, b, unlocked }: { a: number; b: number; unlocked:
   const aO = a % 10;
   const bT = Math.floor(b / 10);
   const bO = b % 10;
-
-  const DigitBox = ({ n, tone, style }: { n: number; tone: Tone; style?: React.CSSProperties }) => (
-    <span
-      className={`w-10 h-14 rounded-xl border-2 text-2xl font-black inline-flex items-center justify-center select-none ${TONE_CLS[tone]}`}
-      style={style}
-    >
-      {n}
-    </span>
-  );
 
   return (
     <div

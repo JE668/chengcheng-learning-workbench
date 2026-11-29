@@ -84,7 +84,7 @@ export function MyDayModule() {
 
       {/* 时间线 */}
       <div className="rounded-3xl p-5 bg-white shadow-xl border-2 border-moko-blue/20">
-        <h3 className="text-lg font-black text-moko-blue mb-3">📅 程程的一天（点一点听一听）</h3>
+        <h3 className="text-lg font-black text-sky-700 mb-3">📅 程程的一天（点一点听一听）</h3>
         <ol className="relative border-l-4 border-moko-blue/30 ml-3 space-y-3">
           {MY_DAY.map((d, i) => (
             <li key={i} className="ml-4">
@@ -95,11 +95,11 @@ export function MyDayModule() {
                 onClick={() => read(i)}
                 className={`w-full text-left rounded-2xl px-4 py-2 transition ${
                   active === i
-                    ? 'bg-moko-blue text-white shadow'
+                    ? 'bg-sky-700 text-white shadow'
                     : 'bg-moko-blue/5 hover:bg-moko-blue/10'
                 }`}
               >
-                <span className="font-black text-moko-blue mr-2">
+                <span className="font-black text-sky-700 mr-2">
                   {active === i ? '🔊' : '🕐'} {d.time}
                 </span>
                 <span className={active === i ? 'text-white' : 'text-gray-700'}>{d.text}</span>
@@ -111,15 +111,15 @@ export function MyDayModule() {
 
       {/* 排序游戏 */}
       <div className="rounded-3xl p-5 bg-white shadow-xl border-2 border-moko-cyan/20">
-        <h3 className="text-lg font-black text-moko-cyan mb-1">🔢 给一天排排队</h3>
+        <h3 className="text-lg font-black text-emerald-700 mb-1">🔢 给一天排排队</h3>
         <p className="text-sm text-gray-500 mb-3">从最早的事开始，按时间顺序点一点！</p>
         {done ? (
           <div className="text-center py-4">
             <div className="text-4xl mb-2">🎉</div>
-            <p className="font-black text-moko-cyan">你排好了一整天，时间观念真好！</p>
+            <p className="font-black text-emerald-700">你排好了一整天，时间观念真好！</p>
             <button
               onClick={resetGame}
-              className="mt-3 px-6 py-2 rounded-full bg-moko-cyan text-white font-bold text-sm active:scale-95 transition"
+              className="mt-3 px-6 py-2 rounded-full bg-emerald-600 text-white font-bold text-sm active:scale-95 transition"
             >
               🔄 再排一次
             </button>
@@ -140,7 +140,7 @@ export function MyDayModule() {
                         ? 'bg-green-100 text-green-700'
                         : isWrong
                           ? 'bg-red-100 text-red-600 border-2 border-red-400'
-                          : 'bg-white text-moko-blue border-2 border-moko-blue/40'
+                          : 'bg-white text-sky-700 border-2 border-moko-blue/40'
                     }`}
                   >
                     {MY_DAY[origIdx].emoji} {MY_DAY[origIdx].text}
@@ -148,7 +148,7 @@ export function MyDayModule() {
                 );
               })}
             </div>
-            <p className="text-xs text-gray-400 mt-2 text-center">
+            <p className="text-xs text-gray-500 mt-2 text-center">
               已排好 {order.length} / {MY_DAY.length} 件
             </p>
           </>

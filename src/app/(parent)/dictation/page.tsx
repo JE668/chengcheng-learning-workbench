@@ -229,7 +229,7 @@ export default function DictationPage() {
                 setPreview([]);
                 setUnit('');
               }}
-              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-moko-violet text-white' : 'bg-white text-moko-violet border-2 border-moko-purple/20'}`}
+              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-purple-600 text-white' : 'bg-white text-moko-violet border-2 border-moko-purple/20'}`}
             >
               {metaVal.label}
             </button>
@@ -257,7 +257,7 @@ export default function DictationPage() {
                   onClick={() => setAiSubject(s)}
                   className={`px-4 py-2 rounded-2xl font-black text-sm ${
                     aiSubject === s
-                      ? 'bg-moko-violet text-white'
+                      ? 'bg-purple-600 text-white'
                       : 'bg-white text-moko-violet border-2 border-moko-purple/20'
                   }`}
                 >
@@ -272,7 +272,7 @@ export default function DictationPage() {
               placeholder="补充要求（可不填）：比如「围绕第三单元的形近字」「出比大小应用题」「带情境的加法题」"
               className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-moko-violet font-bold text-sm"
             />
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               AI 每次最多 5 题；需要配置 NVIDIA_API_KEY 才能生成，没配置会提示失败。
             </p>
           </div>
@@ -295,7 +295,7 @@ export default function DictationPage() {
                 ))}
               </select>
             </label>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-gray-500 mt-1">
               选好单元后点「随机生成」，自动按该单元生字/词语布置听写，和课本进度对齐～
             </p>
           </div>
@@ -353,14 +353,14 @@ export default function DictationPage() {
               <li key={i}>
                 {i + 1}. {it.prompt}
                 {it.options && it.options.length > 0 ? (
-                  <span className="text-gray-400">
+                  <span className="text-gray-500">
                     {' '}
                     （
                     {it.options.map((o) => o.replace(/[ABCD][.、\s]*/, '').slice(0, 6)).join(' / ')}
                     … ✓{it.answer.slice(0, 8)}）
                   </span>
                 ) : mode === 'math' ? (
-                  <span className="text-gray-400"> = {it.answer}</span>
+                  <span className="text-gray-500"> = {it.answer}</span>
                 ) : null}
               </li>
             ))}

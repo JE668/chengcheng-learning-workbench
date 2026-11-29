@@ -16,7 +16,15 @@ import { useRecorder } from './useRecorder';
  * - 对比：自己的录音 + 范读并排两个播放钮，孩子自己当小老师
  * - 状态机 idle(听范读) → recording → compare；任意步可重做
  */
-export function RepeatMachine({ text, lang = 'zh' as const, label }: { text: string; lang?: 'zh' | 'en'; label?: string }) {
+export function RepeatMachine({
+  text,
+  lang = 'zh' as const,
+  label,
+}: {
+  text: string;
+  lang?: 'zh' | 'en';
+  label?: string;
+}) {
   const [phase, setPhase] = useState<'idle' | 'recording' | 'compare'>('idle');
   const [playingModel, setPlayingModel] = useState(false);
   const rec = useRecorder({ maxMs: 12000 });
@@ -53,7 +61,7 @@ export function RepeatMachine({ text, lang = 'zh' as const, label }: { text: str
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">🔁</span>
         <span className="font-black text-moko-violet">{label ?? '萌可复读机'}</span>
-        <span className="text-xs text-gray-400 ml-auto">听范读 → 我来读 → 对比听</span>
+        <span className="text-xs text-gray-500 ml-auto">听范读 → 我来读 → 对比听</span>
       </div>
 
       {/* 三步指示条 */}
@@ -66,12 +74,14 @@ export function RepeatMachine({ text, lang = 'zh' as const, label }: { text: str
           <span key={st.key} className="flex items-center gap-1">
             <span
               className={`px-2 py-1 rounded-full ${
-                phase === st.key ? 'bg-moko-violet text-white scale-105' : 'bg-gray-100 text-gray-400'
+                phase === st.key
+                  ? 'bg-purple-600 text-white scale-105'
+                  : 'bg-gray-100 text-gray-600'
               } transition`}
             >
               {st.icon} {st.label}
             </span>
-            {i < 2 && <span className="text-gray-300">→</span>}
+            {i < 2 && <span className="text-gray-500">→</span>}
           </span>
         ))}
       </div>
@@ -83,13 +93,13 @@ export function RepeatMachine({ text, lang = 'zh' as const, label }: { text: str
           <button
             onClick={() => void playModel()}
             disabled={playingModel}
-            className="px-5 py-2.5 rounded-full bg-moko-violet text-white font-black clay-btn clay-theme clay-violet transition disabled:opacity-60"
+            className="px-5 py-2.5 rounded-full bg-purple-600 text-white font-black clay-btn clay-theme clay-violet transition disabled:opacity-60"
           >
             {playingModel ? '🔊 范读中…' : '🔊 听范读'}
           </button>
           <button
             onClick={() => void startRecord()}
-            className="px-5 py-2.5 rounded-full bg-moko-pink text-white font-black clay-btn clay-theme clay-pink transition"
+            className="px-5 py-2.5 rounded-full bg-pink-600 text-white font-black clay-btn clay-theme clay-pink transition"
           >
             🎙️ 我来读
           </button>
@@ -117,7 +127,7 @@ export function RepeatMachine({ text, lang = 'zh' as const, label }: { text: str
                 const a = new Audio(rec.audioUrl!);
                 void a.play();
               }}
-              className="px-4 py-3 rounded-2xl bg-moko-mint/20 text-moko-mint font-black clay-card transition"
+              className="px-4 py-3 rounded-2xl bg-moko-mint/20 text-emerald-700 font-black clay-card transition"
             >
               🎧 听我的
             </button>
@@ -132,18 +142,25 @@ export function RepeatMachine({ text, lang = 'zh' as const, label }: { text: str
           <div className="flex justify-center gap-3">
             <button
               onClick={() => void startRecord()}
-              className="px-5 py-2 rounded-full bg-moko-pink text-white font-bold text-sm clay-btn clay-theme clay-pink transition"
+              className="px-5 py-2 rounded-full bg-pink-600 text-white font-bold text-sm clay-btn clay-theme clay-pink transition"
             >
               🎙️ 再读一遍
             </button>
-            <button onClick={reset} className="px-5 py-2 rounded-full bg-gray-200 text-gray-600 font-bold text-sm transition active:scale-95">
+            <button
+              onClick={reset}
+              className="px-5 py-2 rounded-full bg-gray-200 text-gray-600 font-bold text-sm transition active:scale-95"
+            >
               ✅ 完成
             </button>
           </div>
         </div>
       )}
 
-      {rec.micError && <div className="mt-3 text-xs text-red-400 text-center">🎤 {rec.micError}（需要设备麦克风权限）</div>}
+      {rec.micError && (
+        <div className="mt-3 text-xs text-red-400 text-center">
+          🎤 {rec.micError}（需要设备麦克风权限）
+        </div>
+      )}
     </div>
   );
 }

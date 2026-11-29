@@ -19,6 +19,9 @@ const TOOLS = [
   { href: '/study/eye', emoji: '💆', title: '护眼小操', sub: '四节眼保健操，看书久了做一遍' },
 ];
 
+// 三大学科卡：彩色渐变必须有真正的底色——此前只有 text-white、没有背景，
+// 白字落在奶油色页面上几乎看不见。渐变取 Tailwind 500/600 档（白字对比度
+// 约 3.2–3.6:1，大号粗体标题足够；副标题再加一层轻微投影）。
 const cards = [
   {
     key: 'chinese',
@@ -26,6 +29,7 @@ const cards = [
     sub: '爱心萌可陪你学拼音、识字、古诗、描红',
     img: '/moko/heartping.webp',
     theme: 'pink' as const,
+    grad: 'from-pink-600 to-rose-600',
   },
   {
     key: 'math',
@@ -33,6 +37,7 @@ const cards = [
     sub: '正正萌可带你认数、比较、看角、练加减',
     img: '/moko/courageping.webp',
     theme: 'blue' as const,
+    grad: 'from-blue-600 to-indigo-600',
   },
   {
     key: 'english',
@@ -40,15 +45,16 @@ const cards = [
     sub: '唱唱萌可教你字母、单词、听读练习',
     img: '/moko/singping.webp',
     theme: 'gold' as const,
+    grad: 'from-amber-700 to-orange-700',
   },
 ];
 
 function MokoHelperClient({ subject, tips }: { subject: string; tips: string[] }) {
   return (
-    <ClayCard theme="pink" className="p-5 text-center">
-      <div className="text-4xl mb-1">🏠</div>
-      <h2 className="text-2xl font-black">{subject}萌可</h2>
-      <p className="text-sm opacity-90 mt-1">{tips[0]}</p>
+    <ClayCard theme="pink" className="p-4 sm:p-5 text-center bg-white">
+      <div className="text-3xl sm:text-4xl mb-1">🏠</div>
+      <h2 className="text-xl sm:text-2xl font-black text-purple-700">{subject}萌可</h2>
+      <p className="text-sm text-gray-600 mt-1 leading-relaxed">{tips[0]}</p>
     </ClayCard>
   );
 }
@@ -64,13 +70,13 @@ function StudyRecommendClient({
     <div className="mt-2 mb-7 flex items-center gap-4 flex-wrap">
       <Link
         href={rec.resumeHref}
-        className="px-5 py-2.5 rounded-full bg-moko-rose text-white font-black text-base shadow-md active:scale-95 transition"
+        className="px-5 py-2.5 rounded-full bg-rose-600 text-white font-black text-base shadow-md active:scale-95 transition"
       >
         ▶ 继续学习
       </Link>
       <Link
         href={rec.nextHref}
-        className="px-5 py-2.5 rounded-full bg-moko-gold text-white font-black text-base shadow-md active:scale-95 transition"
+        className="px-5 py-2.5 rounded-full bg-amber-400 text-amber-950 font-black text-base shadow-md active:scale-95 transition"
       >
         {rec.nextLabel}
       </Link>
@@ -109,19 +115,29 @@ export function StudyClient({ rec }: StudyClientProps) {
       </div>
 
       {/* 三大主学科 */}
-      <div className="grid md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {cards.map((s) => (
-          <Link key={s.key} href={`/study/${s.key}`} className="block hover:scale-105 transition">
-            <ClayCard theme={s.theme} className="p-5 text-white">
+          <Link key={s.key} href={`/study/${s.key}`} className="block max-w-full">
+            <ClayCard
+              theme={s.theme}
+              className={`flex h-full flex-row items-center gap-3 sm:flex-col sm:items-start sm:gap-2 p-4 sm:p-5 bg-gradient-to-br ${s.grad} text-white hover:scale-[1.02] transition`}
+            >
               <Image
                 src={s.img}
                 alt={s.label}
                 width={96}
                 height={96}
-                className="w-24 h-24 rounded-full border-4 border-white shadow mx-auto object-cover"
+                className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex-shrink-0 rounded-2xl border-[3px] border-white/70 shadow object-cover"
               />
-              <h2 className="text-2xl font-black mb-2">{s.label}</h2>
-              <p className="text-white/80">{s.sub}</p>
+              <div className="min-w-0 flex-1 sm:w-full">
+                <h2 className="text-xl sm:text-2xl font-black leading-tight drop-shadow-sm">
+                  {s.label}
+                </h2>
+                <p className="text-[13px] sm:text-sm leading-snug text-white/95 mt-1 drop-shadow-sm">
+                  {s.sub}
+                </p>
+              </div>
+              <span className="flex-shrink-0 text-sm font-black sm:self-end">进入 ›</span>
             </ClayCard>
           </Link>
         ))}
@@ -129,47 +145,44 @@ export function StudyClient({ rec }: StudyClientProps) {
 
       {/* 趣味表达与练习 */}
       <h2 className="text-2xl font-black text-moko-violet mt-10 mb-3">🎨 趣味表达与练习</h2>
-      {/* 5 张工具卡（emoji+标题+副标题+箭头）。⚠️ 用户四轮反馈同一区块：
-          平板上仍显示成一行穿出。本地四视口实测已是多行 grid——
-          怀疑 NAS 跑的是修复前镜像；但为了绝对保险，本版做防御性
-          三重锁：
-          a) 容器永不横向 flex（grid 语义）
-          b) 每卡 max-w-full —— 任何情况下卡不超出列宽
-          c) 卡内 emoji flex-shrink-0（不被压缩消失）+ 文本 truncate
-          断点策略：<1280 单列（平板横竖屏都安全），1280+ 两列。 */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+      {/* 工具卡：ClayCard 自己就是 flex 行。
+          此前是 <Link class="flex"><ClayCard>——卡片本身不是 flex，
+          emoji、标题、箭头被拆成三行堆叠，看起来像“图在文字上面”。 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {TOOLS.map((t) => (
-          <Link
+          <ClayCard
             key={t.href}
             href={t.href}
-            className="flex max-w-full items-center gap-4 rounded-2xl p-4 hover:scale-[1.02] transition"
+            theme="purple"
+            className="flex items-center gap-3 p-4 hoverable"
           >
-            <ClayCard theme="purple" className="p-4">
-              <span className="text-4xl flex-shrink-0">{t.emoji}</span>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-black text-moko-violet">{t.title}</h3>
-                <p className="text-gray-500 truncate">{t.sub}</p>
-              </div>
-              <span className="text-moko-violet font-black flex-shrink-0">打开 ›</span>
-            </ClayCard>
-          </Link>
+            <span className="text-3xl flex-shrink-0">{t.emoji}</span>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-black text-moko-violet leading-tight">{t.title}</h3>
+              <p className="text-sm text-gray-500 leading-snug mt-0.5">{t.sub}</p>
+            </div>
+            <span className="text-moko-violet font-black flex-shrink-0 text-sm">打开 ›</span>
+          </ClayCard>
         ))}
       </div>
 
-      {/* 课本 & 绘本 */}
-      <Link
+      {/* 课本 & 绘本：一张卡直接作为链接，避免 Link > ClayCard 的双层 padding */}
+      <ClayCard
         href="/textbook"
-        className="mt-6 flex items-center gap-4 rounded-3xl p-5 hover:scale-[1.02] transition block"
+        theme="gold"
+        className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-5 hoverable"
       >
-        <ClayCard theme="gold" className="p-5">
-          <span className="text-4xl mb-1">📖</span>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-2xl font-black text-moko-violet">电子课本 & 英语绘本</h2>
-            <p className="text-gray-500 mb-4">一年级上册语文·数学课本，还有 RAZ 英语绘本跟读</p>
-          </div>
-          <span className="text-moko-violet font-bold">打开 ›</span>
-        </ClayCard>
-      </Link>
+        <span className="text-4xl flex-shrink-0">📖</span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl sm:text-2xl font-black text-moko-violet leading-tight">
+            电子课本 &amp; 英语绘本
+          </h2>
+          <p className="text-sm text-gray-500 leading-snug mt-1">
+            一年级上册语文·数学课本，还有 RAZ 英语绘本跟读
+          </p>
+        </div>
+        <span className="flex-shrink-0 font-bold text-moko-violet">打开 ›</span>
+      </ClayCard>
 
       <ClayCard theme="violet" className="mt-8 p-5">
         <h3 className="text-lg font-black text-moko-violet mb-2">💡 给程程的小提示</h3>

@@ -115,7 +115,7 @@ export function ExampleDemo({
       {/* 题目卡 */}
       <div className="text-center bg-white rounded-3xl p-5 border-2 border-moko-purple/25 shadow-md">
         <div className="text-4xl font-black text-moko-purple tracking-wide">{problem}</div>
-        <div className="text-xs text-gray-400 font-bold mt-1.5">👇 跟着萌可一步一步看思维图</div>
+        <div className="text-xs text-gray-500 font-bold mt-1.5">👇 跟着萌可一步一步看思维图</div>
       </div>
 
       {/* 进度点 */}
@@ -149,13 +149,13 @@ export function ExampleDemo({
             <button
               key={i}
               onClick={() => handleReview(i)}
-              className="w-full flex items-center gap-2 text-xs text-gray-400 bg-gray-50 rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-moko-violet hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
+              className="w-full flex items-center gap-2 text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-moko-violet hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
             >
               <span className="w-5 h-5 rounded-full bg-emerald-400 text-white flex items-center justify-center text-[10px] font-black flex-shrink-0">
                 ✓
               </span>
               <span className="font-bold truncate flex-1">{s.key || s.caption.slice(0, 24)}</span>
-              <span className="text-gray-300 text-[10px]">◀ 回看</span>
+              <span className="text-gray-500 text-[10px]">◀ 回看</span>
             </button>
           ))}
         </div>
@@ -164,13 +164,17 @@ export function ExampleDemo({
       {/* 当前幕 */}
       <div
         className={`transition-all duration-300 ${
-          leaving ? 'opacity-0 translate-x-[-20px] scale-[0.98]' : 'opacity-100 translate-x-0 scale-100'
+          leaving
+            ? 'opacity-0 translate-x-[-20px] scale-[0.98]'
+            : 'opacity-100 translate-x-0 scale-100'
         }`}
       >
         <FadeIn key={`${sceneIdx}-${replayCount}`} duration={0.3}>
           <div
             className={`rounded-3xl p-5 border-2 shadow-lg ${
-              scene.summary ? 'bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-300' : 'bg-white border-moko-purple/25'
+              scene.summary
+                ? 'bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-300'
+                : 'bg-white border-moko-purple/25'
             }`}
           >
             {/* 萌可教练 + 引导语 */}
@@ -230,7 +234,10 @@ export function ExampleDemo({
                       <span
                         key={i}
                         className="rounded-xl border-2 border-emerald-300 bg-white px-3 py-1.5 text-base font-black text-emerald-700"
-                        style={{ animation: 'exPop .55s cubic-bezier(.34,1.56,.64,1) both', animationDelay: `${i * 0.25}s` }}
+                        style={{
+                          animation: 'exPop .55s cubic-bezier(.34,1.56,.64,1) both',
+                          animationDelay: `${i * 0.25}s`,
+                        }}
                       >
                         {s}
                       </span>
@@ -239,7 +246,7 @@ export function ExampleDemo({
                 )}
                 {scene.answer !== undefined && (
                   <div className="text-center bg-white rounded-2xl py-3 px-4 border-2 border-emerald-200">
-                    <div className="text-xs font-bold text-gray-400 mb-0.5">最终答案</div>
+                    <div className="text-xs font-bold text-gray-500 mb-0.5">最终答案</div>
                     <div className="text-4xl font-black text-emerald-600">{scene.answer}</div>
                   </div>
                 )}
@@ -251,29 +258,27 @@ export function ExampleDemo({
             )}
 
             {/* 下一步 / 去练习 */}
-            {isLast ? (
-              isQuizSolved && (
-                <div className="mt-4 text-center">
-                  <Link
-                    href={`/algorithm/${topicId}/practice/1`}
-                    className="inline-block px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-green-500 text-white font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition"
-                  >
-                    🎯 去练习闯关 →
-                  </Link>
-                </div>
-              )
-            ) : (
-              canNext && (
-                <div className="mt-4 text-center">
-                  <button
-                    onClick={handleNext}
-                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-moko-purple to-moko-violet text-white font-black text-sm shadow-md hover:scale-105 active:scale-95 transition"
-                  >
-                    我明白了，下一步 ▶
-                  </button>
-                </div>
-              )
-            )}
+            {isLast
+              ? isQuizSolved && (
+                  <div className="mt-4 text-center">
+                    <Link
+                      href={`/algorithm/${topicId}/practice/1`}
+                      className="inline-block px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-green-500 text-white font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition"
+                    >
+                      🎯 去练习闯关 →
+                    </Link>
+                  </div>
+                )
+              : canNext && (
+                  <div className="mt-4 text-center">
+                    <button
+                      onClick={handleNext}
+                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-moko-purple to-moko-violet text-white font-black text-sm shadow-md hover:scale-105 active:scale-95 transition"
+                    >
+                      我明白了，下一步 ▶
+                    </button>
+                  </div>
+                )}
           </div>
         </FadeIn>
       </div>
