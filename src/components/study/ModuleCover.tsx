@@ -207,8 +207,8 @@ export function ModuleCover({
         {motifNode}
       </div>
       {/* 大 emoji 主角 */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className={variant === 'banner' ? 'text-7xl drop-shadow-md' : 'text-5xl sm:text-6xl drop-shadow-md'}>
+      <div className="absolute inset-0 flex items-center justify-center min-w-0">
+        <span className={variant === 'banner' ? 'text-7xl drop-shadow-md min-w-0' : 'text-5xl sm:text-6xl drop-shadow-md truncate min-w-0'}>
           {emoji}
         </span>
       </div>

@@ -18,7 +18,13 @@ export default async function ParentLayout({ children }: { children: React.React
         </div>
         <ErrorBoundary>{children}</ErrorBoundary>
       </main>
-      <Clock />
+      {/*
+        右上角时钟放入 fixed 容器，避免撑开主区域宽度（与儿童端布局对齐）。
+        此前直接在 flex 容器里渲染，导致时钟盒子宽度随 main 变化、甚至占满整页。
+      */}
+      <div className="fixed top-4 right-4 z-50">
+        <Clock />
+      </div>
     </div>
   );
 }

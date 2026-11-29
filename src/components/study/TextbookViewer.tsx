@@ -2,52 +2,34 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { TEXTBOOKS, type Textbook, type Chapter } from '@/lib/textbooks';
-
 import { GRADE1_CHAR_UNITS, MATH_UNITS } from '@/lib/study-data/units';
-
 import { STUDY_MODULES } from '@/lib/study-modules';
 import PdfViewer from '@/components/PdfViewer';
 import { mediaUrl } from '@/lib/media';
 
-type Progress = Record<string, number>; // bookKey -> 上次读到的章节 idx
+type Progress = Record<string, number>;
 
-/** 某章节对应的练习模块（从 MATH_UNITS / GRADE1_CHAR_UNITS 反查） */
 function getChapterModules(
   bookKey: string,
   chapterIdx: number
 ): { key: string; label: string; emoji: string; desc: string; color: string }[] {
   if (bookKey === 'chinese-workbook') {
-    // 练习册没有按章拆分的练习，推荐全部语文练习
     const cn = STUDY_MODULES['chinese'];
     if (!cn) return [];
-    // 返回前几个核心模块
     return ['characters', 'quiz', 'word-form', 'strokes-order', 'poems', 'poem-fun']
       .map((k) => cn.find((m) => m.key === k))
-      .filter(Boolean) as {
-      key: string;
-      label: string;
-      emoji: string;
-      desc: string;
-      color: string;
-    }[];
+      .filter(Boolean) as { key: string; label: string; emoji: string; desc: string; color: string }[];
   }
   if (bookKey === 'math') {
     const u = MATH_UNITS.find((x) => x.chapter === chapterIdx);
     if (!u) return [];
     return u.moduleKeys
       .map((k) => STUDY_MODULES['math']?.find((m) => m.key === k))
-      .filter(Boolean) as {
-      key: string;
-      label: string;
-      emoji: string;
-      desc: string;
-      color: string;
-    }[];
+      .filter(Boolean) as { key: string; label: string; emoji: string; desc: string; color: string }[];
   }
   if (bookKey === 'chinese') {
     const u = GRADE1_CHAR_UNITS.find((x) => x.chapter === chapterIdx);
     if (!u) return [];
-    // 根据单元性质挑模块
     const isPinyin = u.unit.startsWith('汉语拼音');
     const isReading = u.unit.startsWith('阅读');
     const keys = isPinyin
@@ -66,13 +48,11 @@ function getChapterModules(
   return [];
 }
 
-/** 本章练习推荐：读完这一章，来练一练巩固知识 */
 function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chapterIdx: number }) {
   const modules = useMemo(() => getChapterModules(bookKey, chapterIdx), [bookKey, chapterIdx]);
   if (modules.length === 0) return null;
   const subject =
     bookKey === 'math' ? '数学' : bookKey === 'chinese-workbook' ? '语文练习册' : '语文';
-  // 练习链接的路径段用真正的学科名（chinese-workbook 属语文），否则 /study/chinese-workbook/* 会因 subject 非法而 404
   const routeSubject = bookKey === 'math' ? 'math' : 'chinese';
   const chapterTitle =
     bookKey === 'math'
@@ -108,7 +88,7 @@ function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chap
 
 export default function TextbookViewer() {
   const [book, setBook] = useState<Textbook | null>(null);
-  const [openFile, setOpenFile] = useState<string | null>(null); // 懒加载：仅点击后才设置
+  const [openFile, setOpenFile] = useState<string | null>(null);
   const [openTitle, setOpenTitle] = useState<string>('');
   const [openPages, setOpenPages] = useState<number>(0);
   const [progress, setProgress] = useState<Progress>({});
@@ -119,9 +99,7 @@ export default function TextbookViewer() {
       .then((res: { progress?: Progress }) => {
         if (res.progress) setProgress(res.progress);
       })
-      .catch(() => {
-        /* 断网时保留内存状态 */
-      });
+      .catch(() => {});
   }, []);
 
   const remember = useCallback((bookKey: string, chapterIdx: number) => {
@@ -130,9 +108,7 @@ export default function TextbookViewer() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bookKey, chapterIdx }),
-    }).catch(() => {
-      /* 断网静默，下次进入会拉取最新 */
-    });
+    }).catch(() => {});
   }, []);
 
   const openChapter = useCallback(
@@ -145,7 +121,6 @@ export default function TextbookViewer() {
     [remember]
   );
 
-  // 选择一本书：默认打开上次读到的章节（有则），否则打开第一章
   const selectBook = useCallback(
     (b: Textbook) => {
       setBook(b);
@@ -165,7 +140,6 @@ export default function TextbookViewer() {
     [progress, openChapter]
   );
 
-  // 书单视图
   if (!book) {
     return (
       <div className="grid md:grid-cols-2 gap-5">
@@ -205,7 +179,6 @@ export default function TextbookViewer() {
     );
   }
 
-  // 阅读视图
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -229,7 +202,6 @@ export default function TextbookViewer() {
       </div>
 
       <div className="grid md:grid-cols-[260px_1fr] gap-4">
-        {/* 目录 */}
         <aside className="rounded-2xl bg-white shadow border-2 border-moko-purple/15 p-3 max-h-[80vh] overflow-auto">
           <div className="text-xs font-black text-gray-400 mb-2 px-1">目录（点击加载该章）</div>
           {book.chapters.map((c) => {
@@ -256,7 +228,6 @@ export default function TextbookViewer() {
           })}
         </aside>
 
-        {/* 阅读区（懒加载：画布渲染，只能看不能下载） */}
         <div
           className="rounded-3xl overflow-hidden border-4 border-moko-purple/20 shadow-xl bg-white"
           style={{ height: '78vh' }}
@@ -273,16 +244,14 @@ export default function TextbookViewer() {
         </div>
       </div>
 
-      {/* 📝 本章练习推荐：放在目录+阅读区栅格之外，独占整行
-          （若留在 grid 里会被挤到 260px 的目录列，排版变形） */}
       {openFile && (
         <div className="w-full">
           <PracticeRecommendation
             bookKey={book.key}
             chapterIdx={book.chapters.find((c) => c.file === openFile)?.idx ?? 0}
           />
-        )}
-      )
+        </div>
+      )}
 
       <p className="text-xs text-gray-400 text-center">
         {openTitle} · 共 {openPages} 页；按章加载更省流量，进度会自动记住（下次打开直接续上）
@@ -290,5 +259,3 @@ export default function TextbookViewer() {
     </div>
   );
 }
-
-export default TextbookViewer;
