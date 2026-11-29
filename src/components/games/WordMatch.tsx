@@ -38,6 +38,8 @@ export default function WordMatch({
   // 因此先用固定切片，挂载后再打乱（下面的 effect 会据此重建牌面）。
   const [pairs, setPairs] = useState(() => WORDS.slice(0, pairCount));
   useEffect(() => {
+    // 打乱词汇顺序：仅关卡变化时运行一次，set-state-in-effect 合法（初始化模式）
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPairs([...WORDS].sort(() => 0.5 - Math.random()).slice(0, pairCount));
   }, [pairCount]);
   const [cards, setCards] = useState<
@@ -48,6 +50,8 @@ export default function WordMatch({
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    // 根据配对生成卡牌：仅配对变化时运行一次，set-state-in-effect 合法（初始化模式）
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     const deck = pairs
       .flatMap((p, i) => [
         { id: i * 2, text: p.en, kind: 'en' as const, flipped: false, matched: false },
@@ -58,6 +62,8 @@ export default function WordMatch({
   }, [pairs]);
 
   useEffect(() => {
+    // 计时器：每秒倒计时，set-state-in-effect 合法（定时器回调模式）
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (done) return;
     const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
     return () => clearInterval(id);
