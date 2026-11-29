@@ -13,6 +13,8 @@ export default function SettingsPage() {
   const [childUsername, setChildUsername] = useState('cara');
   const [newPassword, setNewPassword] = useState('');
   const [msg, setMsg] = useState('');
+  // 备份卡片自己的提示（否则会挤到「修改孩子密码」卡片里显示，错位）
+  const [backupMsg, setBackupMsg] = useState('');
 
   const [resetPw, setResetPw] = useState('');
   const [resetMsg, setResetMsg] = useState('');
@@ -103,7 +105,7 @@ export default function SettingsPage() {
   async function restoreFromFile() {
     const file = backupFileRef.current?.files?.[0];
     if (!file) {
-      setMsg('请先选择备份文件');
+      setBackupMsg('请先选择备份文件');
       return;
     }
     if (
@@ -116,12 +118,12 @@ export default function SettingsPage() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.users)) {
-        setMsg('备份文件格式不正确（缺少 users 表）');
+        setBackupMsg('备份文件格式不正确（缺少 users 表）');
         return;
       }
       const password = window.prompt('请输入家长密码以确认恢复（覆盖全部数据）');
       if (!password) {
-        setMsg('已取消恢复');
+        setBackupMsg('已取消恢复');
         return;
       }
       setRestoring(true);
@@ -131,10 +133,10 @@ export default function SettingsPage() {
         body: JSON.stringify({ data: parsed, password }),
       });
       const j = await r.json();
-      setMsg(j.message || j.error || '恢复完成');
+      setBackupMsg(j.message || j.error || '恢复完成');
       if (j.ok) setTimeout(() => window.location.reload(), 1200);
     } catch {
-      setMsg('无法解析备份文件或网络错误');
+      setBackupMsg('无法解析备份文件或网络错误');
     } finally {
       setRestoring(false);
     }
@@ -186,6 +188,12 @@ export default function SettingsPage() {
           导出全部学习数据（积分、萌可、任务、错题本等，含账号密码）为 JSON 文件；换设备 /
           重装后可一键恢复。
         </p>
+        {/* 备份卡片自己的提示：避免跑到上面「修改孩子密码」卡片里显示（错位 bug） */}
+        {backupMsg && (
+          <div className="mb-3 p-3 rounded-2xl bg-moko-mint text-white font-bold text-center">
+            {backupMsg}
+          </div>
+        )}
         <div className="flex flex-col gap-3">
           {/* 导出 — 后端在 GET /api/backup，需要家长密码闸 */}
           <ClayButton
@@ -196,13 +204,13 @@ export default function SettingsPage() {
                   '请输入家长密码以确认导出（备份含全部学习数据，请妥善保存）'
                 );
                 if (!password) {
-                  setMsg('已取消导出');
+                  setBackupMsg('已取消导出');
                   return;
                 }
                 const r = await fetch(`/api/backup?password=${encodeURIComponent(password)}`);
                 if (!r.ok) {
                   const j = await r.json().catch(() => ({}));
-                  setMsg(j.error || '导出失败');
+                  setBackupMsg(j.error || '导出失败');
                   return;
                 }
                 const blob = await r.blob();
@@ -214,9 +222,9 @@ export default function SettingsPage() {
                 a.click();
                 a.remove();
                 URL.revokeObjectURL(url);
-                setMsg('备份文件已下载 ✅ 请妥善保存');
+                setBackupMsg('备份文件已下载 ✅ 请妥善保存');
               } catch {
-                setMsg('导出失败，请检查连接');
+                setBackupMsg('导出失败，请检查连接');
               }
             }}
             variant="violet"
@@ -259,13 +267,13 @@ export default function SettingsPage() {
               // GET /api/backup 现在带密码闸（与 JSON 备份同端点、同校验）
               const password = window.prompt('请输入家长密码以导出学习数据');
               if (!password) {
-                setMsg('已取消导出');
+                setBackupMsg('已取消导出');
                 return;
               }
               const r = await fetch(`/api/backup?password=${encodeURIComponent(password)}`);
               if (!r.ok) {
                 const j = await r.json().catch(() => ({}));
-                setMsg(j.error || '获取数据失败');
+                setBackupMsg(j.error || '获取数据失败');
                 return;
               }
               const j = await r.json();
@@ -294,9 +302,9 @@ export default function SettingsPage() {
               a.download = '学习数据_' + new Date().toISOString().slice(0, 10) + '.csv';
               a.click();
               URL.revokeObjectURL(url);
-              setMsg('CSV 已下载');
+              setBackupMsg('CSV 已下载');
             } catch {
-              setMsg('导出失败');
+              setBackupMsg('导出失败');
             }
           }}
           variant="violet"
