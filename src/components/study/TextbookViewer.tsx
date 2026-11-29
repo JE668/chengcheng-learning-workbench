@@ -154,7 +154,7 @@ export default function TextbookViewer() {
       setOpenPages(0);
       const last = progress[b.key];
       if (last) {
-        const c = b.chapters.find((x) => x.idx === last);
+        const c = b.chapters.find((c) => c.idx === last);
         if (c) {
           openChapter(b, c);
           return;
@@ -187,7 +187,7 @@ export default function TextbookViewer() {
               <h2 className="text-2xl font-black text-center mb-1">
                 {b.emoji} {b.title}
               </h2>
-              <p className="text-sm opacity-90 text-center leading-relaxed mb-3">{b.sub}</p>
+              <p className="text-sm opacity-90 text-center mb-3">{b.sub}</p>
               <div className="text-center">
                 <span className="inline-block px-4 py-2 rounded-2xl bg-white/20 font-bold text-sm">
                   共 {b.chapters.length} 章 · 点击按章阅读 📖
@@ -276,11 +276,13 @@ export default function TextbookViewer() {
       {/* 📝 本章练习推荐：放在目录+阅读区栅格之外，独占整行
           （若留在 grid 里会被挤到 260px 的目录列，排版变形） */}
       {openFile && (
-        <PracticeRecommendation
-          bookKey={book.key}
-          chapterIdx={book.chapters.find((c) => c.file === openFile)?.idx ?? 0}
-        />
-      )}
+        <div className="w-full">
+          <PracticeRecommendation
+            bookKey={book.key}
+            chapterIdx={book.chapters.find((c) => c.file === openFile)?.idx ?? 0}
+          />
+        )}
+      )
 
       <p className="text-xs text-gray-400 text-center">
         {openTitle} · 共 {openPages} 页；按章加载更省流量，进度会自动记住（下次打开直接续上）
@@ -288,3 +290,5 @@ export default function TextbookViewer() {
     </div>
   );
 }
+
+export default TextbookViewer;
