@@ -95,7 +95,7 @@ export default function AngleMagic({
         ></div>
         <div className="absolute top-1/2 left-1/2 w-4 h-4 bg-moko-violet rounded-full -translate-x-1/2 -translate-y-1/2"></div>
       </div>
-      <div className="text-4xl font-black text-moko-blue mb-4">{angle}°</div>
+      <div className="text-4xl font-black text-sky-700 mb-4">{angle}°</div>
       <input
         type="range"
         min="0"

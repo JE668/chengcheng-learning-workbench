@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { useOfflineStore, useUIStore } from '@/lib/stores';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { ClayCard, ClayButton } from '@/components/design-system';
+import { PageHeader } from '@/components/PageHeader';
 
 /**
  * 愿望的幂等引用号：同一次「存进去」无论重放多少次，服务端只落一条。
@@ -29,8 +30,8 @@ interface Wish {
 }
 const WISH_META: Record<Wish['status'], { label: string; cls: string }> = {
   pending: { label: '等爸爸妈妈看看 😊', cls: 'bg-gray-100 text-gray-500' },
-  approved: { label: '已同意·努力攒星星币 💪', cls: 'bg-moko-mint text-white' },
-  fulfilled: { label: '已经实现啦 🎉', cls: 'bg-moko-gold text-white' },
+  approved: { label: '已同意·努力攒星星币 💪', cls: 'bg-emerald-600 text-white' },
+  fulfilled: { label: '已经实现啦 🎉', cls: 'bg-moko-gold text-amber-950' },
 };
 
 /** 常见愿望推荐：点一下直接填入输入框，不用自己想 */
@@ -145,10 +146,10 @@ export default function ShopPage() {
 
   return (
     <div className="max-w-3xl mx-auto fade-up">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="page-title">🛍️ 星星币商城</h1>
-        <div className="text-sm font-bold text-moko-gold">⭐ {state.starCoins}</div>
-      </div>
+      <PageHeader
+        title="🛍️ 星星币商城"
+        actions={<div className="text-sm font-bold text-amber-700">⭐ {state.starCoins}</div>}
+      />
 
       {/* 🐷 愿望存钱罐 */}
       <ClayCard theme="pink" className="p-5 mb-5">
@@ -238,7 +239,7 @@ export default function ShopPage() {
                   <div
                     className={`mt-1.5 h-8 rounded-lg ${skinPreview[s.key] ?? 'bg-gray-200'} flex items-center justify-center`}
                   >
-                    <span className="text-xs text-white/80 font-bold">预览效果</span>
+                    <span className="text-xs text-gray-600 font-bold">预览效果</span>
                   </div>
                 )}
               </div>

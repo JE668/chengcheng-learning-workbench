@@ -43,7 +43,6 @@ export async function POST(req: Request) {
       count: rawCount = 3,
       difficulty = 'medium',
       grade = 1,
-      excludeIds = [],
       context = '',
     } = body;
 
@@ -112,7 +111,9 @@ export async function POST(req: Request) {
 3. 输出JSON格式，包含id、kind、subject、prompt、speak、options、answer、chapter
 4. options数组包含4个选项，answer是正确选项的文本
 5. id格式：${kindStr}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      prompt: `生成 ${questionCount} 道${kindStr === 'pinyin' ? '拼音' : kindStr === 'math' ? '数学' : kindStr === 'english' ? '英语' : '语文'}题目，难度：${difficultyStr}，年级：${gradeNum}年级。${contextStr ? `额外要求：${contextStr}` : ''}`,
+      // subject 既用于选择模型，也写进 prompt：此前只用来选模型，AI 只能从 kind
+      // 猜学科，遇到「语文 · 拼音」这类组合容易生成跑题内容。
+      prompt: `科目：${subjectStr}。生成 ${questionCount} 道${kindStr === 'pinyin' ? '拼音' : kindStr === 'math' ? '数学' : kindStr === 'english' ? '英语' : '语文'}题目，难度：${difficultyStr}，年级：${gradeNum}年级。${contextStr ? `额外要求：${contextStr}` : ''}`,
       temperature: 0.7,
       // 外部付费调用兜底超时，避免请求挂起、占用连接与成本
       abortSignal: AbortSignal.timeout(30_000),

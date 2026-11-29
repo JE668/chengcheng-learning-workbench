@@ -6,7 +6,7 @@ import type { ModuleProgressRow } from '@/lib/progress-store';
 
 const SUBJ_META: Record<string, { label: string; color: string; text: string; emoji: string }> = {
   chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-moko-rose', emoji: '❤️' },
-  math: { label: '数学', color: 'bg-moko-blue', text: 'text-moko-blue', emoji: '🔢' },
+  math: { label: '数学', color: 'bg-moko-blue', text: 'text-sky-700', emoji: '🔢' },
   english: { label: '英语', color: 'bg-moko-yellow', text: 'text-moko-yellow', emoji: '🔤' },
 };
 
@@ -157,7 +157,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
       {/* 统计条 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-moko-gold">🌟 {summary.totalStars}</div>
+          <div className="text-3xl font-black text-amber-700">🌟 {summary.totalStars}</div>
           <div className="text-gray-500 text-sm">收集星星</div>
         </ClayCard>
         <ClayCard theme="violet" className="text-center">
@@ -165,7 +165,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
           <div className="text-gray-500 text-sm">满星模块</div>
         </ClayCard>
         <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-moko-blue">🌱 {summary.week}</div>
+          <div className="text-3xl font-black text-sky-700">🌱 {summary.week}</div>
           <div className="text-gray-500 text-sm">本周在学</div>
         </ClayCard>
         <ClayCard theme="violet" className="text-center">
@@ -207,7 +207,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
                         key={md.key}
                         title={`${md.label} · ${stars}★`}
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold shadow-sm ${
-                          on ? `${meta.color} text-white` : 'bg-gray-200 text-gray-400'
+                          on ? `${meta.color} text-white` : 'bg-gray-200 text-gray-600'
                         }`}
                       >
                         {md.emoji} {'★'.repeat(stars) || '☆'}

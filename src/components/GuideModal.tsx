@@ -96,7 +96,7 @@ export function GuideModal({
               <button
                 onClick={() => setOpen(false)}
                 aria-label="关闭攻略"
-                className="text-gray-400 hover:text-gray-700 text-2xl leading-none"
+                className="text-gray-500 hover:text-gray-700 text-2xl leading-none"
               >
                 ✕
               </button>

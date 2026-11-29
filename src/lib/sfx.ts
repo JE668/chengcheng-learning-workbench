@@ -28,7 +28,13 @@ function getCtx(): AudioContext | null {
   }
 }
 
-function tone(freq: number, startOffset: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
+function tone(
+  freq: number,
+  startOffset: number,
+  duration: number,
+  type: OscillatorType = 'sine',
+  volume = 0.15
+) {
   const c = getCtx();
   if (!c) return;
   try {

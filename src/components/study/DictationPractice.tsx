@@ -171,14 +171,14 @@ export default function DictationPractice() {
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-moko-rose text-white' : 'bg-white text-moko-rose border-2 border-moko-rose/20'}`}
+              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-rose-600 text-white' : 'bg-white text-rose-600 border-2 border-rose-600/20'}`}
             >
               {m === 'char' ? '✍️ 听写汉字' : '🔤 听写拼音'}
             </button>
           ))}
         </div>
 
-        <label className="block text-sm font-bold text-moko-rose">
+        <label className="block text-sm font-bold text-rose-600">
           选择单元：
           <select
             value={unit}
@@ -194,7 +194,7 @@ export default function DictationPractice() {
           </select>
         </label>
 
-        <label className="block text-sm font-bold text-moko-rose">
+        <label className="block text-sm font-bold text-rose-600">
           题数：
           <input
             type="number"
@@ -212,7 +212,7 @@ export default function DictationPractice() {
         >
           🎧 开始听写
         </button>
-        <p className="text-xs text-gray-400 text-center">
+        <p className="text-xs text-gray-500 text-center">
           {mode === 'pinyin' ? '听读音，写出拼音（声调可省略）' : '听读音，写出听到的字或词'}
           {' · '}写错的小题会自动进复习本
         </p>
@@ -244,7 +244,7 @@ export default function DictationPractice() {
           <div className="flex gap-2 justify-center">
             <button
               onClick={start}
-              className="px-6 py-2 rounded-full bg-moko-yellow text-white font-bold text-sm active:scale-95 transition"
+              className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
             >
               再来一轮 ›
             </button>
@@ -258,12 +258,12 @@ export default function DictationPractice() {
     <div className="space-y-4">
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-rose/10">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-bold text-gray-400">
+          <span className="text-xs font-bold text-gray-500">
             第 {idx + 1} / {items.length} 题 · 已对 {score}
           </span>
           <button
             onClick={() => speakZh(item.text)}
-            className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-white font-bold active:scale-95 transition"
+            className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold active:scale-95 transition"
           >
             🔊 再听一次
           </button>
@@ -272,7 +272,7 @@ export default function DictationPractice() {
         {mode === 'pinyin' ? (
           <div className="text-center mb-4">
             <div className="text-6xl font-black text-moko-rose mb-1">{item.text}</div>
-            <div className="text-xs text-gray-400">听读音，写出它的拼音</div>
+            <div className="text-xs text-gray-500">听读音，写出它的拼音</div>
           </div>
         ) : (
           <div className="text-center mb-4 text-lg font-bold text-gray-500">
@@ -318,14 +318,14 @@ export default function DictationPractice() {
             )}
             <button
               onClick={next}
-              className="w-full py-3 rounded-2xl bg-moko-yellow text-white font-black shadow hover:scale-[1.02] transition"
+              className="w-full py-3 rounded-2xl bg-moko-yellow text-amber-950 font-black shadow hover:scale-[1.02] transition"
             >
               {idx + 1 >= items.length ? '看结果 ›' : '下一题 ›'}
             </button>
           </div>
         )}
       </div>
-      <div className="rounded-2xl p-3 bg-moko-rose text-white text-center text-sm font-bold shadow">
+      <div className="rounded-2xl p-3 bg-rose-600 text-white text-center text-sm font-bold shadow">
         慢慢写，写错也没关系，复习本会帮你记着～
       </div>
     </div>

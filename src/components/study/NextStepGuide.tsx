@@ -17,7 +17,11 @@ const NEXT_STEP: Record<string, { subject: string; key: string; reason: string }
   lessons: { subject: 'chinese', key: 'strokes-order', reason: '学了生字，看看笔顺怎么写' },
   proverbs: { subject: 'chinese', key: 'word-form', reason: '学了谚语，试试组词造句' },
   nursery_rhymes: { subject: 'chinese', key: 'finger-read', reason: '念了儿歌，试试指读高亮' },
-  char_transform: { subject: 'chinese', key: 'characters', reason: '字变来变去，回识字小能手认更多' },
+  char_transform: {
+    subject: 'chinese',
+    key: 'characters',
+    reason: '字变来变去，回识字小能手认更多',
+  },
   // 数学
   count: { subject: 'math', key: 'compare', reason: '数了数，比比谁多谁少' },
   compare: { subject: 'math', key: 'split', reason: '会比大小了，试试分与合' },
@@ -46,12 +50,14 @@ export function NextStepGuide({ subject, moduleKey }: { subject: string; moduleK
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="text-xs font-bold text-moko-purple mb-0.5">✨ 接下来可以试试</div>
-          <div className="font-black text-moko-violet">{meta.emoji} {meta.label}</div>
+          <div className="font-black text-moko-violet">
+            {meta.emoji} {meta.label}
+          </div>
           <div className="text-xs text-gray-500 mt-0.5">{next.reason}</div>
         </div>
         <Link
           href={`/study/${next.subject}/${next.key}`}
-          className="shrink-0 px-4 py-2 rounded-full bg-moko-purple text-white font-bold text-sm shadow active:scale-95 transition"
+          className="shrink-0 px-4 py-2 rounded-full bg-purple-600 text-white font-bold text-sm shadow active:scale-95 transition"
         >
           去看看 ›
         </Link>

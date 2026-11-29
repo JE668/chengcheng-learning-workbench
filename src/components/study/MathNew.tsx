@@ -39,7 +39,7 @@ export function MathWordProblemModule() {
       items={items}
       subject="数学"
       color="bg-moko-blue"
-      textColor="text-moko-blue"
+      textColor="text-sky-700"
       autoSpeak="zh"
       moduleKey="word-problem"
     />
@@ -66,7 +66,7 @@ export function OrdinalModule() {
               </span>
             ))}
           </div>
-          <div className="font-black text-lg text-moko-blue text-center">{o.question}</div>
+          <div className="font-black text-lg text-sky-700 text-center">{o.question}</div>
         </div>
       ),
       speak: o.question,
@@ -80,7 +80,7 @@ export function OrdinalModule() {
       items={items}
       subject="数学"
       color="bg-moko-blue"
-      textColor="text-moko-blue"
+      textColor="text-sky-700"
       autoSpeak="zh"
       moduleKey="ordinal"
     />
@@ -139,7 +139,7 @@ export function ClockHalfModule() {
     prompt: (
       <div className="space-y-3">
         <ClockHalfFace hour={c.hour} />
-        <div className="font-black text-moko-cyan">现在几点半？</div>
+        <div className="font-black text-emerald-700">现在几点半？</div>
       </div>
     ),
     speak: `现在是${c.label}`,
@@ -154,7 +154,7 @@ export function ClockHalfModule() {
       items={items}
       subject="数学"
       color="bg-moko-cyan"
-      textColor="text-moko-cyan"
+      textColor="text-emerald-700"
       autoSpeak="zh"
       moduleKey="clock-half"
       roundSize={6}
@@ -170,7 +170,7 @@ export function CompareMoreModule() {
     prompt: (
       <div className="flex items-center justify-center gap-4">
         <span className="text-6xl">{c.a}</span>
-        <span className="text-2xl text-gray-400">VS</span>
+        <span className="text-2xl text-gray-500">VS</span>
         <span className="text-6xl">{c.b}</span>
       </div>
     ),
@@ -184,7 +184,7 @@ export function CompareMoreModule() {
       items={items}
       subject="数学"
       color="bg-moko-cyan"
-      textColor="text-moko-cyan"
+      textColor="text-emerald-700"
       autoSpeak="zh"
       moduleKey="compare-more"
     />
@@ -211,7 +211,7 @@ export function CalendarModule() {
       items={items}
       subject="数学"
       color="bg-moko-blue"
-      textColor="text-moko-blue"
+      textColor="text-sky-700"
       autoSpeak="zh"
       moduleKey="calendar"
     />

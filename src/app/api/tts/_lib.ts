@@ -173,12 +173,18 @@ function getKokoroProcess(): import('node:child_process').ChildProcess | null {
     return null;
   }
   try {
-    const proc = spawn('python3', [
-      join(process.cwd(), 'scripts', 'kokoro-tts.py'),
-      '--serve',
-      '--model', modelPath,
-      '--voices', voicesPath,
-    ], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const proc = spawn(
+      'python3',
+      [
+        join(process.cwd(), 'scripts', 'kokoro-tts.py'),
+        '--serve',
+        '--model',
+        modelPath,
+        '--voices',
+        voicesPath,
+      ],
+      { stdio: ['pipe', 'pipe', 'inherit'] }
+    );
     proc.on('exit', () => {
       if (kokoroProc === proc) kokoroProc = null;
       if (kokoroPending) {

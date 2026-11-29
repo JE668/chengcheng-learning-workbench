@@ -20,7 +20,10 @@ if (isPushConfigured) {
   try {
     webPush.setVapidDetails(subject, publicKey, privateKey);
   } catch (error) {
-    console.error('[push] VAPID 配置无效，Web Push 已禁用:', error instanceof Error ? error.message : error);
+    console.error(
+      '[push] VAPID 配置无效，Web Push 已禁用:',
+      error instanceof Error ? error.message : error
+    );
   }
 } else {
   console.warn(

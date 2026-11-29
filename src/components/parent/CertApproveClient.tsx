@@ -47,8 +47,8 @@ export default function CertApproveClient({
           </ClayButton>
         </>
       )}
-      {status === 'approved' && <span className="text-moko-mint font-bold">✅ 已颁发</span>}
-      {status === 'rejected' && <span className="text-gray-400 font-bold">🚫 未通过</span>}
+      {status === 'approved' && <span className="text-emerald-700 font-bold">✅ 已颁发</span>}
+      {status === 'rejected' && <span className="text-gray-500 font-bold">🚫 未通过</span>}
     </div>
   );
 }

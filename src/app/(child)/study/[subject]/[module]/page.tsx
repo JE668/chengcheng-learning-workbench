@@ -51,7 +51,7 @@ export default async function StudyModulePage({
         <Link href="/study" className="text-moko-violet font-bold hover:underline">
           ‹ 学习首页
         </Link>
-        <span className="text-gray-300">/</span>
+        <span className="text-gray-500">/</span>
         <Link href={`/study/${subject}`} className="text-moko-violet font-bold hover:underline">
           {subj?.label ?? subject}
         </Link>

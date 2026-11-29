@@ -50,7 +50,7 @@ export function PrincipleCard({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-black text-moko-blue flex items-center gap-2">
+              <h3 className="text-lg font-black text-sky-700 flex items-center gap-2">
                 <span>💡</span>
                 <span>为什么要这样算？</span>
               </h3>
@@ -85,7 +85,7 @@ export function PrincipleCard({
               <FadeIn duration={0.2}>
                 <div className="space-y-2 mt-2">
                   <div className="bg-moko-blue/5 rounded-2xl p-3">
-                    <div className="text-xs font-black text-moko-blue mb-2">🎯 关键点</div>
+                    <div className="text-xs font-black text-sky-700 mb-2">🎯 关键点</div>
                     <ul className="space-y-1">
                       {keyPoints.map((point, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-gray-700">

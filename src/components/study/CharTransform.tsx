@@ -58,14 +58,14 @@ export function CharTransformModule() {
               >
                 {ch}
               </button>
-              {i < t.chars.length - 1 && <span className="text-2xl text-gray-300">→</span>}
+              {i < t.chars.length - 1 && <span className="text-2xl text-gray-500">→</span>}
             </div>
           ))}
         </div>
         {!showHint ? (
           <button
             onClick={revealHint}
-            className="px-4 py-2 rounded-full bg-moko-rose text-white font-bold text-sm shadow active:scale-95 transition"
+            className="px-4 py-2 rounded-full bg-rose-600 text-white font-bold text-sm shadow active:scale-95 transition"
           >
             🔍 看看发现了什么？
           </button>
@@ -86,12 +86,12 @@ export function CharTransformModule() {
         </button>
         <button
           onClick={() => nextGroup(1)}
-          className="px-5 py-2 rounded-full bg-moko-rose text-white font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-rose-600 text-white font-bold text-sm active:scale-95 transition"
         >
           下一组 ➡️
         </button>
       </div>
-      <p className="text-center text-xs text-gray-400">
+      <p className="text-center text-xs text-gray-500">
         第 {idx + 1} / {CHAR_TRANSFORMS.length} 组 ·
         点每个字认识它，点「看看发现了什么」听好奇萌可的发现！
       </p>

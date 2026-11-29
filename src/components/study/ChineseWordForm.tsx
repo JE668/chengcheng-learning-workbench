@@ -52,7 +52,7 @@ function buildItems(): QuizItem[] {
       prompt: (
         <span>
           给「<b className="text-moko-rose">{it.char}</b>」组一个词，下面哪个对？
-          <span className="block text-xs text-gray-400 font-normal mt-1">
+          <span className="block text-xs text-gray-500 font-normal mt-1">
             课本第 {it.chapter} 单元 · {it.unit}
           </span>
         </span>

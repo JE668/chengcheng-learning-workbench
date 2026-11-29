@@ -87,7 +87,7 @@ export default function CoOpPage() {
 
   return (
     <div className="max-w-3xl mx-auto pb-28 fade-up">
-      <Link href="/home" className="text-moko-violet font-black no-underline">
+      <Link href="/home" className="text-purple-700 font-black no-underline">
         ‹ 返回首页
       </Link>
       <h1 className="page-title mt-2 mb-1">萌可帮帮忙 🤝</h1>
@@ -102,12 +102,12 @@ export default function CoOpPage() {
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h2 className="section-title">🤝 今日组队挑战</h2>
             {challenge.rewarded && (
-              <span className="rounded-full bg-moko-mint text-white text-xs font-black px-3 py-1">
+              <span className="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-1">
                 已达成，各 +5 星星币 🎉
               </span>
             )}
           </div>
-          <p className="font-bold text-moko-violet mb-3">
+          <p className="font-bold text-purple-700 mb-3">
             今天一起完成「{challenge.moduleLabel || challenge.moduleKey}」，全都完成就有奖励！
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -119,7 +119,7 @@ export default function CoOpPage() {
                 }`}
               >
                 <div className="text-2xl mb-0.5">{ch.completed ? '✅' : '⏳'}</div>
-                <div className="font-bold text-moko-violet text-sm">{ch.name}</div>
+                <div className="font-bold text-purple-700 text-sm">{ch.name}</div>
                 <div className="text-xs text-gray-500">{ch.completed ? '完成啦' : '还没完成'}</div>
               </div>
             ))}
@@ -156,8 +156,8 @@ export default function CoOpPage() {
               className={`p-4 bg-white shadow border-2 text-center ${cheer === c.name ? 'border-moko-gold animate-bounce' : ''}`}
             >
               <div className="text-4xl mb-1">{c.selected ? '🌟' : '🧒'}</div>
-              <div className="font-black text-moko-violet">{c.name}</div>
-              {c.selected && <div className="text-xs text-moko-gold font-bold">就是我</div>}
+              <div className="font-black text-purple-700">{c.name}</div>
+              {c.selected && <div className="text-xs text-amber-700 font-bold">就是我</div>}
               <ClayButton
                 variant="gold"
                 size="sm"
@@ -193,7 +193,7 @@ export default function CoOpPage() {
         >
           <div className="max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <ClayCard theme="purple" className="p-4">
-              <h3 className="font-black text-moko-violet mb-1">🎁 送星星币给 {giftTo.name}</h3>
+              <h3 className="font-black text-purple-700 mb-1">🎁 送星星币给 {giftTo.name}</h3>
               <p className="text-xs text-gray-500 mb-3">
                 用自己的星星币给家人买份小礼物，分享最快乐～
               </p>
@@ -255,16 +255,16 @@ export default function CoOpPage() {
           >
             <span className="text-4xl">{t.emoji}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="font-black text-moko-violet">{t.title}</h3>
+              <h3 className="font-black text-purple-700">{t.title}</h3>
               <p className="text-sm text-gray-600">{t.desc}</p>
             </div>
-            <span className="text-moko-violet font-black">一起去 ›</span>
+            <span className="text-purple-700 font-black">一起去 ›</span>
           </Link>
         ))}
       </div>
 
       <ClayCard theme="gold" className="p-5">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 怎么玩合作？</h3>
+        <h3 className="text-lg font-black text-purple-700 mb-2">💡 怎么玩合作？</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>点家庭成员的「加油」，给兄弟姐妹打气，萌可也会一起喊加油！</li>
           <li>选一个「合作任务」，和兄弟姐妹各自完成，再比比谁更棒。</li>

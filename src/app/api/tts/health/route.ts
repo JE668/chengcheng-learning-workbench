@@ -71,6 +71,9 @@ export async function GET(req: NextRequest) {
   } catch {
     // 失败不缓存，下次请求会重试
     pythonCache = null;
-    return NextResponse.json({ ok: false, reason: 'python3 not available or timed out' }, { status: 503 });
+    return NextResponse.json(
+      { ok: false, reason: 'python3 not available or timed out' },
+      { status: 503 }
+    );
   }
 }

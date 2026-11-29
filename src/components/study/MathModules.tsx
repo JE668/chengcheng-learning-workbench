@@ -27,7 +27,7 @@ export function NumberSenseModule() {
           onClick={() => speakZh(String(n.num))}
           className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-blue/20 text-center active:scale-95 transition"
         >
-          <div className="text-4xl font-black text-moko-blue mb-1">{n.num}</div>
+          <div className="text-4xl font-black text-sky-700 mb-1">{n.num}</div>
           <div className="text-lg">{n.finger}</div>
         </button>
       ))}
@@ -44,7 +44,11 @@ export function CompareModule() {
   function pick(ans: '>' | '<' | '=') {
     const correct: '>' | '<' | '=' = q.left > q.right ? '>' : q.left < q.right ? '<' : '=';
     const ok = ans === correct;
-    try { if (ok) sfxCorrect(); else sfxWrong(); navigator.vibrate?.(ok ? 30 : [40, 40, 40]); } catch {}
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
     setResult(ok ? 'right' : 'wrong');
     speakZh(ok ? '答对啦！' : '再想想看～');
     if (ok) {
@@ -68,12 +72,12 @@ export function CompareModule() {
       <div className="flex items-center justify-center gap-6 text-4xl mb-4">
         <div className="text-center">
           <div>{q.leftIcon.repeat(q.left)}</div>
-          <div className="text-2xl font-black text-moko-blue mt-1">{q.left}</div>
+          <div className="text-2xl font-black text-sky-700 mt-1">{q.left}</div>
         </div>
-        <div className="text-3xl text-gray-400">?</div>
+        <div className="text-3xl text-gray-500">?</div>
         <div className="text-center">
           <div>{q.rightIcon.repeat(q.right)}</div>
-          <div className="text-2xl font-black text-moko-blue mt-1">{q.right}</div>
+          <div className="text-2xl font-black text-sky-700 mt-1">{q.right}</div>
         </div>
       </div>
       <div className="flex justify-center gap-3">
@@ -81,7 +85,7 @@ export function CompareModule() {
           <button
             key={op}
             onClick={() => pick(op)}
-            className="w-16 h-16 rounded-2xl bg-moko-blue text-white text-3xl font-black shadow active:scale-95 transition"
+            className="w-16 h-16 rounded-2xl bg-sky-700 text-white text-3xl font-black shadow active:scale-95 transition"
           >
             {op}
           </button>
@@ -262,7 +266,7 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
         />
         <button
           onClick={check}
-          className="px-6 py-2 rounded-xl bg-white text-moko-cyan font-black text-xl shadow active:scale-95 transition"
+          className="px-6 py-2 rounded-xl bg-white text-emerald-700 font-black text-xl shadow active:scale-95 transition"
         >
           提交
         </button>

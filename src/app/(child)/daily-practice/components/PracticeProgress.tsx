@@ -26,7 +26,7 @@ export function PracticeProgress({
           style={{ width: `${((index + 1) / Math.max(1, total)) * 100}%` }}
         />
       </div>
-      <p className="text-xs text-gray-400 mt-1 text-center">
+      <p className="text-xs text-gray-500 mt-1 text-center">
         💡 答对 80% 以上就算通过（允许错 1~2 题），做错可以重选哦～
       </p>
     </div>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { HarvestBtn } from '@/components/castle-client';
 import { useOfflineStore } from '@/lib/stores';
 import { ClayCard } from '@/components/design-system';
+import { PageHeader } from '@/components/PageHeader';
 
 import { CastleSkeleton, PenaltyAlert } from './components/CastleChrome';
 import { SkinSwitcher } from './components/SkinSwitcher';
@@ -66,13 +67,15 @@ export default function CastlePage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="page-title">🏰 萌可城堡</h1>
-        <div className="text-sm font-bold text-moko-rose">
-          ☀️ {state.sunlight} · ⭐ {state.starCoins} · 🛡️ {state.shieldEquipped}
-          {state.freezeCount > 0 && ` · 🧊 ×${state.freezeCount}`}
-        </div>
-      </div>
+      <PageHeader
+        title="🏰 萌可城堡"
+        actions={
+          <div className="text-xs sm:text-sm font-bold text-moko-rose">
+            ☀️ {state.sunlight} · ⭐ {state.starCoins} · 🛡️ {state.shieldEquipped}
+            {state.freezeCount > 0 && ` · 🧊 ×${state.freezeCount}`}
+          </div>
+        }
+      />
 
       {/* 🔔 惩罚通报：登录后首次加载时展示 */}
       {state.penaltyAlert && (
@@ -127,7 +130,7 @@ export default function CastlePage() {
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={`px-4 py-2 rounded-full font-bold whitespace-nowrap ${tab === k ? 'bg-moko-rose text-white' : 'bg-white text-moko-violet shadow'}`}
+            className={`px-4 py-2 rounded-full font-bold whitespace-nowrap ${tab === k ? 'bg-rose-600 text-white' : 'bg-white text-purple-700 shadow'}`}
           >
             {label}
           </button>

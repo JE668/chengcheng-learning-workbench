@@ -12,12 +12,12 @@ import { ALGORITHM_TOPICS } from '../algorithm/topics';
  */
 export function genAlgorithmQ(algoQ: AlgorithmQuestion): PracticeQuestion {
   const topic = ALGORITHM_TOPICS.find((t) => t.id === algoQ.topicId);
-  
+
   // 生成 4 个选项：正确答案 + 3 个干扰项
   const correct = algoQ.answer;
   const options = generateOptions(correct);
   const answerIdx = options.findIndex((o) => o === correct);
-  
+
   return {
     id: `algo-${algoQ.id}`,
     kind: 'math',
@@ -38,7 +38,7 @@ function generateOptions(correct: number): number[] {
   const offsets = [-3, -2, -1, 1, 2, 3, -5, 5];
   const used = new Set<number>([correct]);
   const options = [correct];
-  
+
   // 随机选 3 个干扰项
   const shuffledOffsets = offsets.sort(() => Math.random() - 0.5);
   for (const offset of shuffledOffsets) {
@@ -49,7 +49,7 @@ function generateOptions(correct: number): number[] {
       options.push(candidate);
     }
   }
-  
+
   // 如果还不够，用更大偏移量
   let extra = 4;
   while (options.length < 4) {
@@ -63,7 +63,7 @@ function generateOptions(correct: number): number[] {
     }
     extra++;
   }
-  
+
   // 打乱顺序
   return options.sort(() => Math.random() - 0.5);
 }

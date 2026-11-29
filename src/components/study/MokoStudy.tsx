@@ -41,7 +41,7 @@ function StrokeCard({
     >
       <div className="text-4xl font-black text-moko-rose mb-1">{stroke}</div>
       <div className="text-sm font-bold text-gray-700">{name}</div>
-      <div className="text-[10px] text-gray-400 mt-0.5">{example}</div>
+      <div className="text-[10px] text-gray-500 mt-0.5">{example}</div>
       <div className="text-[10px] text-moko-rose/70 mt-0.5">{dir}</div>
     </button>
   );
@@ -63,7 +63,7 @@ function RadicalCard({
     >
       <div className="text-3xl font-black text-moko-violet mb-1">{radical}</div>
       <div className="text-sm font-bold text-gray-700">{name}</div>
-      <div className="text-[11px] text-gray-400 mt-0.5">{examples.join(' ')}</div>
+      <div className="text-[11px] text-gray-500 mt-0.5">{examples.join(' ')}</div>
     </button>
   );
 }
@@ -83,7 +83,7 @@ export function StrokeRadicalModule() {
               <div className="text-2xl mb-1">{r.emoji}</div>
               <div className="font-bold text-moko-rose text-sm">{r.name}</div>
               <div className="text-xs text-gray-500 mt-1 leading-relaxed">{r.rhyme}</div>
-              <div className="text-xs text-gray-400 mt-1">例字：{r.examples.join(' ')}</div>
+              <div className="text-xs text-gray-500 mt-1">例字：{r.examples.join(' ')}</div>
             </div>
           ))}
         </div>
@@ -202,8 +202,8 @@ export function SplitModule() {
             onClick={() => setNum(s.num)}
             className={`w-11 h-11 rounded-full font-black text-lg transition active:scale-95 ${
               num === s.num
-                ? 'bg-moko-blue text-white shadow'
-                : 'bg-white text-moko-blue border-2 border-moko-blue'
+                ? 'bg-sky-700 text-white shadow'
+                : 'bg-white text-sky-700 border-2 border-moko-blue'
             }`}
           >
             {s.num}
@@ -212,19 +212,19 @@ export function SplitModule() {
       </div>
 
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
-        <h3 className="text-lg font-black text-moko-blue mb-3">🌟 {num} 的分与合</h3>
+        <h3 className="text-lg font-black text-sky-700 mb-3">🌟 {num} 的分与合</h3>
         <div className="flex flex-wrap gap-2">
           {split.pairs.map(([a, b], i) => (
             <button
               key={i}
               onClick={() => speakZh(`${num} 可以分成 ${a} 和 ${b}`)}
-              className="px-3 py-2 rounded-xl bg-moko-blue/10 border-2 border-moko-blue/30 font-bold text-moko-blue text-lg active:scale-95 transition"
+              className="px-3 py-2 rounded-xl bg-moko-blue/10 border-2 border-moko-blue/30 font-bold text-sky-700 text-lg active:scale-95 transition"
             >
               {num} = {a} + {b}
             </button>
           ))}
         </div>
-        <p className="text-xs text-gray-400 mt-2">点一点，听「{num} 可以分成几和几」。</p>
+        <p className="text-xs text-gray-500 mt-2">点一点，听「{num} 可以分成几和几」。</p>
       </div>
 
       <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-sky-300 text-white shadow-lg">
@@ -236,11 +236,11 @@ export function SplitModule() {
           {q.opts.map((o) => {
             const isAnswer = o === q.ans;
             const isPicked = o === picked;
-            let cls = 'bg-white text-moko-cyan border-2 border-white';
+            let cls = 'bg-white text-emerald-700 border-2 border-white';
             if (picked !== null) {
               if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-moko-cyan border-2 border-white opacity-60';
+              else cls = 'bg-white text-emerald-700 border-2 border-white opacity-60';
             }
             return (
               <button
@@ -265,7 +265,7 @@ export function SplitModule() {
 function ReaderCard({ book }: { book: RazBook }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl shadow-lg border-2 border-white/40 overflow-hidden bg-moko-yellow text-white">
+    <div className="rounded-2xl shadow-lg border-2 border-white/40 overflow-hidden bg-moko-yellow text-amber-950">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center gap-3 p-4 text-left active:scale-[0.99] transition"
@@ -286,7 +286,7 @@ function ReaderCard({ book }: { book: RazBook }) {
           <div className="flex gap-2">
             <button
               onClick={() => speakEn(book.title)}
-              className="flex-1 py-2 rounded-full bg-white text-moko-violet font-bold text-sm active:scale-95 transition"
+              className="flex-1 py-2 rounded-full bg-white text-purple-700 font-bold text-sm active:scale-95 transition"
             >
               🔊 读标题
             </button>
@@ -295,7 +295,7 @@ function ReaderCard({ book }: { book: RazBook }) {
                 href={mediaUrl(`/raz/books/${book.id}.pdf`)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 text-center py-2 rounded-full bg-white text-moko-violet font-bold text-sm active:scale-95 transition"
+                className="flex-1 text-center py-2 rounded-full bg-white text-purple-700 font-bold text-sm active:scale-95 transition"
               >
                 ↗ 新窗口读绘本
               </a>

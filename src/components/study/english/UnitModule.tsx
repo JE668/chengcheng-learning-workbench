@@ -25,10 +25,10 @@ function UnitWordCard({ item }: { item: WordItem }) {
         {item.word}
       </div>
       <div className="text-sm text-gray-500 mb-2">{item.cn}</div>
-      {item.sentence && <div className="text-xs text-gray-400 mb-2 italic">{item.sentence}</div>}
+      {item.sentence && <div className="text-xs text-gray-500 mb-2 italic">{item.sentence}</div>}
       <button
         onClick={() => speakEn(item.word)}
-        className="px-4 py-1 rounded-full bg-moko-yellow text-white font-bold text-xs active:scale-95 transition"
+        className="px-4 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold text-xs active:scale-95 transition"
       >
         🔊 点读
       </button>
@@ -54,12 +54,12 @@ export function UnitModule() {
             >
               <span className="text-3xl">{u.emoji}</span>
               <span className="flex-1">
-                <span className="block text-sm text-gray-400">
+                <span className="block text-sm text-gray-500">
                   {u.unit}
                   {u.extra ? (
                     <span className="ml-1 text-[10px] text-moko-yellow font-bold">拓展</span>
                   ) : null}
-                  <span className="ml-1 text-[10px] text-gray-300">{words.length} 词</span>
+                  <span className="ml-1 text-[10px] text-gray-500">{words.length} 词</span>
                 </span>
                 <span className="block text-lg font-black text-moko-violet">{u.title}</span>
               </span>

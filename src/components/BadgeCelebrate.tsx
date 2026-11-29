@@ -27,18 +27,22 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
 
   // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算
   // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算
-  const confetti = useMemo(() => Array.from({ length: 30 }).map((_, i) => ({
-    key: i,
-    left: Math.random() * 100 + '%',
-    top: '-5%',
-    animationDelay: Math.random() * 1.5 + 's',
-    animationDuration: 1.5 + Math.random() * 2 + 's',
-    background: ['#FF6B8A', '#C084FC', '#22D3EE', '#FBBF24', '#34D399', '#FB923C'][i % 6],
-    width: 8 + Math.random() * 8 + 'px',
-    height: 8 + Math.random() * 8 + 'px',
-    borderRadius: i % 3 === 0 ? '50%' : '2px',
-    transform: `rotate(${Math.random() * 360}deg)`,
-  })), []);
+  const confetti = useMemo(
+    () =>
+      Array.from({ length: 30 }).map((_, i) => ({
+        key: i,
+        left: Math.random() * 100 + '%',
+        top: '-5%',
+        animationDelay: Math.random() * 1.5 + 's',
+        animationDuration: 1.5 + Math.random() * 2 + 's',
+        background: ['#FF6B8A', '#C084FC', '#22D3EE', '#FBBF24', '#34D399', '#FB923C'][i % 6],
+        width: 8 + Math.random() * 8 + 'px',
+        height: 8 + Math.random() * 8 + 'px',
+        borderRadius: i % 3 === 0 ? '50%' : '2px',
+        transform: `rotate(${Math.random() * 360}deg)`,
+      })),
+    []
+  );
 
   if (!badges.length) return null;
 
@@ -100,7 +104,7 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
             setVisible(false);
             setTimeout(onClose, 300);
           }}
-          className="px-8 py-2.5 rounded-full bg-moko-gold text-white font-black text-sm shadow hover:scale-105 transition"
+          className="px-8 py-2.5 rounded-full bg-moko-gold text-amber-950 font-black text-sm shadow hover:scale-105 transition"
         >
           继续加油！
         </button>

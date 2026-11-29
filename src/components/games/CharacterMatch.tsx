@@ -20,7 +20,13 @@ const ROUNDS = [
 const COUNT: Record<number, number> = { 1: 6, 2: 8, 3: 10 };
 const TIME: Record<number, number> = { 1: 90, 2: 75, 3: 60 };
 
-export default function CharacterMatch({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function CharacterMatch({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const lv = Math.min(3, Math.max(1, level));
   const count = COUNT[lv];
   // 同 WordMatch：首帧用确定性顺序（SSR 一致），挂载后再打乱
@@ -34,10 +40,13 @@ export default function CharacterMatch({ onFinish, level = 1 }: { onFinish: (sco
   const [done, setDone] = useState(false);
   const current = order[index];
 
-  const finish = useCallback((c: number) => {
-    setDone(true);
-    onFinish(c * 15 + Math.max(0, time));
-  }, [onFinish, time]);
+  const finish = useCallback(
+    (c: number) => {
+      setDone(true);
+      onFinish(c * 15 + Math.max(0, time));
+    },
+    [onFinish, time]
+  );
 
   useEffect(() => {
     if (done) return;
@@ -65,7 +74,9 @@ export default function CharacterMatch({ onFinish, level = 1 }: { onFinish: (sco
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
         <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">{index + 1}/{order.length}</span>
+        <span className="font-bold text-moko-rose">
+          {index + 1}/{order.length}
+        </span>
       </div>
       <div className="text-8xl font-black text-moko-rose mb-2 drop-shadow">{current.char}</div>
       <p className="text-gray-500 mb-6">这个字代表什么？</p>

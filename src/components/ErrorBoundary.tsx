@@ -27,28 +27,28 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      return this.props.fallback || (
-        <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
-          <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
-            <div className="text-6xl mb-4">😵</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">出错了</h2>
-            <p className="text-gray-600 mb-6">
-              页面加载时发生了意外错误，请刷新页面重试。
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-gradient-to-r from-moko-rose to-moko-pink text-white rounded-2xl font-bold hover:scale-105 transition"
-            >
-              刷新页面
-            </button>
-            <details className="mt-6 text-left text-sm text-gray-500">
-              <summary className="cursor-pointer mb-2">查看错误详情</summary>
-              <pre className="bg-gray-100 p-4 rounded-lg overflow-auto max-h-40 text-xs">
-                {this.state.error?.message}
-              </pre>
-            </details>
+      return (
+        this.props.fallback || (
+          <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+            <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
+              <div className="text-6xl mb-4">😵</div>
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">出错了</h2>
+              <p className="text-gray-600 mb-6">页面加载时发生了意外错误，请刷新页面重试。</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-6 py-3 bg-gradient-to-r from-moko-rose to-moko-pink text-white rounded-2xl font-bold hover:scale-105 transition"
+              >
+                刷新页面
+              </button>
+              <details className="mt-6 text-left text-sm text-gray-500">
+                <summary className="cursor-pointer mb-2">查看错误详情</summary>
+                <pre className="bg-gray-100 p-4 rounded-lg overflow-auto max-h-40 text-xs">
+                  {this.state.error?.message}
+                </pre>
+              </details>
+            </div>
           </div>
-        </div>
+        )
       );
     }
     return this.props.children;

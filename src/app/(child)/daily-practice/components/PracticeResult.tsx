@@ -11,7 +11,7 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
 
   return (
     <div className="max-w-2xl mx-auto p-6">
-      <ClayCard theme="violet" className="overflow-hidden">
+      <ClayCard theme="violet" className="overflow-hidden p-0">
         <div className="bg-gradient-to-r from-moko-pink via-moko-rose to-moko-purple p-6 text-white text-center">
           <div className="text-5xl mb-2">🎓</div>
           <h2 className="text-3xl font-black">今日一练报告卡</h2>
@@ -50,20 +50,20 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
               <>
                 <div className="bg-moko-yellow/10 rounded-2xl p-3">
                   <div className="text-2xl">☀️</div>
-                  <div className="text-sm font-bold text-moko-gold">+{rewards.sunlight}</div>
-                  <div className="text-[11px] text-gray-400">阳光能量</div>
+                  <div className="text-sm font-bold text-amber-700">+{rewards.sunlight}</div>
+                  <div className="text-[11px] text-gray-500">阳光能量</div>
                 </div>
                 <div className="bg-moko-pink/10 rounded-2xl p-3">
                   <div className="text-2xl">🧸</div>
                   <div className="text-sm font-bold text-moko-rose">+{rewards.mokos.length}</div>
-                  <div className="text-[11px] text-gray-400">召唤萌可</div>
+                  <div className="text-[11px] text-gray-500">召唤萌可</div>
                 </div>
                 <div className="bg-moko-violet/10 rounded-2xl p-3">
                   <div className="text-2xl">🔥</div>
                   <div className="text-sm font-bold text-moko-violet">
                     {result.practiceStreak}天
                   </div>
-                  <div className="text-[11px] text-gray-400">连续打卡</div>
+                  <div className="text-[11px] text-gray-500">连续打卡</div>
                 </div>
               </>
             )}
@@ -83,7 +83,7 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
           )}
           {result.milestone && (
             <div className="mt-3 bg-moko-gold/20 rounded-2xl p-4 text-center">
-              <div className="text-2xl font-black text-moko-gold">
+              <div className="text-2xl font-black text-amber-700">
                 🌟 连续 {result.practiceStreak} 天达成！
               </div>
               <div className="text-sm mt-1">
@@ -102,7 +102,7 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
         </Link>
         <Link
           href="/castle"
-          className="px-6 py-3 rounded-full bg-moko-gold text-white font-black shadow"
+          className="px-6 py-3 rounded-full bg-moko-gold text-amber-950 font-black shadow"
         >
           去看城堡
         </Link>

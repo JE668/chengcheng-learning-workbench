@@ -70,17 +70,17 @@ export function PositionModule() {
       </div>
 
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20 text-center">
-        <div className="text-2xl font-black text-moko-blue mb-1">{blank}</div>
+        <div className="text-2xl font-black text-sky-700 mb-1">{blank}</div>
         <div className="text-sm text-gray-500 mb-3">选一个字填进去～</div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {options.map((w) => {
             const isAnswer = w === item.word;
             const isPicked = w === picked;
-            let cls = 'bg-white text-moko-blue border-2 border-moko-blue';
+            let cls = 'bg-white text-sky-700 border-2 border-moko-blue';
             if (picked) {
               if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-moko-blue border-2 border-moko-blue opacity-60';
+              else cls = 'bg-white text-sky-700 border-2 border-moko-blue opacity-60';
             }
             return (
               <button
@@ -149,16 +149,18 @@ export function SolidShapeModule() {
       </div>
 
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-mint/30 text-center">
-        <div className="text-lg font-bold text-moko-mint mb-3">小测验：点一点「{target.name}」</div>
+        <div className="text-lg font-bold text-emerald-700 mb-3">
+          小测验：点一点「{target.name}」
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {options.map((name) => {
             const isAnswer = name === target.name;
             const isPicked = name === picked;
-            let cls = 'bg-white text-moko-mint border-2 border-moko-mint';
+            let cls = 'bg-white text-emerald-700 border-2 border-moko-mint';
             if (picked) {
               if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-moko-mint border-2 border-moko-mint opacity-60';
+              else cls = 'bg-white text-emerald-700 border-2 border-moko-mint opacity-60';
             }
             return (
               <button
@@ -283,16 +285,16 @@ export function ClockModule() {
     <div className="space-y-5">
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
         <ClockFace hour={current.hour} />
-        <div className="text-center text-lg font-black text-moko-blue mt-2">现在几点？</div>
+        <div className="text-center text-lg font-black text-sky-700 mt-2">现在几点？</div>
         <div className="grid grid-cols-2 gap-3 mt-3">
           {choices.map((label) => {
             const isAnswer = label === current.label;
             const isPicked = label === picked;
-            let cls = 'bg-white text-moko-blue border-2 border-moko-blue';
+            let cls = 'bg-white text-sky-700 border-2 border-moko-blue';
             if (picked) {
               if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-moko-blue border-2 border-moko-blue opacity-60';
+              else cls = 'bg-white text-sky-700 border-2 border-moko-blue opacity-60';
             }
             return (
               <button

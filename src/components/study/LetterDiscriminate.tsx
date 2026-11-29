@@ -53,9 +53,9 @@ export function LetterDiscriminateModule() {
           <div className="rounded-2xl bg-moko-violet/5 border-2 border-moko-violet/20 w-32 h-32 flex items-center justify-center">
             <span className="text-7xl font-black text-moko-violet">{pair.a}</span>
           </div>
-          <div className="text-3xl text-gray-300">vs</div>
+          <div className="text-3xl text-gray-500">vs</div>
           <div className="rounded-2xl bg-moko-pink/5 border-2 border-moko-pink/20 w-32 h-32 flex items-center justify-center">
-            <span className="text-7xl font-black text-moko-pink">{pair.b}</span>
+            <span className="text-7xl font-black text-pink-700">{pair.b}</span>
           </div>
         </div>
 
@@ -71,7 +71,7 @@ export function LetterDiscriminateModule() {
           disabled={showHint}
           className={`px-6 py-3 rounded-full font-black transition ${
             showHint
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-cyan to-moko-blue text-white hover:scale-105'
           }`}
         >
@@ -84,7 +84,7 @@ export function LetterDiscriminateModule() {
               <span className="font-bold text-moko-violet">「{pair.a}」</span>：{pair.aName}
             </div>
             <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
-              <span className="font-bold text-moko-pink">「{pair.b}」</span>：{pair.bName}
+              <span className="font-bold text-pink-700">「{pair.b}」</span>：{pair.bName}
             </div>
             <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow to-moko-orange text-white font-bold">
               💡 {pair.tip}
@@ -98,7 +98,7 @@ export function LetterDiscriminateModule() {
         >
           下一组 →
         </button>
-        <div className="mt-3 text-xs text-gray-400">
+        <div className="mt-3 text-xs text-gray-500">
           已辨别 <span className="font-bold text-moko-green">{streak}</span> / {LETTER_PAIRS.length}{' '}
           组 · 进度 {idx + 1}/{LETTER_PAIRS.length}
         </div>

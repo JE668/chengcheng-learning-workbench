@@ -19,6 +19,9 @@ import { cn } from '@/components/atomic/utils';
  *   <ClayCard theme="gold" hoverable>可悬浮的卡片</ClayCard>
  *   <ClayCard theme="gradient-gold-yellow" className="p-8">渐变卡片</ClayCard>
  *   <ClayCard theme="gradient-pink-violet" href="/path">链接卡片</ClayCard>
+ *
+ * 内边距：默认 p-5，避免调用方忘写 padding 时文字/图标贴到圆角边上。
+ * 需要全出血（头图、内部分区自带 padding）时显式传 p-0，twMerge 会让它覆盖默认值。
  */
 interface ClayCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 主题色：对应 globals.css 的 .clay-* 类，或渐变主题 */
@@ -120,6 +123,8 @@ const ClayCard = React.forwardRef<HTMLDivElement, ClayCardProps>(
     const base = cn(
       'clay-card',
       resolveTheme(theme),
+      // 默认内边距：卡片内容不贴边。className 里的 p-* / p-0 由 twMerge 覆盖。
+      'p-5',
       hoverable &&
         'transition-all duration-300 hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.15)] active:scale-[0.98]',
       className

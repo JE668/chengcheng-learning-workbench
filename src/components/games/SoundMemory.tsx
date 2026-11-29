@@ -11,7 +11,13 @@ function makeSeq(len: number): number[] {
   return s;
 }
 
-export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function SoundMemory({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const baseLen = level === 1 ? 3 : level === 2 ? 4 : 5;
   const [round, setRound] = useState(0);
   const [seq, setSeq] = useState<number[]>(() => makeSeq(baseLen));
@@ -21,7 +27,12 @@ export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score:
   const [result, setResult] = useState<'idle' | 'wrong'>('idle');
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => { if (wrongTimer.current) clearTimeout(wrongTimer.current); }, []);
+  useEffect(
+    () => () => {
+      if (wrongTimer.current) clearTimeout(wrongTimer.current);
+    },
+    []
+  );
 
   async function play() {
     if (playing) return;
@@ -91,7 +102,8 @@ export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score:
         <div className="text-3xl mb-1">👂🌟</div>
         <p className="font-bold">睿智萌可：仔细听数字，按顺序点出来！</p>
         <p className="text-xs opacity-90 mt-1">
-          第 {Math.min(round + 1, TOTAL_ROUNDS)} / {TOTAL_ROUNDS} 关（长度 {seq.length}）· 已得 {score} 分
+          第 {Math.min(round + 1, TOTAL_ROUNDS)} / {TOTAL_ROUNDS} 关（长度 {seq.length}）· 已得{' '}
+          {score} 分
         </p>
       </div>
 
@@ -99,7 +111,7 @@ export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score:
         <button
           onClick={play}
           disabled={playing}
-          className="px-5 py-2 rounded-full bg-moko-violet text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+          className="px-5 py-2 rounded-full bg-purple-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
         >
           🔊 {playing ? '播放中…' : '再听一次'}
         </button>
@@ -108,17 +120,22 @@ export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score:
       {/* 输入显示 */}
       <div className="rounded-2xl p-4 bg-white shadow border-2 border-moko-blue/20 flex items-center justify-center gap-3 min-h-[60px]">
         {input.length === 0 ? (
-          <span className="text-gray-400 text-sm">听完数字，按顺序点下面的键盘～</span>
+          <span className="text-gray-500 text-sm">听完数字，按顺序点下面的键盘～</span>
         ) : (
           input.map((d, i) => (
-            <span key={i} className="w-10 h-10 rounded-xl bg-moko-blue text-white font-black text-2xl flex items-center justify-center shadow">
+            <span
+              key={i}
+              className="w-10 h-10 rounded-xl bg-sky-700 text-white font-black text-2xl flex items-center justify-center shadow"
+            >
               {d}
             </span>
           ))
         )}
       </div>
 
-      {result === 'wrong' && <p className="text-center font-bold text-red-500">💡 再听一次，记住顺序哦～</p>}
+      {result === 'wrong' && (
+        <p className="text-center font-bold text-red-500">💡 再听一次，记住顺序哦～</p>
+      )}
 
       {/* 数字键盘 */}
       <div className="grid grid-cols-5 gap-2">
@@ -127,7 +144,7 @@ export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score:
             key={d}
             onClick={() => tapDigit(d)}
             disabled={playing || input.length >= seq.length}
-            className="py-4 rounded-2xl font-black text-2xl shadow bg-white text-moko-blue border-2 border-moko-blue/30 active:scale-95 transition disabled:opacity-50"
+            className="py-4 rounded-2xl font-black text-2xl shadow bg-white text-sky-700 border-2 border-moko-blue/30 active:scale-95 transition disabled:opacity-50"
           >
             {d}
           </button>
@@ -145,7 +162,7 @@ export default function SoundMemory({ onFinish, level = 1 }: { onFinish: (score:
         <button
           onClick={submit}
           disabled={playing || input.length !== seq.length}
-          className="px-6 py-2 rounded-full bg-moko-pink text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+          className="px-6 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
         >
           ✅ 提交
         </button>

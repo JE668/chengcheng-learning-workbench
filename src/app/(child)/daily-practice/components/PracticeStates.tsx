@@ -24,7 +24,7 @@ export function PracticeLoadError({ message, onRetry }: { message: string; onRet
       <div className="text-center mt-6">
         <button
           onClick={onRetry}
-          className="px-6 py-3 rounded-full bg-moko-pink text-white font-bold clay-btn clay-theme clay-pink transition"
+          className="px-6 py-3 rounded-full bg-pink-600 text-white font-bold clay-btn clay-theme clay-pink transition"
         >
           🔄 重试
         </button>

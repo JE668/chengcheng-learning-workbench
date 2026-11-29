@@ -28,18 +28,34 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
     bubble: 'bg-moko-pink/10 border-moko-pink/30',
     frill: 'text-moko-rose border-moko-rose/30 bg-moko-rose/5',
     sign: '啾～',
-    correct: ['爱心光波照到你啦，字宝宝都夸你棒！', '爱心萌可和你一起笑，认字也越来越厉害！', '啾啾，你答对的样子真好看！'],
-    wrong: ['爱心萌可轻轻抱抱你，我们再试一次～', '字宝宝也想你答对，爱心光波再借你一用！', '没关系，爱心萌可陪着你，慢慢找对哦。'],
+    correct: [
+      '爱心光波照到你啦，字宝宝都夸你棒！',
+      '爱心萌可和你一起笑，认字也越来越厉害！',
+      '啾啾，你答对的样子真好看！',
+    ],
+    wrong: [
+      '爱心萌可轻轻抱抱你，我们再试一次～',
+      '字宝宝也想你答对，爱心光波再借你一用！',
+      '没关系，爱心萌可陪着你，慢慢找对哦。',
+    ],
   },
   数学: {
     name: '正正萌可',
     img: '/moko/courageping.webp',
     ring: 'ring-moko-blue/40',
     bubble: 'bg-moko-blue/10 border-moko-blue/30',
-    frill: 'text-moko-blue border-moko-blue/30 bg-moko-blue/5',
+    frill: 'text-sky-700 border-moko-blue/30 bg-moko-blue/5',
     sign: '哈哈！',
-    correct: ['勇气相机咔嚓一拍，数字被你打败啦！', '无所畏惧！你又算对一步，太勇敢了！', '哈哈，数字都被你的勇气吓跑啦！'],
-    wrong: ['无所畏惧！再来一次，数字一点也不可怕！', '勇气相机先收起来，我们慢慢奖励它一遍！', '哈哈没关系，正正萌可和你一起把数字打败！'],
+    correct: [
+      '勇气相机咔嚓一拍，数字被你打败啦！',
+      '无所畏惧！你又算对一步，太勇敢了！',
+      '哈哈，数字都被你的勇气吓跑啦！',
+    ],
+    wrong: [
+      '无所畏惧！再来一次，数字一点也不可怕！',
+      '勇气相机先收起来，我们慢慢奖励它一遍！',
+      '哈哈没关系，正正萌可和你一起把数字打败！',
+    ],
   },
   英语: {
     name: '唱唱萌可',
@@ -48,8 +64,16 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
     bubble: 'bg-moko-yellow/10 border-moko-yellow/30',
     frill: 'text-moko-yellow border-moko-yellow/30 bg-moko-yellow/5',
     sign: '啦啦啦～',
-    correct: ['甜心铃铛摇一摇，这个单词你唱对啦！', '啦啦啦，我的歌声也为你伴奏！', '唱唱萌可为你欢呼，发音真准！'],
-    wrong: ['啦啦啦～没关系，跟着我再唱一次就好！', '甜心铃铛轻轻响，我们换一个对的选择吧！', '唱唱萌可在你耳边悄悄提示，再想想看！'],
+    correct: [
+      '甜心铃铛摇一摇，这个单词你唱对啦！',
+      '啦啦啦，我的歌声也为你伴奏！',
+      '唱唱萌可为你欢呼，发音真准！',
+    ],
+    wrong: [
+      '啦啦啦～没关系，跟着我再唱一次就好！',
+      '甜心铃铛轻轻响，我们换一个对的选择吧！',
+      '唱唱萌可在你耳边悄悄提示，再想想看！',
+    ],
   },
 };
 
@@ -79,16 +103,30 @@ export function pickMokoLine(subject: string, ok: boolean): string {
  * 展示答对 / 答错的萌可文字反馈（含头像 + 台词）。
  * 放答题反馈文字区（StudyQuiz 的 {picked && ...} 块内）。
  */
-export function MokoPraiseBanner({ subject, ok, text }: { subject: string; ok: boolean; text: string }) {
+export function MokoPraiseBanner({
+  subject,
+  ok,
+  text,
+}: {
+  subject: string;
+  ok: boolean;
+  text: string;
+}) {
   const m = getMokoPraise(subject);
   return (
     <div className={`mt-4 flex items-center gap-3 rounded-2xl border-2 px-3 py-2 ${m.bubble}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={m.img} alt={m.name} className={`w-10 h-10 rounded-full object-cover ring-2 ${m.ring} flex-shrink-0`} />
+      <img
+        src={m.img}
+        alt={m.name}
+        className={`w-10 h-10 rounded-full object-cover ring-2 ${m.ring} flex-shrink-0`}
+      />
       <div className="flex-1 text-left">
-        <div className="text-xs font-black text-gray-500">{ok ? `${m.name} 为你欢呼` : `${m.name} 给你打气`}：</div>
+        <div className="text-xs font-black text-gray-500">
+          {ok ? `${m.name} 为你欢呼` : `${m.name} 给你打气`}：
+        </div>
         <div className={`text-sm font-bold leading-snug ${ok ? 'text-green-700' : 'text-red-500'}`}>
-          {text} <span className="text-moko-violet">{m.sign}</span>
+          {text} <span className="text-purple-700">{m.sign}</span>
         </div>
       </div>
     </div>

@@ -168,7 +168,7 @@ export default function PoemFillPage() {
           </div>
           <button
             onClick={readAll}
-            className="rounded-2xl px-4 py-2 bg-moko-gold text-white font-black shadow hover:scale-105 transition text-sm"
+            className="rounded-2xl px-4 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
           >
             🔊 朗读全诗
           </button>
@@ -180,7 +180,7 @@ export default function PoemFillPage() {
               {toks.map((t, ci) => {
                 if (t.kind === 'punct')
                   return (
-                    <span key={ci} className="text-gray-400 mx-0.5">
+                    <span key={ci} className="text-gray-500 mx-0.5">
                       {t.text}
                     </span>
                   );
@@ -197,10 +197,10 @@ export default function PoemFillPage() {
                     key={ci}
                     className={`inline-flex items-center justify-center w-9 h-10 rounded-lg border-2 mx-0.5 ${
                       isWrong
-                        ? 'border-moko-pink bg-moko-pink/15 text-moko-pink'
+                        ? 'border-moko-pink bg-moko-pink/15 text-pink-700'
                         : filled
                           ? 'border-moko-cyan bg-moko-cyan/10 text-moko-violet'
-                          : 'border-dashed border-gray-300 text-gray-300'
+                          : 'border-dashed border-gray-300 text-gray-500'
                     }`}
                   >
                     {filled ?? '＿'}
@@ -231,7 +231,7 @@ export default function PoemFillPage() {
               onClick={() => tapCard(ci, c)}
               className={`w-14 h-14 rounded-2xl text-2xl font-black shadow transition ${
                 consumed.has(ci) || solved
-                  ? 'bg-gray-100 text-gray-300'
+                  ? 'bg-gray-100 text-gray-500'
                   : 'bg-moko-cyan/15 text-moko-violet hover:scale-110 active:scale-95'
               }`}
             >
@@ -248,13 +248,13 @@ export default function PoemFillPage() {
           </button>
           <button
             onClick={prevPoem}
-            className="rounded-2xl px-5 py-2 bg-moko-yellow text-white font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-5 py-2 bg-moko-yellow text-amber-950 font-black shadow hover:scale-105 transition"
           >
             ‹ 上一首
           </button>
           <button
             onClick={nextPoem}
-            className="rounded-2xl px-5 py-2 bg-moko-violet text-white font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-5 py-2 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
           >
             下一首 ›
           </button>

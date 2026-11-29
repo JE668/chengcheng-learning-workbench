@@ -6,6 +6,19 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
 
+/**
+ * 确定性伪随机（0–1）。
+ *
+ * 登录页是 client component，但 Next 仍会在服务端预渲染首屏——`useMemo` 只保证
+ * 同一次渲染内不重算，**不保证 SSR 与浏览器算出同一组数**。之前 12 颗装饰星星
+ * 用 Math.random()，两边参数不同 → 水合时 style 不一致告警 + 首帧闪一下。
+ * 这里改成由种子决定，服务端和客户端结果完全相同。
+ */
+function seededUnit(seed: number): number {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 const USERS = [
   {
     username: 'parent',
@@ -120,16 +133,20 @@ export default function LoginPage() {
           className="absolute w-24 h-24 rounded-full opacity-10 float-moko"
           style={{ top: '40%', left: '2%', animationDelay: '1s' }}
         />
-        {/* 装饰性星星：用 useMemo 算一次随机参数，避免每帧重算 */}
-        {useMemo(() => [...Array(12)].map((_, i) => ({
-          key: i,
-          top: Math.random() * 90 + '%',
-          left: Math.random() * 90 + '%',
-          animationDelay: Math.random() * 3 + 's',
-          animationDuration: 3 + Math.random() * 3 + 's',
-          fontSize: 12 + Math.random() * 16 + 'px',
-          char: ['✨', '⭐', '💫', '🌟', '🦋'][i % 5],
-        })), []).map((s) => (
+        {/* 装饰性星星：参数由种子确定性生成（服务端与客户端一致，无 hydration 告警） */}
+        {useMemo(
+          () =>
+            [...Array(12)].map((_, i) => ({
+              key: i,
+              top: seededUnit(i + 1) * 90 + '%',
+              left: seededUnit(i + 13) * 90 + '%',
+              animationDelay: seededUnit(i + 27) * 3 + 's',
+              animationDuration: 3 + seededUnit(i + 41) * 3 + 's',
+              fontSize: 12 + seededUnit(i + 53) * 16 + 'px',
+              char: ['✨', '⭐', '💫', '🌟', '🦋'][i % 5],
+            })),
+          []
+        ).map((s) => (
           <span
             key={s.key}
             className="absolute text-2xl opacity-20 float-moko"

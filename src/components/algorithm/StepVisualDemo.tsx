@@ -91,7 +91,7 @@ function DemoShell({
           )}
           <button
             onClick={() => setOpen((v) => !v)}
-            className="text-xs font-bold text-gray-400 bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
+            className="text-xs font-bold text-gray-500 bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
           >
             {open ? '收起' : '展开'}
           </button>
@@ -212,7 +212,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
         {reveal >= 2 && <Chip text={`${a} + ${need} = 10`} tone="violet" delay={0.1} />}
         {reveal >= 3 && <Chip text={`10 + ${b2} = ${a + b}`} tone="green" delay={0.1} />}
         {reveal < 2 && (
-          <span className="text-xs font-black text-gray-400">答对步骤，萌可继续摆给你看 ✨</span>
+          <span className="text-xs font-black text-gray-500">答对步骤，萌可继续摆给你看 ✨</span>
         )}
       </div>
     </div>
@@ -239,7 +239,7 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
         {reveal >= 1 ? (
           <>
             <Chip text="10" tone="orange" delay={0.15} />
-            <span className="text-xs font-black text-gray-400">和</span>
+            <span className="text-xs font-black text-gray-500">和</span>
             <Chip text={`${ones}`} tone="blue" delay={0.3} />
           </>
         ) : (
@@ -285,7 +285,7 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
         {reveal >= 2 && <Chip text={`10 − ${b} = ${sub1}`} tone="violet" delay={0.2} />}
         {reveal >= 3 && <Chip text={`${sub1} + ${ones} = ${a - b}`} tone="green" delay={0.2} />}
         {reveal < 2 && (
-          <span className="text-xs font-black text-gray-400">答对步骤，萌可继续划给你看 ✨</span>
+          <span className="text-xs font-black text-gray-500">答对步骤，萌可继续划给你看 ✨</span>
         )}
       </div>
     </div>
@@ -328,7 +328,7 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
       <div className="flex items-center gap-2 text-sm font-black">
         <span className="text-gray-500">{b} 拆成</span>
         {reveal >= 1 ? <Chip text={`${ones}`} tone="orange" delay={0.3} /> : <Ghost size="sm" />}
-        <span className="text-gray-400">+</span>
+        <span className="text-gray-500">+</span>
         {/* b2 是第三步的减数（10 − b2），第三步（reveal>=3）才揭晓 */}
         {reveal >= 3 ? <Chip text={`${b2}`} tone="blue" delay={0.3} /> : <Ghost size="sm" />}
       </div>
@@ -413,7 +413,7 @@ function MiniAidInline({ topicId }: { topicId: string }) {
   };
   return (
     <div className="flex items-center justify-center gap-2 text-sm font-black">
-      {VIEWS[topicId] ?? <span className="text-gray-400">思维图</span>}
+      {VIEWS[topicId] ?? <span className="text-gray-500">思维图</span>}
     </div>
   );
 }

@@ -13,7 +13,7 @@ export function AlgorithmHomeClient() {
 
       {/* 头部 */}
       <div className="mb-6 flex items-center gap-3">
-        <ClayCard href="/home" className="text-moko-violet font-bold hover:underline">
+        <ClayCard href="/home" className="px-4 py-2 text-moko-violet font-bold hover:underline">
           ‹ 萌可小屋
         </ClayCard>
       </div>
@@ -71,7 +71,7 @@ export function AlgorithmHomeClient() {
           <FadeIn key={topic.id} delay={idx * 0.08} duration={0.3}>
             <ClayCard
               href={`/algorithm/${topic.id}`}
-              className={`block rounded-3xl overflow-hidden shadow-lg border-2 border-white/40 bg-gradient-to-r ${topic.moko.color} text-white hover:scale-[1.02] active:scale-[0.98] transition`}
+              className={`block rounded-3xl overflow-hidden p-0 shadow-lg border-2 border-white/40 bg-gradient-to-r ${topic.moko.color} text-white hover:scale-[1.02] active:scale-[0.98] transition`}
             >
               <div className="p-5">
                 <div className="flex items-start justify-between mb-3">

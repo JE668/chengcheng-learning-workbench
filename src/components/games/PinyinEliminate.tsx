@@ -163,9 +163,9 @@ export default function PinyinEliminate({
             disabled={c.matched || c.flipped}
             className={`aspect-square rounded-2xl text-2xl md:text-3xl font-extrabold flex items-center justify-center transition ${
               c.matched
-                ? 'bg-moko-mint text-white opacity-60'
+                ? 'bg-emerald-600 text-white opacity-60'
                 : c.flipped
-                  ? 'bg-moko-pink text-white shadow-inner'
+                  ? 'bg-pink-600 text-white shadow-inner'
                   : 'bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow hover:scale-105'
             }`}
           >

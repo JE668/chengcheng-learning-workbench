@@ -23,7 +23,13 @@ const MODE: Record<number, 'upper' | 'lower' | 'mixed'> = { 1: 'upper', 2: 'lowe
 const TOTAL: Record<number, number> = { 1: 12, 2: 14, 3: 16 };
 const TIME: Record<number, number> = { 1: 90, 2: 80, 3: 70 };
 
-export default function LetterAdventure({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function LetterAdventure({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const lv = Math.min(3, Math.max(1, level));
   const mode = MODE[lv];
   const total = TOTAL[lv];
@@ -33,10 +39,13 @@ export default function LetterAdventure({ onFinish, level = 1 }: { onFinish: (sc
   const [time, setTime] = useState(TIME[lv]);
   const [done, setDone] = useState(false);
 
-  const finish = useCallback((c: number) => {
-    setDone(true);
-    onFinish(c * 10 + Math.max(0, time));
-  }, [onFinish, time]);
+  const finish = useCallback(
+    (c: number) => {
+      setDone(true);
+      onFinish(c * 10 + Math.max(0, time));
+    },
+    [onFinish, time]
+  );
 
   useEffect(() => {
     if (done) return;
@@ -64,14 +73,16 @@ export default function LetterAdventure({ onFinish, level = 1 }: { onFinish: (sc
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
         <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">{idx + 1}/{total} 对 {correct}</span>
+        <span className="font-bold text-moko-rose">
+          {idx + 1}/{total} 对 {correct}
+        </span>
       </div>
       <p className="text-gray-600 mb-4">找出空缺的字母</p>
       <div className="flex justify-center gap-2 md:gap-4 mb-8 text-3xl md:text-5xl font-black text-moko-violet">
         {round.seq.map((c, i) => (
           <div
             key={i}
-            className={`w-14 h-14 md:w-20 md:h-20 rounded-xl flex items-center justify-center shadow ${i === round.hiddenAt ? 'bg-moko-pink text-white' : 'bg-yellow-100'}`}
+            className={`w-14 h-14 md:w-20 md:h-20 rounded-xl flex items-center justify-center shadow ${i === round.hiddenAt ? 'bg-pink-600 text-white' : 'bg-yellow-100'}`}
           >
             {i === round.hiddenAt ? '?' : c}
           </div>

@@ -80,12 +80,12 @@ export function EnSongModule() {
         <div className="text-center mb-3">
           <div className="text-4xl">{song.emoji}</div>
           <h3 className="text-xl font-black text-moko-yellow">{song.title}</h3>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             第 {idx + 1} 首 · 共 {EN_SONGS.length} 首
           </p>
           <button
             onClick={singAll}
-            className="mt-2 px-4 py-1.5 rounded-full bg-moko-yellow text-white font-bold text-sm shadow active:scale-95 transition"
+            className="mt-2 px-4 py-1.5 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
           >
             🎤 唱给我听
           </button>
@@ -98,7 +98,7 @@ export function EnSongModule() {
               onClick={() => readLine(i)}
               className={`w-full text-left px-3 py-2 rounded-xl transition font-medium ${
                 tapped.has(i)
-                  ? 'bg-moko-yellow text-white shadow'
+                  ? 'bg-moko-yellow text-amber-950 shadow'
                   : 'bg-white text-gray-700 hover:bg-moko-yellow/20'
               }`}
             >
@@ -139,15 +139,15 @@ export function EnSongModule() {
         </button>
         <button
           onClick={next}
-          className="px-5 py-2 rounded-full bg-moko-yellow text-white font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           下一首 ➡️
         </button>
       </div>
-      <div className="text-center text-xs text-gray-400">
+      <div className="text-center text-xs text-gray-500">
         点一下歌词，唱唱萌可念给你听～（用系统发音，来一起跟唱吧！）
       </div>
-      <div className="text-center text-xs text-gray-300">
+      <div className="text-center text-xs text-gray-500">
         🎤 唱完整首儿歌 + 点一点关键词，就能集齐小星星！
       </div>
     </div>

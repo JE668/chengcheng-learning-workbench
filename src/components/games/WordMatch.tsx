@@ -139,9 +139,9 @@ export default function WordMatch({
             disabled={c.matched || c.flipped}
             className={`aspect-square rounded-xl text-sm md:text-lg font-bold flex items-center justify-center transition ${
               c.matched
-                ? 'bg-moko-mint text-white opacity-60'
+                ? 'bg-emerald-600 text-white opacity-60'
                 : c.flipped
-                  ? 'bg-moko-pink text-white'
+                  ? 'bg-pink-600 text-white'
                   : 'bg-gradient-to-br from-moko-violet to-moko-purple text-white hover:scale-105'
             }`}
           >

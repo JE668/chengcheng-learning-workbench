@@ -112,7 +112,7 @@ export default async function ParentMistakesPage({
       href={href}
       className={`px-3 py-1.5 rounded-full text-sm font-bold transition ${
         active
-          ? 'bg-moko-violet text-white shadow'
+          ? 'bg-purple-600 text-white shadow'
           : 'bg-white text-moko-violet border border-moko-violet/30 hover:bg-moko-violet/10'
       }`}
     >
@@ -200,7 +200,7 @@ export default async function ParentMistakesPage({
                 <div className="flex items-center gap-2 mb-1">
                   <span>{SUBJECT_EMOJI[m.subject] || '📘'}</span>
                   <span className="font-bold text-moko-violet">{m.subject}</span>
-                  <span className="text-xs text-gray-400">· {m.kind}</span>
+                  <span className="text-xs text-gray-500">· {m.kind}</span>
                   {m.resolved === 0 ? (
                     <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-moko-rose/15 text-moko-rose font-bold">
                       待复习
@@ -225,7 +225,7 @@ export default async function ParentMistakesPage({
                 <div className="mt-3 flex gap-2">
                   <Link
                     href={practiceHref(m)}
-                    className="flex-1 text-center py-2 rounded-full bg-moko-violet text-white font-bold text-sm active:scale-95 transition"
+                    className="flex-1 text-center py-2 rounded-full bg-purple-600 text-white font-bold text-sm active:scale-95 transition"
                   >
                     去练习 ›
                   </Link>

@@ -66,7 +66,7 @@ export default function TimeGlassApproveList({
                   : '孩子申请了时光沙漏'}
               </div>
               <div className="text-xs text-gray-500">申请时间：{req.createdAt}</div>
-              <div className="text-xs text-gray-400 mt-0.5">
+              <div className="text-xs text-gray-500 mt-0.5">
                 批准后孩子背包会收到 1 个时光沙漏，可用于补打卡、恢复萌可心情
               </div>
             </div>

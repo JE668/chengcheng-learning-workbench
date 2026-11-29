@@ -38,7 +38,7 @@ export function TimeGlassRequestBtn({
           className={
             'shrink-0 px-4 py-2 rounded-xl font-bold text-sm shadow transition-all ' +
             (reqSent
-              ? 'bg-gray-200 text-gray-400 cursor-default'
+              ? 'bg-gray-200 text-gray-600 cursor-default'
               : 'bg-purple-500 text-white hover:bg-purple-600 active:scale-95')
           }
         >

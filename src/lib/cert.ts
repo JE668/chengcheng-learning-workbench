@@ -9,7 +9,10 @@ export async function getCertData(childId: number, childName: string): Promise<C
   // 优先用孩子自定义的名字（存于 cert_pref.name），否则回退到账号显示名
   let certName = childName;
   try {
-    const prefRes = await db.execute({ sql: 'SELECT cert_pref FROM users WHERE id = ?', args: [childId] });
+    const prefRes = await db.execute({
+      sql: 'SELECT cert_pref FROM users WHERE id = ?',
+      args: [childId],
+    });
     const raw = prefRes.rows[0]?.cert_pref;
     if (raw != null) {
       const o = JSON.parse(String(raw));
@@ -52,7 +55,9 @@ export async function getCertData(childId: number, childName: string): Promise<C
   const mokoCount = Number(moko.rows[0]?.n ?? 0);
 
   const badges = await getBadges(childId);
-  const earnedBadges = badges.filter((b) => b.earned).map((b) => ({ emoji: b.emoji, name: b.name }));
+  const earnedBadges = badges
+    .filter((b) => b.earned)
+    .map((b) => ({ emoji: b.emoji, name: b.name }));
 
   return {
     childName: certName,
@@ -68,7 +73,9 @@ export async function getCertData(childId: number, childName: string): Promise<C
 }
 
 /** 取孩子当前有效奖状申请状态：pending / approved / rejected / null（无） */
-export async function getCertRequestStatus(childId: number): Promise<'pending' | 'approved' | 'rejected' | null> {
+export async function getCertRequestStatus(
+  childId: number
+): Promise<'pending' | 'approved' | 'rejected' | null> {
   const db = getDb();
   const res = await db.execute({
     sql: 'SELECT status FROM cert_requests WHERE child_id = ? ORDER BY id DESC LIMIT 1',

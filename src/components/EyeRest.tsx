@@ -81,7 +81,7 @@ export default function EyeRest() {
               {mm}:{ss}
             </span>
           ) : (
-            <span className="text-gray-400">已关</span>
+            <span className="text-gray-500">已关</span>
           )}
         </button>
       )}
@@ -108,7 +108,7 @@ export default function EyeRest() {
               <span className="font-bold text-moko-violet">提醒开关</span>
               <button
                 onClick={toggleEnabled}
-                className={`px-4 py-1.5 rounded-full font-bold text-sm ${enabled ? 'bg-moko-mint text-white' : 'bg-gray-200 text-gray-500'}`}
+                className={`px-4 py-1.5 rounded-full font-bold text-sm ${enabled ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'}`}
               >
                 {enabled ? '已开启' : '已关闭'}
               </button>
@@ -120,7 +120,7 @@ export default function EyeRest() {
                   <button
                     key={d}
                     onClick={() => changeMinutes(d)}
-                    className={`flex-1 py-2 rounded-2xl font-bold text-sm ${minutes === d ? 'bg-moko-rose text-white' : 'bg-gray-100 text-gray-600'}`}
+                    className={`flex-1 py-2 rounded-2xl font-bold text-sm ${minutes === d ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-600'}`}
                   >
                     {d} 分
                   </button>
@@ -161,7 +161,7 @@ export default function EyeRest() {
             </p>
             <button
               onClick={resetTimer}
-              className="px-6 py-2.5 rounded-full bg-moko-violet text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
+              className="px-6 py-2.5 rounded-full bg-purple-600 text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
             >
               休息好啦 💪
             </button>

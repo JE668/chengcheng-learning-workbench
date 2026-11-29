@@ -23,7 +23,7 @@ export default async function EnglishStudyPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{u.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[11px] text-gray-400 font-bold">
+                    <div className="text-[11px] text-gray-500 font-bold">
                       {u.unit}
                       {u.extra ? '（拓展）' : ''}
                     </div>
@@ -71,7 +71,7 @@ export default async function EnglishStudyPage() {
       featured={
         <>
           <h2 className="section-title mb-3">🎭 萌可英语小剧场</h2>
-          <p className="text-xs text-gray-400 mb-3">
+          <p className="text-xs text-gray-500 mb-3">
             16 课生活情景对话 · 听唱唱萌可说，选出合适的回应 · 口语启蒙
           </p>
           <ClayCard theme="yellow" className="mb-8">
@@ -79,11 +79,15 @@ export default async function EnglishStudyPage() {
           </ClayCard>
           <section className="mb-8">
             <h2 className="section-title mb-3">📖 RAZ 词汇练习</h2>
-            <p className="text-xs text-gray-400 mb-3">
+            <p className="text-xs text-gray-500 mb-3">
               {RAZ_ALL_WORDS.length} 个核心词汇 · {Object.keys(RAZ_VOCAB).length} 个主题分类 ·
               听音认词（绘本阅读见「课本」页）
             </p>
-            <ClayCard theme="violet" href="/study/english/raz-vocab" className="hoverable">
+            <ClayCard
+              theme="violet"
+              href="/study/english/raz-vocab"
+              className="hoverable p-0 overflow-hidden"
+            >
               <div className="p-4 bg-gradient-to-br from-moko-purple to-moko-violet">
                 <div className="text-3xl mb-1">🔤</div>
                 <h3 className="font-black text-white">词汇练习</h3>

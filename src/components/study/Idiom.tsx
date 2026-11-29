@@ -80,7 +80,7 @@ export function IdiomModule() {
           disabled={showAnswer}
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
           }`}
         >
@@ -92,7 +92,7 @@ export function IdiomModule() {
               「{item.idiom}」缺的是「{item.blank}」
             </div>
             <div className="text-sm text-gray-600 mb-2">{item.meaning}</div>
-            <div className="text-xs text-gray-400">例：{item.example}</div>
+            <div className="text-xs text-gray-500">例：{item.example}</div>
           </div>
         )}
         <button
@@ -101,7 +101,7 @@ export function IdiomModule() {
         >
           下一个成语 →
         </button>
-        <div className="mt-3 text-xs text-gray-400">
+        <div className="mt-3 text-xs text-gray-500">
           已补全 <span className="font-bold text-moko-green">{streak}</span> / {IDIOMS.length} 个 ·
           进度 {idx + 1}/{IDIOMS.length}
         </div>

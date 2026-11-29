@@ -163,7 +163,7 @@ export default function TracePage() {
               {info.meaning} · 共 {info.strokeCount} 画
             </div>
           )}
-          {info?.phrase && <div className="text-sm text-gray-400 mt-1">词语：{info.phrase}</div>}
+          {info?.phrase && <div className="text-sm text-gray-500 mt-1">词语：{info.phrase}</div>}
         </div>
 
         <div className="flex flex-wrap gap-3 justify-center mt-5">

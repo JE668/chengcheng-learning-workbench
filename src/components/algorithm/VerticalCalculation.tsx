@@ -130,7 +130,7 @@ export function VerticalCalculation({
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="block w-full h-0.5 bg-red-400 rotate-[-12deg] rounded" />
                 </span>
-                <span className="text-gray-300">{aTens > 0 ? aTens : '0'}</span>
+                <span className="text-gray-500">{aTens > 0 ? aTens : '0'}</span>
               </span>
               <span className="absolute -top-3 -right-1 text-xs text-red-500 font-black bg-red-50 rounded px-0.5 leading-4 border border-red-200">
                 {aTens - 1 < 0 ? 9 : aTens - 1}

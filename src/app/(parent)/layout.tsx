@@ -12,17 +12,16 @@ export default async function ParentLayout({ children }: { children: React.React
   return (
     <div className="flex min-h-screen">
       <Nav user={user} />
-      <main className="flex-1 min-w-0 p-4 md:p-8 pb-28 md:pb-8 safe-bottom pr-28 md:pr-36">
-        <div className="flex justify-end mb-4">
-          <ThemeToggle />
-        </div>
+      <main className="flex-1 min-w-0 p-4 pt-16 pb-28 md:px-8 md:pt-16 md:pb-8 safe-bottom">
         <ErrorBoundary>{children}</ErrorBoundary>
       </main>
       {/*
-        右上角时钟放入 fixed 容器，避免撑开主区域宽度（与儿童端布局对齐）。
-        此前直接在 flex 容器里渲染，导致时钟盒子宽度随 main 变化、甚至占满整页。
+        右上角控件（主题切换 + 时钟）放在 absolute 容器里：
+        - 不再给 main 常驻 pr-28，手机/平板正文能用满宽度；
+        - absolute 随页面滚动，不会像 fixed 那样永久盖住内容。
       */}
-      <div className="fixed top-4 right-4 z-50">
+      <div className="absolute top-3 right-3 z-40 flex items-center gap-2">
+        <ThemeToggle />
         <Clock />
       </div>
     </div>

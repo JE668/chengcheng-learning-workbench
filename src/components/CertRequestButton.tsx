@@ -36,7 +36,7 @@ export default function CertRequestButton({ initialStatus }: { initialStatus: St
   if (status === 'pending') {
     return (
       <div className="no-print text-center mt-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-moko-mint/20 text-moko-mint px-5 py-3 font-black text-lg">
+        <div className="inline-flex items-center gap-2 rounded-full bg-moko-mint/20 text-emerald-700 px-5 py-3 font-black text-lg">
           📨 奖状申请已提交，等爸爸妈妈审批就好啦～
         </div>
       </div>
@@ -45,7 +45,7 @@ export default function CertRequestButton({ initialStatus }: { initialStatus: St
   if (status === 'approved') {
     return (
       <div className="no-print text-center mt-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-moko-gold/20 text-moko-gold px-5 py-3 font-black text-lg">
+        <div className="inline-flex items-center gap-2 rounded-full bg-moko-gold/20 text-amber-700 px-5 py-3 font-black text-lg">
           🎉 爸爸妈妈已经给你颁发奖状啦！去找爸爸妈妈领取实物奖状吧～
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function CertRequestButton({ initialStatus }: { initialStatus: St
       <ClayButton variant="brand" onClick={apply} disabled={busy}>
         {busy ? '提交中…' : '🎖️ 申请颁发奖状'}
       </ClayButton>
-      <span className="text-gray-400 text-xs">（提交后由爸爸妈妈审批，通过才能拿到奖状哦）</span>
+      <span className="text-gray-500 text-xs">（提交后由爸爸妈妈审批，通过才能拿到奖状哦）</span>
     </div>
   );
 }

@@ -7,10 +7,14 @@ export default function TextbookPage() {
   return (
     <div className="max-w-4xl mx-auto fade-up">
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/study" className="text-moko-violet font-bold hover:underline">‹ 学习首页</Link>
+        <Link href="/study" className="text-moko-violet font-bold hover:underline">
+          ‹ 学习首页
+        </Link>
       </div>
       <h1 className="page-title mb-2">萌可课本 📖</h1>
-      <p className="text-gray-600 mb-4">和萌可一起，翻开真正的一年级上册课本，还能读 RAZ 英语绘本～</p>
+      <p className="text-gray-600 mb-4">
+        和萌可一起，翻开真正的一年级上册课本，还能读 RAZ 英语绘本～
+      </p>
 
       <MokoHelper
         subject="语文"
@@ -29,14 +33,16 @@ export default function TextbookPage() {
 
       {/* 英语绘本 · RAZ AA（原在「英语乐园」，现归入课本，排在英语位） */}
       <section className="mt-10">
-        <h2 className="text-2xl font-black text-moko-yellow mb-3">🇬🇧 英语绘本 · RAZ AA</h2>
+        <h2 className="text-2xl font-black text-amber-700 mb-3">🇬🇧 英语绘本 · RAZ AA</h2>
         <RazReaderModule />
       </section>
 
       <div className="mt-8 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 小提示</h3>
+        <h3 className="text-lg font-black text-purple-700 mb-2">💡 小提示</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
-          <li>课本已按章节切成小册：点左侧目录的某一章，才加载那一章的 PDF，更省流量、打开更快。</li>
+          <li>
+            课本已按章节切成小册：点左侧目录的某一章，才加载那一章的 PDF，更省流量、打开更快。
+          </li>
           <li>读到哪一章会自动记住，下次打开这本书直接续上；想连续读就把几章依次点开即可。</li>
           <li>每章都能在页面内翻页，也可「在新标签打开」用系统阅读器；建议在 Wi-Fi 下使用。</li>
           <li>课本内容仅用于家庭学习，请妥善保管账号、不要外传。</li>

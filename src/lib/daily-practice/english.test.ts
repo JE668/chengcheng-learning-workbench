@@ -8,7 +8,15 @@ describe('genEnglishQ', () => {
     expect(q.kind).toBe('english');
     expect(q.subject).toBe('英语');
     expect(q.prompt).toBe('听一听，选出你听到的单词：');
-    const eq = q as PracticeQuestion & { kind: 'english'; word: string; cn: string; emoji: string; options: string[]; answer: number; explain: string };
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      word: string;
+      cn: string;
+      emoji: string;
+      options: string[];
+      answer: number;
+      explain: string;
+    };
     expect(eq.word).toBeTruthy();
     expect(eq.cn).toBeTruthy();
     expect(eq.emoji).toBeTruthy();
@@ -22,7 +30,12 @@ describe('genEnglishQ', () => {
     const q = genEnglishQ();
     const unique = new Set(q.options);
     expect(unique.size).toBe(4);
-    const eq = q as PracticeQuestion & { kind: 'english'; word: string; options: string[]; answer: number };
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      word: string;
+      options: string[];
+      answer: number;
+    };
     expect(eq.options[eq.answer]).toBe(eq.word);
   });
 
@@ -42,7 +55,15 @@ describe('genEnPicQ', () => {
     expect(q.kind).toBe('english');
     expect(q.subject).toBe('英语');
     expect(q.prompt).toContain('这个图片是哪个单词？');
-    const eq = q as PracticeQuestion & { kind: 'english'; word: string; cn: string; emoji: string; options: string[]; answer: number; explain: string };
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      word: string;
+      cn: string;
+      emoji: string;
+      options: string[];
+      answer: number;
+      explain: string;
+    };
     expect(eq.word).toBeTruthy();
     expect(eq.cn).toBeTruthy();
     expect(eq.emoji).toBeTruthy();
@@ -56,7 +77,12 @@ describe('genEnPicQ', () => {
     const q = genEnPicQ();
     const unique = new Set(q.options);
     expect(unique.size).toBe(4);
-    const eq = q as PracticeQuestion & { kind: 'english'; word: string; options: string[]; answer: number };
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      word: string;
+      options: string[];
+      answer: number;
+    };
     expect(eq.options[eq.answer]).toBe(eq.word);
   });
 
@@ -71,7 +97,16 @@ describe('genEnInitialQ', () => {
   it('should generate valid initial letter questions', () => {
     const q = genEnInitialQ();
     expect(q.kind).toBe('english');
-    const eq = q as PracticeQuestion & { kind: 'english'; subtype: 'initial'; word: string; cn: string; emoji: string; options: string[]; answer: number; explain: string };
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      subtype: 'initial';
+      word: string;
+      cn: string;
+      emoji: string;
+      options: string[];
+      answer: number;
+      explain: string;
+    };
     expect(eq.subtype).toBe('initial');
     expect(q.subject).toBe('英语');
     expect(q.prompt).toBe('听一听，这个单词以哪个字母开头？');
@@ -85,15 +120,27 @@ describe('genEnInitialQ', () => {
 
   it('should have single letter options', () => {
     const q = genEnInitialQ();
-    const eq = q as PracticeQuestion & { kind: 'english'; subtype: 'initial'; word: string; options: string[]; answer: number };
-    expect(eq.options.every(o => o.length === 1 && /^[A-Z]$/.test(o))).toBe(true);
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      subtype: 'initial';
+      word: string;
+      options: string[];
+      answer: number;
+    };
+    expect(eq.options.every((o) => o.length === 1 && /^[A-Z]$/.test(o))).toBe(true);
     const unique = new Set(eq.options);
     expect(new Set(eq.options).size).toBe(4);
   });
 
   it('answer should match first letter of word', () => {
     const q = genEnInitialQ();
-    const eq = q as PracticeQuestion & { kind: 'english'; subtype: 'initial'; word: string; options: string[]; answer: number };
+    const eq = q as PracticeQuestion & {
+      kind: 'english';
+      subtype: 'initial';
+      word: string;
+      options: string[];
+      answer: number;
+    };
     const expectedFirst = eq.word[0].toUpperCase();
     expect(eq.answer).toBe(eq.options.indexOf(eq.word[0].toUpperCase()));
   });

@@ -28,13 +28,13 @@ export default function ParentError({
       <p className="text-gray-500 mb-1 max-w-md">
         这一页出了点小问题，可以重试一下，或回家长中心。
       </p>
-      <p className="text-xs text-gray-400 mb-6 max-w-md">
+      <p className="text-xs text-gray-500 mb-6 max-w-md">
         （如反复出现，请按 F12 把 Console 里的红色报错发我）
       </p>
       <div className="flex gap-3">
         <button
           onClick={reset}
-          className="px-5 py-3 rounded-2xl bg-moko-violet text-white font-bold shadow hover:opacity-90 active:scale-95 transition"
+          className="px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold shadow hover:opacity-90 active:scale-95 transition"
         >
           ↻ 重试
         </button>

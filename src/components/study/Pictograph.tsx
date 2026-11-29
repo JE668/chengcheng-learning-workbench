@@ -55,10 +55,10 @@ export function PictographModule() {
           <div className="text-7xl font-black text-moko-green bg-moko-green/5 rounded-2xl w-32 h-32 flex items-center justify-center">
             {item.char}
           </div>
-          <div className="text-4xl text-gray-300">←</div>
+          <div className="text-4xl text-gray-500">←</div>
           <div className="text-7xl">{item.emoji}</div>
         </div>
-        <div className="text-sm text-gray-400 mb-2">这个字是什么意思？</div>
+        <div className="text-sm text-gray-500 mb-2">这个字是什么意思？</div>
         <div className="flex gap-2 justify-center mb-4">
           <button
             onClick={playChar}
@@ -71,7 +71,7 @@ export function PictographModule() {
             disabled={showHint}
             className={`px-6 py-3 rounded-full font-black transition ${
               showHint
-                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
                 : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
             }`}
           >
@@ -92,7 +92,7 @@ export function PictographModule() {
         >
           下一个象形字 →
         </button>
-        <div className="mt-3 text-xs text-gray-400">
+        <div className="mt-3 text-xs text-gray-500">
           已探索 <span className="font-bold text-moko-green">{streak}</span> / {PICTOGRAPHS.length}{' '}
           个字 · 进度 {idx + 1}/{PICTOGRAPHS.length}
         </div>

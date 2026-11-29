@@ -58,7 +58,9 @@ export function useRecorder({ maxMs = 3000 }: { maxMs?: number } = {}) {
       timerRef.current = setTimeout(stop, maxMs);
       return true;
     } catch {
-      setMicError('需要麦克风权限才能录音哦～请在 https 或 localhost 下访问，并在浏览器弹窗里允许麦克风。');
+      setMicError(
+        '需要麦克风权限才能录音哦～请在 https 或 localhost 下访问，并在浏览器弹窗里允许麦克风。'
+      );
       return false;
     }
   }
@@ -104,7 +106,10 @@ export function recognizeSpeech({
   timeoutMs?: number;
 }): Promise<string | null> {
   return new Promise((resolve) => {
-    const w = window as unknown as { SpeechRecognition?: SpeechRecognitionCtor; webkitSpeechRecognition?: SpeechRecognitionCtor };
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SR) return resolve(null);
     let rec;

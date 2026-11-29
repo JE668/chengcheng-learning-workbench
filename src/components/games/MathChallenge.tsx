@@ -22,7 +22,13 @@ function makeProblem(lv: number) {
   return { text, answer: ans, choices: choices.sort(() => 0.5 - Math.random()) };
 }
 
-export default function MathChallenge({ onFinish, level = 1 }: { onFinish: (score: number) => void; level?: number }) {
+export default function MathChallenge({
+  onFinish,
+  level = 1,
+}: {
+  onFinish: (score: number) => void;
+  level?: number;
+}) {
   const lv = Math.min(3, Math.max(1, level));
   const timeLimit = [70, 60, 50][lv - 1];
   const [prob, setProb] = useState(makeProblem(lv));
@@ -60,9 +66,13 @@ export default function MathChallenge({ onFinish, level = 1 }: { onFinish: (scor
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
         <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">积分 {score} {streak >= 2 ? '🔥x' + streak : ''}</span>
+        <span className="font-bold text-moko-rose">
+          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
+        </span>
       </div>
-      <div className="text-5xl md:text-6xl font-black text-moko-blue mb-8 py-6 bg-blue-50 rounded-2xl">{prob.text}</div>
+      <div className="text-5xl md:text-6xl font-black text-sky-700 mb-8 py-6 bg-blue-50 rounded-2xl">
+        {prob.text}
+      </div>
       <div className="grid grid-cols-2 gap-4">
         {prob.choices.map((c) => (
           <button

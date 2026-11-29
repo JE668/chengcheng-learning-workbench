@@ -59,7 +59,9 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
         ))}
       </div>
       {picked !== null && (
-        <div className={`mt-2 text-xs rounded-xl p-2 ${ok ? 'bg-green-50 text-green-700' : 'bg-moko-yellow/10 text-gray-600'}`}>
+        <div
+          className={`mt-2 text-xs rounded-xl p-2 ${ok ? 'bg-green-50 text-green-700' : 'bg-moko-yellow/10 text-gray-600'}`}
+        >
           {ok ? `✅ ${quiz.explain}` : '💡 再想一想，试试别的答案吧～'}
         </div>
       )}

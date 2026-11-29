@@ -18,14 +18,26 @@ function getChapterModules(
     if (!cn) return [];
     return ['characters', 'quiz', 'word-form', 'strokes-order', 'poems', 'poem-fun']
       .map((k) => cn.find((m) => m.key === k))
-      .filter(Boolean) as { key: string; label: string; emoji: string; desc: string; color: string }[];
+      .filter(Boolean) as {
+      key: string;
+      label: string;
+      emoji: string;
+      desc: string;
+      color: string;
+    }[];
   }
   if (bookKey === 'math') {
     const u = MATH_UNITS.find((x) => x.chapter === chapterIdx);
     if (!u) return [];
     return u.moduleKeys
       .map((k) => STUDY_MODULES['math']?.find((m) => m.key === k))
-      .filter(Boolean) as { key: string; label: string; emoji: string; desc: string; color: string }[];
+      .filter(Boolean) as {
+      key: string;
+      label: string;
+      emoji: string;
+      desc: string;
+      color: string;
+    }[];
   }
   if (bookKey === 'chinese') {
     const u = GRADE1_CHAR_UNITS.find((x) => x.chapter === chapterIdx);
@@ -161,14 +173,14 @@ export default function TextbookViewer() {
               <h2 className="text-2xl font-black text-center mb-1">
                 {b.emoji} {b.title}
               </h2>
-              <p className="text-sm opacity-90 text-center mb-3">{b.sub}</p>
+              <p className="text-sm text-center mb-3">{b.sub}</p>
               <div className="text-center">
-                <span className="inline-block px-4 py-2 rounded-2xl bg-white/20 font-bold text-sm">
+                <span className="inline-block px-4 py-2 rounded-2xl bg-black/15 font-bold text-sm">
                   共 {b.chapters.length} 章 · 点击按章阅读 📖
                 </span>
               </div>
               {lastC && (
-                <p className="text-center text-xs mt-2 bg-white/25 rounded-full px-2 py-1 inline-block mx-auto">
+                <p className="text-center text-xs mt-2 bg-black/15 rounded-full px-2 py-1 inline-block mx-auto">
                   ↩︎ 继续：{lastC.title}
                 </p>
               )}
@@ -195,7 +207,7 @@ export default function TextbookViewer() {
           href={mediaUrl(openFile || book.chapters[0].file)}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto px-4 py-2 rounded-2xl bg-moko-violet text-white font-bold shadow hover:opacity-90"
+          className="ml-auto px-4 py-2 rounded-2xl bg-purple-600 text-white font-bold shadow hover:opacity-90"
         >
           在新标签打开 ↗
         </a>
@@ -203,7 +215,7 @@ export default function TextbookViewer() {
 
       <div className="grid md:grid-cols-[260px_1fr] gap-4">
         <aside className="rounded-2xl bg-white shadow border-2 border-moko-purple/15 p-3 max-h-[80vh] overflow-auto">
-          <div className="text-xs font-black text-gray-400 mb-2 px-1">目录（点击加载该章）</div>
+          <div className="text-xs font-black text-gray-500 mb-2 px-1">目录（点击加载该章）</div>
           {book.chapters.map((c) => {
             const active = openFile === c.file;
             const isLast = progress[book.key] === c.idx;
@@ -212,7 +224,7 @@ export default function TextbookViewer() {
                 key={c.idx}
                 onClick={() => openChapter(book, c)}
                 className={`w-full text-left text-sm rounded-xl px-3 py-2 mb-1 flex items-center gap-2 ${
-                  active ? 'bg-moko-violet text-white' : 'hover:bg-moko-purple/10 text-gray-700'
+                  active ? 'bg-purple-600 text-white' : 'hover:bg-moko-purple/10 text-gray-700'
                 }`}
               >
                 <span className="font-black opacity-70">{c.idx}.</span>
@@ -237,7 +249,7 @@ export default function TextbookViewer() {
               <PdfViewer url={mediaUrl(openFile)} className="w-full" />
             </div>
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-gray-400">
+            <div className="w-full h-full flex items-center justify-center text-gray-500">
               从左侧目录选择一章开始阅读
             </div>
           )}
@@ -253,7 +265,7 @@ export default function TextbookViewer() {
         </div>
       )}
 
-      <p className="text-xs text-gray-400 text-center">
+      <p className="text-xs text-gray-500 text-center">
         {openTitle} · 共 {openPages} 页；按章加载更省流量，进度会自动记住（下次打开直接续上）
       </p>
     </div>

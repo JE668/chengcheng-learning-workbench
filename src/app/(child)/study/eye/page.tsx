@@ -23,11 +23,11 @@ export default function EyeCarePage() {
           '做完看一看远处的绿色，眼睛会更舒服～',
         ]}
       />
-      <ClayCard className="mt-6">
+      <ClayCard className="mt-6 p-0">
         <EyeCareModule />
       </ClayCard>
       <ClayCard theme="violet" className="p-6">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 护眼小提醒</h3>
+        <h3 className="text-lg font-black text-purple-700 mb-2">💡 护眼小提醒</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>手指甲要剪短，按揉前把手洗干净。</li>
           <li>四节都做完才算一遍，每天坚持眼睛亮晶晶。</li>

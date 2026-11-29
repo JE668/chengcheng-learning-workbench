@@ -142,7 +142,7 @@ export function MathTableModule() {
       </div>
       {/* 9×9 口诀参考表 */}
       <details className="rounded-2xl bg-white shadow border border-moko-blue/10 p-3">
-        <summary className="cursor-pointer font-bold text-moko-blue text-sm">
+        <summary className="cursor-pointer font-bold text-sky-700 text-sm">
           📋 先看看九九乘法口诀表（点开）
         </summary>
         <div className="mt-3 overflow-x-auto">
@@ -151,7 +151,7 @@ export function MathTableModule() {
               <tr>
                 <th className="p-1"></th>
                 {Array.from({ length: 9 }, (_, i) => (
-                  <th key={i} className="p-1 text-moko-blue">
+                  <th key={i} className="p-1 text-sky-700">
                     {i + 1}
                   </th>
                 ))}
@@ -160,7 +160,7 @@ export function MathTableModule() {
             <tbody>
               {Array.from({ length: 9 }, (_, r) => (
                 <tr key={r}>
-                  <td className="p-1 font-bold text-moko-blue">{r + 1}</td>
+                  <td className="p-1 font-bold text-sky-700">{r + 1}</td>
                   {Array.from({ length: 9 }, (_, c) => {
                     const a = r + 1;
                     const b = c + 1;
@@ -180,7 +180,7 @@ export function MathTableModule() {
         items={items}
         subject="数学"
         color="bg-moko-blue"
-        textColor="text-moko-blue"
+        textColor="text-sky-700"
         autoSpeak="zh"
         moduleKey="mult-table"
         roundSize={10}

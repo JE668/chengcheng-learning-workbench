@@ -32,7 +32,7 @@ const gameMap: Record<string, React.FC<{ onFinish: (score: number) => void; leve
   'make-ten': MakeTen,
   'tone-detective': ToneDetective,
   'word-chain': WordChain,
-  'schulte': Schulte,
+  schulte: Schulte,
   'pinyin-spell': PinyinSpell,
   'spot-difference': SpotDifference,
   'sound-memory': SoundMemory,

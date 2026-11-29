@@ -24,7 +24,12 @@ export async function GET(req: NextRequest) {
   const quiz = getChapterQuiz(chapterId, childId);
   if (!quiz) return NextResponse.json({ error: '该章节没有题目' }, { status: 404 });
   // ⚠️ 只回题目与选项，绝不回 answer——答案只存在于 POST 验证路径
-  return NextResponse.json({ chapterId, q: quiz.q, options: quiz.options, type: quiz.type ?? null });
+  return NextResponse.json({
+    chapterId,
+    q: quiz.q,
+    options: quiz.options,
+    type: quiz.type ?? null,
+  });
 }
 
 /** 提交剧情小问题答案：答对则记录「已答对」，解锁捕捉；答错温柔鼓励重试 */
@@ -44,11 +49,14 @@ export async function POST(req: NextRequest) {
     args: [user.id, chapterId],
   });
   if (rd.rows.length === 0) {
-    return NextResponse.json({
-      ok: false,
-      code: 'not_read',
-      error: '先听完这一集的故事，再来回答问题哦～',
-    }, { status: 409 });
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'not_read',
+        error: '先听完这一集的故事，再来回答问题哦～',
+      },
+      { status: 409 }
+    );
   }
 
   // 多娃差异化：题目按 childId 生成，验证也必须同源——

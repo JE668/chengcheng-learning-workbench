@@ -36,22 +36,29 @@ const CHEERS: Record<string, string> = {
 
 const DEFAULT_CHEER = '你集齐了这一整个系列，城堡里热闹极了！';
 
-export function SeriesCompleteBanner({ label, emoji, members, catKey }: Props & { catKey?: string }) {
+export function SeriesCompleteBanner({
+  label,
+  emoji,
+  members,
+  catKey,
+}: Props & { catKey?: string }) {
   const [open, setOpen] = useState(true);
   return (
-    <div className={`rounded-3xl p-4 border-2 border-moko-gold/60 bg-gradient-to-br from-moko-gold/15 via-amber-50 to-moko-yellow/15 shadow-lg moko-capture-glow`}>
+    <div
+      className={`rounded-3xl p-4 border-2 border-moko-gold/60 bg-gradient-to-br from-moko-gold/15 via-amber-50 to-moko-yellow/15 shadow-lg moko-capture-glow`}
+    >
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center gap-3 text-left"
       >
         <span className="text-3xl">{emoji}</span>
         <span className="flex-1">
-          <span className="block font-black text-moko-violet text-lg">
-            👑 {label}集齐啦！
+          <span className="block font-black text-moko-violet text-lg">👑 {label}集齐啦！</span>
+          <span className="block text-xs text-gray-600 mt-0.5">
+            {CHEERS[catKey ?? ''] ?? DEFAULT_CHEER}
           </span>
-          <span className="block text-xs text-gray-600 mt-0.5">{CHEERS[catKey ?? ''] ?? DEFAULT_CHEER}</span>
         </span>
-        <span className="text-moko-gold text-xl font-black">{open ? '−' : '+'}</span>
+        <span className="text-amber-700 text-xl font-black">{open ? '−' : '+'}</span>
       </button>
 
       {open && (
@@ -65,9 +72,13 @@ export function SeriesCompleteBanner({ label, emoji, members, catKey }: Props & 
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={m.img} alt={m.name} className="w-10 h-10 rounded-full object-cover" />
               ) : (
-                <span className="w-10 h-10 flex items-center justify-center text-2xl">{m.emoji}</span>
+                <span className="w-10 h-10 flex items-center justify-center text-2xl">
+                  {m.emoji}
+                </span>
               )}
-              <span className="text-[10px] text-moko-violet font-bold mt-1 text-center leading-tight">{m.name}</span>
+              <span className="text-[10px] text-moko-violet font-bold mt-1 text-center leading-tight">
+                {m.name}
+              </span>
             </div>
           ))}
           <span className="text-2xl px-2">🎊</span>

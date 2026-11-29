@@ -16,7 +16,7 @@ interface BadgeDef {
 }
 
 const TIER_META = [
-  { icon: '🔒', label: '未获得', cls: 'bg-gray-100 text-gray-400' },
+  { icon: '🔒', label: '未获得', cls: 'bg-gray-100 text-gray-600' },
   { icon: '🥉', label: '铜牌', cls: 'bg-amber-100 text-amber-700' },
   { icon: '🥈', label: '银牌', cls: 'bg-slate-200 text-slate-700' },
   { icon: '🥇', label: '金牌', cls: 'bg-yellow-200 text-yellow-700' },
@@ -150,7 +150,7 @@ export default function BadgesPage() {
 
   return (
     <div className="max-w-4xl mx-auto fade-up">
-      <Link href="/home" className="text-moko-violet font-black no-underline">
+      <Link href="/home" className="text-purple-700 font-black no-underline">
         ‹ 返回首页
       </Link>
       <h1 className="page-title mt-2 mb-1">我的勋章墙 🏆</h1>
@@ -159,7 +159,7 @@ export default function BadgesPage() {
       </p>
 
       {loading ? (
-        <div className="rounded-3xl p-10 bg-white shadow flex flex-col items-center justify-center gap-3 text-moko-violet font-black">
+        <div className="rounded-3xl p-10 bg-white shadow flex flex-col items-center justify-center gap-3 text-purple-700 font-black">
           <span className="moko-loader">
             <span></span>
             <span></span>
@@ -181,18 +181,18 @@ export default function BadgesPage() {
               >
                 <div className="text-5xl mb-2">{tier === 0 ? '🔒' : b.emoji}</div>
                 <div className="text-2xl">{meta.icon}</div>
-                <h3 className="text-lg font-black text-moko-violet mt-1">{b.name}</h3>
-                <p className="text-xs text-gray-500 mt-1">{b.desc}</p>
-                <div className="mt-2 text-sm font-bold text-moko-violet">
+                <h3 className="text-lg font-black text-purple-700 mt-1">{b.name}</h3>
+                <p className="text-xs text-gray-600 mt-1">{b.desc}</p>
+                <div className="mt-2 text-sm font-bold text-purple-700">
                   {b.value} / {b.tiers[2]}
                 </div>
-                {tier === 0 && <p className="text-xs text-gray-400 mt-1">再 {remain} 个解锁铜牌</p>}
+                {tier === 0 && <p className="text-xs text-gray-600 mt-1">再 {remain} 个解锁铜牌</p>}
                 {tier > 0 && tier < 3 && (
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-600 mt-1">
                     再 {remain} 个升 {TIER_META[tier + 1].label}
                   </p>
                 )}
-                {tier === 3 && <p className="text-xs text-moko-gold font-bold mt-1">已满级 🌟</p>}
+                {tier === 3 && <p className="text-xs text-amber-700 font-bold mt-1">已满级 🌟</p>}
               </div>
             );
           })}
@@ -204,7 +204,7 @@ export default function BadgesPage() {
       )}
 
       <div className="mt-6 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-moko-violet mb-2">💡 怎么得更多勋章</h3>
+        <h3 className="text-lg font-black text-purple-700 mb-2">💡 怎么得更多勋章</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>「萌可收藏家」去萌可剧情多捕捉萌可。</li>
           <li>「坚持打卡」每天做一遍每日一练，别断签。</li>

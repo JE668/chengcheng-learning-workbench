@@ -30,7 +30,7 @@ export default function GamesPage() {
       </Link>
       <Link
         href="/story"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-moko-gold to-moko-yellow text-white shadow-lg hover:scale-[1.02] transition"
+        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-lg hover:scale-[1.02] transition"
       >
         <div className="flex items-center justify-between">
           <div>

@@ -63,7 +63,8 @@ export const clayButtonVariants = cva(
           shadows.card,
         ],
         gold: [
-          'bg-gradient-to-r from-yellow-400 to-yellow-300 text-white',
+          // 金色底上用深棕字：白字在 #facc15/#fde047 上只有 1.5–1.9:1，几乎看不清。
+          'bg-gradient-to-r from-yellow-400 to-yellow-300 text-amber-950',
           'hover:opacity-90',
           shadows.card,
         ],

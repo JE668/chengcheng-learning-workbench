@@ -35,10 +35,7 @@ export function PracticeCompleted({
           >
             返回首页
           </Link>
-          <Link
-            href="/castle"
-            className="px-6 py-3 rounded-full bg-moko-rose text-white font-black"
-          >
+          <Link href="/castle" className="px-6 py-3 rounded-full bg-rose-600 text-white font-black">
             去看城堡
           </Link>
         </div>

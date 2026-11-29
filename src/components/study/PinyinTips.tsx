@@ -59,7 +59,7 @@ export function PinyinTipsModule() {
           <div className="text-5xl">{tip.emoji}</div>
           <div className="flex-1">
             <h3 className="text-xl font-black text-moko-rose">{tip.title}</h3>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-500">
               第 {idx + 1} / {PINYIN_TIPS.length} 个口诀
             </p>
           </div>
@@ -87,7 +87,7 @@ export function PinyinTipsModule() {
         >
           下一个口诀 →
         </button>
-        <div className="mt-3 text-xs text-gray-400 text-center">
+        <div className="mt-3 text-xs text-gray-500 text-center">
           已记住 <span className="font-bold text-moko-green">{streak}</span> / {PINYIN_TIPS.length}{' '}
           个
         </div>

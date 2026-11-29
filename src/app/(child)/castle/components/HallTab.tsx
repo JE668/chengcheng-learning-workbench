@@ -11,7 +11,7 @@ export function HallTab({ state }: { state: StateView }) {
   return (
     <ClayCard
       theme="gold"
-      className={`relative overflow-hidden ${state.shieldEquipped > 0 ? 'shield-glow' : ''}`}
+      className={`relative overflow-hidden p-0 ${state.shieldEquipped > 0 ? 'shield-glow' : ''}`}
     >
       <div
         className={`castle-bg rounded-2xl p-4 min-h-[260px] ${state.skin === 'skin_star' ? 'castle-skin-star' : state.skin === 'skin_candy' ? 'castle-skin-candy' : state.skin === 'skin_ocean' ? 'castle-skin-ocean' : state.skin === 'skin_garden' ? 'castle-skin-garden' : state.skin === 'skin_magic' ? 'castle-skin-magic' : 'castle-skin-default'}`}
@@ -67,7 +67,7 @@ export function HallTab({ state }: { state: StateView }) {
                 </div>
               )}
               {r.stage === 'friend' && (
-                <div className="text-xs text-moko-mint font-bold mt-1">产出 ⭐</div>
+                <div className="text-xs text-emerald-700 font-bold mt-1">产出 ⭐</div>
               )}
             </div>
           ))}

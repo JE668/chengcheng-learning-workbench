@@ -1,4 +1,3 @@
-
 /**
  * 游戏自适应难度（按游戏记忆、跨局生效）。
  *
@@ -60,7 +59,9 @@ export function getGameBest(gameId: string): number {
   try {
     const raw = localStorage.getItem(PREFIX + gameId + ':best');
     return raw ? Number(raw) || 0 : 0;
-  } catch { return 0; }
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -84,6 +85,8 @@ export function recordGameResult(gameId: string, score: number, maxLevels: numbe
   try {
     const best = getGameBest(gameId);
     if (score > best) localStorage.setItem(PREFIX + gameId + ':best', String(score));
-  } catch { /* */ }
+  } catch {
+    /* */
+  }
   return level;
 }

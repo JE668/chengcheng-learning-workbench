@@ -7,7 +7,8 @@ import { getChildId } from '@/lib/db';
 // 家长端：审批奖状申请（通过/拒绝）
 export async function PATCH(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'parent') return NextResponse.json({ error: '无权限' }, { status: 403 });
+  if (!user || user.role !== 'parent')
+    return NextResponse.json({ error: '无权限' }, { status: 403 });
 
   const childId = (await getChildId(user)) ?? 0;
   const { id, status } = await safeJson(req, {});

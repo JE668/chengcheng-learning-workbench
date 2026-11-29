@@ -19,7 +19,7 @@ export default function OfflineIndicator() {
   if (online) return null;
 
   return (
-    <div className="fixed top-0 inset-x-0 z-[70] bg-moko-violet text-white text-center text-sm font-bold py-1.5 shadow-lg">
+    <div className="fixed top-0 inset-x-0 z-[70] bg-purple-600 text-white text-center text-sm font-bold py-1.5 shadow-lg">
       📡 离线模式 · 正在显示已缓存的内容
     </div>
   );

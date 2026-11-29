@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     }
 
     const db = getDb();
-    
+
     await db.execute({
       sql: 'DELETE FROM push_subscriptions WHERE child_id = ? AND endpoint = ?',
       args: [childId, endpoint],

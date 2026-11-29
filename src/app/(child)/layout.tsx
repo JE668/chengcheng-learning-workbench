@@ -15,16 +15,21 @@ export default async function ChildLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-screen">
       <Nav user={user} />
-      <main className="flex-1 min-w-0 p-4 md:p-8 pb-28 md:pb-8 safe-bottom kids-bg pr-28 md:pr-36">
+      {/*
+        移动端内容必须占满宽度：此前 main 常驻 pr-28（112px），390px 手机上
+        正文只剩 262px，标题/徽标被挤到换行甚至溢出卡片。
+        现在右侧不再预留空间，改为顶部留出 pt-16 让右上角控件不压第一屏内容。
+      */}
+      <main className="flex-1 min-w-0 p-4 pt-16 pb-28 md:px-8 md:pt-16 md:pb-8 safe-bottom kids-bg">
         <ErrorBoundary>{children}</ErrorBoundary>
       </main>
       {/*
-        右上角浮动控件统一放进**一个** fixed 容器。
-        此前 EyeRest 与 Clock 各自写 fixed top-3 right-3 z-40，在同一位置**完全重叠**
-        （Clock 的收起按钮被 EyeRest 药丸压住）。现在由容器定位、纵向排列，
-        且宽度不超过 main 预留的 pr-28。
+        右上角浮动控件放进一个**absolute**（不是 fixed）容器：
+        - fixed 会永久盖在滚动内容上，只能靠 main 右侧留白躲避，代价是手机端内容被压窄；
+        - absolute 随页面滚走，给主内容让出完整宽度。
+        EyeRest 与 Clock 并排，避免此前两者都在 top-3 right-3 完全重叠。
       */}
-      <div className="fixed top-3 right-3 z-40 flex flex-col items-end gap-2">
+      <div className="absolute top-3 right-3 z-40 flex items-center gap-2">
         <EyeRest />
         <Clock />
       </div>

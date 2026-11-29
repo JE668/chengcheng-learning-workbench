@@ -80,7 +80,7 @@ export default function CoopChallengePanel() {
           <p className="font-bold text-moko-violet mb-3">
             {challenge.moduleLabel || challenge.moduleKey}
             {challenge.rewarded && (
-              <span className="ml-2 rounded-full bg-moko-mint text-white text-xs font-black px-2 py-0.5">
+              <span className="ml-2 rounded-full bg-emerald-600 text-white text-xs font-black px-2 py-0.5">
                 已达成，各 +5 星星币 🎉
               </span>
             )}
