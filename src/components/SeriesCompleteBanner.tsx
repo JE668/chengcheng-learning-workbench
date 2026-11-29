@@ -53,7 +53,7 @@ export function SeriesCompleteBanner({
       >
         <span className="text-3xl">{emoji}</span>
         <span className="flex-1">
-          <span className="block font-black text-moko-violet text-lg">👑 {label}集齐啦！</span>
+          <span className="block font-black text-violet-900 text-lg">👑 {label}集齐啦！</span>
           <span className="block text-xs text-gray-600 mt-0.5">
             {CHEERS[catKey ?? ''] ?? DEFAULT_CHEER}
           </span>
@@ -76,7 +76,7 @@ export function SeriesCompleteBanner({
                   {m.emoji}
                 </span>
               )}
-              <span className="text-[10px] text-moko-violet font-bold mt-1 text-center leading-tight">
+              <span className="text-[10px] text-violet-900 font-bold mt-1 text-center leading-tight">
                 {m.name}
               </span>
             </div>

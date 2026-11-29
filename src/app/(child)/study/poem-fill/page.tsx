@@ -149,7 +149,7 @@ export default function PoemFillPage() {
 
   return (
     <div className="max-w-3xl mx-auto fade-up">
-      <Link href="/study" className="text-moko-violet font-black no-underline">
+      <Link href="/study" className="text-violet-900 font-black no-underline">
         ‹ 返回学习城堡
       </Link>
       <div className="flex items-center justify-between mt-2 mb-1">
@@ -163,7 +163,7 @@ export default function PoemFillPage() {
       <ClayCard theme="gold" className="p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-black text-moko-violet">{poem.title}</h2>
+            <h2 className="text-2xl font-black text-violet-900">{poem.title}</h2>
             <p className="text-sm text-gray-500">〔{poem.author}〕</p>
           </div>
           <button
@@ -186,7 +186,7 @@ export default function PoemFillPage() {
                   );
                 if (t.kind === 'char')
                   return (
-                    <span key={ci} className="text-moko-violet">
+                    <span key={ci} className="text-violet-900">
                       {t.text}
                     </span>
                   );
@@ -197,9 +197,9 @@ export default function PoemFillPage() {
                     key={ci}
                     className={`inline-flex items-center justify-center w-9 h-10 rounded-lg border-2 mx-0.5 ${
                       isWrong
-                        ? 'border-moko-pink bg-moko-pink/15 text-pink-700'
+                        ? 'border-moko-pink bg-moko-pink/15 text-rose-600'
                         : filled
-                          ? 'border-moko-cyan bg-moko-cyan/10 text-moko-violet'
+                          ? 'border-moko-cyan bg-moko-cyan/10 text-violet-900'
                           : 'border-dashed border-gray-300 text-gray-500'
                     }`}
                   >
@@ -215,14 +215,14 @@ export default function PoemFillPage() {
       {solved && (
         <ClayCard theme="gold" className="p-4 text-center">
           <div className="text-4xl mb-1">🎉🌟🎉</div>
-          <p className="text-moko-violet font-black">
+          <p className="text-violet-900 font-black">
             太棒啦！这首诗你填对啦，跟着萌可一起背一遍吧～
           </p>
         </ClayCard>
       )}
 
       <ClayCard className="mt-5 p-5" theme="purple">
-        <h3 className="text-lg font-black text-moko-violet mb-3">🔤 字卡（点一点补到上面）</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-3">🔤 字卡（点一点补到上面）</h3>
         <div className="flex flex-wrap gap-3">
           {candidates.map((c, ci) => (
             <button
@@ -232,7 +232,7 @@ export default function PoemFillPage() {
               className={`w-14 h-14 rounded-2xl text-2xl font-black shadow transition ${
                 consumed.has(ci) || solved
                   ? 'bg-gray-100 text-gray-500'
-                  : 'bg-moko-cyan/15 text-moko-violet hover:scale-110 active:scale-95'
+                  : 'bg-moko-cyan/15 text-violet-900 hover:scale-110 active:scale-95'
               }`}
             >
               {c}
@@ -254,14 +254,14 @@ export default function PoemFillPage() {
           </button>
           <button
             onClick={nextPoem}
-            className="rounded-2xl px-5 py-2 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-5 py-2 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
           >
             下一首 ›
           </button>
         </div>
 
         <div className="mt-5 p-5">
-          <h3 className="text-lg font-black text-moko-violet mb-3">💡 背诵小帮手</h3>
+          <h3 className="text-lg font-black text-violet-900 mb-3">💡 背诵小帮手</h3>
           <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
             <li>先点「朗读全诗」听两遍，脑子里有画面再填空更容易。</li>
             <li>点错的字卡会变红一下，别急，换一张试试。</li>

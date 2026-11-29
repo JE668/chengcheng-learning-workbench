@@ -92,7 +92,7 @@ export function GuideModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-black text-moko-violet">⭐ 萌可学习小攻略</h2>
+              <h2 className="text-2xl font-black text-violet-900">⭐ 萌可学习小攻略</h2>
               <button
                 onClick={() => setOpen(false)}
                 aria-label="关闭攻略"
@@ -106,7 +106,7 @@ export function GuideModal({
                 <div key={s.title} className="flex gap-3">
                   <div className="text-3xl shrink-0">{s.icon}</div>
                   <div>
-                    <div className="font-bold text-moko-rose">{s.title}</div>
+                    <div className="font-bold text-rose-600">{s.title}</div>
                     <div className="text-sm text-gray-600 leading-relaxed">{s.text}</div>
                   </div>
                 </div>

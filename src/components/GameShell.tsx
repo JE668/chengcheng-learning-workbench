@@ -109,7 +109,7 @@ export default function GameShell({
             className="w-20 h-20 md:w-28 md:h-28 rounded-full border-4 border-moko-pink shadow object-cover"
           />
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-purple-700">{title}</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-violet-900">{title}</h1>
             <p className="text-gray-600 font-medium">
               {moko.name}：{moko.line}
             </p>
@@ -185,8 +185,8 @@ export default function GameShell({
           ))}
           <div className="celebrate-pop">
             <div className="text-7xl mb-4">🎉</div>
-            <h2 className="text-3xl font-extrabold text-purple-700 mb-2">太棒了！</h2>
-            <p className="text-xl text-moko-rose font-bold mb-4">{msg || `获得 ${score} 积分！`}</p>
+            <h2 className="text-3xl font-extrabold text-violet-900 mb-2">太棒了！</h2>
+            <p className="text-xl text-rose-600 font-bold mb-4">{msg || `获得 ${score} 积分！`}</p>
             {/* 🧸 镇守萌可的收官：立绘+台词（比通用 🎉 多一层「伙伴见证」） */}
             <div className="flex items-center justify-center gap-3 mb-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -195,7 +195,7 @@ export default function GameShell({
                 alt={moko.name}
                 className="w-12 h-12 rounded-full border-2 border-moko-pink object-cover animate-bounce"
               />
-              <p className="text-sm font-bold text-purple-700 bg-moko-pink/10 rounded-2xl px-4 py-2 max-w-xs text-left">
+              <p className="text-sm font-bold text-violet-900 bg-moko-pink/10 rounded-2xl px-4 py-2 max-w-xs text-left">
                 {mokoMsg}
               </p>
             </div>

@@ -15,14 +15,14 @@ export function StoryHeader({
   return (
     <>
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/games" className="text-moko-violet font-bold hover:underline">
+        <Link href="/games" className="text-violet-900 font-bold hover:underline">
           ‹ 游戏乐园
         </Link>
       </div>
       <h1 className="page-title mb-2">📜 萌可剧情</h1>
       <p className="text-gray-600 mb-2">
         跟着乐美公主的领航故事，一集一集认识并捕捉萌可。已捕捉
-        <span className="font-black text-moko-rose"> {capturedCount} </span>/ {total} 只。
+        <span className="font-black text-rose-600"> {capturedCount} </span>/ {total} 只。
       </p>
       <p className="text-xs text-gray-500 mb-2">
         流程：听故事 → 答对小问题 → 捕捉萌可（第 2 集起还要用 1 张捕捉券）

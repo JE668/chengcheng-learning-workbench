@@ -73,7 +73,7 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
                     {item.line}
                   </p>
                 </div>
-                <p className="text-[10px] text-white/90 font-bold mt-1 ml-1 truncate">
+                <p className="inline-block rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-bold text-violet-900 mt-1 ml-1 truncate">
                   {item.moko.name} 推荐 →
                 </p>
               </div>

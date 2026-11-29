@@ -187,14 +187,14 @@ export default async function ReportsPage() {
         </div>
 
         <ClayCard theme="pink" className="mb-6 p-4 bg-white">
-          <h2 className="text-xl font-bold text-moko-rose mb-3">📌 本周结论与陪练建议</h2>
+          <h2 className="text-xl font-bold text-rose-600 mb-3">📌 本周结论与陪练建议</h2>
           <div className="space-y-3 text-sm">
             <div className="rounded-2xl bg-moko-mint/10 p-3">
               <p className="font-bold text-emerald-600 mb-1">做得好</p>
               <p className="text-gray-700">{insights.doingWell}</p>
             </div>
             <div className="rounded-2xl bg-moko-rose/10 p-3">
-              <p className="font-bold text-moko-rose mb-1">需要关注</p>
+              <p className="font-bold text-rose-600 mb-1">需要关注</p>
               <p className="text-gray-700">{insights.needsAttention}</p>
             </div>
             <div className="rounded-2xl bg-moko-blue/10 p-3">
@@ -218,9 +218,7 @@ export default async function ReportsPage() {
         </ClayCard>
 
         <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-bold text-moko-violet mb-3">
-            近 7 天每日积分（{weekLabel}）
-          </h2>
+          <h2 className="text-xl font-bold text-violet-900 mb-3">近 7 天每日积分（{weekLabel}）</h2>
           <div className="space-y-3">
             {daily.rows.map((r) => (
               <div key={String(r.day)} className="flex items-center gap-3">
@@ -231,7 +229,7 @@ export default async function ReportsPage() {
                     style={{ width: `${Math.min(100, Number(r.total))}%` }}
                   ></div>
                 </div>
-                <span className="w-12 text-right font-bold text-moko-rose">{Number(r.total)}</span>
+                <span className="w-12 text-right font-bold text-rose-600">{Number(r.total)}</span>
               </div>
             ))}
             {daily.rows.length === 0 && <div className="text-gray-500">本周还没有积分记录</div>}
@@ -239,7 +237,7 @@ export default async function ReportsPage() {
         </ClayCard>
 
         <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-bold text-moko-violet mb-3">近 7 天学习时长（分钟）</h2>
+          <h2 className="text-xl font-bold text-violet-900 mb-3">近 7 天学习时长（分钟）</h2>
           <div className="space-y-3">
             {studyTime.rows.length > 0 ? (
               studyTime.rows.map((r) => {
@@ -266,7 +264,7 @@ export default async function ReportsPage() {
         </ClayCard>
 
         <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-bold text-moko-violet mb-3">🔍 薄弱点分析</h2>
+          <h2 className="text-xl font-bold text-violet-900 mb-3">🔍 薄弱点分析</h2>
           {weakness.length === 0 ? (
             <p className="text-gray-500">暂时没有未掌握的错题，孩子的掌握情况很棒！继续保持～</p>
           ) : (
@@ -275,7 +273,7 @@ export default async function ReportsPage() {
                 {weakness.map((w) => (
                   <span
                     key={`${w.subject}-${w.kind}`}
-                    className="px-3 py-1.5 rounded-full bg-moko-rose/15 text-moko-rose font-bold text-sm"
+                    className="px-3 py-1.5 rounded-full bg-moko-rose/15 text-rose-600 font-bold text-sm"
                   >
                     {w.subject}·{KIND_LABEL[w.kind] ?? w.kind}{' '}
                     <span className="opacity-80">({w.unsolved} 道待练)</span>
@@ -298,7 +296,7 @@ export default async function ReportsPage() {
         </ClayCard>
 
         <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-bold text-moko-violet mb-3">🐰 萌可收集进度</h2>
+          <h2 className="text-xl font-bold text-violet-900 mb-3">🐰 萌可收集进度</h2>
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600 text-sm">
               已收集 {mokoProgress.owned} / {mokoProgress.total} 只萌可
@@ -320,7 +318,7 @@ export default async function ReportsPage() {
         </ClayCard>
 
         <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-bold text-moko-violet mb-2">
+          <h2 className="text-xl font-bold text-violet-900 mb-2">
             🏅 已点亮徽章（{earnedBadges.length}/{badges.length}）
           </h2>
           <div className="flex flex-wrap gap-2">

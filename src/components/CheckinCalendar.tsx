@@ -130,7 +130,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
             >
               <div className="text-center mb-4">
                 <span className="text-4xl">⏳</span>
-                <div className="font-black text-lg text-moko-violet mt-2">补打卡？</div>
+                <div className="font-black text-lg text-violet-900 mt-2">补打卡？</div>
                 <div className="text-sm text-gray-600 mt-1">
                   {formatBackfillDayLabel(confirmDay)} 只打了{' '}
                   {days.find((d) => d.day === confirmDay)?.count}/3 科
@@ -154,9 +154,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
                   {busy ? '申请中…' : '⏳ 申请'}
                 </button>
               </div>
-              {msg && (
-                <div className="text-xs text-center text-moko-rose font-bold mt-3">{msg}</div>
-              )}
+              {msg && <div className="text-xs text-center text-rose-600 font-bold mt-3">{msg}</div>}
             </div>
           </div>,
           document.body

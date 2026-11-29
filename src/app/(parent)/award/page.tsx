@@ -59,14 +59,14 @@ export default async function ParentCertPage() {
       {/* 奖状预览（家长打印） */}
       <ClayCard theme="purple" className="p-4 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-black text-moko-violet">奖状预览</h2>
+          <h2 className="text-lg font-black text-violet-900">奖状预览</h2>
           <PrintButton variant="gold" className="text-sm" />
         </div>
         <Certificate data={data} editable={false} initialPref={initialPref} />
       </ClayCard>
 
       {/* 申请记录 */}
-      <h2 className="text-2xl font-black text-moko-violet mb-3">颁发申请记录</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">颁发申请记录</h2>
       <div className="space-y-3">
         {requests.map((r) => (
           <ClayCard

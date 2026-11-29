@@ -348,7 +348,7 @@ export default function DailyPracticePage() {
         </Link>
         <GuideModal
           trigger={
-            <span className="text-sm text-moko-violet font-bold cursor-pointer">📖 攻略</span>
+            <span className="text-sm text-violet-900 font-bold cursor-pointer">📖 攻略</span>
           }
         />
       </div>

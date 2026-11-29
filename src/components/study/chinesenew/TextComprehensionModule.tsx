@@ -13,7 +13,7 @@ export function TextComprehensionModule() {
             <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-gray-700 leading-relaxed">
               📖 {p.passage}
             </div>
-            <div className="font-black text-moko-violet">
+            <div className="font-black text-violet-900">
               {p.emoji} {p.question}
             </div>
           </div>
@@ -31,7 +31,7 @@ export function TextComprehensionModule() {
       items={items}
       subject="语文"
       color="bg-moko-purple"
-      textColor="text-moko-purple"
+      textColor="text-violet-900"
       autoSpeak="zh"
       moduleKey="reading"
     />

@@ -61,8 +61,8 @@ export function IdiomModule() {
                 i === item.position
                   ? showAnswer
                     ? 'w-16 h-16 bg-moko-green text-white text-3xl ring-4 ring-moko-green/30'
-                    : 'w-16 h-16 bg-moko-yellow/20 border-2 border-dashed border-moko-yellow text-3xl text-moko-yellow'
-                  : 'w-16 h-16 bg-moko-rose/5 text-moko-rose text-3xl'
+                    : 'w-16 h-16 bg-moko-yellow/20 border-2 border-dashed border-moko-yellow text-3xl text-amber-700'
+                  : 'w-16 h-16 bg-moko-rose/5 text-rose-600 text-3xl'
               }`}
             >
               {i === item.position && !showAnswer ? '?' : c}

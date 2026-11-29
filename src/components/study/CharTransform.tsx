@@ -48,13 +48,13 @@ export function CharTransformModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-rose/30 text-center">
         <div className="text-5xl mb-2">{t.emoji}</div>
-        <div className="text-lg font-bold text-moko-rose mb-3">{t.title}</div>
+        <div className="text-lg font-bold text-rose-600 mb-3">{t.title}</div>
         <div className="flex items-center justify-center gap-3 mb-4">
           {t.chars.map((ch, i) => (
             <div key={i} className="flex items-center gap-2">
               <button
                 onClick={() => speakZh(ch)}
-                className="text-5xl font-black text-moko-violet bg-moko-rose/5 rounded-2xl w-20 h-20 flex items-center justify-center hover:bg-moko-rose/15 transition active:scale-95"
+                className="text-5xl font-black text-violet-900 bg-moko-rose/5 rounded-2xl w-20 h-20 flex items-center justify-center hover:bg-moko-rose/15 transition active:scale-95"
               >
                 {ch}
               </button>
@@ -71,7 +71,7 @@ export function CharTransformModule() {
           </button>
         ) : (
           <div className="rounded-2xl p-3 bg-moko-yellow/10 border-2 border-moko-yellow/30 text-sm text-gray-700 fade-up">
-            <span className="font-bold text-moko-rose">好奇萌可说：</span>
+            <span className="font-bold text-rose-600">好奇萌可说：</span>
             {t.hint}
           </div>
         )}

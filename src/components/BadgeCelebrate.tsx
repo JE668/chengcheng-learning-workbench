@@ -79,7 +79,7 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-5xl mb-2 celebrate-pop">🎉</div>
-        <h2 className="text-2xl font-black text-moko-violet mb-1">太棒啦！</h2>
+        <h2 className="text-2xl font-black text-violet-900 mb-1">太棒啦！</h2>
         <p className="text-gray-500 text-sm mb-5">你获得了新的成就徽章！</p>
 
         <div className="flex flex-wrap justify-center gap-4 mb-5">

@@ -211,7 +211,7 @@ export default function DictationPage() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <Link href="/tasks" className="text-moko-violet font-black no-underline">
+      <Link href="/tasks" className="text-violet-900 font-black no-underline">
         ‹ 返回任务
       </Link>
       <h1 className="page-title mt-2 mb-1">布置听写 / 口算 📝</h1>
@@ -229,7 +229,7 @@ export default function DictationPage() {
                 setPreview([]);
                 setUnit('');
               }}
-              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-purple-600 text-white' : 'bg-white text-moko-violet border-2 border-moko-purple/20'}`}
+              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-purple-600 text-white' : 'bg-white text-violet-900 border-2 border-moko-purple/20'}`}
             >
               {metaVal.label}
             </button>
@@ -244,7 +244,7 @@ export default function DictationPage() {
             onChange={(e) => setManual(e.target.value)}
             rows={4}
             placeholder={meta.placeholder}
-            className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-moko-violet font-bold"
+            className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-violet-900 font-bold"
           />
         )}
 
@@ -258,7 +258,7 @@ export default function DictationPage() {
                   className={`px-4 py-2 rounded-2xl font-black text-sm ${
                     aiSubject === s
                       ? 'bg-purple-600 text-white'
-                      : 'bg-white text-moko-violet border-2 border-moko-purple/20'
+                      : 'bg-white text-violet-900 border-2 border-moko-purple/20'
                   }`}
                 >
                   {AI_SUBJECT_META[s].label}
@@ -270,7 +270,7 @@ export default function DictationPage() {
               onChange={(e) => setAiContext(e.target.value)}
               rows={2}
               placeholder="补充要求（可不填）：比如「围绕第三单元的形近字」「出比大小应用题」「带情境的加法题」"
-              className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-moko-violet font-bold text-sm"
+              className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-violet-900 font-bold text-sm"
             />
             <p className="text-xs text-gray-500">
               AI 每次最多 5 题；需要配置 NVIDIA_API_KEY 才能生成，没配置会提示失败。
@@ -280,12 +280,12 @@ export default function DictationPage() {
 
         {mode === 'char' && (
           <div className="mt-3">
-            <label className="text-sm font-bold text-moko-violet">
+            <label className="text-sm font-bold text-violet-900">
               按单元一键听写：
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="ml-2 rounded-xl border-2 border-moko-purple/20 px-3 py-2 text-moko-violet font-bold bg-white"
+                className="ml-2 rounded-xl border-2 border-moko-purple/20 px-3 py-2 text-violet-900 font-bold bg-white"
               >
                 <option value="">不按单元（手动 / 随机）</option>
                 {GRADE1_CHAR_UNITS.map((u) => (
@@ -302,7 +302,7 @@ export default function DictationPage() {
         )}
 
         <div className="flex items-center gap-3 mt-3 flex-wrap">
-          <label className="text-sm font-bold text-moko-violet">
+          <label className="text-sm font-bold text-violet-900">
             {mode === 'ai' ? '题数（≤5）' : mode === 'math' ? '题数' : '随机抽数量'}：
             <input
               type="number"
@@ -336,7 +336,7 @@ export default function DictationPage() {
               <ClayButton
                 onClick={onPreview}
                 variant="outline"
-                className="px-4 py-2 rounded-2xl border-2 border-moko-violet text-moko-violet font-black hover:scale-105 transition"
+                className="px-4 py-2 rounded-2xl border-2 border-moko-violet text-violet-900 font-black hover:scale-105 transition"
               >
                 👀 预览
               </ClayButton>
@@ -347,7 +347,7 @@ export default function DictationPage() {
 
       {preview.length > 0 && (
         <ClayCard theme="purple" className="mb-4 p-4">
-          <h2 className="font-black text-moko-violet mb-2">预览（{preview.length} 题）</h2>
+          <h2 className="font-black text-violet-900 mb-2">预览（{preview.length} 题）</h2>
           <ul className="text-sm text-gray-600 space-y-2 max-h-64 overflow-auto">
             {preview.map((it, i) => (
               <li key={i}>
@@ -370,22 +370,22 @@ export default function DictationPage() {
 
       <ClayCard theme="purple" className="mb-4 p-4 flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[160px]">
-          <span className="text-sm font-bold text-moko-violet">任务名称</span>
+          <span className="text-sm font-bold text-violet-900">任务名称</span>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`${meta.label}（${preview.length || count} 题）`}
-            className="w-full mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-moko-violet font-bold"
+            className="w-full mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-violet-900 font-bold"
           />
         </label>
         <label>
-          <span className="text-sm font-bold text-moko-violet">积分</span>
+          <span className="text-sm font-bold text-violet-900">积分</span>
           <input
             type="number"
             min={1}
             value={points}
             onChange={(e) => setPoints(Math.max(1, Number(e.target.value) || 1))}
-            className="w-20 mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-center text-moko-violet font-bold"
+            className="w-20 mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-center text-violet-900 font-bold"
           />
         </label>
         <ClayButton
@@ -399,7 +399,7 @@ export default function DictationPage() {
       </ClayCard>
 
       {msg && (
-        <div className="rounded-2xl p-3 bg-moko-gold/15 text-moko-violet font-bold text-center">
+        <div className="rounded-2xl p-3 bg-moko-gold/15 text-violet-900 font-bold text-center">
           {msg}
         </div>
       )}

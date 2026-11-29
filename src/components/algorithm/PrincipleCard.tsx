@@ -56,7 +56,7 @@ export function PrincipleCard({
               </h3>
               <button
                 onClick={() => setExpanded(!expanded)}
-                className="text-xs text-moko-purple font-bold hover:underline"
+                className="text-xs text-violet-900 font-bold hover:underline"
               >
                 {expanded ? '收起 ▲' : '展开 ▼'}
               </button>
@@ -65,9 +65,7 @@ export function PrincipleCard({
 
             {signals.length > 0 && (
               <div className="bg-moko-purple/5 rounded-2xl p-3">
-                <div className="text-xs font-black text-moko-violet mb-2">
-                  🔍 看到这些，就用这招
-                </div>
+                <div className="text-xs font-black text-violet-900 mb-2">🔍 看到这些，就用这招</div>
                 <div className="flex flex-wrap gap-1.5">
                   {signals.map((s, i) => (
                     <span
@@ -89,7 +87,7 @@ export function PrincipleCard({
                     <ul className="space-y-1">
                       {keyPoints.map((point, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                          <span className="text-moko-rose font-black flex-shrink-0">{i + 1}.</span>
+                          <span className="text-rose-600 font-black flex-shrink-0">{i + 1}.</span>
                           <span>{point}</span>
                         </li>
                       ))}

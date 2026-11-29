@@ -119,7 +119,7 @@ export function FingerReadModule() {
           </button>
           <button
             onClick={next}
-            className="px-5 py-2 rounded-full bg-moko-purple/10 text-moko-purple font-bold text-sm active:scale-95 transition"
+            className="px-5 py-2 rounded-full bg-moko-purple/10 text-violet-900 font-bold text-sm active:scale-95 transition"
           >
             下一句 ›
           </button>

@@ -28,13 +28,13 @@ function CharacterCard({
     <div
       className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-green-50 border-green-300' : 'bg-white border-moko-pink/20'}`}
     >
-      <div className="text-xs text-moko-rose/70 font-bold tracking-wide">
+      <div className="text-xs text-rose-600/70 font-bold tracking-wide">
         {item.pinyin}
         {item.altPinyin ? (
-          <span className="text-moko-purple/80"> · 又读 {item.altPinyin}</span>
+          <span className="text-violet-900/80"> · 又读 {item.altPinyin}</span>
         ) : null}
       </div>
-      <div className="text-5xl font-black text-moko-rose mb-2">{item.char}</div>
+      <div className="text-5xl font-black text-rose-600 mb-2">{item.char}</div>
       <div className="text-sm text-gray-600">{item.meaning}</div>
       {/* 📚 组词（③号内容升级 2026-10-21）：字不离词——点词牌单独读该词 */}
       {CHARACTER_WORDS[item.char] && (
@@ -73,14 +73,14 @@ function CharacterCard({
         <button
           onClick={() => hasStrokes(item.char) && setShowStrokes(true)}
           disabled={!hasStrokes(item.char)}
-          className="flex-1 text-xs px-2 py-1 rounded-full bg-moko-violet/10 text-moko-violet border-2 border-moko-violet/30 font-bold text-center inline-flex items-center justify-center disabled:opacity-40"
+          className="flex-1 text-xs px-2 py-1 rounded-full bg-moko-violet/10 text-violet-900 border-2 border-moko-violet/30 font-bold text-center inline-flex items-center justify-center disabled:opacity-40"
         >
           ✍️ 看笔顺
         </button>
         <button
           onClick={onDone}
           disabled={done}
-          className={`flex-1 text-xs px-2 py-1 rounded-full font-bold transition ${done ? 'bg-green-200 text-green-700' : 'bg-moko-pink/10 text-moko-rose border-2 border-moko-pink/30'}`}
+          className={`flex-1 text-xs px-2 py-1 rounded-full font-bold transition ${done ? 'bg-green-200 text-green-700' : 'bg-moko-pink/10 text-rose-600 border-2 border-moko-pink/30'}`}
         >
           {done ? '✅ 认识啦' : '👆 我认识'}
         </button>
@@ -169,11 +169,11 @@ export function CharacterModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveCat(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-moko-rose font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-rose-600 font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
           >
             ‹ 返回分类
           </button>
-          <h2 className="text-xl font-black text-moko-rose">
+          <h2 className="text-xl font-black text-rose-600">
             {CAT_EMOJI[activeCat] ?? CAT_FALLBACK} {activeCat}
           </h2>
           <span className="text-sm font-bold text-gray-500">
@@ -209,9 +209,9 @@ export function CharacterModule() {
     <div className="space-y-6">
       <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/15 text-center">
         <p className="text-gray-600 text-sm">
-          字宝宝按<span className="font-black text-moko-rose"> 小分类 </span>
+          字宝宝按<span className="font-black text-rose-600"> 小分类 </span>
           排队啦！先挑一组，认完这一组再去下一组，
-          <span className="font-bold text-moko-rose">认满 3 组就拿 1 颗⭐</span>，全认完 3 颗星！
+          <span className="font-bold text-rose-600">认满 3 组就拿 1 颗⭐</span>，全认完 3 颗星！
         </p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -230,9 +230,7 @@ export function CharacterModule() {
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : (CAT_EMOJI[cat] ?? CAT_FALLBACK)}</div>
-              <div className={`font-black ${done ? 'text-green-600' : 'text-moko-rose'}`}>
-                {cat}
-              </div>
+              <div className={`font-black ${done ? 'text-green-600' : 'text-rose-600'}`}>{cat}</div>
               <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>
                 {done ? '完成啦' : `${items.length} 个字 · 点开认一认`}
               </div>

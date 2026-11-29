@@ -49,9 +49,9 @@ export default function TimeGlassApproveList({
     <ClayCard theme="violet" className="mt-6">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">⏳</span>
-        <h2 className="text-xl font-bold text-moko-violet">时光沙漏申请</h2>
+        <h2 className="text-xl font-bold text-violet-900">时光沙漏申请</h2>
       </div>
-      {msg && <div className="text-sm font-bold text-moko-rose mb-2">{msg}</div>}
+      {msg && <div className="text-sm font-bold text-rose-600 mb-2">{msg}</div>}
       <div className="space-y-3">
         {list.map((req) => (
           <div
@@ -60,7 +60,7 @@ export default function TimeGlassApproveList({
           >
             <span className="text-2xl">⏳</span>
             <div className="flex-1">
-              <div className="font-bold text-purple-700 text-sm">
+              <div className="font-bold text-violet-900 text-sm">
                 {req.text.includes('（补')
                   ? `孩子申请时光沙漏补 ${extractDay(req.text) || '打卡'}`
                   : '孩子申请了时光沙漏'}

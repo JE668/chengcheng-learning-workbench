@@ -26,7 +26,7 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
     img: '/moko/heartping.webp',
     ring: 'ring-moko-rose/40',
     bubble: 'bg-moko-pink/10 border-moko-pink/30',
-    frill: 'text-moko-rose border-moko-rose/30 bg-moko-rose/5',
+    frill: 'text-rose-600 border-moko-rose/30 bg-moko-rose/5',
     sign: '啾～',
     correct: [
       '爱心光波照到你啦，字宝宝都夸你棒！',
@@ -62,7 +62,7 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
     img: '/moko/singping.webp',
     ring: 'ring-moko-yellow/40',
     bubble: 'bg-moko-yellow/10 border-moko-yellow/30',
-    frill: 'text-moko-yellow border-moko-yellow/30 bg-moko-yellow/5',
+    frill: 'text-amber-700 border-moko-yellow/30 bg-moko-yellow/5',
     sign: '啦啦啦～',
     correct: [
       '甜心铃铛摇一摇，这个单词你唱对啦！',
@@ -126,7 +126,7 @@ export function MokoPraiseBanner({
           {ok ? `${m.name} 为你欢呼` : `${m.name} 给你打气`}：
         </div>
         <div className={`text-sm font-bold leading-snug ${ok ? 'text-green-700' : 'text-red-500'}`}>
-          {text} <span className="text-purple-700">{m.sign}</span>
+          {text} <span className="text-violet-900">{m.sign}</span>
         </div>
       </div>
     </div>

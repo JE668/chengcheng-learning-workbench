@@ -51,7 +51,9 @@ export default function GamesPage() {
                 height={128}
                 className="w-24 h-24 md:w-32 md:h-32 object-cover rounded-2xl border-4 border-white/40 shadow mb-3"
               />
-              <h3 className="text-xl md:text-2xl font-extrabold drop-shadow">{g.title}</h3>
+              <h3 className="text-xl md:text-2xl font-extrabold text-violet-900 drop-shadow">
+                {g.title}
+              </h3>
               <p className="text-sm md:text-base opacity-90 mt-1 font-medium">
                 {g.desc} · {g.difficulty}
               </p>

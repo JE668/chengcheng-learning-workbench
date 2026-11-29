@@ -65,7 +65,7 @@ export function SchoolPrepModule() {
                   onClick={() => assign(it.name, 'home')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'home' ? 'bg-pink-600 text-white' : 'bg-moko-pink/10 text-pink-700'
+                    c === 'home' ? 'bg-pink-600 text-white' : 'bg-moko-pink/10 text-rose-600'
                   }`}
                 >
                   🏠 家里

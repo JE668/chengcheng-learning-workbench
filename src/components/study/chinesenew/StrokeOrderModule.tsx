@@ -79,7 +79,7 @@ function StrokeOrderCard({
           </div>
         )}
       </div>
-      <div className="text-2xl font-black text-moko-rose mt-1">
+      <div className="text-2xl font-black text-rose-600 mt-1">
         {item.char} <span className="text-sm text-gray-500">{item.py}</span>
       </div>
       <div className="text-sm text-gray-500 mb-3">{item.mean}</div>
@@ -141,7 +141,7 @@ export function StrokeOrderModule() {
           className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
             chapter === 0
               ? 'bg-rose-600 text-white'
-              : 'bg-white text-moko-rose border-2 border-moko-rose/40'
+              : 'bg-white text-rose-600 border-2 border-moko-rose/40'
           }`}
         >
           📚 全册 {STROKE_ORDER_CHARS.length} 字
@@ -153,7 +153,7 @@ export function StrokeOrderModule() {
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
               chapter === u.chapter
                 ? 'bg-rose-600 text-white'
-                : 'bg-white text-moko-rose border-2 border-moko-rose/40'
+                : 'bg-white text-rose-600 border-2 border-moko-rose/40'
             }`}
           >
             {u.emoji} 第{u.chapter}单元 {u.count}
@@ -168,7 +168,7 @@ export function StrokeOrderModule() {
       <div className="flex items-center justify-center gap-3">
         <button
           onClick={() => setIdx((i) => i - 1 + chars.length)}
-          className="px-5 py-2 rounded-full bg-moko-pink/20 text-moko-rose font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-pink/20 text-rose-600 font-bold text-sm active:scale-95 transition"
         >
           ‹ 上一个
         </button>
@@ -177,7 +177,7 @@ export function StrokeOrderModule() {
         </span>
         <button
           onClick={() => setIdx((i) => i + 1)}
-          className="px-5 py-2 rounded-full bg-moko-pink/20 text-moko-rose font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-pink/20 text-rose-600 font-bold text-sm active:scale-95 transition"
         >
           下一个 ›
         </button>

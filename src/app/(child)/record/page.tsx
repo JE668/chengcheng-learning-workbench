@@ -105,7 +105,7 @@ export default async function RecordPage() {
       </Link>
       <div className="grid grid-cols-2 gap-4 mb-6">
         <ClayCard theme="purple" className="text-center">
-          <div className="text-4xl font-black text-moko-rose">{points}</div>
+          <div className="text-4xl font-black text-rose-600">{points}</div>
           <div className="text-gray-500">当前积分</div>
         </ClayCard>
         <ClayCard theme="blue" className="text-center">
@@ -117,7 +117,7 @@ export default async function RecordPage() {
       {/* 近 7 天积分趋势 */}
       {weeklyTrend.length > 0 && (
         <ClayCard theme="gold" className="mb-6">
-          <h2 className="text-xl font-bold text-moko-violet mb-3">📈 近 7 天积分趋势</h2>
+          <h2 className="text-xl font-bold text-violet-900 mb-3">📈 近 7 天积分趋势</h2>
           <div className="relative h-28">
             <svg viewBox="0 0 700 140" className="w-full h-full" preserveAspectRatio="none">
               {[0, 1, 2, 3].map((i) => (
@@ -201,18 +201,18 @@ export default async function RecordPage() {
       {/* 📅 打卡日历（近 35 天） */}
       <ClayCard theme="purple" className="mb-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
-          <h2 className="text-2xl font-black text-moko-violet">📅 打卡日历</h2>
+          <h2 className="text-2xl font-black text-violet-900">📅 打卡日历</h2>
           <span className="text-xs sm:text-sm text-gray-500">坚持每天三科打卡，日历越来越绿！</span>
         </div>
         <CheckinCalendar days={calDays} />
       </ClayCard>
 
       {/* 🌳 成长树 */}
-      <h2 className="text-2xl font-black text-moko-violet mb-3">🌳 我的成长树</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">🌳 我的成长树</h2>
       <GrowthTree progressData={moduleProgress} />
 
       {/* 📔 萌可成长日记 */}
-      <h2 className="text-2xl font-black text-moko-violet mb-3">📔 萌可成长日记</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">📔 萌可成长日记</h2>
       <ClayCard theme="gold" className="mb-8">
         {diary.length === 0 ? (
           <EmptyState
@@ -227,7 +227,7 @@ export default async function RecordPage() {
                 <span className="absolute -left-[14px] flex items-center justify-center w-7 h-7 bg-white rounded-full border-2 border-moko-pink shadow text-lg">
                   {e.emoji}
                 </span>
-                <div className="font-bold text-moko-violet">{e.title}</div>
+                <div className="font-bold text-violet-900">{e.title}</div>
                 {e.desc && <div className="text-sm text-gray-500">{e.desc}</div>}
                 <div className="text-xs text-gray-500 mt-0.5">
                   {e.created_at?.slice(0, 16)?.replace('T', ' ')}
@@ -238,7 +238,7 @@ export default async function RecordPage() {
         )}
       </ClayCard>
 
-      <h2 className="text-2xl font-black text-moko-violet mb-3">积分明细</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">积分明细</h2>
       <div className="space-y-2 mb-8">
         {comps.rows.map((c, i) => {
           let label = '学习奖励';
@@ -260,7 +260,7 @@ export default async function RecordPage() {
           return (
             <ClayCard key={i} className="flex justify-between">
               <span className="font-medium">{label}</span>
-              <span className="font-bold text-moko-rose">+{Number(c.points)}</span>
+              <span className="font-bold text-rose-600">+{Number(c.points)}</span>
             </ClayCard>
           );
         })}
@@ -271,13 +271,13 @@ export default async function RecordPage() {
         )}
       </div>
 
-      <h2 className="text-2xl font-black text-moko-violet mb-3">兑换记录</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">兑换记录</h2>
       <div className="space-y-2">
         {redeems.rows.map((r) => (
           <ClayCard key={String(r.id)} className="flex justify-between">
             <span>{String(r.reward_name)}</span>
             <span
-              className={`font-bold ${String(r.status) === 'approved' ? 'text-emerald-700' : String(r.status) === 'rejected' ? 'text-red-400' : 'text-moko-yellow'}`}
+              className={`font-bold ${String(r.status) === 'approved' ? 'text-emerald-700' : String(r.status) === 'rejected' ? 'text-red-400' : 'text-amber-700'}`}
             >
               -{Number(r.cost)}{' '}
               {String(r.status) === 'pending'

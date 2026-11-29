@@ -8,9 +8,9 @@ import { MokoAvatar } from '@/components/MokoAvatar';
 import { mokoChars, subjectMokoKey } from '@/lib/moko';
 
 const SUBJECTS: { key: Subject; label: string; grad: string }[] = [
-  { key: '语文', label: '语文', grad: 'from-moko-pink to-moko-rose' },
-  { key: '数学', label: '数学', grad: 'from-moko-blue to-sky-400' },
-  { key: '英语', label: '英语', grad: 'from-moko-yellow to-amber-300' },
+  { key: '语文', label: '语文', grad: 'from-pink-600 to-rose-600' },
+  { key: '数学', label: '数学', grad: 'from-sky-700 to-blue-600' },
+  { key: '英语', label: '英语', grad: 'from-amber-700 to-orange-700' },
 ];
 
 /**
@@ -103,7 +103,7 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
       <div className="rounded-2xl bg-white/80 border-2 border-moko-gold/40 p-3 shadow-sm">
         {/* 可收获数量 */}
         <div className="flex items-center justify-between mb-2">
-          <span className="font-bold text-moko-violet text-sm">⭐ 星星币收获</span>
+          <span className="font-bold text-violet-900 text-sm">⭐ 星星币收获</span>
           <span className="font-black text-amber-700 text-lg">{harvestableStars} 颗</span>
         </div>
 
@@ -163,7 +163,7 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
               ? '⭐ 收获 ' + harvestableStars + ' 颗星星币'
               : '⭐ 收获星星币'}
         </button>
-        {msg && <span className="text-xs text-moko-violet font-semibold">{msg}</span>}
+        {msg && <span className="text-xs text-violet-900 font-semibold">{msg}</span>}
       </div>
     </div>
   );

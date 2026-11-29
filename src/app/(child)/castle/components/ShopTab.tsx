@@ -21,7 +21,7 @@ export function ShopTab({
         <ClayCard key={s.key} className="flex items-center gap-3">
           <div className="text-4xl">{s.icon}</div>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-moko-violet">{s.name}</div>
+            <div className="font-bold text-violet-900">{s.name}</div>
             <div className="text-xs text-gray-500">{s.desc}</div>
             {s.key === 'shield' && !state.canBuyShield && (
               <div className="text-xs text-red-400">

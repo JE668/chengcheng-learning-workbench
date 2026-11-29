@@ -51,11 +51,11 @@ export function LetterDiscriminateModule() {
         <div className="text-5xl mb-4">{pair.emoji}</div>
         <div className="flex items-center justify-center gap-8 mb-6">
           <div className="rounded-2xl bg-moko-violet/5 border-2 border-moko-violet/20 w-32 h-32 flex items-center justify-center">
-            <span className="text-7xl font-black text-moko-violet">{pair.a}</span>
+            <span className="text-7xl font-black text-violet-900">{pair.a}</span>
           </div>
           <div className="text-3xl text-gray-500">vs</div>
           <div className="rounded-2xl bg-moko-pink/5 border-2 border-moko-pink/20 w-32 h-32 flex items-center justify-center">
-            <span className="text-7xl font-black text-pink-700">{pair.b}</span>
+            <span className="text-7xl font-black text-rose-600">{pair.b}</span>
           </div>
         </div>
 
@@ -81,10 +81,10 @@ export function LetterDiscriminateModule() {
         {showHint && (
           <div className="mt-4 space-y-2 text-left">
             <div className="rounded-xl p-3 bg-moko-violet/5 border border-moko-violet/20">
-              <span className="font-bold text-moko-violet">「{pair.a}」</span>：{pair.aName}
+              <span className="font-bold text-violet-900">「{pair.a}」</span>：{pair.aName}
             </div>
             <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
-              <span className="font-bold text-pink-700">「{pair.b}」</span>：{pair.bName}
+              <span className="font-bold text-rose-600">「{pair.b}」</span>：{pair.bName}
             </div>
             <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow to-moko-orange text-white font-bold">
               💡 {pair.tip}

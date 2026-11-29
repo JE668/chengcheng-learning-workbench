@@ -61,12 +61,12 @@ export default function CompareBalance({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           {idx + 1}/{total} 对 {correct}
         </span>
       </div>
-      <div className="flex items-center justify-center gap-6 mb-8 text-5xl md:text-6xl font-black text-moko-violet">
+      <div className="flex items-center justify-center gap-6 mb-8 text-5xl md:text-6xl font-black text-violet-900">
         <div className="w-28 h-28 rounded-2xl bg-pink-600 text-white flex items-center justify-center shadow">
           {round.a}
         </div>

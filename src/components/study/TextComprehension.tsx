@@ -59,7 +59,7 @@ export function TextComprehensionModule() {
         <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/30">
           <div className="flex items-center gap-2 mb-3">
             <span className="text-3xl">{text.emoji}</span>
-            <h3 className="text-lg font-black text-moko-purple">《{text.title}》</h3>
+            <h3 className="text-lg font-black text-violet-900">《{text.title}》</h3>
             <span className="text-sm text-gray-500">— {text.author}</span>
           </div>
           <div className="text-center text-lg font-bold text-gray-700 space-y-1 mb-3">

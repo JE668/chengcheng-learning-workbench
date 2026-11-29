@@ -77,7 +77,7 @@ function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chap
     <div className="mt-4 rounded-3xl bg-gradient-to-br from-moko-yellow to-moko-orange p-5 shadow-lg border-2 border-moko-yellow/30">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">📝</span>
-        <h3 className="text-lg font-black text-moko-violet">
+        <h3 className="text-lg font-black text-violet-900">
           {subject} · {chapterTitle} · 练一练
         </h3>
       </div>
@@ -196,7 +196,7 @@ export default function TextbookViewer() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setBook(null)}
-          className="px-4 py-2 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-moko-violet font-bold hover:bg-moko-purple/5"
+          className="px-4 py-2 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-violet-900 font-bold hover:bg-moko-purple/5"
         >
           ‹ 返回书单
         </button>
@@ -207,7 +207,7 @@ export default function TextbookViewer() {
           href={mediaUrl(openFile || book.chapters[0].file)}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto px-4 py-2 rounded-2xl bg-purple-600 text-white font-bold shadow hover:opacity-90"
+          className="ml-auto px-4 py-2 rounded-2xl bg-rose-600 text-white font-bold shadow hover:opacity-90"
         >
           在新标签打开 ↗
         </a>

@@ -187,8 +187,8 @@ export default function MakeTen({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-3">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
         </span>
       </div>
@@ -200,7 +200,7 @@ export default function MakeTen({
           ))}
         </div>
       )}
-      <div className="text-4xl md:text-5xl font-black text-moko-violet mb-6 py-3">{q.text}</div>
+      <div className="text-4xl md:text-5xl font-black text-violet-900 mb-6 py-3">{q.text}</div>
       <div className="grid grid-cols-4 gap-3">
         {q.choices.map((c) => (
           <button

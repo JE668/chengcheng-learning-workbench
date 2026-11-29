@@ -114,7 +114,7 @@ export function ExampleDemo({
 
       {/* 题目卡 */}
       <div className="text-center bg-white rounded-3xl p-5 border-2 border-moko-purple/25 shadow-md">
-        <div className="text-4xl font-black text-moko-purple tracking-wide">{problem}</div>
+        <div className="text-4xl font-black text-violet-900 tracking-wide">{problem}</div>
         <div className="text-xs text-gray-500 font-bold mt-1.5">👇 跟着萌可一步一步看思维图</div>
       </div>
 
@@ -149,7 +149,7 @@ export function ExampleDemo({
             <button
               key={i}
               onClick={() => handleReview(i)}
-              className="w-full flex items-center gap-2 text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-moko-violet hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
+              className="w-full flex items-center gap-2 text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-violet-900 hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
             >
               <span className="w-5 h-5 rounded-full bg-emerald-400 text-white flex items-center justify-center text-[10px] font-black flex-shrink-0">
                 ✓
@@ -187,7 +187,7 @@ export function ExampleDemo({
                 className="w-11 h-11 rounded-xl border-2 border-moko-purple/30 object-cover flex-shrink-0"
               />
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-black text-moko-violet flex items-center gap-1">
+                <div className="text-xs font-black text-violet-900 flex items-center gap-1">
                   {moko.emoji && <span>{moko.emoji}</span>}
                   <span>{moko.name}：</span>
                   <span className="flex-1" />
@@ -218,7 +218,7 @@ export function ExampleDemo({
                 </div>
                 <button
                   onClick={handleReplay}
-                  className="text-xs font-bold text-moko-violet bg-moko-purple/10 rounded-xl py-2 px-3 border border-moko-purple/20 hover:bg-moko-purple/20 active:scale-95 transition"
+                  className="text-xs font-bold text-violet-900 bg-moko-purple/10 rounded-xl py-2 px-3 border border-moko-purple/20 hover:bg-moko-purple/20 active:scale-95 transition"
                 >
                   🔁 重看动画
                 </button>
@@ -251,7 +251,7 @@ export function ExampleDemo({
                   </div>
                 )}
                 <div className="text-center bg-moko-purple/8 rounded-2xl py-3 px-4 border border-moko-purple/15">
-                  <div className="text-xs font-black text-moko-violet mb-1">📝 速算口诀</div>
+                  <div className="text-xs font-black text-violet-900 mb-1">📝 速算口诀</div>
                   <p className="text-sm font-bold text-gray-700 leading-relaxed">{mantra}</p>
                 </div>
               </div>
@@ -296,7 +296,7 @@ function SceneQuiz({ scene, onSolved }: { scene: ExampleScene; onSolved: () => v
 
   return (
     <div className="mt-3 bg-moko-purple/5 rounded-2xl p-3 border-2 border-moko-purple/15">
-      <div className="text-sm font-black text-moko-purple mb-3 flex items-center gap-1">
+      <div className="text-sm font-black text-violet-900 mb-3 flex items-center gap-1">
         <span className="text-base">🤔</span>
         <span>{quiz.prompt}</span>
       </div>

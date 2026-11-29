@@ -60,7 +60,7 @@ export function RepeatMachine({
     <div className="rounded-2xl p-4 bg-white clay-card clay-theme clay-violet">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">🔁</span>
-        <span className="font-black text-moko-violet">{label ?? '萌可复读机'}</span>
+        <span className="font-black text-violet-900">{label ?? '萌可复读机'}</span>
         <span className="text-xs text-gray-500 ml-auto">听范读 → 我来读 → 对比听</span>
       </div>
 
@@ -93,7 +93,7 @@ export function RepeatMachine({
           <button
             onClick={() => void playModel()}
             disabled={playingModel}
-            className="px-5 py-2.5 rounded-full bg-purple-600 text-white font-black clay-btn clay-theme clay-violet transition disabled:opacity-60"
+            className="px-5 py-2.5 rounded-full bg-rose-600 text-white font-black clay-btn clay-theme clay-violet transition disabled:opacity-60"
           >
             {playingModel ? '🔊 范读中…' : '🔊 听范读'}
           </button>
@@ -109,7 +109,7 @@ export function RepeatMachine({
       {phase === 'recording' && (
         <div className="text-center">
           <div className="text-4xl mb-2 animate-pulse">🎙️</div>
-          <div className="text-moko-rose font-black mb-3">正在录你的朗读…（读完自动停）</div>
+          <div className="text-rose-600 font-black mb-3">正在录你的朗读…（读完自动停）</div>
           <button
             onClick={() => rec.stop()}
             className="px-6 py-2 rounded-full bg-gray-200 text-gray-700 font-black active:scale-95 transition"
@@ -134,7 +134,7 @@ export function RepeatMachine({
             <button
               onClick={() => void playModel()}
               disabled={playingModel}
-              className="px-4 py-3 rounded-2xl bg-moko-violet/15 text-moko-violet font-black clay-card transition disabled:opacity-60"
+              className="px-4 py-3 rounded-2xl bg-moko-violet/15 text-violet-900 font-black clay-card transition disabled:opacity-60"
             >
               🔊 再听范读
             </button>

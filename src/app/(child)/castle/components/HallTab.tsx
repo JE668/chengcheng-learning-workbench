@@ -56,7 +56,7 @@ export function HallTab({ state }: { state: StateView }) {
                   {'🖤'.repeat(3 - r.mood)}
                 </div>
               </div>
-              <div className="font-bold text-moko-violet text-sm mt-1">{r.name}</div>
+              <div className="font-bold text-violet-900 text-sm mt-1">{r.name}</div>
               <div className="text-xs text-gray-500">{STAGE_LABEL[r.stage]}</div>
               {r.stage !== 'friend' && (
                 <div className="h-1.5 rounded-full bg-white/70 mt-1 overflow-hidden">

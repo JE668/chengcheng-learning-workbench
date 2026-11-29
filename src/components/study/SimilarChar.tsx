@@ -82,7 +82,7 @@ export function SimilarCharModule() {
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'b'
                 ? 'bg-rose-600 text-white ring-4 ring-moko-rose/30'
-                : 'bg-moko-pink/10 text-moko-rose hover:bg-moko-pink/20'
+                : 'bg-moko-pink/10 text-rose-600 hover:bg-moko-pink/20'
             }`}
           >
             {g.b}
@@ -94,7 +94,7 @@ export function SimilarCharModule() {
               <span className="font-bold text-sky-700">「{g.a}」</span>：{g.aMean}
             </div>
             <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
-              <span className="font-bold text-moko-rose">「{g.b}」</span>：{g.bMean}
+              <span className="font-bold text-rose-600">「{g.b}」</span>：{g.bMean}
             </div>
           </div>
         )}

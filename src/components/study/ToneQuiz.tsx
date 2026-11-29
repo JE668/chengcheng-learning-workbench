@@ -65,7 +65,7 @@ export function ToneModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-pink/30 text-center">
         <div className="flex items-center justify-center gap-4 mb-6">
-          <div className="text-8xl font-black text-pink-700">{item.mark}</div>
+          <div className="text-8xl font-black text-rose-600">{item.mark}</div>
           <div className="text-4xl">{item.emoji}</div>
         </div>
         <div className="text-lg font-bold text-gray-500 mb-2">这是什么声调？</div>

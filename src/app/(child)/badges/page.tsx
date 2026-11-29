@@ -150,7 +150,7 @@ export default function BadgesPage() {
 
   return (
     <div className="max-w-4xl mx-auto fade-up">
-      <Link href="/home" className="text-purple-700 font-black no-underline">
+      <Link href="/home" className="text-violet-900 font-black no-underline">
         ‹ 返回首页
       </Link>
       <h1 className="page-title mt-2 mb-1">我的勋章墙 🏆</h1>
@@ -159,7 +159,7 @@ export default function BadgesPage() {
       </p>
 
       {loading ? (
-        <div className="rounded-3xl p-10 bg-white shadow flex flex-col items-center justify-center gap-3 text-purple-700 font-black">
+        <div className="rounded-3xl p-10 bg-white shadow flex flex-col items-center justify-center gap-3 text-violet-900 font-black">
           <span className="moko-loader">
             <span></span>
             <span></span>
@@ -181,9 +181,9 @@ export default function BadgesPage() {
               >
                 <div className="text-5xl mb-2">{tier === 0 ? '🔒' : b.emoji}</div>
                 <div className="text-2xl">{meta.icon}</div>
-                <h3 className="text-lg font-black text-purple-700 mt-1">{b.name}</h3>
+                <h3 className="text-lg font-black text-violet-900 mt-1">{b.name}</h3>
                 <p className="text-xs text-gray-600 mt-1">{b.desc}</p>
-                <div className="mt-2 text-sm font-bold text-purple-700">
+                <div className="mt-2 text-sm font-bold text-violet-900">
                   {b.value} / {b.tiers[2]}
                 </div>
                 {tier === 0 && <p className="text-xs text-gray-600 mt-1">再 {remain} 个解锁铜牌</p>}
@@ -204,7 +204,7 @@ export default function BadgesPage() {
       )}
 
       <div className="mt-6 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-purple-700 mb-2">💡 怎么得更多勋章</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">💡 怎么得更多勋章</h3>
         <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
           <li>「萌可收藏家」去萌可剧情多捕捉萌可。</li>
           <li>「坚持打卡」每天做一遍每日一练，别断签。</li>

@@ -57,11 +57,10 @@ export const clayButtonVariants = cva(
   {
     variants: {
       variant: {
-        brand: [
-          'bg-gradient-to-r from-moko-pink to-moko-rose text-white',
-          'hover:opacity-90',
-          shadows.card,
-        ],
+        // 主行动：全站统一玫瑰红（开始 / 继续 / 确认 / 提交）
+        primary: ['bg-rose-600 text-white', 'hover:bg-rose-700', shadows.card],
+        // 历史 brand 变体：统一成主行动玫瑰红（2026-11-29 配色统一）
+        brand: ['bg-rose-600 text-white', 'hover:bg-rose-700', shadows.card],
         gold: [
           // 金色底上用深棕字：白字在 #facc15/#fde047 上只有 1.5–1.9:1，几乎看不清。
           'bg-gradient-to-r from-yellow-400 to-yellow-300 text-amber-950',
@@ -159,6 +158,7 @@ interface ClayButtonProps
  * 现在：href 单独声明，类型检查恢复；运行时再兜一层，未知变体回退 brand 并告警。
  */
 const CLAY_BUTTON_VARIANTS = [
+  'primary',
   'brand',
   'gold',
   'violet',

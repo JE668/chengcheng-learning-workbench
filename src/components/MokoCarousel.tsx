@@ -78,7 +78,7 @@ function CarouselHeader({ total }: { total: number }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-2">
       <span className="text-lg">🎠</span>
-      <span className="font-bold text-moko-violet text-sm">萌可大集合</span>
+      <span className="font-bold text-violet-900 text-sm">萌可大集合</span>
       <span className="text-[11px] sm:text-xs text-gray-500 sm:ml-auto">
         共 {total} 只 · 遇到新朋友就会自动加入
       </span>
@@ -99,7 +99,7 @@ function CarouselCard({ item, marquee }: { item: CarouselItem; marquee?: boolean
           loading="lazy"
         />
       </div>
-      <div className="text-[11px] font-bold text-moko-violet mt-1 truncate px-1">{item.name}</div>
+      <div className="text-[11px] font-bold text-violet-900 mt-1 truncate px-1">{item.name}</div>
     </div>
   );
 }

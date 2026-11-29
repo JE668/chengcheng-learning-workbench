@@ -149,7 +149,7 @@ export default function SpotDifference({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl p-2 bg-white shadow border-2 border-moko-purple/20">
-          <div className="text-center text-xs font-bold text-moko-purple mb-1">左图</div>
+          <div className="text-center text-xs font-bold text-violet-900 mb-1">左图</div>
           <div
             className="grid gap-1"
             style={{ gridTemplateColumns: `repeat(${r.cols}, minmax(0, 1fr))` }}
@@ -158,7 +158,7 @@ export default function SpotDifference({
           </div>
         </div>
         <div className="rounded-2xl p-2 bg-white shadow border-2 border-moko-purple/20">
-          <div className="text-center text-xs font-bold text-moko-purple mb-1">右图</div>
+          <div className="text-center text-xs font-bold text-violet-900 mb-1">右图</div>
           <div
             className="grid gap-1"
             style={{ gridTemplateColumns: `repeat(${r.cols}, minmax(0, 1fr))` }}

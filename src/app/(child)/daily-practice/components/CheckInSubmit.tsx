@@ -27,7 +27,7 @@ export function CheckInSubmit({
       <button
         onClick={onPrevious}
         disabled={index === 0}
-        className="px-5 py-3 rounded-full bg-white shadow text-moko-violet font-bold disabled:opacity-30"
+        className="px-5 py-3 rounded-full bg-white shadow text-violet-900 font-bold disabled:opacity-30"
       >
         ‹ 上一题
       </button>

@@ -27,7 +27,7 @@ export function BagTab({
         <ClayCard theme="mint" className="flex items-center gap-3">
           <div className="text-4xl">🧴</div>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-moko-violet">魔法喷雾 ×{state.inventory.spray}</div>
+            <div className="font-bold text-violet-900">魔法喷雾 ×{state.inventory.spray}</div>
             <div className="text-xs text-gray-500">捉回捣蛋萌可 + 安抚萌可 + 找回星星币</div>
           </div>
           <ClayButton variant="mint" size="sm" disabled={busy} onClick={() => onUseItem('spray')}>
@@ -39,7 +39,7 @@ export function BagTab({
         <ClayCard className="flex items-center gap-3">
           <div className="text-4xl">🛡️</div>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-moko-violet">护盾 ×{state.inventory.shield}</div>
+            <div className="font-bold text-violet-900">护盾 ×{state.inventory.shield}</div>
             <div className="text-xs text-gray-500">已自动装备，能帮乐美挡住一次捣蛋萌可</div>
           </div>
         </ClayCard>
@@ -48,7 +48,7 @@ export function BagTab({
         <ClayCard className="flex items-center gap-3">
           <div className="text-4xl">🧊</div>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-moko-violet">冰冻徽章 ×{state.freezeCount}</div>
+            <div className="font-bold text-violet-900">冰冻徽章 ×{state.freezeCount}</div>
             <div className="text-xs text-gray-500">下次漏卡时自动消耗，保护连胜不中断</div>
           </div>
         </ClayCard>
@@ -66,7 +66,7 @@ export function BagTab({
           <ClayCard key={s.key} className="flex items-center gap-3">
             <div className="text-4xl">{s.icon}</div>
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-moko-violet">
+              <div className="font-bold text-violet-900">
                 {s.name} ×{state.inventory[s.key]}
               </div>
               <div className="text-xs text-gray-500">已拥有</div>

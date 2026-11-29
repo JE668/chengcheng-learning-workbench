@@ -65,8 +65,8 @@ export default function MathChallenge({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
         </span>
       </div>

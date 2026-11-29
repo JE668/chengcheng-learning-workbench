@@ -152,7 +152,7 @@ export default function SettingsPage() {
       </div>
 
       <ClayCard theme="purple" className="p-6">
-        <h2 className="text-xl font-bold text-moko-violet mb-4">修改孩子密码</h2>
+        <h2 className="text-xl font-bold text-violet-900 mb-4">修改孩子密码</h2>
         {msg && (
           <div className="mb-4 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
             {msg}
@@ -185,7 +185,7 @@ export default function SettingsPage() {
 
       {/* 💾 数据备份与恢复 */}
       <ClayCard theme="blue" className="mt-6 p-6">
-        <h2 className="text-xl font-bold text-moko-violet mb-2">💾 数据备份与恢复</h2>
+        <h2 className="text-xl font-bold text-violet-900 mb-2">💾 数据备份与恢复</h2>
         <p className="text-sm text-gray-600 mb-4">
           导出全部学习数据（积分、萌可、任务、错题本等，含账号密码）为 JSON 文件；换设备 /
           重装后可一键恢复。
@@ -241,7 +241,7 @@ export default function SettingsPage() {
               ref={backupFileRef}
               type="file"
               accept="application/json,.json"
-              className="flex-1 text-sm text-gray-500 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-moko-violet/10 file:text-moko-violet file:font-bold file:cursor-pointer"
+              className="flex-1 text-sm text-gray-500 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-moko-violet/10 file:text-violet-900 file:font-bold file:cursor-pointer"
             />
             <ClayButton
               onClick={restoreFromFile}
@@ -267,7 +267,7 @@ export default function SettingsPage() {
 
       {/* CSV 导出 */}
       <ClayCard theme="blue" className="mt-6 p-6">
-        <h2 className="text-xl font-bold text-moko-violet mb-2">📊 导出学习数据</h2>
+        <h2 className="text-xl font-bold text-violet-900 mb-2">📊 导出学习数据</h2>
         <p className="text-sm text-gray-600 mb-4">下载学习记录为 CSV 文件，可在 Excel 中打开分析</p>
         <ClayButton
           onClick={async () => {
@@ -324,7 +324,7 @@ export default function SettingsPage() {
 
       {/* 🌴 节假日豁免 */}
       <ClayCard theme="violet" className="mt-6 p-6">
-        <h2 className="text-xl font-bold text-moko-violet mb-2">🌴 节假日豁免</h2>
+        <h2 className="text-xl font-bold text-violet-900 mb-2">🌴 节假日豁免</h2>
         <p className="text-sm text-gray-600 mb-4">
           出游、生病、走亲戚的日子加进豁免表，当天不会结算惩罚（捣蛋萌可不进城堡，连胜和冰冻徽章也不受影响）。
           注意：只对未来结算生效，已经结算过的日期补加不会追溯。
@@ -377,7 +377,7 @@ export default function SettingsPage() {
                 key={ex.day}
                 className="flex items-center justify-between gap-3 rounded-xl bg-white border-2 border-moko-purple/10 px-3 py-2"
               >
-                <span className="font-bold text-moko-violet">
+                <span className="font-bold text-violet-900">
                   {ex.day}
                   {ex.note && (
                     <span className="text-gray-500 font-normal text-sm"> · {ex.note}</span>

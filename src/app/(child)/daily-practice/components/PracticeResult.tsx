@@ -55,14 +55,12 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
                 </div>
                 <div className="bg-moko-pink/10 rounded-2xl p-3">
                   <div className="text-2xl">🧸</div>
-                  <div className="text-sm font-bold text-moko-rose">+{rewards.mokos.length}</div>
+                  <div className="text-sm font-bold text-rose-600">+{rewards.mokos.length}</div>
                   <div className="text-[11px] text-gray-500">召唤萌可</div>
                 </div>
                 <div className="bg-moko-violet/10 rounded-2xl p-3">
                   <div className="text-2xl">🔥</div>
-                  <div className="text-sm font-bold text-moko-violet">
-                    {result.practiceStreak}天
-                  </div>
+                  <div className="text-sm font-bold text-violet-900">{result.practiceStreak}天</div>
                   <div className="text-[11px] text-gray-500">连续打卡</div>
                 </div>
               </>
@@ -71,7 +69,7 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
           {rewards?.mokos && rewards.mokos.length > 0 && (
             <div className="mt-3 bg-moko-pink/10 rounded-2xl p-3 text-center">
               <span className="text-sm text-gray-600">🧸 今日召唤：</span>
-              <span className="text-sm font-bold text-moko-rose">{rewards.mokos.join('、')}</span>
+              <span className="text-sm font-bold text-rose-600">{rewards.mokos.join('、')}</span>
             </div>
           )}
           {(result.tickets ?? 0) > 0 && (
@@ -96,7 +94,7 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
       <div className="flex gap-3 justify-center mt-5">
         <Link
           href="/home"
-          className="px-6 py-3 rounded-full bg-white text-moko-rose font-black shadow border-2 border-moko-rose/20"
+          className="px-6 py-3 rounded-full bg-white text-rose-600 font-black shadow border-2 border-moko-rose/20"
         >
           返回首页
         </Link>
@@ -146,7 +144,7 @@ function PartialResult({ result, onRetry }: { result: PracticeSubmitResult; onRe
         )}
         <button
           onClick={onRetry}
-          className="mt-6 px-8 py-3 rounded-full bg-white text-moko-rose font-black hover:scale-105 active:scale-95 transition"
+          className="mt-6 px-8 py-3 rounded-full bg-white text-rose-600 font-black hover:scale-105 active:scale-95 transition"
         >
           继续练习没完成的科目
         </button>

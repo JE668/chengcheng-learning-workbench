@@ -18,7 +18,7 @@ export function TimeGlassRequestBtn({
       <div className="flex items-center gap-3">
         <span className="text-2xl">⏳</span>
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-purple-700 text-sm">需要时光沙漏吗？</div>
+          <div className="font-bold text-violet-900 text-sm">需要时光沙漏吗？</div>
           <div className="text-xs text-gray-500 mt-0.5">让爸爸妈妈帮你补打卡，找回萌可和星星币</div>
         </div>
         <button
@@ -68,7 +68,7 @@ export function TimeGlassCard({
       <div className="flex items-center gap-3">
         <div className="text-4xl">⏳</div>
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-moko-violet">时光沙漏 ×{count}</div>
+          <div className="font-bold text-violet-900">时光沙漏 ×{count}</div>
           <div className="text-xs text-gray-500">
             选一个过去漏做的日期，一键补打卡三科，恢复连续天数
           </div>

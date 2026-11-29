@@ -38,11 +38,11 @@ export function StoryChapterLocked({
           第 {index + 1} 集 · {chapter.title}
         </div>
         {lockedByModule && mod ? (
-          <div className="text-xs text-moko-violet mt-1">
+          <div className="text-xs text-violet-900 mt-1">
             先去「{mod.label}」拿一颗⭐，就能解锁这一集～
             <Link
               href={mod.href}
-              className="ml-1 inline-block px-2 py-0.5 rounded-full bg-moko-violet/15 text-moko-violet font-bold hover:bg-moko-violet/25 transition"
+              className="ml-1 inline-block px-2 py-0.5 rounded-full bg-moko-violet/15 text-violet-900 font-bold hover:bg-moko-violet/25 transition"
             >
               去学习
             </Link>
@@ -89,21 +89,21 @@ export function StoryReadingPanel({
   return (
     <div className="mt-4 bg-white/95 text-gray-700 rounded-2xl p-4">
       {isNarrating && (
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-moko-violet/10 text-moko-violet font-bold px-3 py-1 text-sm">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-moko-violet/10 text-violet-900 font-bold px-3 py-1 text-sm">
           🔊 正在读故事…
         </div>
       )}
       {chapter.paragraphs.map((p, k) => (
         <p
           key={k}
-          className={`mb-2 leading-relaxed transition ${isNarrating && readPara === k ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2 font-bold text-moko-violet' : ''}`}
+          className={`mb-2 leading-relaxed transition ${isNarrating && readPara === k ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2 font-bold text-violet-900' : ''}`}
         >
           {p}
         </p>
       ))}
       {chapter.tip && (
         <p
-          className={`text-sm text-moko-violet font-semibold mt-2 transition ${isNarrating && readPara === chapter.paragraphs.length ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2' : ''}`}
+          className={`text-sm text-violet-900 font-semibold mt-2 transition ${isNarrating && readPara === chapter.paragraphs.length ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2' : ''}`}
         >
           💡 {chapter.tip}
         </p>
@@ -113,15 +113,15 @@ export function StoryReadingPanel({
       {isRead && !isQuiz && quiz && (
         <div className="mt-4 rounded-2xl bg-moko-gold/10 border-2 border-moko-gold/30 p-4">
           <div className="flex items-center gap-2 mb-2">
-            <span className="font-black text-moko-violet">❓ 小问题</span>
+            <span className="font-black text-violet-900">❓ 小问题</span>
             {quizSpeaking && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-moko-violet/10 text-moko-violet text-xs font-bold px-2 py-0.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-moko-violet/10 text-violet-900 text-xs font-bold px-2 py-0.5">
                 🔊 正在读题…
               </span>
             )}
             <button
               onClick={onSpeakQuiz}
-              className="ml-auto text-xs px-3 py-1 rounded-full bg-moko-violet/10 text-moko-violet font-bold hover:bg-moko-violet/20 transition"
+              className="ml-auto text-xs px-3 py-1 rounded-full bg-moko-violet/10 text-violet-900 font-bold hover:bg-moko-violet/20 transition"
             >
               🔊 再听一遍
             </button>
@@ -141,7 +141,7 @@ export function StoryReadingPanel({
                     e.stopPropagation();
                     onSpeakOne(opt);
                   }}
-                  className="px-3 py-2.5 rounded-xl bg-moko-violet/10 text-moko-violet font-bold hover:bg-moko-violet/20 transition"
+                  className="px-3 py-2.5 rounded-xl bg-moko-violet/10 text-violet-900 font-bold hover:bg-moko-violet/20 transition"
                   aria-label="听这个选项"
                 >
                   🔊
@@ -150,7 +150,7 @@ export function StoryReadingPanel({
             ))}
           </div>
           {quizWrongFor && (
-            <p className="mt-3 text-sm font-bold text-moko-rose">😊 再想想看，选另一个试试吧～</p>
+            <p className="mt-3 text-sm font-bold text-rose-600">😊 再想想看，选另一个试试吧～</p>
           )}
         </div>
       )}
@@ -298,7 +298,7 @@ export function StoryChapterActions({
       {isNext && !isCaptured && isQuiz && index > 0 && tickets === 0 && (
         <Link
           href="/daily-practice"
-          className="px-5 py-2 rounded-full bg-white/90 text-moko-violet font-black shadow hover:scale-105 transition"
+          className="px-5 py-2 rounded-full bg-white/90 text-violet-900 font-black shadow hover:scale-105 transition"
         >
           🎯 去赚捕捉券
         </Link>
@@ -340,7 +340,7 @@ export function StoryAllDone({ total }: { total: number }) {
       <div className="text-sm opacity-90 mt-1">打开图鉴，看看谁在城堡里等你回家～</div>
       <Link
         href="/castle"
-        className="inline-block mt-3 px-6 py-2 rounded-full bg-white text-moko-violet font-black shadow"
+        className="inline-block mt-3 px-6 py-2 rounded-full bg-white text-violet-900 font-black shadow"
       >
         🏰 进入城堡
       </Link>
@@ -380,7 +380,7 @@ export function StoryLoading({
           <p className="text-gray-500 font-bold">😣 {loadErr}</p>
           <button
             onClick={onRetry}
-            className="px-6 py-2.5 rounded-full bg-purple-600 text-white font-bold shadow hover:scale-105 transition"
+            className="px-6 py-2.5 rounded-full bg-rose-600 text-white font-bold shadow hover:scale-105 transition"
           >
             重新加载
           </button>

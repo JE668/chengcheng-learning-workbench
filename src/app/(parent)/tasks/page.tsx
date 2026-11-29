@@ -180,7 +180,7 @@ export default function TasksPage() {
       <ClayCard theme="purple" className="mb-6 p-6">
         {editing ? (
           <form onSubmit={saveEdit} className="space-y-4">
-            <div className="font-black text-moko-violet">编辑：{editing.title}</div>
+            <div className="font-black text-violet-900">编辑：{editing.title}</div>
             <ClayInput
               label="任务名称"
               value={eTitle}
@@ -328,9 +328,9 @@ export default function TasksPage() {
           </div>
         )}
       </ClayCard>
-      <h2 className="text-2xl font-black text-moko-violet mb-3">已发布任务（{tasks.length}）</h2>
+      <h2 className="text-2xl font-black text-violet-900 mb-3">已发布任务（{tasks.length}）</h2>
       {loadError && (
-        <div className="mb-3 p-3 rounded-2xl bg-moko-red/10 text-moko-rose font-bold text-sm flex items-center justify-between gap-3">
+        <div className="mb-3 p-3 rounded-2xl bg-moko-red/10 text-rose-600 font-bold text-sm flex items-center justify-between gap-3">
           <span>任务列表加载失败</span>
           <ClayButton variant="outline" size="sm" onClick={() => void load()}>
             重试
@@ -345,7 +345,7 @@ export default function TasksPage() {
             className="flex items-center justify-between gap-3 p-4"
           >
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-moko-violet truncate">
+              <div className="font-bold text-violet-900 truncate">
                 {t.title}{' '}
                 <span className="text-xs text-gray-500 font-normal">
                   · {t.subject} · {t.points}分

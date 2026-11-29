@@ -88,12 +88,12 @@ export function BorrowModule() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-24 text-center text-3xl font-black text-moko-violet rounded-xl py-2"
+          className="w-24 text-center text-3xl font-black text-violet-900 rounded-xl py-2"
           placeholder="?"
         />
         <button
           onClick={check}
-          className="px-6 py-2 rounded-xl bg-white text-moko-rose font-black text-xl shadow active:scale-95 transition"
+          className="px-6 py-2 rounded-xl bg-white text-rose-600 font-black text-xl shadow active:scale-95 transition"
         >
           提交
         </button>
@@ -176,7 +176,7 @@ export function PictureEquationModule() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-20 text-center text-3xl font-black text-moko-violet rounded-xl py-2 border-2 border-moko-blue/30"
+          className="w-20 text-center text-3xl font-black text-violet-900 rounded-xl py-2 border-2 border-moko-blue/30"
           placeholder="?"
         />
       </div>

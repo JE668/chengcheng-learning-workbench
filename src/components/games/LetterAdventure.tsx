@@ -72,13 +72,13 @@ export default function LetterAdventure({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           {idx + 1}/{total} 对 {correct}
         </span>
       </div>
       <p className="text-gray-600 mb-4">找出空缺的字母</p>
-      <div className="flex justify-center gap-2 md:gap-4 mb-8 text-3xl md:text-5xl font-black text-moko-violet">
+      <div className="flex justify-center gap-2 md:gap-4 mb-8 text-3xl md:text-5xl font-black text-violet-900">
         {round.seq.map((c, i) => (
           <div
             key={i}

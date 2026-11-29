@@ -102,7 +102,7 @@ export function MistakesClient() {
 
       {/* 头部 */}
       <div className="mb-6 flex items-center text-sm">
-        <Link href="/algorithm" className="text-moko-violet font-bold hover:underline">
+        <Link href="/algorithm" className="text-violet-900 font-bold hover:underline">
           ‹ 萌可算法学院
         </Link>
         <span className="mx-2 text-gray-500">/</span>
@@ -112,7 +112,7 @@ export function MistakesClient() {
       {/* 统计卡片 */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-moko-purple/15">
-          <div className="text-2xl font-black text-moko-violet">{mistakes.length}</div>
+          <div className="text-2xl font-black text-violet-900">{mistakes.length}</div>
           <div className="text-xs text-gray-500 font-bold">总错题</div>
         </div>
         <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-orange-200">
@@ -256,7 +256,7 @@ export function MistakesClient() {
                 </div>
                 <Link
                   href={`/algorithm/${m.topicId}/practice/${m.level}`}
-                  className="text-xs font-bold text-moko-violet bg-moko-purple/10 px-3 py-1.5 rounded-full hover:bg-moko-purple/20"
+                  className="text-xs font-bold text-violet-900 bg-moko-purple/10 px-3 py-1.5 rounded-full hover:bg-moko-purple/20"
                 >
                   去复习 →
                 </Link>

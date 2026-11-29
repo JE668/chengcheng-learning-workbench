@@ -72,8 +72,8 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
       onClick={onClose}
     >
       <div className="max-w-md w-full text-center space-y-4" onClick={(e) => e.stopPropagation()}>
-        <div className="text-sm font-black text-moko-rose tracking-widest">🖌 笔顺动画</div>
-        <div className="text-6xl font-black text-moko-rose mb-1">{char}</div>
+        <div className="text-sm font-black text-rose-600 tracking-widest">🖌 笔顺动画</div>
+        <div className="text-6xl font-black text-rose-600 mb-1">{char}</div>
         {/* hanzi-writer 挂载点：280×280 逐画动画 */}
         <div className="relative mx-auto w-[280px] h-[280px] rounded-3xl bg-white clay-card clay-theme clay-pink flex items-center justify-center overflow-hidden">
           <div ref={elRef} />

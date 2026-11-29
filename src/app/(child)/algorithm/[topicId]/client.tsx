@@ -89,7 +89,7 @@ export function AlgorithmTopicClient({
 
       {/* 头部 */}
       <div className="mb-6 flex items-center text-sm">
-        <Link href="/algorithm" className="text-moko-violet font-bold hover:underline">
+        <Link href="/algorithm" className="text-violet-900 font-bold hover:underline">
           ‹ 萌可算法学院
         </Link>
         <span className="mx-2 text-gray-500">/</span>
@@ -130,7 +130,7 @@ export function AlgorithmTopicClient({
       {/* 跟着萌可做例题（先看具体例题，再讲抽象原理，适合低龄孩子） */}
       <FadeIn duration={0.3}>
         <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-moko-purple/20 mb-6">
-          <h3 className="text-lg font-black text-moko-violet mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-black text-violet-900 mb-4 flex items-center gap-2">
             <span>📖</span>
             <span>跟着萌可做例题</span>
           </h3>

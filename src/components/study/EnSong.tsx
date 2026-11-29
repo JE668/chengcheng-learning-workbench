@@ -79,7 +79,7 @@ export function EnSongModule() {
       <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-yellow/40">
         <div className="text-center mb-3">
           <div className="text-4xl">{song.emoji}</div>
-          <h3 className="text-xl font-black text-moko-yellow">{song.title}</h3>
+          <h3 className="text-xl font-black text-amber-700">{song.title}</h3>
           <p className="text-xs text-gray-500">
             第 {idx + 1} 首 · 共 {EN_SONGS.length} 首
           </p>
@@ -108,14 +108,14 @@ export function EnSongModule() {
         </div>
 
         <div className="mt-3 rounded-2xl bg-gray-50 p-3 text-sm">
-          <p className="font-bold text-moko-yellow mb-1">💬 中文大意：</p>
+          <p className="font-bold text-amber-700 mb-1">💬 中文大意：</p>
           <p className="text-gray-600">{song.cn}</p>
         </div>
       </div>
 
       {/* 关键词 */}
       <div className="rounded-3xl p-4 bg-white shadow-lg border-2 border-moko-yellow/30">
-        <p className="font-black text-moko-yellow mb-2">🔤 甜心萌可的词卡（点点听发音）</p>
+        <p className="font-black text-amber-700 mb-2">🔤 甜心萌可的词卡（点点听发音）</p>
         <div className="flex flex-wrap gap-2">
           {song.keywords.map((k) => (
             <button

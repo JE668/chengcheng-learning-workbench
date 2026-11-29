@@ -31,7 +31,7 @@ export function CastleSkeleton() {
           ))}
         </div>
       </ClayCard>
-      <p className="text-center text-moko-violet/40 text-sm mt-4 font-bold flex items-center justify-center gap-2">
+      <p className="text-center text-violet-900/40 text-sm mt-4 font-bold flex items-center justify-center gap-2">
         <span className="moko-loader">
           <span></span>
           <span></span>

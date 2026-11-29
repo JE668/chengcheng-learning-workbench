@@ -58,7 +58,7 @@ export function PinyinTipsModule() {
         <div className="flex items-center gap-3 mb-4">
           <div className="text-5xl">{tip.emoji}</div>
           <div className="flex-1">
-            <h3 className="text-xl font-black text-moko-rose">{tip.title}</h3>
+            <h3 className="text-xl font-black text-rose-600">{tip.title}</h3>
             <p className="text-sm text-gray-500">
               第 {idx + 1} / {PINYIN_TIPS.length} 个口诀
             </p>

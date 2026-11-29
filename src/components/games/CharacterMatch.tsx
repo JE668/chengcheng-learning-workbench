@@ -73,12 +73,12 @@ export default function CharacterMatch({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-4">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           {index + 1}/{order.length}
         </span>
       </div>
-      <div className="text-8xl font-black text-moko-rose mb-2 drop-shadow">{current.char}</div>
+      <div className="text-8xl font-black text-rose-600 mb-2 drop-shadow">{current.char}</div>
       <p className="text-gray-500 mb-6">这个字代表什么？</p>
       <div className="grid grid-cols-2 gap-4">
         {current.options.map((opt) => (

@@ -130,13 +130,13 @@ export default function ReviewPage() {
   return (
     <div className="max-w-3xl mx-auto pb-28 fade-up">
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/study" className="text-moko-violet font-bold hover:underline">
+        <Link href="/study" className="text-violet-900 font-bold hover:underline">
           ‹ 学习首页
         </Link>
       </div>
       <h1 className="page-title mb-2">🏫 萌可小课堂</h1>
       <p className="text-gray-600 mb-6">
-        萌可们有些题还没弄懂，程程来当<b className="text-moko-violet">小老师</b>教教它们吧！
+        萌可们有些题还没弄懂，程程来当<b className="text-violet-900">小老师</b>教教它们吧！
         想一想正确答案是哪个，点出来讲给萌可听～
       </p>
 
@@ -152,7 +152,7 @@ export default function ReviewPage() {
       ) : loadError ? (
         <ClayCard theme="violet" className="p-10 text-center">
           <div className="text-5xl mb-3">📡</div>
-          <div className="text-lg font-black text-moko-violet mb-4">{loadError}</div>
+          <div className="text-lg font-black text-violet-900 mb-4">{loadError}</div>
           <ClayButton
             variant="mint"
             onClick={() => {
@@ -166,9 +166,7 @@ export default function ReviewPage() {
       ) : items.length === 0 ? (
         <ClayCard theme="violet" className="p-10 text-center">
           <div className="text-6xl mb-3">🎉</div>
-          <div className="text-xl font-black text-moko-violet">
-            萌可们全都学会了，没有要教的题！
-          </div>
+          <div className="text-xl font-black text-violet-900">萌可们全都学会了，没有要教的题！</div>
           <p className="text-gray-500 mt-2">去学科里多学一点，攒更多知识当小老师吧～</p>
         </ClayCard>
       ) : (
@@ -181,7 +179,7 @@ export default function ReviewPage() {
               <ClayCard key={it.id} className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <span>{subjectEmoji[it.subject] || '📘'}</span>
-                  <span className="font-bold text-moko-violet">{it.subject}</span>
+                  <span className="font-bold text-violet-900">{it.subject}</span>
                   <span className="text-xs text-gray-500">· {it.kind}</span>
                 </div>
                 <div className="text-lg font-black text-gray-700">{it.prompt}</div>
@@ -195,7 +193,7 @@ export default function ReviewPage() {
                       <span className="text-red-500 ml-2">（这次选了：{pickedAns[it.id]}）</span>
                     )}
                     {it.error_type && (
-                      <div className="mt-1 text-xs text-moko-violet">
+                      <div className="mt-1 text-xs text-violet-900">
                         上次错误原因：{mistakeErrorTypeLabel(it.error_type)}
                       </div>
                     )}
@@ -211,7 +209,7 @@ export default function ReviewPage() {
                           onClick={() => setPickedAns((p) => ({ ...p, [it.id]: opt }))}
                           className={`w-full text-left px-3 py-2 rounded-xl font-bold text-sm transition ${
                             pickedAns[it.id] === opt
-                              ? 'bg-moko-purple/10 text-moko-violet border-2 border-moko-purple/40'
+                              ? 'bg-moko-purple/10 text-violet-900 border-2 border-moko-purple/40'
                               : 'bg-gray-50 text-gray-700 border-2 border-gray-200 hover:border-moko-purple/30'
                           }`}
                         >
@@ -231,7 +229,7 @@ export default function ReviewPage() {
                     className="mt-3 p-3 rounded-2xl bg-moko-purple/5 border border-moko-purple/10"
                     data-testid="error-type-picker"
                   >
-                    <div className="text-xs font-bold text-moko-violet mb-2">
+                    <div className="text-xs font-bold text-violet-900 mb-2">
                       这次是因为什么没听懂呀？
                     </div>
                     <div className="grid grid-cols-3 gap-2">
@@ -245,7 +243,7 @@ export default function ReviewPage() {
                           className={`px-2 py-2 rounded-xl text-xs font-bold transition ${
                             errorType[it.id] === key
                               ? 'bg-purple-600 text-white'
-                              : 'bg-white text-moko-violet border border-moko-purple/20 hover:bg-moko-purple/10'
+                              : 'bg-white text-violet-900 border border-moko-purple/20 hover:bg-moko-purple/10'
                           }`}
                         >
                           {label}
@@ -308,7 +306,7 @@ export default function ReviewPage() {
                 {it.source_module && (
                   <Link
                     href={`/study/${subjectKey[it.subject] ?? 'chinese'}/${it.source_module}`}
-                    className="mt-2 inline-block text-xs px-3 py-1.5 rounded-full bg-moko-purple/10 text-moko-violet font-bold hover:bg-moko-purple/20 transition"
+                    className="mt-2 inline-block text-xs px-3 py-1.5 rounded-full bg-moko-purple/10 text-violet-900 font-bold hover:bg-moko-purple/20 transition"
                   >
                     📚 去练同类题
                   </Link>

@@ -123,7 +123,7 @@ export function TraceModule() {
             className={`w-10 h-10 rounded-full font-black text-lg transition ${
               traceChar === c
                 ? 'bg-rose-600 text-white'
-                : 'bg-white text-moko-rose border-2 border-moko-rose'
+                : 'bg-white text-rose-600 border-2 border-moko-rose'
             }`}
           >
             {c}

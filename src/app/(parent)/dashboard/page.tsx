@@ -203,7 +203,7 @@ export default async function DashboardPage() {
       {/* 👨‍👩‍👧 多娃对比 */}
       {allChildren.length > 1 && (
         <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-black text-moko-violet mb-3">👨‍👩‍👧 多娃对比</h2>
+          <h2 className="text-xl font-black text-violet-900 mb-3">👨‍👩‍👧 多娃对比</h2>
           <div className="space-y-3">
             {(() => {
               const maxPts = Math.max(...allChildren.map((c) => c.points), 1);
@@ -218,10 +218,10 @@ export default async function DashboardPage() {
                       className={`${isCurrent ? 'bg-moko-purple/10 border-moko-purple/30' : 'bg-gray-50 border-gray-100'} rounded-2xl p-3 border-2`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold text-moko-violet">
+                        <span className="font-bold text-violet-900">
                           {i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} {ch.name}
                           {isCurrent && (
-                            <span className="text-xs text-moko-purple ml-1">（当前查看）</span>
+                            <span className="text-xs text-violet-900 ml-1">（当前查看）</span>
                           )}
                         </span>
                         <span className="text-xs text-gray-500">🔥 {ch.streak} 天</span>
@@ -290,7 +290,7 @@ export default async function DashboardPage() {
           return (
             <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/20 mb-4 mt-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="font-bold text-moko-violet">📋 今日学情</span>
+                <span className="font-bold text-violet-900">📋 今日学情</span>
                 <span
                   className={`text-sm font-bold px-3 py-1 rounded-full ${todayDone ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
                 >
@@ -313,7 +313,7 @@ export default async function DashboardPage() {
           );
         })()}
       <ClayCard theme="purple" className="mt-6 p-4">
-        <h2 className="text-xl font-bold text-moko-violet mb-2">💡 使用提示</h2>
+        <h2 className="text-xl font-bold text-violet-900 mb-2">💡 使用提示</h2>
         <ul className="list-disc list-inside text-gray-600 space-y-1">
           <li>孩子完成「今日一练」三科全对 → 自动打卡，解锁对应萌可 + 阳光能量</li>
           <li>三科全对 → 城堡繁荣度飙升，萌可开始产出星星币</li>
@@ -325,7 +325,7 @@ export default async function DashboardPage() {
       {/* 本周积分趋势图 */}
       {weeklyPoints.length > 0 && (
         <ClayCard theme="purple" className="mt-6 p-4">
-          <h2 className="text-xl font-bold text-moko-violet mb-3">📈 本周积分趋势</h2>
+          <h2 className="text-xl font-bold text-violet-900 mb-3">📈 本周积分趋势</h2>
           <div className="relative h-24">
             <svg viewBox="0 0 700 120" className="w-full h-full" preserveAspectRatio="none">
               {/* 网格线 */}

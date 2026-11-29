@@ -94,7 +94,7 @@ export function WritingTraceModule() {
           </div>
           <div className="w-48 h-48 rounded-xl border-4 border-dashed border-moko-yellow/50 bg-moko-yellow/5 flex items-center justify-center">
             <span
-              className={`text-72px font-black ${step === 0 ? 'text-moko-yellow/20' : 'text-moko-yellow'}`}
+              className={`text-72px font-black ${step === 0 ? 'text-amber-700/20' : 'text-amber-700'}`}
             >
               {item.char}
             </span>

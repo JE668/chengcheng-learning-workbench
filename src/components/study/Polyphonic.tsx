@@ -49,7 +49,7 @@ export function PolyphonicModule() {
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-violet/30 text-center">
         <div className="text-6xl mb-3">{item.emoji}</div>
         <div className="text-lg font-bold text-gray-500 mb-4">这个字有几种读音？</div>
-        <div className="text-7xl font-black text-moko-violet mb-4 bg-moko-violet/5 rounded-2xl py-6">
+        <div className="text-7xl font-black text-violet-900 mb-4 bg-moko-violet/5 rounded-2xl py-6">
           {item.char}
         </div>
         {showAnswer && (
@@ -60,7 +60,7 @@ export function PolyphonicModule() {
                 className="rounded-xl p-4 bg-gradient-to-r from-moko-pink/10 to-moko-rose/10 border border-moko-pink/20"
               >
                 <div className="flex items-center gap-3 mb-1">
-                  <span className="text-2xl font-black text-moko-rose">{r.pinyin}</span>
+                  <span className="text-2xl font-black text-rose-600">{r.pinyin}</span>
                   <span className="font-bold text-gray-700">「{r.meaning}」</span>
                 </div>
                 <div className="text-sm text-gray-500">例：{r.example}</div>

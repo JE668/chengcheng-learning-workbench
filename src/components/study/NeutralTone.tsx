@@ -52,11 +52,11 @@ export function NeutralToneModule() {
         <div className="text-lg font-bold text-gray-500 mb-4">这个词哪个字读轻声？</div>
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="rounded-2xl bg-moko-yellow/10 border-2 border-moko-yellow/30 px-6 py-4">
-            <div className="text-4xl font-black text-moko-yellow">{item.word[0]}</div>
+            <div className="text-4xl font-black text-amber-700">{item.word[0]}</div>
             <div className="text-sm text-gray-500 mt-1">{item.normal[0]}</div>
           </div>
           <div className="rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/30 px-6 py-4">
-            <div className="text-4xl font-black text-pink-700">{item.word[1]}</div>
+            <div className="text-4xl font-black text-rose-600">{item.word[1]}</div>
             <div className="text-sm text-gray-500 mt-1">{showAnswer ? item.light[1] : '? ? ?'}</div>
           </div>
         </div>

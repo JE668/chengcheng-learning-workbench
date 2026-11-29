@@ -247,13 +247,13 @@ export default function PinyinSpell({
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <div className="flex justify-between mb-3">
-        <span className="font-bold text-moko-violet">⏱️ {time}s</span>
-        <span className="font-bold text-moko-rose">
+        <span className="font-bold text-violet-900">⏱️ {time}s</span>
+        <span className="font-bold text-rose-600">
           积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
         </span>
       </div>
       <p className="text-base text-gray-500 mb-3">声母 ＋ 韵母(带声调) ＝ 拼出一个音节</p>
-      <div className="text-3xl md:text-4xl font-black text-moko-violet mb-2 py-3">
+      <div className="text-3xl md:text-4xl font-black text-violet-900 mb-2 py-3">
         {q.init} ＋ {q.toneFinal} ＝ ?
       </div>
       <button

@@ -106,7 +106,7 @@ export function RoundSummary({
   return (
     <div className="space-y-4">
       <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
-        <div className="text-3xl font-black text-moko-violet mb-2">🎉 本轮闯关结束！</div>
+        <div className="text-3xl font-black text-violet-900 mb-2">🎉 本轮闯关结束！</div>
         <div className="flex justify-center gap-1 text-4xl mb-2">
           {[0, 1, 2].map((i) => (
             <span key={i} className={i < roundStars ? 'text-yellow-400' : 'text-gray-200'}>
@@ -117,7 +117,7 @@ export function RoundSummary({
         <p className="text-gray-600 mb-2">
           正确率 {roundAcc}%，共答 {attempts} 题
         </p>
-        <p className="text-sm text-moko-violet font-bold mb-3">
+        <p className="text-sm text-violet-900 font-bold mb-3">
           🏰 封面累计：
           <span className="text-yellow-400">{'★'.repeat(displayStars)}</span>
           <span className="text-gray-500">{'☆'.repeat(Math.max(0, 3 - displayStars))}</span>

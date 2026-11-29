@@ -12,30 +12,30 @@ function LessonCard({ unit }: { unit: CharUnit }) {
     <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-2xl">{unit.emoji}</span>
-        <h3 className="text-lg font-black text-moko-rose">{unit.unit}</h3>
+        <h3 className="text-lg font-black text-rose-600">{unit.unit}</h3>
       </div>
       <p className="text-sm text-gray-500 mb-3">{unit.text}</p>
 
-      <div className="mb-1 text-xs font-bold text-moko-rose/70">生字（点一点听读音）</div>
+      <div className="mb-1 text-xs font-bold text-rose-600/70">生字（点一点听读音）</div>
       <div className="flex flex-wrap gap-2 mb-3">
         {unit.chars.map((c) => (
           <button
             key={c}
             onClick={() => speakZh(c)}
-            className="rounded-xl w-11 h-11 bg-moko-pink/10 border-2 border-moko-pink/30 text-2xl font-black text-moko-rose active:scale-95 transition"
+            className="rounded-xl w-11 h-11 bg-moko-pink/10 border-2 border-moko-pink/30 text-2xl font-black text-rose-600 active:scale-95 transition"
           >
             {c}
           </button>
         ))}
       </div>
 
-      <div className="mb-1 text-xs font-bold text-moko-violet/80">词语（和听写是同一份）</div>
+      <div className="mb-1 text-xs font-bold text-violet-900/80">词语（和听写是同一份）</div>
       <div className="flex flex-wrap gap-2">
         {unit.words.map((w) => (
           <button
             key={w}
             onClick={() => speakZh(w)}
-            className="rounded-full px-3 py-1.5 bg-moko-violet/10 border border-moko-violet/30 text-sm text-moko-violet active:scale-95 transition"
+            className="rounded-full px-3 py-1.5 bg-moko-violet/10 border border-moko-violet/30 text-sm text-violet-900 active:scale-95 transition"
           >
             {w}
           </button>

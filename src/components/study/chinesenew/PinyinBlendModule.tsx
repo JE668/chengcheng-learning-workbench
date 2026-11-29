@@ -55,7 +55,7 @@ export function PinyinBlendModule() {
             {b.yun}
           </div>
           <span className="opacity-80">→</span>
-          <div className="w-24 h-24 rounded-2xl bg-white flex items-center justify-center text-moko-rose">
+          <div className="w-24 h-24 rounded-2xl bg-white flex items-center justify-center text-rose-600">
             {b.syllable}
           </div>
         </div>
@@ -65,7 +65,7 @@ export function PinyinBlendModule() {
         <div className="flex justify-center gap-3 mt-4 flex-wrap">
           <button
             onClick={() => speakPinyin(b.syllable, 0, b.word)}
-            className="px-4 py-2 rounded-full bg-white text-moko-rose font-bold text-sm active:scale-95 transition"
+            className="px-4 py-2 rounded-full bg-white text-rose-600 font-bold text-sm active:scale-95 transition"
           >
             🔊 听拼读
           </button>
@@ -91,12 +91,12 @@ export function PinyinBlendModule() {
       </div>
 
       <div>
-        <h3 className="text-lg font-black text-moko-violet mb-2">🎯 拼读小考场</h3>
+        <h3 className="text-lg font-black text-violet-900 mb-2">🎯 拼读小考场</h3>
         <StudyQuiz
           items={quizItems}
           subject="语文"
           color="bg-moko-pink"
-          textColor="text-moko-rose"
+          textColor="text-rose-600"
           moduleKey="pinyin-blend"
         />
       </div>

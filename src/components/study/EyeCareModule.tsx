@@ -104,7 +104,7 @@ export default function EyeCareModule() {
       {done ? (
         <div className="text-center py-8">
           <div className="text-6xl mb-3">🌟</div>
-          <h3 className="text-2xl font-black text-purple-700 mb-2">四节都做完啦！</h3>
+          <h3 className="text-2xl font-black text-violet-900 mb-2">四节都做完啦！</h3>
           <p className="text-gray-600 mb-5">眼睛放松一下，看看远处绿绿的树吧～</p>
           <button
             onClick={restart}
@@ -117,7 +117,7 @@ export default function EyeCareModule() {
         <>
           <div className="text-center">
             <div className="text-6xl mb-2">{cur.emoji}</div>
-            <h3 className="text-xl font-black text-purple-700 mb-1">{cur.name}</h3>
+            <h3 className="text-xl font-black text-violet-900 mb-1">{cur.name}</h3>
             <p className="text-sm text-gray-500 mb-3">📍 {cur.where}</p>
             <p className="text-gray-600 leading-relaxed max-w-md mx-auto mb-4">{cur.how}</p>
           </div>
@@ -142,7 +142,7 @@ export default function EyeCareModule() {
             {!running ? (
               <button
                 onClick={start}
-                className="rounded-2xl px-8 py-3 bg-purple-600 text-white font-black shadow hover:scale-105 transition"
+                className="rounded-2xl px-8 py-3 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
               >
                 ▶️ 开始做眼保健操
               </button>

@@ -144,7 +144,7 @@ export default function PracticeLevelPage() {
           <div className="flex gap-3 justify-center">
             <Link
               href={`/algorithm/${params.topicId}`}
-              className="px-6 py-3 bg-white text-moko-purple rounded-full font-black"
+              className="px-6 py-3 bg-white text-violet-900 rounded-full font-black"
             >
               再练一关 →
             </Link>
@@ -168,11 +168,11 @@ export default function PracticeLevelPage() {
       <div className="flex items-center justify-between mb-6">
         <Link
           href={`/algorithm/${params.topicId}`}
-          className="text-moko-violet font-bold hover:underline text-sm"
+          className="text-violet-900 font-bold hover:underline text-sm"
         >
           ‹ 返回{topic.name}
         </Link>
-        <div className="text-sm font-bold text-moko-violet bg-white/80 px-3 py-1 rounded-full">
+        <div className="text-sm font-bold text-violet-900 bg-white/80 px-3 py-1 rounded-full">
           第 {idx + 1} / {totalQuestions} 题
         </div>
       </div>
@@ -189,14 +189,14 @@ export default function PracticeLevelPage() {
       <div className="mb-4 rounded-2xl border-2 border-moko-purple/20 bg-white/90 overflow-hidden shadow">
         <button
           onClick={() => setHintOpen((v) => !v)}
-          className="w-full flex items-center justify-between px-4 py-2 text-sm font-black text-moko-violet"
+          className="w-full flex items-center justify-between px-4 py-2 text-sm font-black text-violet-900"
         >
           <span>💡 忘了怎么做？点我看口诀</span>
           <span>{hintOpen ? '收起 ▲' : '展开 ▼'}</span>
         </button>
         {hintOpen && (
           <div className="px-4 pb-3 text-sm text-gray-700 space-y-2">
-            <p className="font-bold text-moko-violet">
+            <p className="font-bold text-violet-900">
               {topic.mantraEmoji} {topic.mantra}
             </p>
             {topic.signals.length > 0 && (
