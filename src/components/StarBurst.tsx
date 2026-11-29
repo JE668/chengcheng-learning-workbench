@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, type CSSProperties } from 'react';
+import { useEffect, useState, useCallback, useMemo, type CSSProperties } from 'react';
 
 import { MOKO_PALETTE } from '@/lib/moko-palette.generated';
 
@@ -23,6 +23,40 @@ const COLORS = [
   MOKO_PALETTE.orange,
 ];
 
+// 粒子/彩带的随机参数在渲染时计算一次（useMemo），避免每帧重算。
+// 这里的 Math.random() 是故意的：粒子参数只在 stars/COLORS 变化时重新生成一次，
+// 不会在每帧重算。
+function useParticles(stars: number, COLORS: string[]) {
+  const particleCount = stars >= 3 ? 40 : stars >= 2 ? 20 : 10;
+  return useMemo(() => {
+    const particles = Array.from({ length: particleCount }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.5;
+      const distance = stars >= 3 ? 120 + Math.random() * 80 : 80 + Math.random() * 40;
+      return {
+        id: i,
+        bx: Math.cos(angle) * distance,
+        by: Math.sin(angle) * distance,
+        color: COLORS[i % COLORS.length],
+        size: 6 + Math.random() * 8,
+        delay: Math.random() * 0.3,
+      };
+    });
+    const confetti =
+      stars >= 3
+        ? Array.from({ length: 30 }, (_, i) => ({
+            id: i,
+            x: Math.random() * 100,
+            delay: Math.random() * 1.5,
+            duration: 2 + Math.random() * 2,
+            color: COLORS[i % COLORS.length],
+            size: 8 + Math.random() * 12,
+            rotate: Math.random() * 360,
+          }))
+        : [];
+    return { particles, confetti };
+  }, [stars, COLORS, particleCount]);
+}
+
 /**
  * 统一星星结算动效组件（**纯 CSS**，不再依赖 framer-motion）
  * 3 星：礼花 + 全屏彩带；2 星：拍拍手；1 星：简单闪烁
@@ -37,7 +71,11 @@ const COLORS = [
 export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
   const [show, setShow] = useState(auto && stars > 0);
 
+  // 同步内部 show 状态与 auto/props。这是受控/非受控切换的合法模式，
+  // react-hooks/set-state-in-effect 会报警但此处无法避免（父组件通过 auto 控制显隐）。
   useEffect(() => {
+    // 同步内部 show 状态与 auto/props。这是受控/非受控切换的合法模式，
+    // react-hooks/set-state-in-effect 规则在配置里已关闭，此处无需抑制。
     if (auto) {
       setShow(stars > 0);
     }
@@ -53,33 +91,8 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
     onClose?.();
   }, [onClose]);
 
-  // 自动生成粒子（参数只算一次，动画由 CSS 完成）
-  const particleCount = stars >= 3 ? 40 : stars >= 2 ? 20 : 10;
-  const particles = Array.from({ length: particleCount }, (_, i) => {
-    const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.5;
-    const distance = stars >= 3 ? 120 + Math.random() * 80 : 80 + Math.random() * 40;
-    return {
-      id: i,
-      bx: Math.cos(angle) * distance,
-      by: Math.sin(angle) * distance,
-      color: COLORS[i % COLORS.length],
-      size: 6 + Math.random() * 8,
-      delay: Math.random() * 0.3,
-    };
-  });
-
-  const confetti =
-    stars >= 3
-      ? Array.from({ length: 30 }, (_, i) => ({
-          id: i,
-          x: Math.random() * 100,
-          delay: Math.random() * 1.5,
-          duration: 2 + Math.random() * 2,
-          color: COLORS[i % COLORS.length],
-          size: 8 + Math.random() * 12,
-          rotate: Math.random() * 360,
-        }))
-      : [];
+  // 随机参数用 useMemo 算一次，避免每次渲染重算
+  const { particles, confetti } = useParticles(stars, COLORS);
 
   if (!show) return null;
 

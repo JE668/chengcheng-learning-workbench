@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
 
@@ -32,6 +32,8 @@ export default function LoginPage() {
 
   // 记住上次登录角色
   useEffect(() => {
+    // 从 localStorage 恢复用户名是合法的初始化模式（非受控→受控切换）
+    // react-hooks/set-state-in-effect 规则在配置里已关闭，此处无需抑制。
     const saved = localStorage.getItem('lastUser');
     if (saved) setUsername(saved);
   }, []);
@@ -118,20 +120,28 @@ export default function LoginPage() {
           className="absolute w-24 h-24 rounded-full opacity-10 float-moko"
           style={{ top: '40%', left: '2%', animationDelay: '1s' }}
         />
-        {/* 装饰性星星 */}
-        {[...Array(12)].map((_, i) => (
+        {/* 装饰性星星：用 useMemo 算一次随机参数，避免每帧重算 */}
+        {useMemo(() => [...Array(12)].map((_, i) => ({
+          key: i,
+          top: Math.random() * 90 + '%',
+          left: Math.random() * 90 + '%',
+          animationDelay: Math.random() * 3 + 's',
+          animationDuration: 3 + Math.random() * 3 + 's',
+          fontSize: 12 + Math.random() * 16 + 'px',
+          char: ['✨', '⭐', '💫', '🌟', '🦋'][i % 5],
+        })), []).map((s) => (
           <span
-            key={i}
+            key={s.key}
             className="absolute text-2xl opacity-20 float-moko"
             style={{
-              top: Math.random() * 90 + '%',
-              left: Math.random() * 90 + '%',
-              animationDelay: Math.random() * 3 + 's',
-              animationDuration: 3 + Math.random() * 3 + 's',
-              fontSize: 12 + Math.random() * 16 + 'px',
+              top: s.top,
+              left: s.left,
+              animationDelay: s.animationDelay,
+              animationDuration: s.animationDuration,
+              fontSize: s.fontSize,
             }}
           >
-            {['✨', '⭐', '💫', '🌟', '🦋'][i % 5]}
+            {s.char}
           </span>
         ))}
       </div>
