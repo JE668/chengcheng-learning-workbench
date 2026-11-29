@@ -88,6 +88,8 @@ export default function PinyinEliminate({
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    // 初始化牌组：仅挂载/关卡变化时运行一次，set-state-in-effect 合法（初始化模式）
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     const pairs = [...(POOLS[lv] || POOLS[1])].sort(() => 0.5 - Math.random()).slice(0, pairCount);
     const deck = [...pairs, ...pairs]
       .map((text, i) => ({ id: i, text, flipped: false, matched: false }))

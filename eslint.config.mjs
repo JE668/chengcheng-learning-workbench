@@ -1,4 +1,4 @@
-// ESLint 9 flat config。
+// ESLint 9 flat config.
 //
 // 背景：`next lint` 已废弃，并会在 Next.js 16 中被移除。改用官方推荐的 ESLint CLI
 //（迁移命令：npx @next/codemod@canary next-lint-to-eslint-cli .）。
@@ -28,7 +28,11 @@ export default [
   // 手动展开 tseslint.configs.recommended —— 那会重复注册 @typescript-eslint 报
   // "Cannot redefine plugin"。
   ...nextConfig,
+  // 自定义规则：在同一配置对象中复用 nextConfig 中已注册的插件
   {
+    plugins: {
+      '@typescript-eslint': nextConfig[1].plugins['@typescript-eslint'],
+    },
     rules: {
       // 未使用变量。
       //
@@ -70,6 +74,9 @@ export default [
   {
     // 测试文件：断言里用 any 常见；E2E 用 _ 前缀作占位参数。
     files: ['**/*.test.ts', '**/*.test.tsx', 'tests/**/*.{ts,tsx}'],
+    plugins: {
+      '@typescript-eslint': nextConfig[1].plugins['@typescript-eslint'],
+    },
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
