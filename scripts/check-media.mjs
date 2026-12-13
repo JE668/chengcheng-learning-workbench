@@ -19,6 +19,17 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mediaRoot = process.argv[2] ? process.argv[2].replace(/\/+$/, '') : join(ROOT, 'public');
+// raz/ 与 textbooks/ 已从 Git 剥离（P0，2026-12）：仓库不再跟踪这两个目录，
+// CI checkout 与全新 clone 里都不存在它们。媒体根目录整体缺席 = 媒体由外部管理
+// （NAS 卷 / 本地 symlink），本校验视为「不适用」直接跳过并告警——
+// 只有目录存在时才逐文件校验，防止「登记了但没落盘」的回归。
+const hasExternalMedia = existsSync(join(mediaRoot, 'raz')) || existsSync(join(mediaRoot, 'textbooks'));
+if (!hasExternalMedia) {
+  console.warn(`⚠️ 跳过媒体校验：${mediaRoot} 下没有 raz/ 或 textbooks/。`);
+  console.warn('   媒体已剥离出 Git（见 DEPLOY-NAS.md），由 NAS 卷或本地 symlink 管理。');
+  console.warn('   本地开发可执行：ln -s <NAS媒体目录>/raz public/raz && ln -s <NAS媒体目录>/textbooks public/textbooks');
+  process.exit(0);
+}
 
 const textbooksSrc = readFileSync(join(ROOT, 'src/lib/textbooks.ts'), 'utf8');
 

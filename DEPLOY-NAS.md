@@ -36,10 +36,10 @@ cd /volume1/docker/chengcheng/chengcheng-workbench
 # 1) 准备环境变量（按需改，默认即可）
 cp .env.example .env
 
-# 2) 改 docker-compose.yml 里两处媒体挂载路径
-#    把 /volume1/docker/chengcheng/repo-public/raz 改成你仓库真实的
-#    public/raz 绝对路径；textbooks 同理。
-#    （最简做法：直接挂仓库里的 public/raz、public/textbooks，无需复制 502MB）
+# 2) 媒体挂载：raz/ 与 textbooks/ 已剥离出 Git（仓库不再跟踪这两个目录），
+#    docker-compose.yml 默认挂 /vol1/1000/Docker/chengcheng-workbench/media/{raz,textbooks}。
+#    把这两个目录准备好（94 个绘本 PDF + 97 个 MP4、17 个课本 PDF，见下文「媒体 404」），
+#    路径不同就改 compose 里两行的宿主机侧即可。
 
 # 3) 构建并启动（首次会编译 Next.js，NAS 上约几分钟）
 docker compose up -d --build
@@ -105,7 +105,7 @@ cloudflared tunnel --url http://localhost:3000
 
 ## 六、常见坑
 
-- **媒体 404**：检查 docker-compose 里两个媒体挂载路径是否指向真实的 `public/raz`、`public/textbooks`（里面应有 94 个 PDF + 97 个 MP4、17 个课本 PDF）。注意镜像**不含媒体**，挂载目录是手动拷贝的——**新增课本/绘本后必须把新文件同步到 NAS 的 media 目录**，否则页面上能看到入口但点开 404。本地可用 `pnpm check-media` 校验仓库内媒体完整性，或在 NAS 上 `node scripts/check-media.mjs /vol1/1000/Docker/chengcheng-workbench/media` 校验挂载目录。
+- **媒体 404**：raz/ 与 textbooks/ 已剥离出 Git（2026-12 起仓库不再跟踪），镜像**不含媒体**，全靠 compose 挂载的宿主机目录——检查两个媒体挂载路径指向的目录里应有 94 个 PDF + 97 个 MP4、17 个课本 PDF。**新增课本/绘本后必须把新文件同步到 NAS 的 media 目录**，否则页面上能看到入口但点开 404。校验命令：`pnpm check-media`（校验仓库内媒体，目录不存在时自动跳过）或在 NAS 上 `node scripts/check-media.mjs /vol1/1000/Docker/chengcheng-workbench/media` 校验挂载目录。
 - **媒体需登录才能看**：为避免公开库中被直接遍历/盗链，`/textbooks/`、`/raz/` 下的 PDF/MP4 已加登录门禁——未登录点开页面会跳 `/login`，直链返回 401 JSON（不影响上面 404 的排查）。
 - **容器起不来 / 端口占用**：确认 NAS 的 3000 端口没被别的容器占用（`docker logs chengcheng` 看报错）。
 - **libSQL 原生模块**：镜像用 `node:22-bookworm-slim`（glibc），已包含 libSQL 原生绑定；不要用 alpine 镜像。（本地/其他构建也请保持 Node ≥ 22.13：pdfjs-dist@6 在 Node 20 下会导致 PDF 渲染相关页面构建失败。）
@@ -123,7 +123,7 @@ cloudflared tunnel --url http://localhost:3000
 ### 飞牛端只需三样
 
 1. 一个目录（如 `/vol1/chengcheng/`），放 `docker-compose.ghcr.yml`；
-2. 媒体目录 `media/raz`（来自本地 `public/raz`）、`media/textbooks`（来自本地 `public/textbooks`）；
+2. 媒体目录 `media/raz`、`media/textbooks`（raz/textbooks 已剥离出 Git，需自行准备：94 个绘本 PDF + 97 个 MP4、17 个课本 PDF，可从旧版本仓库或备份取）；
 3. 运行：
    ```bash
    docker compose -f docker-compose.ghcr.yml pull

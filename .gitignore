@@ -26,3 +26,8 @@ playwright.config.local.mts
 package-lock.json
 coverage/
 storybook-static/
+
+# 媒体剥离出 Git（P0，2026-12）：raz/textbooks 共 ~515MB 由 NAS 卷挂载管理（见 DEPLOY-NAS.md）。
+# 仓库不再跟踪；本地开发用 symlink 指回 NAS 媒体目录即可跑通全部校验。
+/public/raz
+/public/textbooks

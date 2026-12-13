@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 仅在你「不采用直接挂仓库」、而想把媒体复制到单独目录时使用。
+# ⚠️ 2026-12 起 public/raz 与 public/textbooks 已剥离出 Git：仓库里不再有这两个目录。
 # 把仓库里的媒体(502MB)复制到 compose 挂载的媒体目录。
 # 用法：./scripts/sync-media.sh /path/to/your/media
 set -euo pipefail

@@ -22,9 +22,14 @@ import { TEXTBOOKS } from './textbooks';
 import { GRADE1_CHAR_UNITS, MATH_UNITS } from './study-data/units';
 
 const PUB = join(process.cwd(), 'public');
+// raz/ 与 textbooks/ 已从 Git 剥离（P0，2026-12）：媒体由 NAS 卷或本地 symlink
+// 管理，CI checkout 与全新 clone 里不存在这两个目录。目录缺席 = 外部管理，
+// 文件系统对齐类断言整体跳过（数据结构/交叉对齐断言与磁盘无关，照常执行）。
+// 本地开发想要完整校验：ln -s <NAS媒体目录>/raz public/raz 即可。
+const MEDIA_ON_DISK = existsSync(join(PUB, 'raz')) || existsSync(join(PUB, 'textbooks'));
 
 describe('RAZ 绘本清单', () => {
-  it('⚠️ hasPdf 必须与文件系统一致（标 true 没文件 = 点开 404）', () => {
+  it.skipIf(!MEDIA_ON_DISK)('⚠️ hasPdf 必须与文件系统一致（标 true 没文件 = 点开 404）', () => {
     const flagTrueNoFile: string[] = [];
     const flagFalseHasFile: string[] = [];
     for (const b of RAZ_BOOKS) {
@@ -39,7 +44,7 @@ describe('RAZ 绘本清单', () => {
     ).toEqual([]);
   });
 
-  it('⚠️ 每本书都必须有对应的视频（模块播的就是它）', () => {
+  it.skipIf(!MEDIA_ON_DISK)('⚠️ 每本书都必须有对应的视频（模块播的就是它）', () => {
     const bad = RAZ_BOOKS.filter((b) => !existsSync(join(PUB, 'raz/videos', b.id + '.mp4'))).map(
       (b) => b.id
     );
@@ -56,7 +61,7 @@ describe('RAZ 绘本清单', () => {
 });
 
 describe('课本章节清单', () => {
-  it('⚠️ 每个章节 PDF 必须存在', () => {
+  it.skipIf(!MEDIA_ON_DISK)('⚠️ 每个章节 PDF 必须存在', () => {
     const bad: string[] = [];
     for (const t of TEXTBOOKS) {
       for (const c of t.chapters) {
