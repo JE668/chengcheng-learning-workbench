@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CharacterJson } from 'hanzi-writer';
 import { useEscapeToClose } from '@/lib/use-escape-key';
+import { ClayOverlay } from '@/components/design-system';
 
 /**
  * 🖌 笔顺动画（⑥号内容升级 2026-10-21）
@@ -64,11 +65,13 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
   useEscapeToClose(onClose);
 
   return (
-    <div
+    <ClayOverlay
+      tone="day"
+      level={70}
+      padding="p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`「${char}」的笔顺动画`}
-      className="fixed inset-0 z-[70] bg-gradient-to-b from-[#fff5f0]/97 to-[#ffe8dc]/97 flex items-center justify-center p-6"
       onClick={onClose}
     >
       <div className="max-w-md w-full text-center space-y-4" onClick={(e) => e.stopPropagation()}>
@@ -109,6 +112,6 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
           </button>
         </div>
       </div>
-    </div>
+    </ClayOverlay>
   );
 }

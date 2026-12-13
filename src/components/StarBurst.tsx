@@ -4,6 +4,7 @@ import { prandAt } from '@/lib/deco-random';
 import { useEffect, useState, useCallback, useMemo, type CSSProperties } from 'react';
 
 import { MOKO_PALETTE } from '@/lib/moko-palette.generated';
+import { ClayOverlay } from '@/components/design-system';
 
 interface StarBurstProps {
   /** 3=礼花+彩带, 2=拍拍手, 1=闪烁 */
@@ -97,7 +98,7 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center pointer-events-none">
+    <ClayOverlay level={9999} className="pointer-events-none">
       {/* 背景遮罩 */}
       {stars >= 3 && (
         <div
@@ -176,6 +177,6 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
               : '再来一次就能拿更多星'}
         </p>
       </div>
-    </div>
+    </ClayOverlay>
   );
 }

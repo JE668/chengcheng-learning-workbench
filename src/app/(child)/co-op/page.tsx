@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { speakZh } from '@/lib/speak';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { EmptyState } from '@/components/EmptyState';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { ClayCard, ClayButton, ClayOverlay } from '@/components/design-system';
 
 interface Child {
   id: string;
@@ -184,11 +184,14 @@ export default function CoOpPage() {
 
       {/* 🎁 送星星币弹层 */}
       {giftTo && (
-        <div
+        <ClayOverlay
+          tone="dim"
+          level={50}
+          padding="p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`送星星币给 ${giftTo.name}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+
           onClick={() => setGiftTo(null)}
         >
           <div className="max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
@@ -241,7 +244,7 @@ export default function CoOpPage() {
               </ClayButton>
             </ClayCard>
           </div>
-        </div>
+        </ClayOverlay>
       )}
 
       {/* 合作小任务 */}

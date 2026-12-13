@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { dateStr } from '@/lib/date';
 import { formatBackfillDayLabel } from '@/lib/backfill-date';
 import { useEscapeToClose } from '@/lib/use-escape-key';
+import { ClayOverlay } from '@/components/design-system';
 
 interface CalendarDay {
   day: string;
@@ -113,11 +114,14 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
   const modalContent =
     confirmDay && mounted && typeof document !== 'undefined'
       ? createPortal(
-          <div
+          <ClayOverlay
+            tone="dim"
+            level={9999}
+            padding="p-4"
             role="dialog"
             aria-modal="true"
             aria-label="申请时光沙漏补打卡"
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40"
+
             onClick={() => setConfirmDay(null)}
           >
             <div
@@ -153,7 +157,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
               </div>
               {msg && <div className="text-xs text-center text-rose-600 font-bold mt-3">{msg}</div>}
             </div>
-          </div>,
+          </ClayOverlay>,
           document.body
         )
       : null;

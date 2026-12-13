@@ -7,3 +7,9 @@
 export { ClayCard, type ClayCardProps, type ClayCardTheme } from './ClayCard';
 export { ClayButton, type ClayButtonProps, type ClayButtonVariant } from './ClayButton';
 export { ClayInput, type ClayInputProps } from './ClayInput';
+export {
+  ClayOverlay,
+  type ClayOverlayProps,
+  type ClayOverlayTone,
+  type ClayOverlayLevel,
+} from './ClayOverlay';

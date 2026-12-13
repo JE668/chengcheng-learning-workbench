@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { speakZh } from '@/lib/speak';
+import { ClayOverlay } from '@/components/design-system';
 
 /**
  * 捕捉演出弹层 —— 把「捕捉到萌可」从一行 toast 升级成一场小仪式。
@@ -49,7 +50,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
   }, [showLight, data.line]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
+    <ClayOverlay level={50} className="overflow-hidden">
       {/* 遮罩 */}
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500" />
 
@@ -130,6 +131,6 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
           </button>
         </div>
       </div>
-    </div>
+    </ClayOverlay>
   );
 }

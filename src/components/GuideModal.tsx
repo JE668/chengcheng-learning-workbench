@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useEscapeToClose } from '@/lib/use-escape-key';
+import { ClayOverlay } from '@/components/design-system';
 
 const GUIDE_SECTIONS: { icon: string; title: string; text: string }[] = [
   {
@@ -80,11 +81,14 @@ export function GuideModal({
         {trigger}
       </button>
       {open && (
-        <div
+        <ClayOverlay
+          tone="dense"
+          level={100}
+          padding="p-4"
           role="dialog"
           aria-modal="true"
           aria-label="萌可学习小攻略"
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+
           onClick={() => setOpen(false)}
         >
           <div
@@ -119,7 +123,7 @@ export function GuideModal({
               我知道啦，去学习！
             </button>
           </div>
-        </div>
+        </ClayOverlay>
       )}
     </>
   );

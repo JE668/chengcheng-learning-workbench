@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ClayButton } from '@/components/design-system';
+import { ClayButton, ClayOverlay } from '@/components/design-system';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 
 /** 🌙 晚安模式遮罩：暗屏 + 当前集信息 + 停止按钮。
@@ -20,11 +20,14 @@ export function BedtimeOverlay({
   useEscapeToClose(onStop);
 
   return (
-    <div
+    <ClayOverlay
+      tone="night"
+      level={70}
+      padding="p-6"
       role="dialog"
       aria-modal="true"
       aria-label="晚安故事播放中"
-      className="fixed inset-0 z-[70] bg-gradient-to-b from-[#1a1a2e]/92 to-[#2d2d44]/96 flex items-center justify-center p-6"
+
       onClick={onStop}
     >
       <div className="max-w-md w-full text-center space-y-5" onClick={(e) => e.stopPropagation()}>
@@ -52,6 +55,6 @@ export function BedtimeOverlay({
         </ClayButton>
         <div className="text-white/30 text-xs">连播中 · 点击屏幕任意处也可以停止</div>
       </div>
-    </div>
+    </ClayOverlay>
   );
 }

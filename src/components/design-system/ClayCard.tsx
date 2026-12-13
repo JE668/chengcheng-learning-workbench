@@ -56,6 +56,17 @@ interface ClayCardProps extends React.HTMLAttributes<HTMLDivElement> {
    * `as={Link}` 这样的组件函数；传 href 后由本组件统一渲染 Next Link。
    */
   href?: string;
+  /**
+   * 是否铺主题底色（surface）。
+   *
+   * `.clay-*` 只给三层阴影上色，**不改背景** —— 背景始终是全局 .clay-card 的奶油色。
+   * 于是 theme="pink" 与 theme="blue" 的卡片看上去一模一样，只有阴影色差；
+   * 想让孩子一眼区分「语文/数学/英语」就必须显式上底色。
+   *
+   * - true：按 theme 取对应的浅底色（pink→bg-pink-50/80 …）
+   * - 传主题名：指定底色（与阴影主题解耦，例如 theme="violet" surface="gold"）
+   */
+  surface?: boolean | ClayCardTheme;
 }
 
 export type ClayCardTheme = NonNullable<ClayCardProps['theme']>;
@@ -75,6 +86,23 @@ type ClayTheme = ClayCardTheme;
  * 现在 href 单独声明、类型检查恢复；同时保留运行时兜底 + 开发期告警，
  * 让「从 any 溜进来的未知值」也至少看得见颜色、且能被 console 揪出来。
  */
+/**
+ * surface 底色表：只放**浅色**底（50 档 + 少量透明度），保证深色标题与正文对比仍然够。
+ * 渐变主题没有对应浅底，回落到 violet 的浅底而不是留白。
+ */
+const SURFACE_MAP: Partial<Record<ClayTheme, string>> = {
+  pink: 'bg-pink-50/80',
+  violet: 'bg-violet-50/80',
+  gold: 'bg-amber-50/80',
+  cyan: 'bg-cyan-50/80',
+  blue: 'bg-sky-50/80',
+  dark: 'bg-slate-100/80',
+  purple: 'bg-violet-50/80',
+  secondary: 'bg-violet-50/80',
+  yellow: 'bg-amber-50/80',
+  mint: 'bg-cyan-50/80',
+};
+
 const FALLBACK_THEME: ClayTheme = 'violet';
 
 function resolveTheme(theme: string | undefined): string | undefined {
@@ -118,13 +146,22 @@ const THEME_MAP: Record<ClayTheme, string> = {
 };
 
 const ClayCard = React.forwardRef<HTMLDivElement, ClayCardProps>(
-  ({ theme = 'violet', hoverable = false, className, as, href, children, ...props }, ref) => {
+  (
+    { theme = 'violet', hoverable = false, className, as, href, surface, children, ...props },
+    ref
+  ) => {
     const Component = as ?? (href ? Link : 'div');
+    // surface: true → 跟随 theme；传主题名 → 指定底色；不传 → 维持奶油底
+    const surfaceTheme = surface === true ? theme : surface || undefined;
+    const surfaceClass = surfaceTheme
+      ? (SURFACE_MAP[surfaceTheme] ?? SURFACE_MAP[FALLBACK_THEME])
+      : undefined;
     const base = cn(
       'clay-card',
       resolveTheme(theme),
       // 默认内边距：卡片内容不贴边。className 里的 p-* / p-0 由 twMerge 覆盖。
       'p-5',
+      surfaceClass,
       hoverable &&
         'transition-all duration-300 hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.15)] active:scale-[0.98]',
       className

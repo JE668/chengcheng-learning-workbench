@@ -45,7 +45,8 @@ function findViolations(): Violation[] {
     for (const match of text.matchAll(re)) {
       const tag = match[0];
       if (!tag.includes('text-white')) continue;
-      const hasSurface = /(^|[\s"'`])(bg-|from-|to-|via-|clay-gradient-)/.test(tag);
+      // surface（ClayCard 的底色开关）同样算「有面」：theme 只上阴影，底色由它补
+      const hasSurface = /(^|[\s"'`])(bg-|from-|to-|via-|clay-gradient-|surface)/.test(tag);
       if (hasSurface) continue;
       const line = text.slice(0, match.index).split('\n').length;
       violations.push({ file: relative(ROOT, file), line, tag: tag.replace(/\s+/g, ' ') });

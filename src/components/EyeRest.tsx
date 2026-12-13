@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { ClayButton } from '@/components/design-system';
+import { ClayButton, ClayOverlay } from '@/components/design-system';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 
 const DURATIONS = [10, 15, 20, 30, 40];
@@ -88,11 +88,14 @@ export default function EyeRest() {
 
       {/* 设置弹层 */}
       {showSettings && !showModal && (
-        <div
+        <ClayOverlay
+          tone="dim"
+          level={50}
+          padding="p-4"
           role="dialog"
           aria-modal="true"
           aria-label="护眼休息设置"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+
           onClick={() => setShowSettings(false)}
         >
           <div
@@ -138,16 +141,19 @@ export default function EyeRest() {
               确定
             </ClayButton>
           </div>
-        </div>
+        </ClayOverlay>
       )}
 
       {/* 休息提醒：居中弹窗（类似设置弹窗，避免与右上角 Clock 重叠） */}
       {showModal && (
-        <div
+        <ClayOverlay
+          tone="dim"
+          level={50}
+          padding="p-4"
           role="dialog"
           aria-modal="true"
           aria-label="护眼休息提醒"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+
           onClick={() => resetTimer()}
         >
           <div
@@ -166,7 +172,7 @@ export default function EyeRest() {
               休息好啦 💪
             </button>
           </div>
-        </div>
+        </ClayOverlay>
       )}
     </>
   );

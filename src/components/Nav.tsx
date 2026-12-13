@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { MokoNavBtn, MokoMoreBtn } from '@/components/MokoNav';
 import { MOKO_NAV_ENTRIES, MOKO_NAV_PRIMARY, MOKO_NAV_SECONDARY } from '@/lib/moko-nav-mapping';
 import { User } from '@/lib/types';
+import { ClayOverlay } from '@/components/design-system';
 
 /** 孩子端高频入口（移动端底部常驻，其余 8 个收入「更多」抽屉） */
 const childPrimary = MOKO_NAV_PRIMARY;
@@ -159,8 +160,9 @@ export default function Nav({ user }: { user: User }) {
           {/* 更多抽屉 */}
           {moreOpen && (
             // 纯点击遮罩：对读屏隐藏，避免多读一个无意义的「按钮」
-            <div
-              className="fixed inset-0 z-[60]"
+            <ClayOverlay
+              tone="clear"
+              level={60}
               role="presentation"
               aria-hidden="true"
               onClick={() => setMoreOpen(false)}
@@ -224,7 +226,7 @@ export default function Nav({ user }: { user: User }) {
                   </form>
                 </div>
               </div>
-            </div>
+            </ClayOverlay>
           )}
         </>
       )}

@@ -3,6 +3,7 @@
 import { prandAt } from '@/lib/deco-random';
 import { useState, useMemo } from 'react';
 import { useEscapeToClose } from '@/lib/use-escape-key';
+import { ClayOverlay } from '@/components/design-system';
 
 interface Props {
   /** 徽章列表（name, emoji） */
@@ -47,11 +48,12 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
   if (!badges.length) return null;
 
   return (
-    <div
+    <ClayOverlay
+      tone="blur"
+      level={50}
       role="dialog"
       aria-modal="true"
       aria-label="获得新徽章"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={close}
     >
       {/* 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算 */}
@@ -109,6 +111,6 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
           继续加油！
         </button>
       </div>
-    </div>
+    </ClayOverlay>
   );
 }

@@ -6,7 +6,7 @@ import { starShop } from '@/lib/moko';
 import { EmptyState } from '@/components/EmptyState';
 import { useOfflineStore, useUIStore } from '@/lib/stores';
 import { useEscapeToClose } from '@/lib/use-escape-key';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { ClayCard, ClayButton, ClayOverlay } from '@/components/design-system';
 import { PageHeader } from '@/components/PageHeader';
 
 /**
@@ -262,8 +262,10 @@ export default function ShopPage() {
 
       {/* 兑换确认：花星星币是消费动作，先确认再扣，防误触 */}
       {confirming && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-6"
+        <ClayOverlay
+          tone="dim"
+          level={60}
+          padding="px-6"
           role="dialog"
           aria-modal="true"
           aria-label="确认兑换"
@@ -295,7 +297,7 @@ export default function ShopPage() {
               </ClayButton>
             </div>
           </div>
-        </div>
+        </ClayOverlay>
       )}
     </div>
   );
