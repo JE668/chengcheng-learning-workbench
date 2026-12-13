@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { getModuleProgress } from '@/lib/progress-store';
 import { STUDY_MODULES, SUBJECT_META, type StudySubject } from '@/lib/study-modules';
+import { getModuleComponent } from '@/lib/study-module-components';
 import { StudyModuleProvider } from '@/lib/study-context';
 import ClientOnly from '@/components/ClientOnly';
 import { ModuleCover } from '@/components/study/ModuleCover';
@@ -23,7 +24,9 @@ export default async function StudyModulePage({
   const mod = list?.find((m) => m.key === moduleKey);
   if (!mod) notFound();
 
-  const C = mod.Component;
+  // 组件表与元数据已拆分：元数据里有这个 key，组件表不一定有（新增模块漏登记时的兜底）
+  const C = getModuleComponent(mod.key);
+  if (!C) notFound();
   const subj = SUBJECT_META[subject];
 
   // RSC 直查库：获取当前孩子该模块的完整进度，传给客户端组件避免二次请求
@@ -78,6 +81,7 @@ export default async function StudyModulePage({
             {/* 模块本体不参与 SSR：模块首帧大量用 Math.random 出题/洗牌，
                 挂载后再渲染可根治 hydration mismatch（见 ClientOnly 注释） */}
             <ClientOnly>
+              {/* eslint-disable-next-line react-hooks/static-components -- C 来自模块级常量表（src/lib/study-module-components.ts），每次取值都是同一引用，不是渲染期新建组件 */}
               <C />
             </ClientOnly>
           </ModuleErrorBoundary>

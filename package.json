@@ -18,6 +18,7 @@
     "check-media": "node scripts/check-media.mjs",
     "check-audio": "node scripts/check-audio.mjs",
     "check:perf": "node scripts/check-perf-budget.mjs",
+    "check:lint": "node scripts/check-lint-budget.mjs",
     "check:styles": "node scripts/check-built-styles.mjs",
     "check:db": "node scripts/db-health.mjs",
     "gen:design-vars": "node scripts/gen-design-vars.mjs",

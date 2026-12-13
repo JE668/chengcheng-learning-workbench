@@ -22,7 +22,20 @@
  * 断点续传：sw 缓存是持久的，拉过的下次跳过（HEAD 304 也省）——
  * 这里用 cache.match 直查，跳过已缓存项。
  */
-import { AUDIO_MANIFEST_URLS } from './audio-manifest-client.generated';
+// ⚠️ 清单是 109KB 的字面量数组（约 1700 条 URL）。过去在模块顶层静态 import，
+// 结果是**每个页面**的首屏 JS 都要背上这份清单——都是孩子端 layout 的
+// WarmAudioOnMount 静态引用 warm-audio 带来的。现在改成用到时才动态拉：
+// 预热本来就是空闲任务，晚一步加载清单没有任何代价，而首屏因此少 109KB。
+let manifestPromise: Promise<string[]> | null = null;
+
+function loadManifest(): Promise<string[]> {
+  if (!manifestPromise) {
+    manifestPromise = import('./audio-manifest-client.generated')
+      .then((m) => m.AUDIO_MANIFEST_URLS)
+      .catch(() => []);
+  }
+  return manifestPromise;
+}
 
 /** 预热批次：每批之间让出主线程（不与孩子的交互抢帧） */
 const BATCH_SIZE = 8;
@@ -71,7 +84,7 @@ export function warmAudioCache(): void {
 
 async function startWarming(day: string): Promise<void> {
   try {
-    const items = AUDIO_MANIFEST_URLS;
+    const items = await loadManifest();
     if (!items.length) return;
     // 优先级排序：汉字/单词在前（学习高频），古诗在后
     const queue = [...items];

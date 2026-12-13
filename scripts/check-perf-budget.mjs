@@ -43,20 +43,20 @@ const CHUNKS_DIR = '.next/static/chunks';
  * 2026-11-09 笔顺数据外置后重测 + 约 4% 余量，向上取整。
  */
 const ROUTE_BUDGET_KB = {
-  '/': 575,
-  '/home': 940,
-  '/daily-practice': 830,
-  '/castle': 950,
+  '/': 570,
+  '/home': 760,
+  '/daily-practice': 660,
+  '/castle': 770,
   '/login': 585,
-  '/mistakes': 995,
+  '/mistakes': 600,
 };
 
 /** 学习 Hub 与三科页共用同一套大体积模块（实测 1697~1703）。 */
-const STUDY_BUDGET_KB = 1190;
+const STUDY_BUDGET_KB = 625;
 const STUDY_ROUTES = ['/study', '/study/chinese', '/study/math', '/study/english'];
 
 /** 所有 chunk 之和的兜底（2026-11-09 外置后重测）。 */
-const TOTAL_BUDGET_KB = 4790;
+const TOTAL_BUDGET_KB = 3500;
 
 function fail(lines) {
   for (const line of lines) console.error(line);
