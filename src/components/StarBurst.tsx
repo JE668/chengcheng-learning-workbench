@@ -1,5 +1,6 @@
 'use client';
 
+import { prandAt } from '@/lib/deco-random';
 import { useEffect, useState, useCallback, useMemo, type CSSProperties } from 'react';
 
 import { MOKO_PALETTE } from '@/lib/moko-palette.generated';
@@ -23,34 +24,33 @@ const COLORS = [
   MOKO_PALETTE.orange,
 ];
 
-// 粒子/彩带的随机参数在渲染时计算一次（useMemo），避免每帧重算。
-// 这里的 Math.random() 是故意的：粒子参数只在 stars/COLORS 变化时重新生成一次，
-// 不会在每帧重算。
+// 粒子/彩带的参数在渲染时算一次（useMemo），避免每帧重算。
+// 取值用 prandAt(index)：确定性伪随机，服务端首帧与 hydration 首帧一致。
 function useParticles(stars: number, COLORS: string[]) {
   const particleCount = stars >= 3 ? 40 : stars >= 2 ? 20 : 10;
   return useMemo(() => {
     const particles = Array.from({ length: particleCount }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.5;
-      const distance = stars >= 3 ? 120 + Math.random() * 80 : 80 + Math.random() * 40;
+      const angle = (Math.PI * 2 * i) / particleCount + prandAt(i, 0) * 0.5;
+      const distance = stars >= 3 ? 120 + prandAt(i, 1) * 80 : 80 + prandAt(i, 2) * 40;
       return {
         id: i,
         bx: Math.cos(angle) * distance,
         by: Math.sin(angle) * distance,
         color: COLORS[i % COLORS.length],
-        size: 6 + Math.random() * 8,
-        delay: Math.random() * 0.3,
+        size: 6 + prandAt(i, 3) * 8,
+        delay: prandAt(i, 4) * 0.3,
       };
     });
     const confetti =
       stars >= 3
         ? Array.from({ length: 30 }, (_, i) => ({
             id: i,
-            x: Math.random() * 100,
-            delay: Math.random() * 1.5,
-            duration: 2 + Math.random() * 2,
+            x: prandAt(i, 5) * 100,
+            delay: prandAt(i, 6) * 1.5,
+            duration: 2 + prandAt(i, 7) * 2,
             color: COLORS[i % COLORS.length],
-            size: 8 + Math.random() * 12,
-            rotate: Math.random() * 360,
+            size: 8 + prandAt(i, 8) * 12,
+            rotate: prandAt(i, 9) * 360,
           }))
         : [];
     return { particles, confetti };

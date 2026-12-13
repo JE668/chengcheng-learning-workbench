@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useMounted } from '@/lib/use-mounted';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { dateStr } from '@/lib/date';
 import { formatBackfillDayLabel } from '@/lib/backfill-date';
@@ -32,7 +33,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmDay, setConfirmDay] = useState<string | null>(null);
-  const mounted = useRef(false);
+  const mounted = useMounted();
   useEscapeToClose(() => setConfirmDay(null), !!confirmDay);
 
   // ⚠️ 必须用 dateStr()（本地日），不能用 toISOString().slice(0,10)（UTC 日）。
@@ -45,10 +46,6 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
   const [today, setToday] = useState('');
   useEffect(() => {
     setToday(dateStr());
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
   }, []);
 
   // 把 days 按 ISO 周（周一开始）分组
@@ -114,7 +111,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
 
   // 确认弹窗（通过 Portal 渲染到 body，避免被 transform 包含块裁剪）
   const modalContent =
-    confirmDay && mounted.current && typeof document !== 'undefined'
+    confirmDay && mounted && typeof document !== 'undefined'
       ? createPortal(
           <div
             role="dialog"

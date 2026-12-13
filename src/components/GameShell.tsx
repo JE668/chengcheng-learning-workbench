@@ -1,5 +1,6 @@
 'use client';
 
+import { prandAt } from '@/lib/deco-random';
 import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { mokoChars } from '@/lib/moko';
@@ -44,12 +45,12 @@ export default function GameShell({
     () =>
       Array.from({ length: 12 }).map((_, i) => ({
         key: i,
-        left: Math.random() * 100 + '%',
+        left: prandAt(i, 0) * 100 + '%',
         background: ['#FF5DA0', '#C084FC', '#60A5FA', '#FACC15', '#22D3EE', '#6EE7B7'][i % 6],
-        animationDelay: Math.random() * 0.5 + 's',
-        animationDuration: 2 + Math.random() * 2 + 's',
-        width: 6 + Math.random() * 8 + 'px',
-        height: 6 + Math.random() * 8 + 'px',
+        animationDelay: prandAt(i, 1) * 0.5 + 's',
+        animationDuration: 2 + prandAt(i, 2) * 2 + 's',
+        width: 6 + prandAt(i, 3) * 8 + 'px',
+        height: 6 + prandAt(i, 4) * 8 + 'px',
       })),
     []
   );

@@ -233,7 +233,7 @@ export function StudyQuiz({
       <RoundSummary
         roundStars={roundStars}
         roundAcc={roundAcc}
-        attempts={attemptsRef.current}
+        attempts={attempts}
         displayStars={displayStars}
         color={color}
         onContinue={continueRound}

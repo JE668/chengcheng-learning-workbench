@@ -90,6 +90,9 @@ jobs:
       - name: ESLint 代码检测
         run: pnpm lint
 
+      - name: ESLint 警告预算（同类告警不许新增）
+        run: node scripts/check-lint-budget.mjs
+
       - name: 媒体登记一致性（课本 PDF / 封面图是否存在）
         run: pnpm check-media
 

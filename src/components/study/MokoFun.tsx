@@ -112,8 +112,7 @@ function buildRiddleItems(): QuizItem[] {
  * 睿智萌可的智慧名言（语文模块）
  * ================================================================== */
 export function ProverbModule() {
-  const items = useMemo(buildProverbItems, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => buildProverbItems(), []);
   // buildProverbItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
@@ -141,8 +140,7 @@ export function ProverbModule() {
  * 淘气萌可的反义词（语文模块）
  * ================================================================== */
 export function AntonymModule() {
-  const items = useMemo(buildAntonymItems, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => buildAntonymItems(), []);
   // buildAntonymItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
@@ -170,8 +168,7 @@ export function AntonymModule() {
  * 宝盒萌可的量词宝箱（语文模块）
  * ================================================================== */
 export function QuantifierModule() {
-  const items = useMemo(buildQuantifierItems, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => buildQuantifierItems(), []);
   // buildQuantifierItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
@@ -199,8 +196,7 @@ export function QuantifierModule() {
  * 好奇萌可的谜语宝箱（语文模块）
  * ================================================================== */
 export function RiddleModule() {
-  const items = useMemo(buildRiddleItems, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => buildRiddleItems(), []);
   // buildRiddleItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">

@@ -192,8 +192,8 @@ const TABS: { key: Tab; label: string; emoji: string }[] = [
 
 export function PoemFunModule() {
   const [tab, setTab] = useState<Tab>('picture');
-  const pictureItems = useMemo(buildPictureItems, []);
-  const feihuaItems = useMemo(buildFeihuaItems, []);
+  const pictureItems = useMemo(() => buildPictureItems(), []);
+  const feihuaItems = useMemo(() => buildFeihuaItems(), []);
 
   return (
     <div className="space-y-4">

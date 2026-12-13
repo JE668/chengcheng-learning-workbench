@@ -68,7 +68,7 @@ function buildItems(): QuizItem[] {
 }
 
 export function WordFormModule() {
-  const items = useMemo(buildItems, []);
+  const items = useMemo(() => buildItems(), []);
   const { stars } = useModuleProgress('chinese', 'word-form');
   return (
     <div className="space-y-4">

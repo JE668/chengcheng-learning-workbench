@@ -43,9 +43,12 @@ export function EnSpellModule() {
   const item = SPELLABLE[order[pos % SPELLABLE.length]];
 
   // 选一个字母位置挖空（首字母不挖，降低难度）
+  // 挖空位置按单词确定性派生：同一单词每次进入都在同一位置，SSR 与客户端一致，
+  // 也不需要 Math.random（渲染期不纯函数会触发 react-hooks/purity 并可能 hydration mismatch）。
   const blankIdx = useMemo(() => {
     const max = Math.min(item.word.length - 1, 4);
-    return 1 + Math.floor(Math.random() * (max - 1));
+    const seed = [...item.word].reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7);
+    return 1 + (seed % Math.max(1, max - 1));
   }, [item.word]);
 
   const display = item.word

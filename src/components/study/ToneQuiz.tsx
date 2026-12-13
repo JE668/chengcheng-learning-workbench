@@ -1,5 +1,6 @@
 'use client';
 
+import { makeRng } from '@/lib/ga-engine';
 import { useState, useEffect, useRef, useMemo } from 'react';
 
 import { TONE_ITEMS } from '@/lib/study-data/pinyin';
@@ -34,7 +35,9 @@ export function ToneModule() {
   // 同一题内的状态更新（setSelected / setStreak）不影响顺序。
   const options = useMemo(() => {
     const distractors = TONE_ITEMS.filter((t) => t.tone !== item.tone).map((t) => t.label);
-    return [item.label, ...distractors].sort(() => Math.random() - 0.5);
+    // 确定性洗牌：同一题每次进入顺序一致（SSR 首帧 = hydration 首帧）
+    const rng = makeRng([...item.label].reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 11));
+    return rng.shuffle([item.label, ...distractors]);
   }, [item.label, item.tone]);
 
   function playTone() {

@@ -65,7 +65,7 @@ export default function DailyPracticePage() {
   const firstAnswersRef = useRef<number[]>([]);
   /** 每题从进入页面到第一次点击的耗时，供服务端聚合掌握度。 */
   const responseMsRef = useRef<number[]>([]);
-  const questionStartedAtRef = useRef(Date.now());
+  const questionStartedAtRef = useRef(0);
 
   /* ---------------- 🎮 GA 游戏化状态（电池 / 分数 / 连击 / 复盘） ---------------- */
   const BATTERY_MAX = 10;
@@ -178,7 +178,11 @@ export default function DailyPracticePage() {
         firstAnswersRef.current[idx] = optionIndex;
         responseMsRef.current[idx] = Math.max(
           0,
-          Math.min(MAX_PRACTICE_RESPONSE_MS, Date.now() - questionStartedAtRef.current)
+          Math.min(
+            MAX_PRACTICE_RESPONSE_MS,
+            // 首帧未跑到计时 effect 时 ref 还是 0，按 0 计（宁可少报，也不上报超时被整批忽略）
+            questionStartedAtRef.current ? Date.now() - questionStartedAtRef.current : 0
+          )
         );
       }
       setSelected((prev) => {

@@ -128,7 +128,7 @@ function buildItems(): QuizItem[] {
 }
 
 export function MathTableModule() {
-  const items = useMemo(buildItems, []);
+  const items = useMemo(() => buildItems(), []);
   const { stars } = useModuleProgress('math', 'mult-table');
   return (
     <div className="space-y-4">
