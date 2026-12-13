@@ -20,12 +20,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    if (!isPushConfigured) {
-      return NextResponse.json(
-        { error: '服务端未配置 Web Push（VAPID 密钥缺失）' },
-        { status: 503 }
-      );
-    }
+    // 先鉴权再看配置：未登录的请求不该探测「服务端有没有配 VAPID」。
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: '未登录' }, { status: 401 });
@@ -34,6 +29,13 @@ export async function POST(req: NextRequest) {
     const childId = await resolveChildId(user);
     if (!childId) {
       return NextResponse.json({ error: '没有孩子账号' }, { status: 404 });
+    }
+
+    if (!isPushConfigured) {
+      return NextResponse.json(
+        { error: '服务端未配置 Web Push（VAPID 密钥缺失）' },
+        { status: 503 }
+      );
     }
 
     const { subscription } = await req.json();

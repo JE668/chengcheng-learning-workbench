@@ -1,7 +1,17 @@
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildId, getChildPoints, getChildrenOfParent } from '@/lib/db';
+import { getChildId, getChildPoints, getChildProfile, getChildrenOfParent } from '@/lib/db';
+import {
+  getOwnedMokoCount,
+  getTaskCompletionStats,
+  getPublishedTaskCount,
+  getPendingRedemptionCount,
+  getCompletedCount,
+  getTodayCheckinSubjects,
+  getPendingTimeGlassRequests,
+} from '@/lib/repo/dashboard';
+import { getPointsByDay } from '@/lib/repo/record';
 import { getTodayPractice } from '@/lib/daily-practice';
-import { dateStr, LOCAL_DAY_COL } from '@/lib/date';
+import { dateStr } from '@/lib/date';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import TimeGlassApproveList from '@/components/parent/TimeGlassApproveList';
 import { ClayCard, type ClayCardTheme } from '@/components/design-system';
@@ -10,7 +20,6 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent') return null;
   const childId = await getChildId(user);
-  const db = getDb();
   // 多娃对比数据：取该家长名下所有孩子（按 parent_id 隔离，避免读到他人家孩子）
   let allChildren: {
     name: string;
@@ -34,11 +43,7 @@ export default async function DashboardPage() {
           } catch {}
           let mokos = 0;
           try {
-            const owned = await db.execute({
-              sql: 'SELECT COUNT(*) as n FROM moko_owned WHERE child_id = ?',
-              args: [cid],
-            });
-            mokos = Number(owned.rows[0]?.n || 0);
+            mokos = await getOwnedMokoCount(cid);
           } catch {}
           // 任务反馈（多娃看板增强，2026-10-17）：该孩子可见的任务
           //（全家 NULL + 指派给自己的，与孩子端 GET /api/tasks 同口径）
@@ -47,16 +52,9 @@ export default async function DashboardPage() {
           let tasksDone = 0;
           let tasksTotal = 0;
           try {
-            const t = await db.execute({
-              sql: `SELECT COUNT(*) AS n,
-                        SUM(CASE WHEN EXISTS (
-                          SELECT 1 FROM completions c WHERE c.task_id = tasks.id AND c.child_id = ?
-                        ) THEN 1 ELSE 0 END) AS done
-                      FROM tasks WHERE assigned_to IS NULL OR assigned_to = ?`,
-              args: [cid, cid],
-            });
-            tasksTotal = Number(t.rows[0]?.n ?? 0);
-            tasksDone = Number(t.rows[0]?.done ?? 0);
+            const stats = await getTaskCompletionStats(cid);
+            tasksTotal = stats.total;
+            tasksDone = stats.done;
           } catch {}
           return {
             name: ch.displayName,
@@ -75,33 +73,21 @@ export default async function DashboardPage() {
   }
 
   // 这三个统计与 childId 无关，先行发起，与后面的多娃数据并行。
-  const tasksP = db.execute({ sql: 'SELECT COUNT(*) as n FROM tasks', args: [] });
-  const pendingP = db.execute({
-    sql: 'SELECT COUNT(*) as n FROM redemptions WHERE status = ?',
-    args: ['pending'],
-  });
+  const tasksP = getPublishedTaskCount();
+  const pendingP = getPendingRedemptionCount();
 
-  const childRows = await db.execute({
-    sql: 'SELECT * FROM users WHERE id = ?',
-    args: [childId ?? -1],
-  });
-  const c = childRows.rows[0];
-  const cId = c ? Number(c.id) : null;
+  // 只取需要的列：原先 SELECT * 会把 password_hash 一并读进 RSC 内存
+  const childProfile = await getChildProfile(childId ?? -1);
+  const cId = childProfile ? childProfile.id : null;
   // 以下四组只依赖 cId，彼此无先后关系，并行取回。
   // 原先逐个 await 会把 4~5 次串行往返叠在首屏上（家长看板是常刷页面）。
   const [pointsP, compsP, practiceP, checkinsP] = await Promise.all([
     cId ? getChildPoints(cId) : Promise.resolve(0),
-    db.execute({
-      sql: 'SELECT COUNT(*) as n FROM completions WHERE child_id = ?',
-      args: [cId ?? -1],
-    }),
+    cId ? getCompletedCount(cId) : Promise.resolve(0),
     cId ? getTodayPractice(cId, false).catch(() => null) : Promise.resolve(null),
-    db
-      .execute({
-        sql: "SELECT subject FROM daily_checkins WHERE child_id = ? AND day = date('now','localtime') AND status = ?",
-        args: [cId ?? -1, 'confirmed'],
-      })
-      .catch(() => null),
+    cId
+      ? getTodayCheckinSubjects(cId).catch(() => [] as string[])
+      : Promise.resolve([] as string[]),
   ]);
   const points = pointsP;
   const comps = compsP;
@@ -112,8 +98,7 @@ export default async function DashboardPage() {
   const todaySubj = { 语文: false, 数学: false, 英语: false };
   if (cId && practiceP) {
     todayDone = practiceP.completed;
-    for (const r of checkinsP?.rows ?? [])
-      todaySubj[String(r.subject) as keyof typeof todaySubj] = true;
+    for (const subject of checkinsP) todaySubj[subject as keyof typeof todaySubj] = true;
   }
 
   // 萌可收集进度（仅用于后续显示，已通过 getMokoProgress 获取）
@@ -122,15 +107,7 @@ export default async function DashboardPage() {
   let timeglassRequests: { id: number; text: string; createdAt: string }[] = [];
   try {
     if (cId) {
-      const reqRows = await db.execute({
-        sql: "SELECT id, text, created_at FROM wishes WHERE child_id = ? AND text LIKE '⏳%' AND status = 'pending' ORDER BY created_at DESC",
-        args: [cId],
-      });
-      timeglassRequests = reqRows.rows.map((r) => ({
-        id: Number(r.id),
-        text: String(r.text),
-        createdAt: String(r.created_at ?? ''),
-      }));
+      timeglassRequests = await getPendingTimeGlassRequests(cId);
     }
   } catch {
     /* 忽略 */
@@ -145,14 +122,7 @@ export default async function DashboardPage() {
       // 用本地日（dateStr），与 SQL 的 DATE(created_at,'localtime') 保持一致，
       // 避免 UTC 日界在本地时区（东八区等）午夜前后错一天。
       const weekStart = dateStr(weekAgo);
-      const pts = await db.execute({
-        sql: `SELECT ${LOCAL_DAY_COL} as day, COALESCE(SUM(points), 0) as pts
-              FROM completions WHERE child_id = ? AND ${LOCAL_DAY_COL} >= ? GROUP BY day ORDER BY day`,
-        args: [cId, weekStart],
-      });
-      // 补齐 7 天（含 0 分日）
-      const dayMap = new Map<string, number>();
-      for (const r of pts.rows) dayMap.set(String(r.day), Number(r.pts));
+      const dayMap = await getPointsByDay(cId, weekStart);
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
@@ -174,9 +144,9 @@ export default async function DashboardPage() {
    */
   const statCards: { label: string; value: number; theme: ClayCardTheme }[] = [
     { label: '孩子积分', value: points, theme: 'pink' },
-    { label: '发布任务', value: Number(tasks.rows[0]?.n || 0), theme: 'blue' },
-    { label: '完成次数', value: Number(comps.rows[0]?.n || 0), theme: 'gold' },
-    { label: '待审兑换', value: Number(pending.rows[0]?.n || 0), theme: 'purple' },
+    { label: '发布任务', value: tasks, theme: 'blue' },
+    { label: '完成次数', value: comps, theme: 'gold' },
+    { label: '待审兑换', value: pending, theme: 'purple' },
   ];
 
   return (
@@ -211,7 +181,7 @@ export default async function DashboardPage() {
               return allChildren
                 .sort((a, b) => b.points - a.points)
                 .map((ch, i) => {
-                  const isCurrent = ch.name === (c?.display_name ?? '');
+                  const isCurrent = ch.name === (childProfile?.name ?? '');
                   return (
                     <div
                       key={ch.name}

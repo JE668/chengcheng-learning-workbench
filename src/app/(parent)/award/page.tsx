@@ -1,49 +1,27 @@
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildId } from '@/lib/db';
+import { getChildId, getChildName, getCertPref } from '@/lib/db';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
-import { getCertData, getCertRequests } from '@/lib/cert';
+import { getCertData, getCertRequests, parsePref } from '@/lib/cert';
 import Certificate from '@/components/Certificate';
 import PrintButton from '@/components/PrintButton';
 import CertApproveClient from '@/components/parent/CertApproveClient';
 import { ClayCard } from '@/components/design-system';
-
-function parsePref(raw: unknown): { mokoKey: string; theme: string; name?: string } | null {
-  if (raw == null) return null;
-  try {
-    const o = JSON.parse(String(raw));
-    if (o && typeof o.mokoKey === 'string') {
-      return {
-        mokoKey: o.mokoKey,
-        theme: typeof o.theme === 'string' ? o.theme : 'violet',
-        name: typeof o.name === 'string' ? o.name : '',
-      };
-    }
-  } catch {
-    /* ignore */
-  }
-  return null;
-}
 
 export default async function ParentCertPage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent') return null;
   const childId = (await getChildId(user)) ?? 0;
 
-  const db = getDb();
-  const childRow = await db.execute({
-    sql: 'SELECT display_name FROM users WHERE id = ?',
-    args: [childId],
-  });
-  const childName = String(childRow.rows[0]?.display_name ?? '小朋友');
+  const childName = await getChildName(childId);
 
   // 三个无相互依赖的查询并行（此前串行 3 个往返——cert_data 依赖
   // childName 必须等它，但 pref/requests 不依赖，与 data 一并发出）
-  const [data, prefRow, requests] = await Promise.all([
+  const [data, prefRaw, requests] = await Promise.all([
     getCertData(childId, childName),
-    db.execute({ sql: 'SELECT cert_pref FROM users WHERE id = ?', args: [childId] }),
+    getCertPref(childId),
     getCertRequests(childId),
   ]);
-  const initialPref = parsePref(prefRow.rows[0]?.cert_pref);
+  const initialPref = parsePref(prefRaw);
 
   return (
     <div className="max-w-3xl mx-auto">

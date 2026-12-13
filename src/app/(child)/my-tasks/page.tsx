@@ -1,5 +1,6 @@
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildPoints } from '@/lib/db';
+import { getChildPoints } from '@/lib/db';
+import { getTasksForChild, getCompletedTaskIds } from '@/lib/repo/tasks';
 import { MokoHelper } from '@/components/MokoHelper';
 import ChildTaskList from '@/components/study/ChildTaskList';
 import type { Task, Subject } from '@/lib/types';
@@ -7,20 +8,15 @@ import type { Task, Subject } from '@/lib/types';
 export default async function MyTasksPage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'child') return null;
-  const db = getDb();
   // 多娃归属过滤（与 /api/tasks GET 孩子分支同一口径）：
   // 只看「全家任务（assigned_to IS NULL）+ 指派给自己的」。
   // 三条查询互不依赖，Promise.all 并行（2026-11-10 第三轮审查：原本三连串行）。
-  const [tasksRes, compRes, points] = await Promise.all([
-    db.execute({
-      sql: 'SELECT * FROM tasks WHERE assigned_to IS NULL OR assigned_to = ? ORDER BY created_at DESC',
-      args: [user.id],
-    }),
-    db.execute({ sql: 'SELECT task_id FROM completions WHERE child_id = ?', args: [user.id] }),
+  const [taskRows, done, points] = await Promise.all([
+    getTasksForChild(user.id),
+    getCompletedTaskIds(user.id),
     getChildPoints(user.id),
   ]);
-  const done = new Set(compRes.rows.map((r) => Number(r.task_id)));
-  const tasks: Task[] = tasksRes.rows.map((r) => ({
+  const tasks: Task[] = taskRows.map((r) => ({
     id: Number(r.id),
     title: String(r.title),
     subject: String(r.subject) as Subject,

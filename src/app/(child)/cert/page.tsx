@@ -1,26 +1,9 @@
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb } from '@/lib/db';
-import { getCertData, getCertRequestStatus } from '@/lib/cert';
+import { getCertPref } from '@/lib/db';
+import { getCertData, getCertRequestStatus, parsePref } from '@/lib/cert';
 import Certificate from '@/components/Certificate';
 import CertRequestButton from '@/components/CertRequestButton';
-
-function parsePref(raw: unknown): { mokoKey: string; theme: string; name?: string } | null {
-  if (raw == null) return null;
-  try {
-    const o = JSON.parse(String(raw));
-    if (o && typeof o.mokoKey === 'string') {
-      return {
-        mokoKey: o.mokoKey,
-        theme: typeof o.theme === 'string' ? o.theme : 'violet',
-        name: typeof o.name === 'string' ? o.name : '',
-      };
-    }
-  } catch {
-    /* ignore */
-  }
-  return null;
-}
 
 export default async function ChildCertPage() {
   const user = await getCurrentUser();
@@ -31,12 +14,12 @@ export default async function ChildCertPage() {
 
   // 三条查询互不依赖，Promise.all 并行（2026-11-10 第三轮审查：原本三连串行，
   // award 页同款优化在 441c102 已做，这里补齐 cert 漏掉的这处）。
-  const [prefRow, data, requestStatus] = await Promise.all([
-    getDb().execute({ sql: 'SELECT cert_pref FROM users WHERE id = ?', args: [childId] }),
+  const [prefRaw, data, requestStatus] = await Promise.all([
+    getCertPref(childId),
     getCertData(childId, childName),
     getCertRequestStatus(childId),
   ]);
-  const initialPref = parsePref(prefRow.rows[0]?.cert_pref);
+  const initialPref = parsePref(prefRaw);
 
   return (
     <div className="max-w-3xl mx-auto fade-up">

@@ -1,12 +1,14 @@
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildPoints } from '@/lib/db';
+import { getChildPoints } from '@/lib/db';
 import { getCastleState } from '@/lib/castle';
 import { getTodayPractice } from '@/lib/daily-practice';
 import { getWeakestKnowledgePoint } from '@/lib/mastery-store';
+import { getOpenTasksForChild } from '@/lib/repo/tasks';
+import { getTodayCheckedSubjects, getTodayGameSourceCount } from '@/lib/repo/home';
 import { getModuleProgressAll } from '@/lib/progress-store';
 import Image from 'next/image';
 import Link from 'next/link';
-import { dateStr, LOCAL_DAY_COL } from '@/lib/date';
+import { dateStr } from '@/lib/date';
 import { CheckinPanel, HarvestBtn } from '@/components/castle-client';
 import { GuideModal } from '@/components/GuideModal';
 import { MokoGroupBg } from '@/components/moko-bg';
@@ -20,7 +22,6 @@ import { SectionHeading } from '@/components/SectionHeading';
 export default async function HomePage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'child') return null;
-  const db = getDb();
 
   const todayStr = dateStr();
   // 并行拉取，减少串行等待（首页加载提速）
@@ -28,29 +29,12 @@ export default async function HomePage() {
     getChildPoints(user.id),
     getCastleState(user.id),
     getTodayPractice(user.id, false),
-    db.execute({
-      sql: `SELECT t.id, t.title, t.subject, t.points
-            FROM tasks t
-            LEFT JOIN completions c ON c.task_id = t.id AND c.child_id = ?
-            WHERE c.task_id IS NULL
-              AND (t.assigned_to IS NULL OR t.assigned_to = ?)
-            ORDER BY t.created_at DESC LIMIT 5`,
-      args: [user.id, user.id],
-    }),
+    getOpenTasksForChild(user.id, 5),
     getModuleProgressAll(user.id),
     // 下面两条统计同样只依赖 user.id / todayStr，与上面五组无先后关系，
     // 一并并行发出（原先它们各自 await，等于在首批之后又串了两轮往返）。
-    db.execute({
-      sql: 'SELECT subject FROM daily_checkins WHERE child_id = ? AND day = ? AND status = ?',
-      args: [user.id, todayStr, 'confirmed'],
-    }),
-    db.execute({
-      sql:
-        'SELECT DISTINCT source FROM completions WHERE child_id = ? AND ' +
-        LOCAL_DAY_COL +
-        ' = ? AND source IS NOT NULL',
-      args: [user.id, todayStr],
-    }),
+    getTodayCheckedSubjects(user.id, todayStr),
+    getTodayGameSourceCount(user.id, todayStr),
     // 掌握度是增强推荐：旧库/迁移短暂失败时首页仍必须完整可用。
     getWeakestKnowledgePoint(user.id).catch(() => null),
   ]);
@@ -62,15 +46,15 @@ export default async function HomePage() {
   const todayModules = modProg.filter((p) => p.lastPlayed >= todayStart.getTime());
   const todayStars = todayModules.reduce((sum, p) => sum + p.stars, 0);
   const practiceDone = practice.completed;
-  const checkedSubjects = new Set(todayCheckins.rows.map((r) => String(r.subject)));
-  const playedGames = todayGamesRes.rows.length;
+  const checkedSubjects = new Set(todayCheckins);
+  const playedGames = todayGamesRes;
 
   const ownedCount = castle.gallery.filter((g) => g.owned).length;
   const totalMoko = castle.gallery.length;
   const carouselItems = castle.gallery
     .filter((g) => g.owned)
     .map((g) => ({ img: g.img, name: g.name }));
-  const pendingTasks = taskRes.rows.map((r) => ({
+  const pendingTasks = taskRes.map((r) => ({
     id: Number(r.id),
     title: String(r.title),
     subject: String(r.subject),

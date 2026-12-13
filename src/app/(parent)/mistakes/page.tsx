@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildId } from '@/lib/db';
+import { getChildId, getChildName } from '@/lib/db';
+import { queryMistakes } from '@/lib/repo/mistakes';
 import { STUDY_MODULES, type StudySubject } from '@/lib/study-modules';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import { EmptyState } from '@/components/EmptyState';
@@ -39,34 +40,15 @@ export default async function ParentMistakesPage({
   const sp = await searchParams;
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent') redirect('/home');
-  const db = getDb();
   const childId = (await getChildId(user)) ?? 0;
-  const nameRow = childId
-    ? (await db.execute({ sql: 'SELECT display_name FROM users WHERE id = ?', args: [childId] }))
-        .rows[0]
-    : null;
-  const childName = nameRow ? String(nameRow.display_name) : '孩子';
+  const childName = childId ? await getChildName(childId, '孩子') : '孩子';
 
   const filterSubject = sp.subject || '';
   const filterModule = sp.module || '';
 
-  const where: string[] = ['child_id = ?'];
-  const args: (string | number)[] = [childId];
-  if (filterSubject) {
-    where.push('subject = ?');
-    args.push(filterSubject);
-  }
-  if (filterModule) {
-    where.push('source_module = ?');
-    args.push(filterModule);
-  }
+  const rows = await queryMistakes(childId, { subject: filterSubject, module: filterModule });
 
-  const res = await db.execute({
-    sql: `SELECT * FROM mistakes WHERE ${where.join(' AND ')} ORDER BY resolved ASC, created_at DESC`,
-    args,
-  });
-
-  const mistakes: MistakeRow[] = res.rows.map((r) => {
+  const mistakes: MistakeRow[] = rows.map((r) => {
     const x = r as Record<string, unknown>;
     return {
       id: Number(x.id),

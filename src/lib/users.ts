@@ -55,3 +55,45 @@ export async function getChildPoints(childId: number): Promise<number> {
   });
   return Number(earned.rows[0]?.total ?? 0) - Number(spent.rows[0]?.total ?? 0);
 }
+
+/** 取孩子显示名（孩子不存在时用 fallback）。展示用查询已有多处手写，统一走这里。 */
+export async function getChildName(childId: number, fallback = '小朋友'): Promise<string> {
+  const db = getDb();
+  const res = await db.execute({
+    sql: 'SELECT display_name FROM users WHERE id = ?',
+    args: [childId],
+  });
+  const name = res.rows[0]?.display_name;
+  return name == null ? fallback : String(name);
+}
+
+/** 取 users.cert_pref 的原始值（JSON 字符串或 null）。解析交给 src/lib/cert.ts 的 parsePref。 */
+export async function getCertPref(childId: number): Promise<unknown> {
+  const db = getDb();
+  const res = await db.execute({
+    sql: 'SELECT cert_pref FROM users WHERE id = ?',
+    args: [childId],
+  });
+  return res.rows[0]?.cert_pref ?? null;
+}
+
+/**
+ * 奖状/报表需要的「孩子档案」三件套：id、显示名、cert_pref。
+ * 之前 reports/page.tsx 直接 SELECT * 只为拿这三个字段，顺手把密码哈希也读进了 RSC。
+ */
+export async function getChildProfile(
+  childId: number
+): Promise<{ id: number; name: string; certPref: unknown } | null> {
+  const db = getDb();
+  const res = await db.execute({
+    sql: 'SELECT id, display_name, cert_pref FROM users WHERE id = ?',
+    args: [childId],
+  });
+  const row = res.rows[0];
+  if (!row) return null;
+  return {
+    id: Number(row.id),
+    name: String(row.display_name ?? '小朋友'),
+    certPref: row.cert_pref ?? null,
+  };
+}

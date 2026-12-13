@@ -98,3 +98,21 @@ export async function getCertRequests(childId: number) {
     createdAt: String(r.created_at),
   }));
 }
+
+/** 解析 users.cert_pref（JSON 字符串）。非法/为空返回 null —— cert 页与 award 页共用。 */
+export function parsePref(raw: unknown): { mokoKey: string; theme: string; name?: string } | null {
+  if (raw == null) return null;
+  try {
+    const o = JSON.parse(String(raw));
+    if (o && typeof o.mokoKey === 'string') {
+      return {
+        mokoKey: o.mokoKey,
+        theme: typeof o.theme === 'string' ? o.theme : 'violet',
+        name: typeof o.name === 'string' ? o.name : '',
+      };
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}

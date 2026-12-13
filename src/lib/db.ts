@@ -9,4 +9,12 @@
  */
 export { getDb, withWriteLock } from './db-core';
 export { ensureSchema } from './schema';
-export { getChildrenOfParent, getSelectedChildId, getChildId, getChildPoints } from './users';
+export {
+  getChildrenOfParent,
+  getSelectedChildId,
+  getChildId,
+  getChildPoints,
+  getChildName,
+  getCertPref,
+  getChildProfile,
+} from './users';

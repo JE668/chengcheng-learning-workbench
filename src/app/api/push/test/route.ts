@@ -17,16 +17,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // 先鉴权再看配置：未登录的探测请求不该知道「服务端有没有配 VAPID」。
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: '未登录' }, { status: 401 });
+    }
+
     if (!isPushConfigured) {
       return NextResponse.json(
         { error: '服务端未配置 Web Push（VAPID 密钥缺失）' },
         { status: 503 }
       );
-    }
-
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ error: '未登录' }, { status: 401 });
     }
 
     const childId = await resolveChildId(user);

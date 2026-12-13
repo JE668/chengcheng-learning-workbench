@@ -1,18 +1,24 @@
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
-import { getDb, getChildPoints } from '@/lib/db';
+import { getChildPoints } from '@/lib/db';
+import {
+  getRecentCompletions,
+  getRecentRedemptions,
+  getPointsByDay,
+  getCheckinSubjectsByDay,
+  getUnresolvedTroubleDays,
+} from '@/lib/repo/record';
 import { getGrowthDiary } from '@/lib/castle';
 import { getModuleProgressAll } from '@/lib/progress-store';
 import Link from 'next/link';
 import GrowthTree from '@/components/GrowthTree';
 import CheckinCalendar from '@/components/CheckinCalendar';
 import { EmptyState } from '@/components/EmptyState';
-import { dateStr, LOCAL_DAY_COL } from '@/lib/date';
+import { dateStr } from '@/lib/date';
 import { ClayCard, ClayButton } from '@/components/design-system';
 
 export default async function RecordPage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'child') return null;
-  const db = getDb();
 
   // 以下 7 组查询彼此无依赖（都只依赖 user.id / childId），一次性并行发起。
   // 原先是逐个 await：RSC 首屏要把这些往返**串行叠满**，而成长记录是孩子常刷页面。
@@ -31,52 +37,26 @@ export default async function RecordPage() {
   const weekStart = dateStr(weekAgo);
   const calStart = dateStr(calStartDate);
 
-  const [points, comps, redeems, diary, childId, weeklyPts, calCheckins, calTrouble] =
+  const [points, comps, redeems, diary, childId, ptsByDay, calByDay, calTroubleSet] =
     await Promise.all([
       getChildPoints(user.id),
-      db.execute({
-        sql: `SELECT c.*, t.title as task_title FROM completions c LEFT JOIN tasks t ON c.task_id = t.id
-            WHERE c.child_id = ? ORDER BY c.created_at DESC LIMIT 30`,
-        args: [user.id],
-      }),
-      db.execute({
-        sql: 'SELECT * FROM redemptions WHERE child_id = ? ORDER BY created_at DESC LIMIT 10',
-        args: [user.id],
-      }),
+      getRecentCompletions(user.id, 30),
+      getRecentRedemptions(user.id, 10),
       getGrowthDiary(user.id, 20),
       resolveChildId(user),
-      db.execute({
-        sql: `SELECT ${LOCAL_DAY_COL} as day, COALESCE(SUM(points), 0) as pts
-            FROM completions WHERE child_id = ? AND ${LOCAL_DAY_COL} >= ? GROUP BY day ORDER BY day`,
-        args: [user.id, weekStart],
-      }),
-      db.execute({
-        sql: "SELECT day, subject FROM daily_checkins WHERE child_id = ? AND day >= ? AND status = 'confirmed'",
-        args: [user.id, calStart],
-      }),
-      db.execute({
-        sql: 'SELECT DISTINCT day FROM troublemakers WHERE child_id = ? AND day >= ? AND resolved = 0',
-        args: [user.id, calStart],
-      }),
+      getPointsByDay(user.id, weekStart),
+      getCheckinSubjectsByDay(user.id, calStart),
+      getUnresolvedTroubleDays(user.id, calStart),
     ]);
 
   // RSC 直查库：获取当前孩子的所有模块进度，传给 GrowthTree 避免客户端请求 API
   const moduleProgress = childId ? await getModuleProgressAll(childId) : [];
 
-  const ptsByDay = new Map<string, number>();
-  for (const r of weeklyPts.rows) ptsByDay.set(String(r.day), Number(r.pts));
   const weeklyTrend: { day: string; pts: number }[] = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
     weeklyTrend.push({ day: dateStr(d), pts: ptsByDay.get(dateStr(d)) ?? 0 });
-  }
-  const calTroubleSet = new Set(calTrouble.rows.map((r) => String(r.day)));
-  const calByDay = new Map<string, Set<string>>();
-  for (const r of calCheckins.rows) {
-    const d = String(r.day);
-    if (!calByDay.has(d)) calByDay.set(d, new Set());
-    calByDay.get(d)!.add(String(r.subject));
   }
   const calDays: { day: string; count: number; hasTrouble: boolean }[] = [];
   const todayKey = dateStr();
@@ -109,7 +89,7 @@ export default async function RecordPage() {
           <div className="text-gray-500">当前积分</div>
         </ClayCard>
         <ClayCard theme="blue" className="text-center">
-          <div className="text-4xl font-black text-sky-700">{comps.rows.length}</div>
+          <div className="text-4xl font-black text-sky-700">{comps.length}</div>
           <div className="text-gray-500">完成次数</div>
         </ClayCard>
       </div>
@@ -240,10 +220,10 @@ export default async function RecordPage() {
 
       <h2 className="text-2xl font-black text-violet-900 mb-3">积分明细</h2>
       <div className="space-y-2 mb-8">
-        {comps.rows.map((c, i) => {
+        {comps.map((c, i) => {
           let label = '学习奖励';
-          if (c.task_title) {
-            label = `任务：${String(c.task_title)}`;
+          if (c.taskTitle) {
+            label = `任务：${c.taskTitle}`;
           } else if (c.source) {
             const src = String(c.source);
             if (src.startsWith('checkin:'))
@@ -260,11 +240,11 @@ export default async function RecordPage() {
           return (
             <ClayCard key={i} className="flex justify-between">
               <span className="font-medium">{label}</span>
-              <span className="font-bold text-rose-600">+{Number(c.points)}</span>
+              <span className="font-bold text-rose-600">+{c.points}</span>
             </ClayCard>
           );
         })}
-        {comps.rows.length === 0 && (
+        {comps.length === 0 && (
           <ClayCard theme="purple" className="text-gray-500">
             还没有记录，快去学习吧！
           </ClayCard>
@@ -273,14 +253,14 @@ export default async function RecordPage() {
 
       <h2 className="text-2xl font-black text-violet-900 mb-3">兑换记录</h2>
       <div className="space-y-2">
-        {redeems.rows.map((r) => (
-          <ClayCard key={String(r.id)} className="flex justify-between">
-            <span>{String(r.reward_name)}</span>
+        {redeems.map((r) => (
+          <ClayCard key={r.id} className="flex justify-between">
+            <span>{r.rewardName}</span>
             <span
-              className={`font-bold ${String(r.status) === 'approved' ? 'text-emerald-700' : String(r.status) === 'rejected' ? 'text-red-400' : 'text-amber-700'}`}
+              className={`font-bold ${r.status === 'approved' ? 'text-emerald-700' : r.status === 'rejected' ? 'text-red-400' : 'text-amber-700'}`}
             >
-              -{Number(r.cost)}{' '}
-              {String(r.status) === 'pending'
+              -{r.cost}{' '}
+              {r.status === 'pending'
                 ? '审核中'
                 : String(r.status) === 'approved'
                   ? '已兑换'
@@ -288,7 +268,7 @@ export default async function RecordPage() {
             </span>
           </ClayCard>
         ))}
-        {redeems.rows.length === 0 && (
+        {redeems.length === 0 && (
           <ClayCard theme="purple" className="text-gray-500">
             还没有兑换记录
           </ClayCard>

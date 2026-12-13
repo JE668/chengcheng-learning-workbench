@@ -1,42 +1,27 @@
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildId } from '@/lib/db';
+import { getChildId, getChildProfile } from '@/lib/db';
+import { getWeekAggregates, getMistakeSubjectKindStats } from '@/lib/repo/reports';
 import { getBadges, getMokoProgress } from '@/lib/castle';
-import { dateStr, mondayOf, LOCAL_DAY_COL } from '@/lib/date';
+import { dateStr, mondayOf } from '@/lib/date';
 import PrintButton from '@/components/PrintButton';
 import Certificate from '@/components/Certificate';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import { ClayCard } from '@/components/design-system';
 import { getWeakestKnowledgePoint } from '@/lib/mastery-store';
+import { parsePref } from '@/lib/cert';
 import { buildParentReportInsights } from '@/lib/parent-report-insights';
 
 // 解析 users.cert_pref（JSON 字符串），非法/为空时返回 null
-function parsePref(raw: unknown): { mokoKey: string; theme: string } | null {
-  if (raw == null) return null;
-  try {
-    const o = JSON.parse(String(raw));
-    if (o && typeof o.mokoKey === 'string') {
-      return { mokoKey: o.mokoKey, theme: typeof o.theme === 'string' ? o.theme : 'violet' };
-    }
-  } catch {
-    /* ignore */
-  }
-  return null;
-}
-
 export default async function ReportsPage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent') redirect('/home');
   const childId0 = await getChildId(user);
-  const db = getDb();
-  const childRows = await db.execute({
-    sql: 'SELECT * FROM users WHERE id = ?',
-    args: [childId0 ?? -1],
-  });
-  const c = childRows.rows[0];
-  const childId = c ? Number(c.id) : 0;
-  const childName = c ? String(c.display_name) : '小朋友';
-  const initialPref = parsePref(c?.cert_pref ?? null);
+  // 只取需要的三列：原先 SELECT * 会把 password_hash 一并读进 RSC 内存
+  const profile = await getChildProfile(childId0 ?? -1);
+  const childId = profile ? profile.id : 0;
+  const childName = profile ? profile.name : '小朋友';
+  const initialPref = parsePref(profile?.certPref ?? null);
 
   const now = new Date();
   const weekStart = mondayOf(now);
@@ -47,72 +32,44 @@ export default async function ReportsPage() {
 
   // 四个聚合查询相互无依赖——并行（此前串行 4 个往返，报表页
   // 首屏在 NAS 本地库上也要多吃 3 拍）。有孩子才查；旧表缺失按空集。
-  const [dailyRes, checkinRes, practiceRes, studyRes, resolvedRes, weakestMastery] = c
+  const [week, weakestMastery] = profile
     ? await Promise.all([
-        db.execute({
-          sql: `SELECT ${LOCAL_DAY_COL} as day, SUM(c.points) as total
-            FROM completions c WHERE c.child_id = ? AND ${LOCAL_DAY_COL} BETWEEN ? AND ?
-            GROUP BY ${LOCAL_DAY_COL} ORDER BY day DESC`,
-          args: [childId, ws, we],
-        }),
-        db.execute({
-          sql: `SELECT day, COUNT(*) as n FROM daily_checkins WHERE child_id = ? AND day BETWEEN ? AND ? AND status = 'confirmed' GROUP BY day`,
-          args: [childId, ws, we],
-        }),
-        db.execute({
-          sql: `SELECT day, completed FROM daily_practice WHERE child_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC`,
-          args: [childId, ws, we],
-        }),
-        // 本周学习时长（2026-10-17 心跳统计）：分钟/天。旧库无表时为 0，不阻塞报告页。
-        db
-          .execute({
-            sql: `SELECT day, minutes FROM study_sessions WHERE child_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC`,
-            args: [childId, ws, we],
-          })
-          .catch(() => ({ rows: [] as { day: unknown; minutes: unknown }[] })),
-        db.execute({
-          sql: 'SELECT COUNT(*) n FROM mistakes WHERE child_id = ? AND resolved = 1',
-          args: [childId],
-        }),
+        getWeekAggregates(childId, ws, we),
         getWeakestKnowledgePoint(childId).catch(() => null),
       ])
     : [
-        { rows: [] },
-        { rows: [] },
-        { rows: [] },
-        { rows: [] as { day: unknown; minutes: unknown }[] },
-        { rows: [{ n: 0 }] },
+        {
+          daily: { rows: [] },
+          checkins: { rows: [] },
+          practices: { rows: [] },
+          studyTime: { rows: [] },
+          resolvedCount: 0,
+        },
         null,
       ];
 
-  const daily = dailyRes;
-  const checkinRows = checkinRes;
-  const practiceRows = practiceRes;
-  const studyTime = studyRes;
-  const resolved = resolvedRes;
+  const daily = week.daily;
+  const checkinRows = week.checkins;
+  const practiceRows = week.practices;
+  const studyTime = week.studyTime;
+  const resolvedCount = week.resolvedCount;
 
   const pointsWeek = daily.rows.reduce((s: number, r) => s + Number(r.total ?? 0), 0);
   const fullDays = checkinRows.rows.filter((r) => Number(r.n) === 3).length;
   const activeDays = checkinRows.rows.length;
   const practiceDays = practiceRows.rows.filter((r) => Number(r.completed) === 1).length;
   const minutesWeek = studyTime.rows.reduce((s: number, r) => s + Number(r.minutes ?? 0), 0);
-  const resolvedCount = Number(resolved.rows[0]?.n ?? 0);
 
   // moko 进度 / 薄弱点聚合 / 徽章彼此无依赖——与上面同理并行（此前又串行 3 拍）。
-  const [mokoProgress, weakRows, badges] = c
+  const [mokoProgress, weakRows, badges] = profile
     ? await Promise.all([
         getMokoProgress(childId),
-        db.execute({
-          sql: `SELECT subject, kind, COUNT(*) n,
-                     SUM(CASE WHEN resolved = 0 THEN 1 ELSE 0 END) as unsolved
-              FROM mistakes WHERE child_id = ? GROUP BY subject, kind ORDER BY unsolved DESC`,
-          args: [childId],
-        }),
+        getMistakeSubjectKindStats(childId),
         getBadges(childId),
       ])
     : [
         { owned: 0, total: 0, percent: 0 },
-        { rows: [] as Record<string, unknown>[] },
+        [] as Awaited<ReturnType<typeof getMistakeSubjectKindStats>>,
         [] as Awaited<ReturnType<typeof getBadges>>,
       ];
   const mokoCount = mokoProgress.owned;
@@ -129,7 +86,7 @@ export default async function ReportsPage() {
     数学: '多做「每日一练」数学题和「分与合」',
     英语: '多听 RAZ 绘本和英语单词点读',
   };
-  const weakness = weakRows.rows
+  const weakness = weakRows
     .map((r) => ({
       subject: String(r.subject),
       kind: String(r.kind),
