@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { makeRng, seedFromUrl, judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
+import {
+  feedbackKey,
+  makeRng,
+  seedFromUrl,
+  judgeAnswer,
+  RunStats,
+  pushRecentResult,
+} from '@/lib/ga-engine';
 
 // ---------------------------------------------------------------------------
 // 大小比较天平 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
@@ -128,7 +135,7 @@ export default function CompareBalance({
     statsRef.current.mark(idx + 1, ok, ok ? 1 : 0);
     const nextCorrect = ok ? correct + 1 : correct;
     setCorrect(nextCorrect);
-    setFeedback({ ok, key: Date.now() });
+    setFeedback({ ok, key: feedbackKey() });
     try {
       if (ok) sfxCorrect();
       else sfxWrong();

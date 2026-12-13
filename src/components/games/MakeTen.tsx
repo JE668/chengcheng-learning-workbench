@@ -1,7 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+
+type Rng = ReturnType<typeof makeRng>;
 
 type Q = {
   kind: 'compose' | 'break' | 'carry' | 'borrow' | 'mixed';
@@ -11,101 +16,96 @@ type Q = {
   choices: number[];
 };
 
-function shuffle<T>(a: T[]): T[] {
-  return [...a].sort(() => 0.5 - Math.random());
+/** 在 [min,max] 里造 4 个互不重复、且都 ≥0 的选项（正确项必在其中）。 */
+function makeChoices(rng: Rng, answer: number, min: number, max: number): number[] {
+  const set = new Set<number>([answer]);
+  let guard = 0;
+  while (set.size < 4 && guard++ < 200) {
+    const d = rng.int(min, max);
+    if (d >= 0) set.add(d);
+  }
+  return rng.shuffle([...set]);
 }
 
 // L1：凑十法：a + ? = 10（或 ? + a = 10）
-function makeComposeProblem(): Q {
-  const n = Math.floor(Math.random() * 9) + 1; // 1..9
+function makeComposeProblem(rng: Rng): Q {
+  const n = rng.int(1, 9);
   const answer = 10 - n;
-  const flip = Math.random() < 0.5;
+  const flip = rng.chance(0.5);
   const text = flip ? `${n} + ? = 10` : `? + ${n} = 10`;
-  const choices = [answer];
-  while (choices.length < 4) {
-    const d = Math.floor(Math.random() * 9) + 1;
-    if (d !== answer && !choices.includes(d)) choices.push(d);
-  }
-  return { kind: 'compose', text, frames: [n], answer, choices: shuffle(choices) };
+  const pool: number[] = [];
+  for (let d = 1; d <= 9; d++) if (d !== answer) pool.push(d);
+  const choices = rng.shuffle([answer, ...rng.shuffle(pool).slice(0, 3)]);
+  return { kind: 'compose', text, frames: [n], answer, choices };
 }
 // L2：破十法：退位减法 11~18 - s（个位比减数小，需拆 10）
-function makeBreakProblem(): Q {
-  const M = Math.floor(Math.random() * 8) + 11; // 11..18
+function makeBreakProblem(rng: Rng): Q {
+  const M = rng.int(11, 18);
   const r = M % 10; // 1..8
-  const s = Math.floor(Math.random() * (9 - r)) + r + 1; // r+1..9
+  const s = rng.int(r + 1, 9);
   const answer = M - s;
-  const choices = [answer];
-  while (choices.length < 4) {
-    const d = Math.floor(Math.random() * 10);
-    if (d !== answer && !choices.includes(d)) choices.push(d);
-  }
   return {
     kind: 'break',
     text: `${M} − ${s} = ?`,
     frames: [10, r],
     answer,
-    choices: shuffle(choices),
+    choices: makeChoices(rng, answer, 0, 9),
   };
 }
 // L3：进位加法：a + b，a,b 各 6~9，和 11~18
-function makeCarryProblem(): Q {
-  const a = Math.floor(Math.random() * 4) + 6; // 6..9
-  const b = Math.floor(Math.random() * 4) + 6; // 6..9
+function makeCarryProblem(rng: Rng): Q {
+  const a = rng.int(6, 9);
+  const b = rng.int(6, 9);
   const answer = a + b;
-  const choices = [answer];
-  while (choices.length < 4) {
-    const d = Math.floor(Math.random() * 10) + 9; // 9..18
-    if (d !== answer && !choices.includes(d)) choices.push(d);
-  }
   return {
     kind: 'carry',
     text: `${a} + ${b} = ?`,
     frames: [a, b],
     answer,
-    choices: shuffle(choices),
+    choices: makeChoices(rng, answer, 9, 18),
   };
 }
 // L4：退位减法（两位数减一位数，个位不够减需借位）20~49 范围
-function makeBorrowProblem(): Q {
-  const tens = Math.floor(Math.random() * 3) + 2; // 2..4 (20s, 30s, 40s)
-  const ones = Math.floor(Math.random() * 9); // 0..8
-  const M = tens * 10 + ones; // 20..49
-  const s = Math.floor(Math.random() * (9 - ones)) + ones + 1; // ones+1..9
+function makeBorrowProblem(rng: Rng): Q {
+  const tens = rng.int(2, 4);
+  const ones = rng.int(0, 8);
+  const M = tens * 10 + ones;
+  const s = rng.int(ones + 1, 9);
   const answer = M - s;
-  const choices = [answer];
-  while (choices.length < 4) {
-    const d = Math.floor(Math.random() * 30) + 10; // 10..39
-    if (d !== answer && !choices.includes(d)) choices.push(d);
-  }
-  return { kind: 'borrow', text: `${M} − ${s} = ?`, frames: [], answer, choices: shuffle(choices) };
+  return {
+    kind: 'borrow',
+    text: `${M} − ${s} = ?`,
+    frames: [],
+    answer,
+    choices: makeChoices(rng, answer, 10, 39),
+  };
 }
 // L5：混合运算（两步，20 以内加减混合）
-function makeMixedProblem(): Q {
-  const a = Math.floor(Math.random() * 9) + 1; // 1..9
-  const b = Math.floor(Math.random() * 9) + 1; // 1..9
+function makeMixedProblem(rng: Rng): Q {
+  const a = rng.int(1, 9);
+  const b = rng.int(1, 9);
   const sum = a + b;
-  const c = Math.floor(Math.random() * (sum - 1)) + 1; // 1..sum-1 确保结果为正
+  const c = rng.int(1, Math.max(1, sum - 1));
   const answer = sum - c;
-  const choices = [answer];
-  while (choices.length < 4) {
-    const d = Math.floor(Math.random() * 15) + 1; // 1..15
-    if (d !== answer && !choices.includes(d)) choices.push(d);
-  }
   return {
     kind: 'mixed',
     text: `${a} + ${b} − ${c} = ?`,
     frames: [],
     answer,
-    choices: shuffle(choices),
+    choices: makeChoices(rng, answer, 1, 15),
   };
 }
-function makeProblem(lv: number): Q {
-  if (lv <= 1) return makeComposeProblem();
-  if (lv === 2) return makeBreakProblem();
-  if (lv === 3) return makeCarryProblem();
-  if (lv === 4) return makeBorrowProblem();
-  return makeMixedProblem();
+
+export function makeProblem(rng: Rng, lv: number): Q {
+  if (lv <= 1) return makeComposeProblem(rng);
+  if (lv === 2) return makeBreakProblem(rng);
+  if (lv === 3) return makeCarryProblem(rng);
+  if (lv === 4) return makeBorrowProblem(rng);
+  return makeMixedProblem(rng);
 }
+
+const LEVEL_TIME = [80, 75, 70, 65, 60];
+const BATTERY = 10;
 
 function TenFrame({ filled }: { filled: number }) {
   const cells = Array.from({ length: 10 }, (_, i) => i < filled);
@@ -114,8 +114,10 @@ function TenFrame({ filled }: { filled: number }) {
       {cells.map((on, i) => (
         <div
           key={i}
-          className={`w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center text-lg ${
-            on ? 'bg-sky-700 text-white' : 'border-2 border-dashed border-gray-300 text-gray-500'
+          className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-lg transition-all duration-300 ${
+            on
+              ? 'bg-sky-700 text-white scale-100'
+              : 'border-2 border-dashed border-gray-300 text-gray-500'
           }`}
         >
           {on ? '●' : ''}
@@ -125,7 +127,9 @@ function TenFrame({ filled }: { filled: number }) {
   );
 }
 
-// 十格阵魔法屋：凑十法（L1）/ 破十法（L2）/ 进位加法（L3），用十格阵直观呈现。
+// 十格阵魔法屋：凑十法（L1）/ 破十法（L2）/ 进位加法（L3）/ 退位减法（L4）/ 混合（L5）。
+// GA 化升级：确定性种子（?seed= 可复跑）、魔法电池（每答耗电、答对回电、连击更省）、
+// 一局留痕复盘（结算写「答对 x/y · 平均用时 · 最长连击」+ 最近五次成绩）。
 export default function MakeTen({
   onFinish,
   level = 1,
@@ -134,12 +138,43 @@ export default function MakeTen({
   level?: number;
 }) {
   const lv = Math.min(5, Math.max(1, level));
-  const timeLimit = [80, 75, 70, 65, 60][lv - 1];
-  const [q, setQ] = useState<Q>(() => makeProblem(lv));
-  const [score, setScore] = useState(0);
-  const [time, setTime] = useState(timeLimit);
+  const baseSeed = lv * 7919 + 1;
+  const rngRef = useRef<Rng>(makeRng(baseSeed));
+  // 首帧必须确定性（SSR 一致性）：先用固定种子出题，挂载后再换成 URL 种子/时间种子。
+  const [q, setQ] = useState<Q>(() => makeProblem(makeRng(baseSeed), lv));
   const [done, setDone] = useState(false);
-  const [streak, setStreak] = useState(0);
+  const ga = useGaRun({ gameId: 'make-ten', onFinish, maxBattery: BATTERY });
+
+  useEffect(() => {
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setQ(makeProblem(rngRef.current, lv));
+  }, [lv]);
+
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
+
+  useEffect(() => {
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
+
+  function pick(n: number) {
+    if (done) return;
+    const ok = n === q.answer;
+    // 🚀 即时反馈：SFX (<50ms) + 触觉。try 包裹：jsdom 无 AudioContext 时静默。
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(ok);
+    setQ(makeProblem(rngRef.current, lv));
+  }
+
   const hint =
     lv === 1
       ? '凑十法：还差几个凑成 10？'
@@ -151,47 +186,15 @@ export default function MakeTen({
             ? '退位减法：借一个十来减'
             : '混合运算：加加减减两步走';
 
-  useEffect(() => {
-    if (done) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done]);
-
-  useEffect(() => {
-    if (time === 0 && !done) {
-      setDone(true);
-      onFinish(score);
-    }
-  }, [time, done, score, onFinish]);
-
-  function pick(n: number) {
-    if (done) return;
-    const ok = n === q.answer;
-    if (ok) {
-      const bonus = streak >= 2 ? 5 : 0;
-      setScore((s) => s + 10 + bonus);
-      setStreak((x) => x + 1);
-    } else {
-      setStreak(0);
-    }
-    // 🚀 B3 即时反馈：SFX (<50ms) + 触觉——答题手感的第一要素。
-    // try 包裹：jsdom 测试环境无 AudioContext 时静默。
-    try {
-      if (ok) sfxCorrect();
-      else sfxWrong();
-      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
-    } catch {}
-    setQ(makeProblem(lv));
-  }
-
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-3">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        time={time}
+      />
       <p className="text-base text-gray-500 mb-3">{hint}</p>
       {q.frames.length > 0 && (
         <div className="flex flex-wrap justify-center gap-3 mb-5">
@@ -212,6 +215,9 @@ export default function MakeTen({
           </button>
         ))}
       </div>
+      {ga.lowBattery && (
+        <p className="mt-3 text-sm font-bold text-rose-600">🪫 电量用完了，本局结算</p>
+      )}
     </div>
   );
 }

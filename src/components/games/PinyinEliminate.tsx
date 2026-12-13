@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
 const POOLS: Record<number, string[]> = {
   1: ['bā', 'mā', 'tā', 'dà', 'xiǎo', 'rén', 'kǒu', 'shǒu', 'mù', 'rì', 'yuè', 'shuǐ'],
@@ -70,6 +74,21 @@ const POOLS: Record<number, string[]> = {
 const PAIRS: Record<number, number> = { 1: 6, 2: 8, 3: 10 };
 const TIME: Record<number, number> = { 1: 90, 2: 75, 3: 60 };
 
+const BATTERY = 10;
+
+type Card = { id: number; text: string; flipped: boolean; matched: boolean };
+
+/** 生成牌组（确定性）：同一 seed → 同一副牌。 */
+export function makeDeck(rng: ReturnType<typeof makeRng>, lv: number): Card[] {
+  const pairCount = PAIRS[lv] ?? PAIRS[1];
+  const pool = rng.shuffle(POOLS[lv] ?? POOLS[1]).slice(0, pairCount);
+  return rng
+    .shuffle([...pool, ...pool])
+    .map((text, i) => ({ id: i, text, flipped: false, matched: false }));
+}
+
+// 拼音消消乐：翻牌找同音（记忆 + 拼音复现）。
+// GA 化：确定性种子（同 seed 同牌序）、魔法电池（翻错更耗电）、连击回电、一局复盘。
 export default function PinyinEliminate({
   onFinish,
   level = 1,
@@ -79,82 +98,77 @@ export default function PinyinEliminate({
 }) {
   const lv = Math.min(3, Math.max(1, level));
   const pairCount = PAIRS[lv];
-  const [cards, setCards] = useState<
-    { id: number; text: string; flipped: boolean; matched: boolean }[]
-  >([]);
+  const baseSeed = lv * 2203 + 13;
+  const rngRef = useRef(makeRng(baseSeed));
+  // 首帧确定性（SSR 一致性）：固定种子发牌，挂载后换种子重发。
+  const [cards, setCards] = useState<Card[]>(() => makeDeck(makeRng(baseSeed), lv));
   const [flipped, setFlipped] = useState<number[]>([]);
-  const [time, setTime] = useState(TIME[lv]);
-  const [startedAt] = useState(Date.now());
   const [done, setDone] = useState(false);
+  const ga = useGaRun({ gameId: 'pinyin-eliminate', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    // 初始化牌组：仅挂载/关卡变化时运行一次，set-state-in-effect 合法（初始化模式）
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    const pairs = [...(POOLS[lv] || POOLS[1])].sort(() => 0.5 - Math.random()).slice(0, pairCount);
-    const deck = [...pairs, ...pairs]
-      .map((text, i) => ({ id: i, text, flipped: false, matched: false }))
-      .sort(() => 0.5 - Math.random());
-    setCards(deck);
-  }, [lv, pairCount]);
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setCards(makeDeck(rngRef.current, lv));
+    setFlipped([]);
+  }, [lv]);
+
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  const { time } = useCountdown(TIME[lv], !done, finish);
 
   useEffect(() => {
-    if (done) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done]);
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
 
   useEffect(() => {
-    if (cards.length && cards.every((c) => c.matched)) {
-      setDone(true);
-      const used = Math.max(1, Math.floor((Date.now() - startedAt) / 1000));
-      const score = Math.max(20, 300 - used + 80);
-      onFinish(score);
-    }
-  }, [cards, onFinish, startedAt]);
-
-  useEffect(() => {
-    if (time === 0 && !done) {
-      setDone(true);
-      const matched = cards.filter((c) => c.matched).length / 2;
-      onFinish(matched * 25 + 10);
-    }
-  }, [time, done, cards, onFinish]);
+    if (!done && cards.length && cards.every((c) => c.matched)) finish();
+  }, [cards, done, finish]);
 
   function clickCard(idx: number) {
     if (done || cards[idx].flipped || cards[idx].matched || flipped.length >= 2) return;
-    // ⚠️ 与 WordMatch 同：不可变更新 + 函数式 setState，
-    // 避免 ① 就地改 state 对象 ② setTimeout 回调基于点击时的旧闭包。
+    // ⚠️ 不可变更新 + 函数式 setState：避免 ① 就地改 state 对象，
+    // ② setTimeout 回调基于点击时的旧闭包把过期状态写回。
     setCards((prev) => prev.map((c, k) => (k === idx ? { ...c, flipped: true } : c)));
     const newFlipped = [...flipped, idx];
     setFlipped(newFlipped);
-    if (newFlipped.length === 2) {
-      const [a, b] = newFlipped;
-      const isMatch = cards[a].text === cards[b].text;
-      const reset = (markMatched: boolean) =>
-        setTimeout(
-          () => {
-            setCards((prev) =>
-              prev.map((c, k) => {
-                if (k !== a && k !== b) return c;
-                return { ...c, flipped: false, matched: markMatched ? true : c.matched };
-              })
-            );
-            setFlipped([]);
-          },
-          markMatched ? 500 : 800
+    if (newFlipped.length !== 2) return;
+    const [a, b] = newFlipped;
+    const isMatch = cards[a].text === cards[b].text;
+    // 一次翻两张 = 一次作答：翻对回电，翻错耗电。
+    try {
+      if (isMatch) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(isMatch ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(isMatch);
+    setTimeout(
+      () => {
+        setCards((prev) =>
+          prev.map((c, k) => {
+            if (k !== a && k !== b) return c;
+            return { ...c, flipped: false, matched: isMatch ? true : c.matched };
+          })
         );
-      reset(isMatch);
-    }
+        setFlipped([]);
+      },
+      isMatch ? 500 : 800
+    );
   }
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-4 md:p-6">
-      <div className="flex justify-between items-center mb-4">
-        <span className="text-lg font-bold text-violet-900">⏱️ 剩余 {time} 秒</span>
-        <span className="text-lg font-bold text-rose-600">
-          已消除 {cards.filter((c) => c.matched).length / 2}/{pairCount}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        time={time}
+        extra={'已消除 ' + cards.filter((c) => c.matched).length / 2 + '/' + pairCount}
+      />
       <div className="grid grid-cols-4 gap-3 md:gap-4">
         {cards.map((c, i) => (
           <button

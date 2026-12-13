@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { makeRng, seedFromUrl, RunStats, pushRecentResult } from '@/lib/ga-engine';
+import { feedbackKey, makeRng, seedFromUrl, RunStats, pushRecentResult } from '@/lib/ga-engine';
 
 // ---------------------------------------------------------------------------
 // 识字配对 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
@@ -94,7 +94,7 @@ export default function CharacterMatch({
     statsRef.current.mark(index + 1, ok, ok ? 1 : 0);
     const nextCorrect = ok ? correct + 1 : correct;
     setCorrect(nextCorrect);
-    setFeedback({ ok, key: Date.now(), picked: opt });
+    setFeedback({ ok, key: feedbackKey(), picked: opt });
     try {
       if (ok) sfxCorrect();
       else sfxWrong();

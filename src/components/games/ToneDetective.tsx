@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
 import { speakPinyin } from '@/lib/speak';
-
-type Item = { syl: string; tone: 1 | 2 | 3 | 4; han: string; marked: string };
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
 // 同一音节不同声调（mā/má/mǎ/mà）用于「同音辨调」训练。
 // 每个条目的 han 必须与 tone 完全一致（TTS 借这个字发出正确声调）。
@@ -69,12 +71,18 @@ const TONES = [
   { t: 4, mark: 'à', label: '第四声' },
 ];
 
-function pickItem(lv: number): Item {
+type Item = { syl: string; tone: 1 | 2 | 3 | 4; han: string; marked: string };
+
+function pickItem(rng: ReturnType<typeof makeRng>, lv: number): Item {
   // 入门避开 mā/má/mǎ/mà 同音干扰；进阶/高手加入同音辨调，更考验耳朵。
-  const pool = lv >= 2 ? POOL : POOL.filter((x) => !(x.syl === 'ma' && x.tone !== 1));
-  return pool[Math.floor(Math.random() * pool.length)];
+  const pool: Item[] = lv >= 2 ? POOL : POOL.filter((x) => !(x.syl === 'ma' && x.tone !== 1));
+  return rng.pick(pool);
 }
 
+const LEVEL_TIME = [80, 75, 70];
+const BATTERY = 10;
+
+// 声调侦探：听一个音节，选出第几声。GA 化：确定性种子 + 电量 + 连击 + 复盘。
 export default function ToneDetective({
   onFinish,
   level = 1,
@@ -83,59 +91,64 @@ export default function ToneDetective({
   level?: number;
 }) {
   const lv = Math.min(3, Math.max(1, level));
-  const timeLimit = [80, 75, 70][lv - 1];
-  const [score, setScore] = useState(0);
-  const [time, setTime] = useState(timeLimit);
+  const baseSeed = lv * 3301 + 5;
+  const rngRef = useRef(makeRng(baseSeed));
+  // 首帧确定性（SSR 一致性）：固定种子挑题，挂载后换种子。
+  const [item, setItem] = useState<Item>(() => pickItem(makeRng(baseSeed), lv));
   const [done, setDone] = useState(false);
-  const [streak, setStreak] = useState(0);
-  const [item, setItem] = useState<Item>(() => pickItem(lv));
   const [feedback, setFeedback] = useState<{ ok: boolean } | null>(null);
+  const ga = useGaRun({ gameId: 'tone-detective', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    if (done) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done]);
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setItem(pickItem(rngRef.current, lv));
+  }, [lv]);
+
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
   useEffect(() => {
-    if (time === 0 && !done) {
-      setDone(true);
-      onFinish(score);
-    }
-  }, [time, done, score, onFinish]);
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
 
-  // 每题自动朗读一次目标音节（用同音汉字发音，声调天然正确）。
+  // 每题自动朗读一次目标音节（借同音汉字发音，声调天然正确）。
   useEffect(() => {
     speakPinyin(item.syl, item.tone, item.han);
   }, [item]);
 
-  function next() {
-    setFeedback(null);
-    setItem(pickItem(lv));
-  }
-
   function choose(t: number) {
     if (done || feedback) return;
-    if (t === item.tone) {
-      const bonus = streak >= 2 ? 5 : 0;
-      setScore((s) => s + 10 + bonus);
-      setStreak((x) => x + 1);
-      setFeedback({ ok: true });
-    } else {
-      setStreak(0);
-      setFeedback({ ok: false });
-    }
-    setTimeout(next, 950);
+    const ok = t === item.tone;
+    setFeedback({ ok });
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(ok);
+    setTimeout(
+      () => {
+        setFeedback(null);
+        setItem(pickItem(rngRef.current, lv));
+      },
+      ok ? 700 : 1100
+    );
   }
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-4">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        time={time}
+      />
       <p className="text-lg text-gray-600 mb-2">👂 听一听，选一选这是第几声</p>
       <button
         onClick={() => speakPinyin(item.syl, item.tone, item.han)}
@@ -154,7 +167,7 @@ export default function ToneDetective({
             className={`py-5 rounded-2xl text-4xl font-black shadow transition ${
               feedback && x.t === item.tone
                 ? 'bg-emerald-600 text-white'
-                : feedback && feedback.ok === false && x.t !== item.tone
+                : feedback && !feedback.ok && x.t !== item.tone
                   ? 'bg-gray-200 text-gray-600'
                   : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
             }`}
@@ -166,7 +179,9 @@ export default function ToneDetective({
       </div>
       {feedback && (
         <p className={`text-lg font-bold ${feedback.ok ? 'text-green-600' : 'text-red-500'}`}>
-          {feedback.ok ? '✅ 答对啦！' : `再听一遍～正确答案：${item.marked}（${item.han}）`}
+          {feedback.ok
+            ? '✅ 答对啦，电量回了一点'
+            : `再听一遍～正确答案：${item.marked}（${item.han}）`}
         </p>
       )}
     </div>

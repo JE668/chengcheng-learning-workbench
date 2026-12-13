@@ -1,42 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
-function makeRound(level: number) {
+type Rng = ReturnType<typeof makeRng>;
+type Round =
+  | { type: 'count'; count: number; prompt: string }
+  | { type: 'skip'; count: number; prompt: string; seq: number[] };
+
+export function makeRound(rng: Rng, level: number): Round {
   if (level <= 3) {
     // 第四轮 D+E 审查：上限从 20 降到 12 —— 此前高分支渲染 ⭐/🌙 交替图形，
     // 按「数星星」的题意数永远不等于答案（星星只有一半）。
-    // 现在统一只渲染一种符号（见下方渲染处），≤12 个孩子可数得过来。
-    const count = Math.floor(Math.random() * 12) + 1;
-    return { type: 'count' as const, count, prompt: `数一数有多少颗星星？` };
+    const count = rng.int(1, 12);
+    return { type: 'count', count, prompt: '数一数有多少颗星星？' };
   } else if (level <= 6) {
-    const start = Math.floor(Math.random() * 10) + 1;
-    const step = [2, 5][Math.floor(Math.random() * 2)];
-    const count = 5;
-    const seq = Array.from({ length: count }, (_, i) => start + i * step);
+    const start = rng.int(1, 10);
+    const step = rng.pick([2, 5]);
+    const seq = Array.from({ length: 5 }, (_, i) => start + i * step);
     return {
-      type: 'skip' as const,
-      count: seq[seq.length - 1],
-      prompt: `从 ${start} 开始，每次加 ${step}，最后一个数是几？`,
-      seq,
-    };
-  } else {
-    // 高分支改为等差数列求和型（原「数 21~50 个月亮」最多渲染 40 个图形，
-    // 41~50 的部分只显示「+N」文本，孩子无法数出来 —— 不可解题）。
-    // 改为「从 a 开始每次加 b」的续数题：数列 ≤5 项全部可见，可推算。
-    const start = Math.floor(Math.random() * 9) + 2;
-    const step = [3, 4, 5][Math.floor(Math.random() * 3)];
-    const seq = Array.from({ length: 4 }, (_, i) => start + i * step);
-    return {
-      type: 'skip' as const,
+      type: 'skip',
       count: seq[seq.length - 1],
       prompt: `从 ${start} 开始，每次加 ${step}，最后一个数是几？`,
       seq,
     };
   }
+  // 高分支改为等差数列续数（原「数 21~50 个月亮」最多渲染 40 个图形，
+  // 51~60 只显示「+N」文本，孩子无法数出来 —— 不可解题）。
+  const start = rng.int(2, 10);
+  const step = rng.pick([3, 4, 5]);
+  const seq = Array.from({ length: 4 }, (_, i) => start + i * step);
+  return {
+    type: 'skip',
+    count: seq[seq.length - 1],
+    prompt: `从 ${start} 开始，每次加 ${step}，最后一个数是几？`,
+    seq,
+  };
 }
 
 const TIME: Record<number, number> = { 1: 100, 2: 90, 3: 80 };
+const TOTAL = 10;
+const BATTERY = 10;
 
 export default function CountChallenge({
   onFinish,
@@ -46,60 +53,70 @@ export default function CountChallenge({
   level?: number;
 }) {
   const lv = Math.min(3, Math.max(1, level));
-  const seed = lv * 3;
-  const [levelState, setLevelState] = useState(seed);
-  const [round, setRound] = useState(makeRound(seed));
+  const baseLevel = lv * 3;
+  // 首帧确定性：固定种子出题，挂载后再换种子（避免 SSR hydration 不一致）。
+  const [round, setRound] = useState(() => makeRound(makeRng(baseLevel * 131 + 7), baseLevel));
+  const [levelState, setLevelState] = useState(baseLevel);
   const [input, setInput] = useState('');
-  const [score, setScore] = useState(0);
-  const [time, setTime] = useState(TIME[lv]);
-  const [done, setDone] = useState(false);
-  const total = 10;
   const [idx, setIdx] = useState(0);
+  const [done, setDone] = useState(false);
+  const [lastOk, setLastOk] = useState<boolean | null>(null);
+  const rngRef = useRef<Rng>(makeRng(baseLevel * 131 + 7));
+  const ga = useGaRun({ gameId: 'count-challenge', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    if (done) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done]);
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setRound(makeRound(rngRef.current, baseLevel));
+  }, [baseLevel]);
+
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  const { time } = useCountdown(TIME[lv], !done, finish);
 
   useEffect(() => {
-    if (time === 0 && !done) {
-      setDone(true);
-      onFinish(score);
-    }
-  }, [time, done, score, onFinish]);
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
 
   function submit() {
-    if (done) return;
-    const n = Number(input);
-    const ok = n === round.count;
-    const ns = ok ? score + 12 : score;
-    setScore(ns);
-    if (idx + 1 >= total) {
-      setDone(true);
-      onFinish(ns);
-    } else {
-      const nl = Math.min(9, levelState + 1);
-      setLevelState(nl);
-      setRound(makeRound(nl));
-      setInput('');
-      setIdx(idx + 1);
+    if (done || input.trim() === '') return;
+    const ok = Number(input) === round.count;
+    setLastOk(ok);
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(ok);
+    if (idx + 1 >= TOTAL) {
+      finish();
+      return;
     }
+    // 每答对一题难度 +1，答错不升级（回落到同档再来一次）
+    const nextLevel = Math.min(9, ok ? levelState + 1 : levelState);
+    setLevelState(nextLevel);
+    setRound(makeRound(rngRef.current, nextLevel));
+    setInput('');
+    setIdx(idx + 1);
   }
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-4">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          {idx + 1}/{total} 积分 {score}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        time={time}
+        extra={idx + 1 + '/' + TOTAL}
+      />
       <p className="text-xl font-bold text-violet-900 mb-4">{round.prompt}</p>
       {round.type === 'count' && (
         <div className="flex flex-wrap justify-center gap-2 mb-6 text-3xl">
-          {/* 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限已降到 12）。
-              原先是 ⭐/🌙 按索引交替，星星只有一半，按题意数永远不等于答案。 */}
+          {/* 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限 12）。 */}
           {Array.from({ length: round.count }, (_, i) => (
             <span key={i}>⭐</span>
           ))}
@@ -121,6 +138,7 @@ export default function CountChallenge({
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           className="w-32 text-center text-3xl font-black rounded-2xl border-4 border-moko-pink py-2"
           placeholder="?"
+          aria-label="答案"
         />
         <button
           onClick={submit}
@@ -129,6 +147,11 @@ export default function CountChallenge({
           提交
         </button>
       </div>
+      {lastOk !== null && (
+        <p className={`mt-3 text-base font-bold ${lastOk ? 'text-green-600' : 'text-red-500'}`}>
+          {lastOk ? '✅ 答对啦，电量回了一点' : '再数一遍试试～'}
+        </p>
+      )}
     </div>
   );
 }

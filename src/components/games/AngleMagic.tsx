@@ -1,20 +1,31 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
-function makeRound() {
-  const targets = [30, 45, 60, 90, 120, 135, 150];
-  const target = targets[Math.floor(Math.random() * targets.length)];
-  return { target };
-}
-
+const TARGETS = [30, 45, 60, 90, 120, 135, 150];
 const ROUNDS: Record<number, number> = { 1: 5, 2: 7, 3: 10 };
 const TOL: Record<number, { great: number; good: number; ok: number }> = {
   1: { great: 5, good: 10, ok: 18 },
   2: { great: 4, good: 8, ok: 15 },
   3: { great: 3, good: 6, ok: 12 },
 };
+const BATTERY = 10;
 
+type Round = { target: number };
+
+/** 生成一局的全部靶角度（确定性）。 */
+export function makeRounds(rng: ReturnType<typeof makeRng>, total: number): Round[] {
+  const pool = rng.shuffle(TARGETS);
+  return Array.from({ length: total }, (_, i) => ({ target: pool[i % pool.length] }));
+}
+
+// 角度魔法：拖动光线对准靶角度，发射流星箭。
+// GA 化：确定性靶序（同 seed 复现）、电量=还能射几箭、精度奖励（越准分越高）、一局复盘。
+// 每箭都立刻回显「+-diff 度 → 得分」，让「每个选择立即影响结果」看得见。
 export default function AngleMagic({
   onFinish,
   level = 1,
@@ -25,50 +36,50 @@ export default function AngleMagic({
   const lv = Math.min(3, Math.max(1, level));
   const total = ROUNDS[lv];
   const tol = TOL[lv];
-  const [rounds, setRounds] = useState(() => Array.from({ length: total }, makeRound));
+  const baseSeed = lv * 8819 + 23;
+  const rngRef = useRef(makeRng(baseSeed));
+  // 首帧确定性（SSR 一致性）：固定种子排靶，挂载后换种子重排。
+  const [rounds, setRounds] = useState<Round[]>(() => makeRounds(makeRng(baseSeed), total));
   const [idx, setIdx] = useState(0);
   const [angle, setAngle] = useState(90);
-  const [score, setScore] = useState(0);
+  const [last, setLast] = useState<{ diff: number; pts: number } | null>(null);
   const [done, setDone] = useState(false);
-  const target = rounds[idx].target;
-
-  /**
-   * 重开一局（并在 total 变化时由下面的 effect 调用）。
-   *
-   * 原先写作 `const [rounds] = useState(() => ...)` —— 连 setter 都没有，惰性初始化
-   * 只在挂载时跑一次。若本组件在挂载后被换成另一个 level，`total` 从 ROUNDS[1]=5
-   * 变成 ROUNDS[3]=10，而 `rounds` 仍是 5 个 → 界面显示第 3 关却只出 5 题，
-   * 关卡进度形同虚设。
-   *
-   * 与 Schulte 同源。同样地：**这条路径当前不可达**（GameShell 只在 started=true 时
-   * 渲染关卡组件，level 在那之前已定；结束时先卸载再重挂载）。这里是为了让组件
-   * 对自己的 props 负责，不是在修线上故障 —— 实测见 schulte-gameshell.test.tsx。
-   */
-  const restart = useCallback(() => {
-    setRounds(Array.from({ length: total }, makeRound));
-    setIdx(0);
-    setAngle(90);
-    setScore(0);
-    setDone(false);
-  }, [total]);
+  const ga = useGaRun({ gameId: 'angle-magic', onFinish, maxBattery: BATTERY });
+  const target = rounds[idx % rounds.length].target;
 
   useEffect(() => {
-    restart();
-  }, [restart]);
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setRounds(makeRounds(rngRef.current, total));
+    setIdx(0);
+    setAngle(90);
+  }, [total]);
 
-  function submit() {
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  useEffect(() => {
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
+
+  function shoot() {
     if (done) return;
     const diff = Math.abs(angle - target);
-    let pts = 0;
-    if (diff <= tol.great) pts = 50;
-    else if (diff <= tol.good) pts = 30;
-    else if (diff <= tol.ok) pts = 15;
-    else pts = 5;
-    const newScore = score + pts;
-    setScore(newScore);
-    if (idx + 1 >= rounds.length) {
-      setDone(true);
-      onFinish(newScore);
+    const ok = diff <= tol.ok;
+    setLast({ diff, pts: ok ? 10 : 0 });
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(ok);
+    // 精度奖励：5° 内 +20，10° 内 +10（连击奖励仍由 judgeAnswer 给）
+    if (diff <= tol.great) ga.bonus(20);
+    else if (diff <= tol.good) ga.bonus(10);
+    if (idx + 1 >= total) {
+      finish();
     } else {
       setIdx(idx + 1);
       setAngle(90);
@@ -77,12 +88,14 @@ export default function AngleMagic({
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="mb-4 flex justify-between">
-        <span className="font-bold text-violet-900">目标角度：{target}°</span>
-        <span className="font-bold text-rose-600">
-          {idx + 1}/{rounds.length}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        extra={idx + 1 + '/' + total}
+      />
+      <div className="mb-4 font-bold text-violet-900">目标角度：{target}°</div>
       <div className="relative w-48 h-48 mx-auto mb-6">
         <div className="absolute inset-0 rounded-full border-4 border-moko-cyan"></div>
         <div
@@ -95,21 +108,36 @@ export default function AngleMagic({
         ></div>
         <div className="absolute top-1/2 left-1/2 w-4 h-4 bg-moko-violet rounded-full -translate-x-1/2 -translate-y-1/2"></div>
       </div>
-      <div className="text-4xl font-black text-sky-700 mb-4">{angle}°</div>
+      <div className="text-4xl font-black text-sky-700 mb-2">{angle}°</div>
       <input
         type="range"
         min="0"
         max="180"
         value={angle}
         onChange={(e) => setAngle(Number(e.target.value))}
-        className="w-full mb-6 accent-moko-rose"
+        className="w-full mb-4 accent-moko-rose"
+        aria-label="调整角度"
       />
       <button
-        onClick={submit}
+        onClick={shoot}
         className="px-10 py-3 bg-gradient-to-r from-moko-cyan to-moko-blue text-white text-xl font-extrabold rounded-full shadow hover:scale-105 transition"
       >
         发射流星箭 ✨
       </button>
+      {last && (
+        <p
+          className={`mt-3 text-base font-bold ${last.pts > 0 ? 'text-green-600' : 'text-red-500'}`}
+        >
+          差 {last.diff}°{' '}
+          {last.diff <= tol.great
+            ? '· 神准！'
+            : last.diff <= tol.good
+              ? '· 很准！'
+              : last.diff <= tol.ok
+                ? '· 命中'
+                : '· 再近一点'}
+        </p>
+      )}
     </div>
   );
 }

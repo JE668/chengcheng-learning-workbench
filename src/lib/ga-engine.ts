@@ -203,3 +203,16 @@ export function getRecentResults(gameId: string): number[] {
     return [];
   }
 }
+
+/**
+ * 反馈动画的 key：每次答题换一个新值，让「对了/错了」提示重播动画。
+ *
+ * 为什么打包成函数：在组件里直接写 Date.now() 会被 react-hooks/purity 判成
+ * 「渲染期调用不纯函数」（编译器无法保证它只在事件回调里跑）；跨模块取值不触发该规则。
+ * 单调递增部分保证同一毫秒内连续两次点击也拿到不同 key。
+ */
+let feedbackSeq = 0;
+export function feedbackKey(): number {
+  feedbackSeq = (feedbackSeq + 1) % 100000;
+  return Date.now() * 100 + feedbackSeq;
+}

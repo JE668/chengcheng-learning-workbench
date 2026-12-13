@@ -514,7 +514,7 @@ export const games: {
     title: '拼音消消乐',
     mokoKey: 'heartping',
     subject: '语文',
-    desc: '把相同的拼音卡用爱心魔法配对消除',
+    desc: '翻卡配对相同的拼音卡，配对成功回电，连对更值钱',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '6 对 · 基础拼音' },
@@ -566,7 +566,7 @@ export const games: {
     title: '单词配对',
     mokoKey: 'keyping',
     subject: '英语',
-    desc: '用万能钥匙解锁英文单词与中文意思',
+    desc: '用钥匙补出字母链里缺的那个字母，连对加速',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '6 对 · 基础词' },
@@ -592,7 +592,7 @@ export const games: {
     title: '角度魔法',
     mokoKey: 'auroraping',
     subject: '数学',
-    desc: '转动流星弓箭对准目标角度',
+    desc: '转流星弓箭对准目标角度，越准精度奖励越高',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '5 题 · 宽松' },
@@ -605,7 +605,7 @@ export const games: {
     title: '数数挑战',
     mokoKey: 'moonping',
     subject: '数学',
-    desc: '跟着月光萌可数星星到 100',
+    desc: '跟着月光萌可数星星，数对回电，数错再数一遍',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '1~20 数数' },
@@ -618,7 +618,7 @@ export const games: {
     title: '口算达人',
     mokoKey: 'courageping',
     subject: '数学',
-    desc: '60 秒限时口算，又快又准才是小达人',
+    desc: '60 秒口算冲刺，答错的题会再回来找你',
     difficulty: '3 档难度',
     levels: [
       { name: '入门', tag: '10 以内加法' },
@@ -631,7 +631,7 @@ export const games: {
     title: '十格阵魔法屋',
     mokoKey: 'diamondping',
     subject: '数学',
-    desc: '凑十·破十·进位·退位·混合，层层递进练计算',
+    desc: '凑十·破十·进位·退位·混合，电池耗尽才结算',
     difficulty: '5 关递进',
     levels: [
       { name: '入门', tag: '凑十法' },
@@ -646,7 +646,7 @@ export const games: {
     title: '拼音拼拼拼',
     mokoKey: 'heartping',
     subject: '语文',
-    desc: '声母＋韵母＋声调，拼出一个完整音节',
+    desc: '声母＋韵母＋声调拼一个音节，拼对回电',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '基础拼读' },
@@ -659,7 +659,7 @@ export const games: {
     title: '声调小侦探',
     mokoKey: 'mihu',
     subject: '语文',
-    desc: '听拼音，找出它是第几声',
+    desc: '听拼音判断第几声，答错会看到正确声调',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '基础四声' },
@@ -672,7 +672,7 @@ export const games: {
     title: '词语接龙',
     mokoKey: 'wisejingping',
     subject: '语文',
-    desc: '看词语，接出下一个以尾字开头的新词',
+    desc: '词语接龙，接出以尾字开头的新词，连对加分',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '常见词' },
@@ -685,7 +685,7 @@ export const games: {
     title: '舒尔特方格',
     mokoKey: 'cometping',
     subject: '专注',
-    desc: '按顺序点出 1→N，训练专注力',
+    desc: '按 1→N 顺序点格，点错耗电，越快分越高',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '3×3' },
@@ -698,7 +698,7 @@ export const games: {
     title: '火眼金睛找不同',
     mokoKey: 'curiousping',
     subject: '专注',
-    desc: '左右两幅图只有一处不一样，圈出它',
+    desc: '两图找不同，圈对进下一关，圈错耗电',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '4×3 · 12 格' },
@@ -711,7 +711,7 @@ export const games: {
     title: '听觉记忆大挑战',
     mokoKey: 'wisejingping',
     subject: '专注',
-    desc: '听一串数字，按顺序复述出来',
+    desc: '听数字串按顺序复述，一关比一关长',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '3 位数字' },

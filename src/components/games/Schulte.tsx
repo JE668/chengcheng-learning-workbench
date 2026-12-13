@@ -1,16 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
-function shuffle<T>(a: T[]): T[] {
-  return [...a].sort(() => 0.5 - Math.random());
+type Rng = ReturnType<typeof makeRng>;
+
+function makeGrid(rng: Rng, size: number): number[] {
+  return rng.shuffle(Array.from({ length: size * size }, (_, i) => i + 1));
 }
 
-function makeGrid(size: number): number[] {
-  return shuffle(Array.from({ length: size * size }, (_, i) => i + 1));
-}
+const SIZE = [3, 4, 5];
+const BASE = [120, 200, 320];
+const BATTERY = 10;
 
 // 舒尔特方格：按顺序点出 1→N，训练专注力与视觉搜索。计时越短得分越高。
+// GA 化：确定性牌面（?seed= 复现同一盘）、专注电量（点错才耗电、点对回电）、一局复盘。
 export default function Schulte({
   onFinish,
   level = 1,
@@ -19,47 +26,50 @@ export default function Schulte({
   level?: number;
 }) {
   const lv = Math.min(3, Math.max(1, level));
-  const size = [3, 4, 5][lv - 1];
-  const base = [120, 200, 320][lv - 1];
-  const [grid, setGrid] = useState<number[]>(() => makeGrid(size));
+  const size = SIZE[lv - 1];
+  const base = BASE[lv - 1];
+  const baseSeed = lv * 991 + 31;
+  const rngRef = useRef<Rng>(makeRng(baseSeed));
+  // 首帧确定性（SSR 一致性）：固定种子摆盘，挂载后换种子。
+  const [grid, setGrid] = useState<number[]>(() => makeGrid(makeRng(baseSeed), size));
   const [done, setDone] = useState<number[]>([]);
   const [next, setNext] = useState(1);
   const [elapsed, setElapsed] = useState(0);
   const [finished, setFinished] = useState(false);
   const [mistakes, setMistakes] = useState(0);
+  const ga = useGaRun({ gameId: 'schulte', onFinish, maxBattery: BATTERY });
 
   /**
    * 重开一局（「换一批」按钮用），并在 size 变化时被下面的 effect 调用。
    *
    * ## 为什么按 size 重开
-   * `grid` 用 useState 的惰性初始化（`useState(() => makeGrid(size))`），那个初始化
-   * 函数**只在挂载时执行一次**。若本组件在挂载后被换成另一个 level：
-   *   · size 由 3 变 4 → 布局变 4 列、完成条件变成 size*size=16
-   *   · 但 grid 仍只有 9 个数 → 点到 9 之后 next=10，界面上没有 10
-   *   · `d.length === size * size` 永不成立 → 卡死，计时器一直跑
+   * grid 若用 useState 惰性初始化，初始化函数**只在挂载时执行一次**。若本组件
+   * 挂载后被换成另一个 level：size 由 3 变 4 → 完成条件变成 16，但 grid 仍只有
+   * 9 个数 → 点到 9 之后 next=10，界面上没有 10，完成条件永不成立 → 卡死。
    *
    * ## 实测结论（重要，别被上面吓到）
-   * 这条路径**当前不可达**：GameShell 只在 started=true 时渲染关卡组件，而 level 在
-   * 那之前就已被设为「记住的关卡」；结束时 setStarted(false) 会先把组件卸载，
-   * 「再玩一次」才重新挂载。schulte-gameshell.test.tsx 用两条真实路径验证过：
-   * **原始代码同样通过**。
+   * 这条路径**当前不可达**：GameShell 只在 started=true 时渲染关卡组件，level 在那
+   * 之前已定；结束时 setStarted(false) 先卸载，「再玩一次」才重新挂载。
+   * schulte-gameshell.test.tsx 用两条真实路径验证过：原始代码同样通过。
    *
-   * 所以这不是在修线上故障，而是让组件对**自己的 props** 负责 —— 谁若把 <Schulte />
-   * 直接用在 level 会变的地方，不会再踩这个坑。顺带「换一批」也需要这个函数。
+   * 所以这不是在修线上故障，而是让组件对**自己的 props** 负责。顺带「换一批」也需要它。
    */
   const restart = useCallback(() => {
-    setGrid(makeGrid(size));
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setGrid(makeGrid(rngRef.current, size));
     setDone([]);
     setNext(1);
     setElapsed(0);
     setFinished(false);
     setMistakes(0);
-  }, [size]);
+    ga.reset();
+  }, [size, ga]);
 
-  // 关卡（size）变化即重开一局；首帧也会跑一次（等价于初始化）
+  // 关卡（size）变化即重开一局
   useEffect(() => {
     restart();
-  }, [restart]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在关卡变化时重开
+  }, [size]);
 
   useEffect(() => {
     if (finished) return;
@@ -67,38 +77,68 @@ export default function Schulte({
     return () => clearInterval(id);
   }, [finished]);
 
+  const finish = useCallback(
+    (bonus: number) => {
+      if (ga.isFinished()) return;
+      setFinished(true);
+      ga.finish(bonus);
+    },
+    [ga]
+  );
+
+  useEffect(() => {
+    if (!finished && ga.battery <= 0) {
+      // 电量耗尽：按已完成进度折算，避免「点错几次就一分没有」
+      const partial = Math.round((done.length / (size * size)) * (base / 2));
+      finish(Math.max(0, partial));
+    }
+  }, [ga.battery, finished, done.length, size, base, finish]);
+
   function tap(n: number) {
     if (finished) return;
     if (n === next) {
       const d = [...done, n];
       setDone(d);
+      try {
+        sfxCorrect();
+      } catch {}
+      // 点对不额外加分（分数由用时 + 失误算出），但回电
+      ga.answer(true);
       if (d.length === size * size) {
-        setFinished(true);
-        const score = Math.max(30, base - elapsed - mistakes * 5);
-        onFinish(score);
+        finish(Math.max(30, base - elapsed - mistakes * 5));
       } else {
         setNext(next + 1);
       }
     } else {
       setMistakes((m) => m + 1);
+      try {
+        sfxWrong();
+        navigator.vibrate?.([30, 30, 30]);
+      } catch {}
+      ga.answer(false);
     }
   }
 
-  const fmt = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+  const fmt =
+    String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0');
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-4">
-        <span className="font-bold text-violet-900">⏱️ {fmt}</span>
-        <span className="font-bold text-rose-600">下一个：{next}</span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        extra={'下一个 ' + next}
+      />
+      <div className="mb-3 font-bold text-violet-900">⏱️ {fmt}</div>
       <p className="text-lg text-gray-600 mb-4">
         按顺序点出 <span className="font-extrabold text-sky-700">1 → {size * size}</span>
         ，越快越好！
       </p>
       <div
         className="grid gap-2 mx-auto"
-        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, maxWidth: 360 }}
+        style={{ gridTemplateColumns: 'repeat(' + size + ', minmax(0, 1fr))', maxWidth: 360 }}
       >
         {grid.map((n) => {
           const isDone = done.includes(n);
@@ -107,13 +147,14 @@ export default function Schulte({
             <button
               key={n}
               onClick={() => tap(n)}
-              className={`aspect-square rounded-2xl text-2xl md:text-3xl font-black flex items-center justify-center transition ${
-                isDone
+              className={
+                'aspect-square rounded-2xl text-2xl md:text-3xl font-black flex items-center justify-center transition ' +
+                (isDone
                   ? 'bg-emerald-600 text-white opacity-60'
                   : isNext
                     ? 'bg-gradient-to-br from-moko-yellow to-moko-gold text-white shadow-lg scale-105'
-                    : 'bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow hover:scale-105'
-              }`}
+                    : 'bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow hover:scale-105')
+              }
             >
               {n}
             </button>
@@ -129,7 +170,7 @@ export default function Schulte({
         </button>
       </div>
       {mistakes > 0 && (
-        <p className="text-sm text-gray-500 mt-3">点错 {mistakes} 次（不影响流程，但会扣一点分）</p>
+        <p className="text-sm text-gray-500 mt-3">点错 {mistakes} 次（会扣一点分）</p>
       )}
     </div>
   );

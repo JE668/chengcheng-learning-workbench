@@ -1,16 +1,27 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { speakZh, praise, playTtsEnd } from '@/lib/speak';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
 const TOTAL_ROUNDS = 5;
+const BATTERY = 10;
 
-function makeSeq(len: number): number[] {
+type Rng = ReturnType<typeof makeRng>;
+
+/** 生成一串数字（确定性）。 */
+export function makeSeq(rng: Rng, len: number): number[] {
   const s: number[] = [];
-  for (let i = 0; i < len; i++) s.push(Math.floor(Math.random() * 10));
+  for (let i = 0; i < len; i++) s.push(rng.int(0, 9));
   return s;
 }
 
+// 声音记忆：听一串数字，按顺序点出来。
+// GA 化：确定性数字串、耳力电量（顺序点错耗电，听对回电）、连击 +20 起、
+// 一局复盘（每关长度递增，越到后面越难）。
 export default function SoundMemory({
   onFinish,
   level = 1,
@@ -19,13 +30,24 @@ export default function SoundMemory({
   level?: number;
 }) {
   const baseLen = level === 1 ? 3 : level === 2 ? 4 : 5;
+  const baseSeed = baseLen * 1709 + 41;
+  const rngRef = useRef<Rng>(makeRng(baseSeed));
+  // 首帧确定性（SSR 一致性）：固定种子生成数字串，挂载后换种子。
+  const [seq, setSeq] = useState<number[]>(() => makeSeq(makeRng(baseSeed), baseLen));
   const [round, setRound] = useState(0);
-  const [seq, setSeq] = useState<number[]>(() => makeSeq(baseLen));
   const [input, setInput] = useState<number[]>([]);
   const [playing, setPlaying] = useState(false);
-  const [score, setScore] = useState(0);
   const [result, setResult] = useState<'idle' | 'wrong'>('idle');
+  const [done, setDone] = useState(false);
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 答对计 20 分打底，连击再叠加（GA 的「连对更值钱」）
+  const ga = useGaRun({ gameId: 'sound-memory', onFinish, base: 20, maxBattery: BATTERY });
+
+  useEffect(() => {
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setSeq(makeSeq(rngRef.current, baseLen));
+    setRound(0);
+  }, [baseLen]);
 
   useEffect(
     () => () => {
@@ -34,47 +56,69 @@ export default function SoundMemory({
     []
   );
 
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  useEffect(() => {
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
+
   async function play() {
-    if (playing) return;
+    if (playing || done) return;
     setPlaying(true);
     const digits = seq.map(String);
     // 先整体播报一遍（带顿号分隔），让孩子知道共有几位数字
-    await playTtsEnd(`请记住这一串数字：${digits.join('、')}`, 'zh', { wsRate: 0.7 });
+    await playTtsEnd('请记住这一串数字：' + digits.join('、'), 'zh', { wsRate: 0.7 });
     // 再逐位朗读，每位之间留停顿，方便按顺序记忆
     for (const d of digits) {
       await playTtsEnd(d, 'zh', { wsRate: 0.6, pauseMs: 400 });
-      // 兼容 Web Speech 降级路径（它不读 pauseMs 静音），这里统一补一个短停顿
+      // 兼容 Web Speech 降级路径（它不读 pauseMs 静音），统一补一个短停顿
       await new Promise((r) => setTimeout(r, 250));
     }
     setPlaying(false);
   }
 
-  // 进入每一关自动播一次
+  // 进入每一关自动播一次。play 依赖 playing/done/seq，直接放进依赖会让
+  // 「play 改 playing → play 换身份 → effect 重跑」自激，所以用 ref 转发最新实现：
+  // 触发只跟 round/seq 变，执行时拿到的永远是最新闭包。
+  const playRef = useRef(play);
   useEffect(() => {
-    const t = setTimeout(play, 400);
+    playRef.current = play;
+  });
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void playRef.current();
+    }, 400);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round, seq]);
 
   function tapDigit(d: number) {
-    if (playing || result !== 'idle') return;
+    if (playing || result !== 'idle' || done) return;
     if (input.length >= seq.length) return;
     setInput((arr) => [...arr, d]);
   }
 
   function submit() {
-    if (input.length !== seq.length) return;
+    if (input.length !== seq.length || done) return;
     const ok = input.every((d, i) => d === seq[i]);
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(ok);
     if (ok) {
-      setScore((s) => s + 20);
       praise();
       setTimeout(() => {
         if (round + 1 >= TOTAL_ROUNDS) {
-          onFinish(score + 20);
+          finish();
         } else {
           const nextLen = baseLen + Math.floor((round + 1) / 2);
           setRound((x) => x + 1);
-          setSeq(makeSeq(nextLen));
+          setSeq(makeSeq(rngRef.current, nextLen));
           setInput([]);
           setResult('idle');
         }
@@ -98,13 +142,15 @@ export default function SoundMemory({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl p-4 bg-gradient-to-br from-moko-violet to-moko-blue text-white text-center shadow">
-        <div className="text-3xl mb-1">👂🌟</div>
-        <p className="font-bold">睿智萌可：仔细听数字，按顺序点出来！</p>
-        <p className="text-xs opacity-90 mt-1">
-          第 {Math.min(round + 1, TOTAL_ROUNDS)} / {TOTAL_ROUNDS} 关（长度 {seq.length}）· 已得{' '}
-          {score} 分
-        </p>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        extra={Math.min(round + 1, TOTAL_ROUNDS) + '/' + TOTAL_ROUNDS + ' · 长度 ' + seq.length}
+      />
+      <div className="rounded-2xl p-3 bg-gradient-to-br from-moko-violet to-moko-blue text-white text-center shadow">
+        <p className="font-bold">👂 睿智萌可：仔细听数字，按顺序点出来！</p>
       </div>
 
       <div className="flex justify-center gap-3">

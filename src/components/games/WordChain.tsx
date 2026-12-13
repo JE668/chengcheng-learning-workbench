@@ -1,7 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { speakZh } from '@/lib/speak';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
+import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
 // 词语接龙：尾字 → 新词首字。词库保证存在可接龙的词。
 // 用 Set 去重，避免重复词让「排除自身」的判断失效。
@@ -322,24 +326,27 @@ function lastChar(w: string) {
   return w[w.length - 1];
 }
 
-function shuffle<T>(a: T[]): T[] {
-  return [...a].sort(() => 0.5 - Math.random());
-}
-
 // 只有「尾字能接上别的词」的词才有资格当题面，预先算一次即可。
 const CHAINABLE = WORDS.filter((w) => (byFirst[lastChar(w)] || []).some((x) => x !== w));
 
-function makeQuestion(prev?: string) {
+type Q = { prompt: string; correct: string; choices: string[] };
+
+/** 出一道接龙题（确定性：同 seed 同题序、同选项顺序）。 */
+export function makeQuestion(rng: ReturnType<typeof makeRng>, prev?: string): Q {
   const candidates = prev ? CHAINABLE.filter((w) => w !== prev) : CHAINABLE;
-  const prompt = candidates[Math.floor(Math.random() * candidates.length)];
+  const prompt = rng.pick(candidates);
   const lc = lastChar(prompt);
   const corrects = byFirst[lc].filter((x) => x !== prompt);
-  const correct = corrects[Math.floor(Math.random() * corrects.length)];
+  const correct = rng.pick(corrects);
   const distractPool = WORDS.filter((w) => w !== correct && w[0] !== lc);
-  const distractors = shuffle(distractPool).slice(0, 3);
-  return { prompt, correct, choices: shuffle([correct, ...distractors]) };
+  const distractors = rng.shuffle(distractPool).slice(0, 3);
+  return { prompt, correct, choices: rng.shuffle([correct, ...distractors]) };
 }
 
+const LEVEL_TIME = [80, 70, 60];
+const BATTERY = 10;
+
+// 词语接龙：尾字找新词。GA 化：确定性种子 + 电量（接错更耗电）+ 连击 + 复盘。
 export default function WordChain({
   onFinish,
   level = 1,
@@ -348,59 +355,60 @@ export default function WordChain({
   level?: number;
 }) {
   const lv = Math.min(3, Math.max(1, level));
-  const timeLimit = [80, 70, 60][lv - 1];
-  const [score, setScore] = useState(0);
-  const [time, setTime] = useState(timeLimit);
+  const baseSeed = lv * 6701 + 17;
+  const rngRef = useRef(makeRng(baseSeed));
+  // 首帧确定性（SSR 一致性）：固定种子出题，挂载后换种子。
+  const [q, setQ] = useState<Q>(() => makeQuestion(makeRng(baseSeed)));
   const [done, setDone] = useState(false);
-  const [streak, setStreak] = useState(0);
-  const [q, setQ] = useState(makeQuestion);
-  const [feedback, setFeedback] = useState<{ ok: boolean; correct?: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean } | null>(null);
+  const ga = useGaRun({ gameId: 'word-chain', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    if (done) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done]);
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setQ(makeQuestion(rngRef.current));
+  }, [lv]);
+
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
   useEffect(() => {
-    if (time === 0 && !done) {
-      setDone(true);
-      onFinish(score);
-    }
-  }, [time, done, score, onFinish]);
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
 
   useEffect(() => {
     speakZh(q.prompt, 0.8);
   }, [q]);
 
-  function next() {
-    setFeedback(null);
-    setQ((cur) => makeQuestion(cur.prompt));
-  }
-
   function choose(w: string) {
     if (done || feedback) return;
     const ok = w === q.correct;
-    if (ok) {
-      const bonus = streak >= 2 ? 5 : 0;
-      setScore((s) => s + 10 + bonus);
-      setStreak((x) => x + 1);
-      setFeedback({ ok: true });
-    } else {
-      setStreak(0);
-      setFeedback({ ok: false, correct: q.correct });
-    }
-    setTimeout(next, 950);
+    setFeedback({ ok });
+    try {
+      if (ok) sfxCorrect();
+      else sfxWrong();
+      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
+    } catch {}
+    ga.answer(ok);
+    setTimeout(() => {
+      setFeedback(null);
+      setQ(makeQuestion(rngRef.current, q.prompt));
+    }, 950);
   }
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-4">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        time={time}
+      />
       <p className="text-lg text-gray-600 mb-2">
         词语接龙：下一个词要以「
         <span className="font-extrabold text-sky-700">{lastChar(q.prompt)}</span>」开头
@@ -418,7 +426,7 @@ export default function WordChain({
             className={`py-5 rounded-2xl text-2xl font-black shadow transition ${
               feedback && w === q.correct
                 ? 'bg-emerald-600 text-white'
-                : feedback && feedback.ok === false && w !== q.correct
+                : feedback && !feedback.ok && w !== q.correct
                   ? 'bg-gray-200 text-gray-600'
                   : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
             }`}

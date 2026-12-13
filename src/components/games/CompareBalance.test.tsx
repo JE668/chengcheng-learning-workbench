@@ -4,7 +4,11 @@ import { render, cleanup, fireEvent } from '@testing-library/react';
 
 vi.mock('next/image', () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => <img {...props} alt={props.alt as string} />,
+  // 测试替身：next/image 的优化管线在 jsdom 里没意义，这里只要一个 emoji 图片标签。
+  default: (props: Record<string, unknown>) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img {...props} alt={(props.alt as string | undefined) ?? ''} />
+  ),
 }));
 vi.mock('@/lib/sfx', () => ({
   sfxCorrect: vi.fn(),

@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong, sfxStar } from '@/lib/sfx';
-import { makeRng, seedFromUrl, judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
+import {
+  feedbackKey,
+  makeRng,
+  seedFromUrl,
+  judgeAnswer,
+  RunStats,
+  pushRecentResult,
+} from '@/lib/ga-engine';
 
 // ---------------------------------------------------------------------------
 // 计算挑战 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
@@ -131,7 +138,7 @@ export default function MathChallenge({
     setBattery(Math.max(0, nextBattery));
     setScore((s) => s + scoreDelta);
     setStreak(nextStreak);
-    setFeedback({ ok, key: Date.now() });
+    setFeedback({ ok, key: feedbackKey() });
     try {
       if (ok) {
         sfxCorrect();

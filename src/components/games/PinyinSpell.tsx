@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { GaHud } from './GaHud';
 import { speakPinyin } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 
@@ -169,9 +172,13 @@ const COMBOS: Combo[] = [
   },
 ];
 
-function shuffle<T>(a: T[]): T[] {
-  return [...a].sort(() => 0.5 - Math.random());
-}
+/**
+ * 拼音拼拼拼：声母 + 带声调韵母 → 完整音节（拼读 + 声调组合）。
+ * GA 化：确定性种子（同 seed 复现同一题序）、魔法电池（答错更耗电）、
+ * 连击回电、一局复盘 + 最近五次成绩。
+ */
+const LEVEL_TIME = [80, 75, 70];
+const BATTERY = 10;
 
 type Q = {
   init: string;
@@ -184,15 +191,14 @@ type Q = {
   options: string[];
 };
 
-function makeQ(): Q {
-  const c = COMBOS[Math.floor(Math.random() * COMBOS.length)];
-  const t = Math.floor(Math.random() * 4);
+function makeQ(rng: ReturnType<typeof makeRng>): Q {
+  const c = rng.pick(COMBOS);
+  const t = rng.int(0, 3);
   const target = c.forms[t];
   const toneFinal = target.slice(c.init.length); // 带声调的韵母
-  return { ...c, t, target, toneFinal, options: shuffle(c.forms) };
+  return { ...c, t, target, toneFinal, options: rng.shuffle(c.forms) };
 }
 
-// 拼音拼拼拼：把「声母 + 带声调的韵母」拼成一个完整音节（拼 + 声调组合练习）。
 export default function PinyinSpell({
   onFinish,
   level = 1,
@@ -201,26 +207,31 @@ export default function PinyinSpell({
   level?: number;
 }) {
   const lv = Math.min(3, Math.max(1, level));
-  const timeLimit = [80, 75, 70][lv - 1];
-  const [q, setQ] = useState<Q>(makeQ);
-  const [score, setScore] = useState(0);
-  const [time, setTime] = useState(timeLimit);
+  const baseSeed = lv * 4507 + 11;
+  const rngRef = useRef(makeRng(baseSeed));
+  // 首帧确定性：固定种子出题（SSR 一致性），挂载后换 URL 种子 / 时间种子。
+  const [q, setQ] = useState<Q>(() => makeQ(makeRng(baseSeed)));
   const [done, setDone] = useState(false);
-  const [streak, setStreak] = useState(0);
+  const ga = useGaRun({ gameId: 'pinyin-spell', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    if (done) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done]);
+    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    setQ(makeQ(rngRef.current));
+  }, [lv]);
+
+  const finish = useCallback(() => {
+    if (ga.isFinished()) return;
+    setDone(true);
+    ga.finish();
+  }, [ga]);
+
+  const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
   useEffect(() => {
-    if (time === 0 && !done) {
-      setDone(true);
-      onFinish(score);
-    }
-  }, [time, done, score, onFinish]);
+    if (!done && ga.battery <= 0) finish();
+  }, [ga.battery, done, finish]);
 
+  // 每题自动朗读一次（借同音汉字发音，声调天然正确）。
   useEffect(() => {
     speakPinyin(q.target, q.t + 1, q.han[q.t]);
   }, [q]);
@@ -228,30 +239,24 @@ export default function PinyinSpell({
   function pick(form: string) {
     if (done) return;
     const ok = form === q.target;
-    if (ok) {
-      const bonus = streak >= 2 ? 5 : 0;
-      setScore((s) => s + 10 + bonus);
-      setStreak((x) => x + 1);
-    } else {
-      setStreak(0);
-    }
-    // 🚀 B3 即时反馈（与 MakeTen 同款）
     try {
       if (ok) sfxCorrect();
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    setQ(makeQ());
+    ga.answer(ok);
+    setQ(makeQ(rngRef.current));
   }
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-3">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          积分 {score} {streak >= 2 ? '🔥x' + streak : ''}
-        </span>
-      </div>
+      <GaHud
+        battery={ga.battery}
+        maxBattery={ga.maxBattery}
+        score={ga.score}
+        streak={ga.streak}
+        time={time}
+      />
       <p className="text-base text-gray-500 mb-3">声母 ＋ 韵母(带声调) ＝ 拼出一个音节</p>
       <div className="text-3xl md:text-4xl font-black text-violet-900 mb-2 py-3">
         {q.init} ＋ {q.toneFinal} ＝ ?
@@ -274,6 +279,9 @@ export default function PinyinSpell({
           </button>
         ))}
       </div>
+      {ga.lowBattery && (
+        <p className="mt-3 text-sm font-bold text-rose-600">🪫 电量用完了，本局结算</p>
+      )}
     </div>
   );
 }
