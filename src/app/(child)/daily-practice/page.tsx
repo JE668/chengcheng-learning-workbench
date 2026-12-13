@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ClayCard } from '@/components/design-system';
 import { GuideModal } from '@/components/GuideModal';
 import { pickMokoLine } from '@/components/study/MokoPraise';
 import type {
@@ -26,7 +25,9 @@ import {
   PracticeLoading,
   PracticeOfflineQueued,
 } from './components/PracticeStates';
-import { QuestionPrompt } from './components/QuestionPrompt';
+import { QuestionScene } from './components/QuestionScene';
+import { PracticeHud } from './components/PracticeHud';
+import { judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
 
 async function autoPlay(q?: PracticeQuestion) {
   if (!q) return;
@@ -66,6 +67,18 @@ export default function DailyPracticePage() {
   const responseMsRef = useRef<number[]>([]);
   const questionStartedAtRef = useRef(Date.now());
 
+  /* ---------------- 🎮 GA 游戏化状态（电池 / 分数 / 连击 / 复盘） ---------------- */
+  const BATTERY_MAX = 10;
+  const [battery, setBattery] = useState(BATTERY_MAX);
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [review, setReview] = useState<{ summary: string; recent: number[]; score: number } | null>(
+    null
+  );
+  const statsRef = useRef(new RunStats());
+  /** 本题是否已首答结算（重选不再扣电/加分，只影响通关判定） */
+  const settledRef = useRef<boolean[]>([]);
+
   /**
    * 拉取今日练习。
    *
@@ -90,6 +103,13 @@ export default function DailyPracticePage() {
       firstAnswersRef.current = new Array(payload.questions.length).fill(-1);
       responseMsRef.current = new Array(payload.questions.length).fill(0);
       questionStartedAtRef.current = Date.now();
+      // 🎮 新一局题目：重置电池/分数/连击/复盘
+      settledRef.current = new Array(payload.questions.length).fill(false);
+      statsRef.current.reset();
+      setBattery(BATTERY_MAX);
+      setScore(0);
+      setStreak(0);
+      setReview(null);
     } catch {
       setLoadError('网络好像走神了，请稍后再试');
     } finally {
@@ -166,6 +186,25 @@ export default function DailyPracticePage() {
         next[idx] = optionIndex;
         return next;
       });
+
+      // 🎮 首次作答即结算一局规则（GA「选择立即影响结果」）：
+      // 答对 +10 分、连击 ≥2 再 +5/连击、回 0.5 格电；答错清连击、扣 1 格电。
+      // 重选只影响通关判定，不重复结算；电量用尽只清奖励、不阻断打卡。
+      if (!settledRef.current[idx]) {
+        settledRef.current[idx] = true;
+        const { streak: nextStreak, scoreDelta } = judgeAnswer({
+          ok: optionIndex === q.answer ? 'correct' : 'wrong',
+          streak,
+        });
+        setStreak(nextStreak);
+        if (scoreDelta > 0) setScore((s) => s + scoreDelta);
+        statsRef.current.mark(idx + 1, optionIndex === q.answer, nextStreak);
+        setBattery((b) => {
+          const regen = optionIndex === q.answer ? (nextStreak >= 3 ? 1 : 0.5) : 0;
+          return Math.max(0, Math.min(BATTERY_MAX, b - 1 + regen));
+        });
+      }
+
       // 文案先取，横幅与语音用同一句（听到的=看到的）。
       const subject = getQuestionSubject(q);
       const ok = optionIndex === q.answer;
@@ -193,8 +232,8 @@ export default function DailyPracticePage() {
         });
       }, 350);
     },
-    // selected 走函数式更新，无需列入依赖；q/idx 变化需重建
-    [q, idx, selected]
+    // selected 走函数式更新，无需列入依赖；q/idx/streak 变化需重建
+    [q, idx, selected, streak]
   );
 
   const retry = useCallback(() => {
@@ -224,6 +263,13 @@ export default function DailyPracticePage() {
       return status === 'failed' ? 0 : (responseMsRef.current[index] ?? 0);
     });
     questionStartedAtRef.current = Date.now();
+    // 🎮 重练：失败科重新开放首答结算（清 settled 标记），已过的科保持锁定
+    settledRef.current = data.questions.map((question) => {
+      const status = result.subjects.find(
+        (subject) => subject.subject === question.subject
+      )?.status;
+      return status !== 'failed';
+    });
     setIdx(0);
     setResult(null);
   }, [data, result]);
@@ -252,6 +298,13 @@ export default function DailyPracticePage() {
         return;
       }
       setResult(payload);
+      // 🎮 结算本局：复盘摘要 + 写入最近五次成绩（GA 结算页理念）
+      const summary = statsRef.current.summary();
+      const recent = pushRecentResult('daily-practice', score);
+      setReview({ summary, recent, score });
+      try {
+        if (summary) console.info('[每日一练] ' + summary);
+      } catch {}
       try {
         if (payload?.completed) sfxComplete();
         else sfxWrong();
@@ -272,7 +325,7 @@ export default function DailyPracticePage() {
     } finally {
       setSubmitting(false);
     }
-  }, [allAnswered, selected]);
+  }, [allAnswered, selected, score]);
 
   const resetWithTimeGlass = useCallback(async () => {
     // ⚠️ 第四轮 D+E 审查：全流程包 try/catch/finally——原实现网络失败时
@@ -304,6 +357,13 @@ export default function DailyPracticePage() {
       firstAnswersRef.current = new Array(nextData.questions?.length ?? 0).fill(-1);
       responseMsRef.current = new Array(nextData.questions?.length ?? 0).fill(0);
       questionStartedAtRef.current = Date.now();
+      // 🎮 沙漏换新题组 = 新一局：重置电池/分数/连击/复盘
+      settledRef.current = new Array(nextData.questions?.length ?? 0).fill(false);
+      statsRef.current.reset();
+      setBattery(BATTERY_MAX);
+      setScore(0);
+      setStreak(0);
+      setReview(null);
       setLoading(false);
       setHasTimeGlass(false);
     } catch {
@@ -332,7 +392,7 @@ export default function DailyPracticePage() {
     );
   }
 
-  if (result) return <PracticeResult result={result} onRetry={retry} />;
+  if (result) return <PracticeResult result={result} review={review} onRetry={retry} />;
 
   if (!q) return <PracticeEmpty />;
 
@@ -353,6 +413,8 @@ export default function DailyPracticePage() {
         />
       </div>
 
+      <PracticeHud battery={battery} maxBattery={BATTERY_MAX} score={score} streak={streak} />
+
       <PracticeProgress meta={meta} index={idx} total={total} />
 
       {data?.textbookHint && (
@@ -361,15 +423,14 @@ export default function DailyPracticePage() {
         </div>
       )}
 
-      <ClayCard className={`p-6 bg-gradient-to-br ${meta.grad} text-white`}>
-        <QuestionPrompt question={q} />
+      <QuestionScene question={q}>
         <AnswerOptions
           question={q}
           selectedIndex={selected[idx]}
           praise={praise}
           onChoose={choose}
         />
-      </ClayCard>
+      </QuestionScene>
 
       <CheckInSubmit
         index={idx}

@@ -11,8 +11,18 @@ const QUIZ_ICONS = {
   riddle: '🧩',
 } as const;
 
-/** 渲染不同题型的题干、图示和听题入口。 */
-export function QuestionPrompt({ question: q }: { question: PracticeQuestion }) {
+/**
+ * 渲染不同题型的题干、图示和听题入口。
+ * hidePrompt：题面已由场景层以图形方式呈现（如算式数字牌）时，
+ * 不再重复渲染底部题面文字。
+ */
+export function QuestionPrompt({
+  question: q,
+  hidePrompt = false,
+}: {
+  question: PracticeQuestion;
+  hidePrompt?: boolean;
+}) {
   return (
     <div className="text-center mb-4">
       {q.kind === 'pinyin' && (
@@ -103,7 +113,7 @@ export function QuestionPrompt({ question: q }: { question: PracticeQuestion }) 
           )}
         </>
       )}
-      {q.kind !== 'mistake' && <p className="text-sm opacity-90 mt-3">{q.prompt}</p>}
+      {!hidePrompt && q.kind !== 'mistake' && <p className="text-sm opacity-90 mt-3">{q.prompt}</p>}
     </div>
   );
 }

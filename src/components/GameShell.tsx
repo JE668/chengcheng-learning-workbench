@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { mokoChars } from '@/lib/moko';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
 import { getGameLevel, setGameLevel, recordGameResult, getGameBest } from '@/lib/game-difficulty';
+import { getRecentResults } from '@/lib/ga-engine';
 import { playTts } from '@/lib/speak';
 
 export default function GameShell({
@@ -33,6 +34,8 @@ export default function GameShell({
   /** 🧸 镇守萌可的收官台词（结算页展示+语音同源） */
   const [mokoMsg, setMokoMsg] = useState('');
   const [level, setLevel] = useState(1);
+  /** 🎮 GA 风格：结算页展示最近五次成绩（last-five-results），null=无记录 */
+  const [recent, setRecent] = useState<number[] | null>(null);
   const moko = mokoChars[mokoKey] || mokoChars.lemei;
   const maxLevels = levels?.length ?? 1;
 
@@ -66,6 +69,8 @@ export default function GameShell({
     setStarted(false);
     // 依据本次成绩调整下一局的难度档位（发挥好升档、退步降档）。
     setLevel(recordGameResult(gameId, finalScore, maxLevels));
+    // 🎮 刷新「最近五次成绩」复盘条（游戏组件已通过 pushRecentResult 落库）
+    setRecent(getRecentResults(gameId));
     // 🧸 镇守萌可收官台词：按成绩给三档情绪（破纪录/不错/再接再厉）。
     // 结算页文案与语音同源；这里不 await，结算卡先出来、语音随后到。
     const best = getGameBest(gameId);
@@ -199,9 +204,27 @@ export default function GameShell({
                 {mokoMsg}
               </p>
             </div>
-            <p className="text-sm text-gray-500 mb-4">
+            <p className="text-sm text-gray-500 mb-2">
               🏆 历史最高分：{Math.max(getGameBest(gameId), score)} 分
             </p>
+            {/* 🎮 最近五次成绩：每次挑战的留痕，孩子能看到自己的轨迹 */}
+            {recent && recent.length > 0 && (
+              <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
+                <span className="text-xs font-bold text-gray-400">最近五次</span>
+                {recent.map((s, i) => (
+                  <span
+                    key={i}
+                    className={`px-3 py-1 rounded-full text-xs font-black ${
+                      s >= Math.max(getGameBest(gameId), score)
+                        ? 'bg-moko-yellow/30 text-amber-700'
+                        : 'bg-gray-100 text-gray-500'
+                    }`}
+                  >
+                    {s}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="flex justify-center gap-3">
               <button
                 onClick={() => {

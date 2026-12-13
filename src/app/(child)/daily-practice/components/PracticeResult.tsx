@@ -4,7 +4,47 @@ import Link from 'next/link';
 import { ClayCard } from '@/components/design-system';
 import type { PracticeSubmitResult } from '@/lib/daily-practice';
 
-function CompletedResult({ result }: { result: PracticeSubmitResult }) {
+/** 一局复盘：本局摘要 + 得分 + 最近五次成绩（GA 结算页理念）。 */
+export type PracticeReview = {
+  summary: string;
+  recent: number[];
+  score: number;
+};
+
+function GameReview({ review }: { review: PracticeReview }) {
+  const best = Math.max(...review.recent, review.score);
+  return (
+    <div className="mt-4 rounded-2xl bg-white/90 p-4 text-left">
+      <div className="text-sm font-black text-violet-900 mb-1">🎮 本局复盘</div>
+      {review.summary && <div className="text-sm text-gray-600">{review.summary}</div>}
+      <div className="text-sm font-bold text-gray-700 mt-1">本局得分：{review.score}</div>
+      {review.recent.length > 1 && (
+        <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+          <span className="text-[11px] text-gray-400">最近五次：</span>
+          {review.recent.map((s, i) => (
+            <span
+              key={i}
+              className={
+                'px-2 py-0.5 rounded-full text-xs font-bold ' +
+                (s >= best ? 'bg-moko-yellow/30 text-amber-700' : 'bg-gray-100 text-gray-500')
+              }
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CompletedResult({
+  result,
+  review,
+}: {
+  result: PracticeSubmitResult;
+  review: PracticeReview | null;
+}) {
   const rewards = result.rewards;
   const today = new Date();
   const dateLabel = `${today.getMonth() + 1}月${today.getDate()}日`;
@@ -89,6 +129,7 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
               </div>
             </div>
           )}
+          {review && <GameReview review={review} />}
         </div>
       </ClayCard>
       <div className="flex gap-3 justify-center mt-5">
@@ -109,7 +150,15 @@ function CompletedResult({ result }: { result: PracticeSubmitResult }) {
   );
 }
 
-function PartialResult({ result, onRetry }: { result: PracticeSubmitResult; onRetry: () => void }) {
+function PartialResult({
+  result,
+  review,
+  onRetry,
+}: {
+  result: PracticeSubmitResult;
+  review: PracticeReview | null;
+  onRetry: () => void;
+}) {
   return (
     <div className="max-w-2xl mx-auto p-6">
       <ClayCard
@@ -142,6 +191,7 @@ function PartialResult({ result, onRetry }: { result: PracticeSubmitResult; onRe
             <div>🎟️ 捕捉券 +{result.tickets}（去「萌可闯关」读故事、捉萌可吧！）</div>
           </div>
         )}
+        {review && <GameReview review={review} />}
         <button
           onClick={onRetry}
           className="mt-6 px-8 py-3 rounded-full bg-white text-rose-600 font-black hover:scale-105 active:scale-95 transition"
@@ -158,17 +208,19 @@ function PartialResult({ result, onRetry }: { result: PracticeSubmitResult; onRe
   );
 }
 
-/** 提交后的三科报告、奖励与继续练习入口。 */
+/** 提交后的三科报告、奖励、本局复盘与继续练习入口。 */
 export function PracticeResult({
   result,
+  review,
   onRetry,
 }: {
   result: PracticeSubmitResult;
+  review: PracticeReview | null;
   onRetry: () => void;
 }) {
   return result.completed ? (
-    <CompletedResult result={result} />
+    <CompletedResult result={result} review={review} />
   ) : (
-    <PartialResult result={result} onRetry={onRetry} />
+    <PartialResult result={result} review={review} onRetry={onRetry} />
   );
 }

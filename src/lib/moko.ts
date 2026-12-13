@@ -527,7 +527,7 @@ export const games: {
     title: '识字配对',
     mokoKey: 'curiousping',
     subject: '语文',
-    desc: '汉字和图卡配对，帮好奇萌可捕捉生字',
+    desc: '汉字配对闯关，答错会看到正确答案，越连越稳',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '6 字 · 形象字' },
@@ -540,7 +540,7 @@ export const games: {
     title: '计算挑战',
     mokoKey: 'courageping',
     subject: '数学',
-    desc: '正正闯关，加减法越快分越高',
+    desc: '魔法电池口算闯关，答对回电连击加分，电用完结算',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '1~10 加法' },
@@ -553,7 +553,7 @@ export const games: {
     title: '大小比较天平',
     mokoKey: 'gemsping',
     subject: '数学',
-    desc: '宝石天平比较数字与数量，找出轻重',
+    desc: '真天平宝石称重，看哪边沉就选哪边大',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '1~20 比较' },
