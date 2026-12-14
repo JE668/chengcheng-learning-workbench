@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
-import { getDb } from '@/lib/db-core';
 import { isPushConfigured } from '@/lib/push-notifications';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getPushSubscriptionsForChild } from '@/lib/repo/infra';
 
 // 这是「让服务器主动向订阅地址发请求」的动作，必须限流，避免被当作探测工具刷。
 const TEST_PUSH_LIMIT = { windowSeconds: 60, maxRequests: 3 };
@@ -37,18 +37,14 @@ export async function POST(req: NextRequest) {
 
     const { title, body, variant = 'info' } = await req.json();
 
-    const db = getDb();
-    const subs = await getDb().execute({
-      sql: 'SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE child_id = ?',
-      args: [childId],
-    });
+    const rows = await getPushSubscriptionsForChild(childId);
 
-    const subscriptions = subs.rows.map((row: any) => ({
-      endpoint: row.endpoint,
+    const subscriptions = rows.map((row) => ({
+      endpoint: String(row.endpoint),
       expirationTime: null,
       keys: {
-        p256dh: row.p256dh,
-        auth: row.auth,
+        p256dh: String(row.p256dh),
+        auth: String(row.auth),
       },
     }));
 
@@ -68,8 +64,8 @@ export async function POST(req: NextRequest) {
             data: { type: 'test' },
           });
           return { success: true };
-        } catch (error: any) {
-          return { success: false, error: error.message };
+        } catch (error) {
+          return { success: false, error: error instanceof Error ? error.message : String(error) };
         }
       })
     );

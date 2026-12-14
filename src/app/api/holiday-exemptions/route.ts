@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb } from '@/lib/db';
 import { safeJson } from '@/lib/safe-json';
+import {
+  deleteHolidayExemption,
+  getHolidayExemptions,
+  upsertHolidayExemption,
+} from '@/lib/repo/family';
 
 export const dynamic = 'force-dynamic';
+
+/** YYYY-MM-DD 形式校验（POST/DELETE 共用）。 */
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * 节假日豁免管理（家长专用，迁移 v20）：
@@ -18,17 +25,8 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
-  const db = getDb();
-  const rows = await db.execute({
-    sql: 'SELECT day, note, created_at FROM holiday_exemptions ORDER BY day ASC',
-    args: [],
-  });
-  return NextResponse.json({
-    exemptions: rows.rows.map((r) => ({
-      day: String(r.day),
-      note: r.note == null ? '' : String(r.note),
-    })),
-  });
+  const exemptions = await getHolidayExemptions();
+  return NextResponse.json({ exemptions });
 }
 
 export async function POST(req: NextRequest) {
@@ -36,15 +34,10 @@ export async function POST(req: NextRequest) {
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   const { day, note } = await safeJson(req, {});
-  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+  if (typeof day !== 'string' || !DAY_RE.test(day)) {
     return NextResponse.json({ error: '日期格式不正确（需要 YYYY-MM-DD）' }, { status: 400 });
   }
-  const db = getDb();
-  await db.execute({
-    sql: `INSERT INTO holiday_exemptions (day, note) VALUES (?, ?)
-          ON CONFLICT(day) DO UPDATE SET note = excluded.note`,
-    args: [day, typeof note === 'string' ? note.slice(0, 60) : ''],
-  });
+  await upsertHolidayExemption(day, typeof note === 'string' ? note.slice(0, 60) : '');
   return NextResponse.json({ ok: true });
 }
 
@@ -53,10 +46,9 @@ export async function DELETE(req: NextRequest) {
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   const day = req.nextUrl.searchParams.get('day');
-  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+  if (!day || !DAY_RE.test(day)) {
     return NextResponse.json({ error: '日期格式不正确' }, { status: 400 });
   }
-  const db = getDb();
-  await db.execute({ sql: 'DELETE FROM holiday_exemptions WHERE day = ?', args: [day] });
+  await deleteHolidayExemption(day);
   return NextResponse.json({ ok: true });
 }

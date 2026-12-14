@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildrenOfParent } from '@/lib/db';
+import { getChildrenOfParent } from '@/lib/db';
+import { setSelectedChild } from '@/lib/repo/family';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,9 +19,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!mine.some((c) => c.id === targetId))
     return NextResponse.json({ error: '不是你的孩子' }, { status: 403 });
 
-  await getDb().execute({
-    sql: 'UPDATE users SET selected_child_id = ? WHERE id = ?',
-    args: [targetId, user.id],
-  });
+  await setSelectedChild(user.id, targetId);
   return NextResponse.json({ ok: true, selectedId: targetId });
 }

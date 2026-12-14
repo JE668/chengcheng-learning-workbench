@@ -1,8 +1,18 @@
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
 import { dateStr } from '@/lib/date';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { notifyChildSubscribers } from '@/lib/push-notifications';
+import {
+  countNewMokos,
+  countPerfectCheckinDays,
+  countResolvedMistakesSince,
+  countWeeklyReportSent,
+  createWeeklyReportSent,
+  createWeeklyReportSentTable,
+  getAppErrorStats,
+  getChildAccounts,
+  getStudyMinutesSum,
+} from '@/lib/repo/infra';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +34,6 @@ export async function POST(req: Request) {
   if (!isCronAuthorized(req)) {
     return NextResponse.json({ error: 'forbidden' }, { status: 401 });
   }
-  const db = getDb();
   const today = dateStr();
 
   // 周报只在周日发（crontab 排周日，但手动调用也尊重语义）
@@ -35,43 +44,27 @@ export async function POST(req: Request) {
 
   // 幂等闸：今天已发过就跳过
   try {
-    const sent = await db.execute({
-      sql: 'SELECT COUNT(*) AS n FROM weekly_report_sent WHERE day = ?',
-      args: [today],
-    });
-    if (Number(sent.rows[0]?.n ?? 0) > 0) {
+    const sent = await countWeeklyReportSent(today);
+    if (Number(sent[0]?.n ?? 0) > 0) {
       return NextResponse.json({ ok: true, skipped: '今日周报已发过（幂等）' });
     }
   } catch {
     /* 表不存在（旧库未迁移）→ 建表后继续；本次仍会正常推送 */
-    await db.execute({
-      sql: `CREATE TABLE IF NOT EXISTS weekly_report_sent (
-        day TEXT PRIMARY KEY,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )`,
-      args: [],
-    });
+    await createWeeklyReportSentTable();
   }
 
   const weekAgo = new Date(new Date(today + 'T12:00:00').getTime() - 6 * 86400000)
     .toISOString()
     .slice(0, 10);
 
-  const children = await db.execute({
-    sql: "SELECT id, display_name FROM users WHERE role = 'child'",
-    args: [],
-  });
+  const children = await getChildAccounts();
 
   // ⑤ 应用健康：本地错误聚合（Sentry 之外的家长可见回路）
   let healthNote = '';
   try {
-    const errs = await db.execute({
-      sql: `SELECT COUNT(*) AS n, COALESCE(SUM(count), 0) AS total
-            FROM app_error_log WHERE day BETWEEN ? AND ?`,
-      args: [weekAgo, today],
-    });
-    const errKinds = Number(errs.rows[0]?.n ?? 0);
-    const errTotal = Number(errs.rows[0]?.total ?? 0);
+    const errs = await getAppErrorStats(weekAgo, today);
+    const errKinds = Number(errs[0]?.n ?? 0);
+    const errTotal = Number(errs[0]?.total ?? 0);
     if (errTotal > 0) {
       healthNote = `（应用健康：本周出现 ${errTotal} 次异常、${errKinds} 类问题，已自动记录，持续出现请联系开发者）`;
     }
@@ -82,43 +75,28 @@ export async function POST(req: Request) {
   let pushed = 0;
   const details: string[] = [];
 
-  for (const c of children.rows) {
+  for (const c of children) {
     const childId = Number(c.id);
     const name = String(c.display_name ?? '孩子');
 
     // ① 三科全勤天数（每天 3 科都 confirmed 才算一天全勤）
-    const fullDays = await db.execute({
-      sql: `SELECT COUNT(*) AS n FROM (
-              SELECT day FROM daily_checkins
-              WHERE child_id = ? AND day BETWEEN ? AND ? AND status = 'confirmed'
-              GROUP BY day HAVING COUNT(*) >= 3
-            )`,
-      args: [childId, weekAgo, today],
-    });
-    const perfectDays = Number(fullDays.rows[0]?.n ?? 0);
+    const fullDays = await countPerfectCheckinDays(childId, weekAgo, today);
+    const perfectDays = Number(fullDays[0]?.n ?? 0);
 
     // ② 学习分钟数（study_sessions 心跳分钟合计）
-    const mins = await db.execute({
-      sql: 'SELECT COALESCE(SUM(minutes), 0) AS m FROM study_sessions WHERE child_id = ? AND day BETWEEN ? AND ?',
-      args: [childId, weekAgo, today],
-    });
-    const minutes = Number(mins.rows[0]?.m ?? 0);
+    // study_sessions 在全新库未迁移时可能不存在：缺失按 0 分钟处理，不阻断周报
+    const mins = await getStudyMinutesSum(childId, weekAgo, today).catch(() => []);
+    const minutes = Number(mins[0]?.m ?? 0);
 
     // ③ 本周新解锁萌可
-    const newMokos = await db.execute({
-      sql: "SELECT COUNT(*) AS n FROM moko_owned WHERE child_id = ? AND created_at >= date('now', '-7 days')",
-      args: [childId],
-    });
-    const mokos = Number(newMokos.rows[0]?.n ?? 0);
+    const newMokos = await countNewMokos(childId);
+    const mokos = Number(newMokos[0]?.n ?? 0);
 
     // ④ 错题清零
-    const resolved = await db.execute({
-      // mistakes 表无 updated_at：resolved=1 后 next_review 停在最后复习日，
-      // 用它近似「本周清掉的错题」（freshness 足够周报粒度）
-      sql: 'SELECT COUNT(*) AS n FROM mistakes WHERE child_id = ? AND resolved = 1 AND next_review >= ?',
-      args: [childId, weekAgo],
-    });
-    const fixedMistakes = Number(resolved.rows[0]?.n ?? 0);
+    // mistakes 表无 updated_at：resolved=1 后 next_review 停在最后复习日，
+    // 用它近似「本周清掉的错题」（freshness 足够周报粒度）
+    const resolved = await countResolvedMistakesSince(childId, weekAgo);
+    const fixedMistakes = Number(resolved[0]?.n ?? 0);
 
     // 下周建议（按最短板给一条，不做硬评判）
     let tip: string;
@@ -143,15 +121,12 @@ export async function POST(req: Request) {
   }
 
   // 幂等标记（无论有没有订阅者成功——"发过"以调用为准，无订阅者重试无意义）
-  await db.execute({
-    sql: 'INSERT OR IGNORE INTO weekly_report_sent (day) VALUES (?)',
-    args: [today],
-  });
+  await createWeeklyReportSent(today);
 
   return NextResponse.json({
     ok: true,
     pushed,
-    children: children.rows.length,
+    children: children.length,
     details,
   });
 }

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
 import { dateStr } from '@/lib/date';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { notifyChildSubscribers } from '@/lib/push-notifications';
 import { getDueMistakes } from '@/lib/mistakes';
+import { countConfirmedCheckins, getChildAccounts } from '@/lib/repo/infra';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,24 +23,17 @@ export async function POST(req: Request) {
   if (!isCronAuthorized(req)) {
     return NextResponse.json({ error: 'forbidden' }, { status: 401 });
   }
-  const db = getDb();
   const today = dateStr();
 
-  const children = await db.execute({
-    sql: "SELECT id, display_name FROM users WHERE role = 'child'",
-    args: [],
-  });
+  const children = await getChildAccounts();
 
   let reminded = 0;
   let allDone = 0;
-  for (const c of children.rows) {
+  for (const c of children) {
     const childId = Number(c.id);
     const name = String(c.display_name ?? '');
-    const checkins = await db.execute({
-      sql: "SELECT COUNT(*) AS n FROM daily_checkins WHERE child_id = ? AND day = ? AND status = 'confirmed'",
-      args: [childId, today],
-    });
-    const confirmed = Number(checkins.rows[0]?.n ?? 0);
+    const checkins = await countConfirmedCheckins(childId, today);
+    const confirmed = Number(checkins[0]?.n ?? 0);
     if (confirmed >= 3) {
       allDone++;
       continue; // 已全勤，不打扰
@@ -68,5 +61,5 @@ export async function POST(req: Request) {
     if (success > 0) reminded++;
   }
 
-  return NextResponse.json({ ok: true, children: children.rows.length, reminded, allDone });
+  return NextResponse.json({ ok: true, children: children.length, reminded, allDone });
 }

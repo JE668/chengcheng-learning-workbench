@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, verifyPassword } from '@/lib/auth';
-import { getDb, withWriteLock } from '@/lib/db';
+import { withWriteLock } from '@/lib/db';
 import { CHILD_TABLES } from '@/lib/child-tables';
+import {
+  beginWriteTransaction,
+  commitWriteTransaction,
+  createRowInTable,
+  deferForeignKeyChecks,
+  deleteAllFromTable,
+  getAllPasswordHashes,
+  getAllRowsFromTable,
+  getPasswordHashById,
+  getTableColumns,
+  getUsersForBackup,
+  rollbackWriteTransaction,
+} from '@/lib/repo/infra';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,19 +52,9 @@ const EXPORT_TABLES = ['users', 'tasks', ...CHILD_TABLES];
 const allowed = new Set(EXPORT_TABLES);
 
 /**
- * users 表导出列白名单：**不含 password_hash**。
- * 新增列时需同步这里，否则新列不会进入备份（宁可漏列，也不要把凭据带出去）。
+ * users 表导出列白名单（**不含 password_hash**）已搬到 src/lib/repo/infra.ts 的
+ * USER_EXPORT_COLUMNS：SQL 与列口径一处维护，绑定/恢复两侧不会走偏。
  */
-const USER_EXPORT_COLUMNS = [
-  'id',
-  'username',
-  'role',
-  'display_name',
-  'parent_id',
-  'selected_child_id',
-  'cert_pref',
-  'created_at',
-];
 
 /**
  * **不恢复 sessions 表**。
@@ -127,12 +130,8 @@ export async function GET(req: NextRequest) {
   // 破坏性/敏感操作：校验家长密码（与 POST 导入同口径）。
   const url = new URL(req.url);
   const password = url.searchParams.get('password') ?? '';
-  const db = getDb();
-  const hashRes = await db.execute({
-    sql: 'SELECT password_hash FROM users WHERE id = ?',
-    args: [user.id],
-  });
-  const hash = String(hashRes.rows[0]?.password_hash ?? '');
+  const hashRes = await getPasswordHashById(user.id);
+  const hash = String(hashRes[0]?.password_hash ?? '');
   if (!verifyPassword(password, hash)) {
     return NextResponse.json({ error: '家长密码错误' }, { status: 401 });
   }
@@ -140,15 +139,8 @@ export async function GET(req: NextRequest) {
   const data: Record<string, unknown[]> = { _exported_at: [new Date().toISOString()] };
   for (const t of EXPORT_TABLES) {
     try {
-      if (t === 'users') {
-        // 列白名单导出：显式列出列名，杜绝 SELECT * 把 password_hash 带出去。
-        const cols = USER_EXPORT_COLUMNS.join(', ');
-        const res = await db.execute({ sql: `SELECT ${cols} FROM users`, args: [] });
-        data[t] = res.rows;
-      } else {
-        const res = await db.execute({ sql: 'SELECT * FROM ' + t, args: [] });
-        data[t] = res.rows;
-      }
+      // users 走列白名单（见 getUsersForBackup），其余表全量导出
+      data[t] = t === 'users' ? await getUsersForBackup() : await getAllRowsFromTable(t);
     } catch {
       data[t] = []; // 表可能不存在（旧库），跳过
     }
@@ -196,15 +188,10 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const db = getDb();
-
   // 破坏性操作：校验家长密码（不再用硬编码 'CONFIRM' 占位）。
   const password = typeof body.password === 'string' ? body.password : '';
-  const hashRes = await db.execute({
-    sql: 'SELECT password_hash FROM users WHERE id = ?',
-    args: [user.id],
-  });
-  const hash = String(hashRes.rows[0]?.password_hash ?? '');
+  const hashRes = await getPasswordHashById(user.id);
+  const hash = String(hashRes[0]?.password_hash ?? '');
   if (!verifyPassword(password, hash)) {
     return NextResponse.json({ error: '家长密码错误' }, { status: 401 });
   }
@@ -213,9 +200,9 @@ export async function POST(req: NextRequest) {
   // 而 password_hash 是 NOT NULL 列，恢复时需要按 id 回填，否则账号无法登录。
   // 备份里若出现了库里不存在的 id，则用一个不可登录的占位哈希兜底
   // （bcrypt 的固定串，无法通过任何密码校验，也不该让人猜到默认口令）。
-  const existingHashes = await db.execute({ sql: 'SELECT id, password_hash FROM users', args: [] });
+  const existingHashes = await getAllPasswordHashes();
   const passwordHashesById = new Map<number, string>();
-  for (const row of existingHashes.rows) {
+  for (const row of existingHashes) {
     passwordHashesById.set(Number(row.id), String(row.password_hash));
   }
 
@@ -231,10 +218,10 @@ export async function POST(req: NextRequest) {
   // COMMIT，因此「先清子表、再清父表、再按顺序插回」这种合法的恢复顺序可以走完，
   // 而事务外 foreign_keys 始终保持 1（已实测验证）。
   return withWriteLock(async () => {
-    await db.execute('BEGIN IMMEDIATE');
+    await beginWriteTransaction();
     try {
       // 事务内推迟外键检查；随 COMMIT 自动失效，无需手动恢复。
-      await db.execute('PRAGMA defer_foreign_keys = ON');
+      await deferForeignKeyChecks();
       // 恢复失败的表（触发整体回滚，见下方说明）
       const failedTables: string[] = [];
       // 先清空所有表（按外键依赖顺序）；sessions 不在 IMPORT_TABLES 里
@@ -242,7 +229,7 @@ export async function POST(req: NextRequest) {
         if (!allowed.has(t)) continue;
         if (!Array.isArray(data[t])) continue;
         try {
-          await db.execute({ sql: 'DELETE FROM ' + t, args: [] });
+          await deleteAllFromTable(t);
         } catch {
           /* 表不存在跳过 */
         }
@@ -254,10 +241,8 @@ export async function POST(req: NextRequest) {
         if (!Array.isArray(rows) || rows.length === 0) continue;
         try {
           // 列名白名单：只允许目标表真实存在的列，杜绝备份 JSON 里的列名注入。
-          const info = await db.execute({ sql: 'PRAGMA table_info(' + t + ')', args: [] });
-          const validCols = new Set(
-            (info.rows as Array<{ name?: unknown }>).map((r) => String(r.name))
-          );
+          const info = await getTableColumns(t);
+          const validCols = new Set((info as Array<{ name?: unknown }>).map((r) => String(r.name)));
           if (validCols.size === 0) continue;
           // ⚠️ 不要用 db.batch()：实测它会**隐式提交并结束**外层的手动事务
           // （随后 batch 自身再开一个事务），导致：
@@ -276,14 +261,10 @@ export async function POST(req: NextRequest) {
             }
             const cols = Object.keys(r).filter((c) => validCols.has(c));
             if (cols.length === 0) continue;
-            const placeholders = cols.map(() => '?').join(', ');
-            const values = cols.map((c) => (r[c] === undefined || r[c] === null ? null : r[c])) as (
-              string | number | boolean | null
-            )[];
-            await db.execute({
-              sql: 'INSERT INTO ' + t + ' (' + cols.join(', ') + ') VALUES (' + placeholders + ')',
-              args: values,
-            });
+            const values = cols.map((c) =>
+              r[c] === undefined || r[c] === null ? null : (r[c] as string | number | boolean)
+            );
+            await createRowInTable(t, cols, values);
           }
         } catch (err) {
           // 单表恢复失败：不再静默吞掉。该表已被 DELETE 且前 k 行已插入，
@@ -295,7 +276,7 @@ export async function POST(req: NextRequest) {
         }
       }
       if (failedTables.length > 0) {
-        await db.execute('ROLLBACK');
+        await rollbackWriteTransaction();
         return NextResponse.json(
           {
             ok: false,
@@ -306,7 +287,7 @@ export async function POST(req: NextRequest) {
       }
       // COMMIT 时才真正做外键检查（defer_foreign_keys 的语义）：
       // 若恢复数据留下了孤儿行，这里会失败 → 走 ROLLBACK，不会写进残缺库。
-      await db.execute('COMMIT');
+      await commitWriteTransaction();
       return NextResponse.json({
         ok: true,
         message: '数据已恢复（' + IMPORT_TABLES.length + ' 张表，登录会话需重新登录）✅',
@@ -314,7 +295,7 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       // 无需再手动恢复 foreign_keys：defer_foreign_keys 随 ROLLBACK 自动失效，
       // 事务外的外键保护自始至终都是开着的。
-      await db.execute('ROLLBACK').catch(() => {});
+      await rollbackWriteTransaction().catch(() => {});
       // 细节只写日志：原先把原始异常回传客户端，会泄露表名/驱动信息
       console.error('[backup] 导入失败:', e instanceof Error ? e.message : e);
       return NextResponse.json({ error: '恢复失败，请稍后重试或查看容器日志' }, { status: 500 });

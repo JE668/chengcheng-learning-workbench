@@ -56,6 +56,25 @@ export async function getCompletedTaskIds(childId: number): Promise<Set<number>>
   return new Set(res.rows.map((r) => Number(r.task_id)));
 }
 
+/* ------------------------------ 游戏凭证 ------------------------------ */
+
+/**
+ * 这个孩子玩过哪些游戏（completions.source 落在 gameIds 里的去重集合）。
+ * 萌可小任务的「游戏类凭证」用它判断解锁（口径见 api/child-tasks.computeUnlocked）。
+ */
+export async function getPlayedGameSources(
+  childId: number,
+  gameIds: string[]
+): Promise<Set<string>> {
+  if (!gameIds.length) return new Set();
+  const placeholders = gameIds.map(() => '?').join(',');
+  const res = await getDb().execute({
+    sql: `SELECT DISTINCT source FROM completions WHERE child_id = ? AND source IN (${placeholders})`,
+    args: [childId, ...gameIds],
+  });
+  return new Set(res.rows.map((r) => String(r.source)));
+}
+
 /* ------------------------------ 路由读接口 ------------------------------ */
 
 /**

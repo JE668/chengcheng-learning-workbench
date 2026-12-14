@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
 import { setSessionCookie, verifyPassword } from '@/lib/auth';
 import {
   getClientIp,
@@ -9,6 +8,7 @@ import {
   clearLoginFailure,
 } from '@/lib/rate-limit';
 import { ensureDbReady } from '@/lib/schema-init';
+import { getUserByUsername } from '@/lib/repo/infra';
 import bcrypt from 'bcryptjs';
 
 /**
@@ -63,9 +63,8 @@ export async function POST(req: NextRequest) {
       { status: 429 }
     );
   }
-  const db = getDb();
-  const res = await db.execute({ sql: 'SELECT * FROM users WHERE username = ?', args: [uname] });
-  const row = res.rows[0];
+  const rows = await getUserByUsername(uname);
+  const row = rows[0];
   // 用户不存在时也要跑一次 bcrypt：原先的 `!row || ...` 会短路掉哈希计算，
   // 响应时间可区分「用户存在 / 不存在」→ 可被用来枚举用户名。
   const hash = row ? String(row.password_hash) : DUMMY_PASSWORD_HASH;

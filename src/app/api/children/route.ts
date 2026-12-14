@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, getChildrenOfParent, getSelectedChildId } from '@/lib/db';
+import { getChildrenOfParent, getSelectedChildId } from '@/lib/db';
+import { countChildrenOfParent, isUsernameTaken, createChildUser } from '@/lib/repo/family';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/lib/rate-limit';
 import {
@@ -69,25 +70,20 @@ export async function POST(req: Request) {
     );
   }
 
-  const db = getDb();
   const MAX_CHILDREN = 5;
-  const cur = await db.execute({
-    sql: 'SELECT COUNT(*) n FROM users WHERE parent_id = ?',
-    args: [user.id],
-  });
-  if (Number(cur.rows[0]?.n ?? 0) >= MAX_CHILDREN) {
+  if ((await countChildrenOfParent(user.id)) >= MAX_CHILDREN) {
     return NextResponse.json({ error: `最多添加 ${MAX_CHILDREN} 个孩子` }, { status: 400 });
   }
-  const exist = await db.execute({
-    sql: 'SELECT id FROM users WHERE username = ?',
-    args: [username],
-  });
-  if (exist.rows.length) return NextResponse.json({ error: '用户名已存在' }, { status: 409 });
+  if (await isUsernameTaken(username)) {
+    return NextResponse.json({ error: '用户名已存在' }, { status: 409 });
+  }
 
   try {
-    await db.execute({
-      sql: 'INSERT INTO users (username, password_hash, role, display_name, parent_id) VALUES (?, ?, ?, ?, ?)',
-      args: [username, bcrypt.hashSync(password, 10), 'child', displayName, user.id],
+    await createChildUser({
+      username,
+      passwordHash: bcrypt.hashSync(password, 10),
+      displayName,
+      parentId: user.id,
     });
   } catch (e) {
     // 查重与 INSERT 非原子：并发同名第二个请求会撞 UNIQUE 约束——

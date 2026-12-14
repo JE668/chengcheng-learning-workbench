@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { safeJson } from '@/lib/safe-json';
 import { getChildTasks, setChildTask, getModuleProgressAll } from '@/lib/progress-store';
-import { getDb } from '@/lib/db-core';
+import { getPlayedGameSources } from '@/lib/repo/tasks';
 import { MOKO_TASKS } from '@/lib/moko-tasks';
 
 export const runtime = 'nodejs';
@@ -19,16 +19,7 @@ async function computeUnlocked(childId: number): Promise<Record<string, boolean>
   );
 
   const gameIds = MOKO_TASKS.map((t) => t.req.game).filter((g): g is string => !!g);
-  const playedGames = new Set<string>();
-  if (gameIds.length) {
-    const db = getDb();
-    const placeholders = gameIds.map(() => '?').join(',');
-    const res = await db.execute({
-      sql: `SELECT DISTINCT source FROM completions WHERE child_id = ? AND source IN (${placeholders})`,
-      args: [childId, ...gameIds],
-    });
-    res.rows.forEach((r) => playedGames.add(String(r.source)));
-  }
+  const playedGames = await getPlayedGameSources(childId, gameIds);
 
   const unlocked: Record<string, boolean> = {};
   for (const t of MOKO_TASKS) {

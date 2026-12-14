@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { getCertRequestStatus } from '@/lib/cert';
+import { createCertRequest } from '@/lib/repo/family';
 
 // 孩子端：查询当前奖状申请状态
 export async function GET() {
@@ -18,7 +18,6 @@ export async function POST() {
   if (!user || user.role !== 'child')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
 
-  const db = getDb();
   // 已有待审批申请则不允许重复提交
   const existing = await getCertRequestStatus(user.id);
   if (existing === 'pending') {
@@ -28,9 +27,6 @@ export async function POST() {
       error: '已经提交过申请啦，等爸爸妈妈审批就好～',
     });
   }
-  await db.execute({
-    sql: `INSERT INTO cert_requests (child_id, status) VALUES (?, 'pending')`,
-    args: [user.id],
-  });
+  await createCertRequest(user.id);
   return NextResponse.json({ ok: true, status: 'pending' });
 }

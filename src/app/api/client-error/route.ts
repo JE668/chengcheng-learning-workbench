@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { dateStr } from '@/lib/date';
+import { createOrIncrementAppError } from '@/lib/repo/infra';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +31,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'items required' }, { status: 400 });
   }
 
-  const db = getDb();
   const user = await getCurrentUser().catch(() => null);
   const day = dateStr();
   const who = user ? String(user.id) : null;
@@ -48,13 +47,7 @@ export async function POST(req: Request) {
     // message 里的孩子 id / 用户 id 抹掉，避免把可识别信息写进错误聚合
     const clean = who ? message.replaceAll(`#${who}`, '#<self>') : message;
 
-    await db.execute({
-      sql: `INSERT INTO app_error_log (day, source, message, count)
-            VALUES (?, ?, ?, 1)
-            ON CONFLICT (day, source, message)
-            DO UPDATE SET count = count + 1, last_seen = CURRENT_TIMESTAMP`,
-      args: [day, source, clean],
-    });
+    await createOrIncrementAppError(day, source, clean);
     accepted += 1;
   }
 

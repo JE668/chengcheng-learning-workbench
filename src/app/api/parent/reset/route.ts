@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, verifyPassword } from '@/lib/auth';
-import { getDb, withWriteLock } from '@/lib/db';
 import { getChildrenOfParent } from '@/lib/users';
 import { rateLimit } from '@/lib/rate-limit';
 import { CHILD_TABLES } from '@/lib/child-tables';
+import {
+  clearChildCertPref,
+  deleteChildTableRows,
+  getPasswordHash,
+  runFamilyTransaction,
+} from '@/lib/repo/family';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,12 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '请输入家长密码' }, { status: 400 });
     }
 
-    const db = getDb();
-    const hashRes = await db.execute({
-      sql: 'SELECT password_hash FROM users WHERE id = ?',
-      args: [user.id],
-    });
-    const hash = String(hashRes.rows[0]?.password_hash ?? '');
+    const hash = await getPasswordHash(user.id);
     if (!verifyPassword(password, hash)) {
       return NextResponse.json({ error: '家长密码错误' }, { status: 401 });
     }
@@ -58,29 +58,20 @@ export async function POST(req: NextRequest) {
       // 原先是逐条 try/catch 吞掉异常，中途失败会留下「清了一半」的残缺状态。
       // 仍然容忍「表不存在」——旧库缺表属正常情况，跳过即可（本来也没数据要删）；
       // 其它错误一律上抛并 ROLLBACK。
-      await withWriteLock(async () => {
-        await db.execute({ sql: 'BEGIN IMMEDIATE', args: [] });
-        try {
-          for (const id of childIds) {
-            for (const t of CHILD_TABLES) {
-              try {
-                await db.execute({
-                  sql: 'DELETE FROM ' + t + ' WHERE child_id = ?',
-                  args: [id],
-                });
-              } catch (e) {
-                const m = e instanceof Error ? e.message : String(e);
-                if (!/no such table/i.test(m)) throw e;
-                console.warn('[reset] 跳过不存在的表：' + t);
-              }
+      await runFamilyTransaction(async () => {
+        for (const id of childIds) {
+          for (const t of CHILD_TABLES) {
+            try {
+              await deleteChildTableRows(id, t);
+            } catch (e) {
+              const m = e instanceof Error ? e.message : String(e);
+              if (!/no such table/i.test(m)) throw e;
+              console.warn('[reset] 跳过不存在的表：' + t);
             }
-            await db.execute({ sql: 'UPDATE users SET cert_pref = NULL WHERE id = ?', args: [id] });
           }
-          await db.execute({ sql: 'COMMIT', args: [] });
-        } catch (e) {
-          await db.execute({ sql: 'ROLLBACK', args: [] }).catch(() => {});
-          throw e;
+          await clearChildCertPref(id);
         }
+        return { commit: true, value: undefined };
       });
     }
 

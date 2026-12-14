@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
-import { getDb } from '@/lib/db-core';
 import { getVapidPublicKey, isPushConfigured } from '@/lib/push-notifications';
 import { isSafePushEndpoint } from '@/lib/push-endpoint';
+import { createOrUpdatePushSubscription, getPushSubscriptionsForChild } from '@/lib/repo/infra';
 
 export async function GET() {
   try {
@@ -69,8 +69,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '无效的订阅密钥' }, { status: 400 });
     }
 
-    const db = getDb();
-
     // ⚠️ conflict target 必须与表上真实存在的唯一约束一致。
     // 表定义是 UNIQUE(child_id, endpoint)（migrations 的 create_push_subscriptions_table），
     // 而这里原先写的是 ON CONFLICT(endpoint) —— SQLite 在**准备语句时**就会拒绝：
@@ -79,14 +77,7 @@ export async function POST(req: NextRequest) {
     // 另外原 SQL 还写了 updated_at = CURRENT_TIMESTAMP，但该表**没有 updated_at 列**
     // （只有 created_at），即便 conflict target 对了也会报 no such column。
     // 现已换成与 UNIQUE(child_id, endpoint) 匹配、且只写存在列的版本。
-    await db.execute({
-      sql: `INSERT INTO push_subscriptions (child_id, endpoint, p256dh, auth, created_at)
-            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-            ON CONFLICT(child_id, endpoint) DO UPDATE SET
-              p256dh = excluded.p256dh,
-              auth = excluded.auth`,
-      args: [childId, subscription.endpoint, keys.p256dh, keys.auth],
-    });
+    await createOrUpdatePushSubscription(childId, subscription.endpoint, keys.p256dh, keys.auth);
 
     // 发送欢迎通知
     await sendWelcomeNotification(childId);
@@ -102,18 +93,14 @@ async function sendWelcomeNotification(childId: number) {
   // 延迟发送，避免阻塞响应
   setTimeout(async () => {
     try {
-      const db = getDb();
-      const subs = await db.execute({
-        sql: 'SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE child_id = ?',
-        args: [childId],
-      });
+      const rows = await getPushSubscriptionsForChild(childId);
 
-      const subscriptions = subs.rows.map((row: any) => ({
-        endpoint: row.endpoint,
+      const subscriptions = rows.map((row) => ({
+        endpoint: String(row.endpoint),
         expirationTime: null,
         keys: {
-          p256dh: row.p256dh,
-          auth: row.auth,
+          p256dh: String(row.p256dh),
+          auth: String(row.auth),
         },
       }));
 

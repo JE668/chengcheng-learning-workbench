@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
-import { getDb } from '@/lib/db-core';
+import { deletePushSubscription } from '@/lib/repo/infra';
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,12 +19,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '缺少 endpoint' }, { status: 400 });
     }
 
-    const db = getDb();
-
-    await db.execute({
-      sql: 'DELETE FROM push_subscriptions WHERE child_id = ? AND endpoint = ?',
-      args: [childId, endpoint],
-    });
+    await deletePushSubscription(childId, endpoint);
 
     return NextResponse.json({ ok: true });
   } catch (error) {

@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, withWriteLock } from '@/lib/db';
 import { safeJson } from '@/lib/safe-json';
 import { logGrowthEvent } from '@/lib/castle';
 import { ensureCastle } from '@/lib/castle-core';
 import { rateLimit } from '@/lib/rate-limit';
+import {
+  addStarCoins,
+  deductStarCoins,
+  getChildBasic,
+  getParentIdOfChild,
+  runFamilyTransaction,
+} from '@/lib/repo/family';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,75 +42,58 @@ export async function POST(req: NextRequest) {
   if (!Number.isInteger(n) || n < 1 || n > MAX_GIFT)
     return NextResponse.json({ error: `一次只能送 1~${MAX_GIFT} 颗星星币` }, { status: 400 });
 
-  const db = getDb();
   // 收款方必须是同家长名下的孩子（防跨家庭转账/IDOR）
-  const target = await db.execute({
-    sql: "SELECT id, display_name, parent_id FROM users WHERE id = ? AND role = 'child'",
-    args: [to],
-  });
-  if (!target.rows.length) return NextResponse.json({ error: '找不到这个小朋友' }, { status: 404 });
-  const meRow = await db.execute({
-    sql: 'SELECT parent_id FROM users WHERE id = ?',
-    args: [user.id],
-  });
-  if (Number(target.rows[0].parent_id) !== Number(meRow.rows[0]?.parent_id)) {
+  const target = await getChildBasic(to);
+  if (!target) return NextResponse.json({ error: '找不到这个小朋友' }, { status: 404 });
+  const myParentId = await getParentIdOfChild(user.id);
+  if (myParentId === null || target.parentId !== myParentId) {
     return NextResponse.json({ error: '只能送给自己的兄弟姐妹哦' }, { status: 403 });
   }
-  const toName = String(target.rows[0].display_name ?? '');
+  const toName = target.displayName;
 
-  return withWriteLock(async () => {
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      // 原子扣款：余额不足 rowsAffected=0
-      const dec = await db.execute({
-        sql: 'UPDATE castle_state SET star_coins = star_coins - ? WHERE child_id = ? AND star_coins >= ?',
-        args: [n, user.id, n],
-      });
-      if (Number(dec.rowsAffected ?? 0) === 0) {
-        throw new Error('__insufficient');
-      }
-      // 加款前确保收款方有 castle_state 行（2026-11-10 第三轮审查）：
-      // 新孩子从未触发 ensureCastle（children 路由不建 castle_state，只有城堡模块
-      // 首次使用时才 INSERT OR IGNORE）时，下面的普通 UPDATE rowsAffected=0，
-      // 事务照样 COMMIT——发送方扣了币、收款方没收到，转账凭空蒸发。
-      // ensureCastle 是 INSERT OR IGNORE（幂等），与 castle-core.ts:20-31 同一实现。
-      await ensureCastle(to);
-      await db.execute({
-        sql: 'UPDATE castle_state SET star_coins = star_coins + ? WHERE child_id = ?',
-        args: [n, to],
-      });
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      if (e instanceof Error && e.message === '__insufficient') {
-        return NextResponse.json({ error: '星星币不够啦，先去收获一些吧～' }, { status: 400 });
-      }
-      throw e;
+  // 加款前确保收款方有 castle_state 行（2026-11-10 第三轮审查）：
+  // 新孩子从未触发 ensureCastle（children 路由不建 castle_state，只有城堡模块
+  // 首次使用时才 INSERT OR IGNORE）时，普通 UPDATE rowsAffected=0，
+  // 事务照样 COMMIT——发送方扣了币、收款方没收到，转账凭空蒸发。
+  // 放在事务内、扣款之前：ensureCastle 是 INSERT OR IGNORE（幂等）。
+  const result = await runFamilyTransaction<{ ok: boolean; message: string }>(async () => {
+    // 原子扣款：余额不足 rowsAffected=0
+    if ((await deductStarCoins(user.id, n)) === 0) {
+      return {
+        commit: false,
+        value: { ok: false as const, message: '星星币不够啦，先去收获一些吧～' },
+      };
     }
-
-    // 事件与推送（事务外，失败不影响转账本身）
-    await logGrowthEvent(
-      user.id,
-      'gift-out',
-      '🎁',
-      `送给${toName} ${n} 颗星星币`,
-      '把星星币分享给家人，萌可为你骄傲！'
-    );
-    await logGrowthEvent(
-      to,
-      'gift-in',
-      '🎁',
-      `${user.displayName}送来 ${n} 颗星星币`,
-      '收到了来自家人的礼物，好开心！'
-    );
-    void import('@/lib/push-notifications').then(({ notifyChildSubscribers }) =>
-      notifyChildSubscribers(to, {
-        title: '🎁 收到星星币礼物',
-        body: `${user.displayName}送给你 ${n} 颗星星币！`,
-        data: { type: 'gift-stars', from: user.id, amount: n },
-      })
-    );
-
-    return NextResponse.json({ ok: true, message: `已送给${toName} ${n} 颗星星币 🎁` });
+    await ensureCastle(to);
+    await addStarCoins(to, n);
+    return { commit: true, value: { ok: true as const, message: '' } };
   });
+  if (!result.ok) {
+    return NextResponse.json({ error: result.message }, { status: 400 });
+  }
+
+  // 事件与推送（事务外，失败不影响转账本身）
+  await logGrowthEvent(
+    user.id,
+    'gift-out',
+    '🎁',
+    `送给${toName} ${n} 颗星星币`,
+    '把星星币分享给家人，萌可为你骄傲！'
+  );
+  await logGrowthEvent(
+    to,
+    'gift-in',
+    '🎁',
+    `${user.displayName}送来 ${n} 颗星星币`,
+    '收到了来自家人的礼物，好开心！'
+  );
+  void import('@/lib/push-notifications').then(({ notifyChildSubscribers }) =>
+    notifyChildSubscribers(to, {
+      title: '🎁 收到星星币礼物',
+      body: `${user.displayName}送给你 ${n} 颗星星币！`,
+      data: { type: 'gift-stars', from: user.id, amount: n },
+    })
+  );
+
+  return NextResponse.json({ ok: true, message: `已送给${toName} ${n} 颗星星币 🎁` });
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
 import { safeJson } from '@/lib/safe-json';
 import { getCurrentUser, hashPassword } from '@/lib/auth';
+import { updateChildPassword } from '@/lib/repo/family';
 
 /**
  * 改密下限刻意与「新建账号」不同（children-validation.ts 是 6）：
@@ -24,13 +24,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `新密码至少 ${MIN_PASSWORD_LEN} 位` }, { status: 400 });
   }
 
-  const db = getDb();
   // 越权防护：只能修改自己名下（parent_id 作用域）的孩子密码，不能改别家孩子。
-  const res = await db.execute({
-    sql: "UPDATE users SET password_hash = ? WHERE parent_id = ? AND username = ? AND role = 'child'",
-    args: [hashPassword(newPassword), user.id, childUsername],
-  });
-  if (Number(res.rowsAffected ?? 0) === 0) {
+  const affected = await updateChildPassword(user.id, childUsername, hashPassword(newPassword));
+  if (affected === 0) {
     return NextResponse.json({ error: '未找到该孩子账号' }, { status: 404 });
   }
   return NextResponse.json({ ok: true });
