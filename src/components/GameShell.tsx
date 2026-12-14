@@ -167,7 +167,7 @@ export default function GameShell({
               <h1 className="truncate text-2xl font-black text-white drop-shadow md:text-3xl">
                 {title}
               </h1>
-              <p className="mt-1 inline-block max-w-full truncate rounded-xl bg-black/25 px-3 py-1 text-xs font-bold text-white/75">
+              <p className="mt-1 inline-block max-w-full line-clamp-2 rounded-xl bg-black/25 px-3 py-1 text-xs font-bold text-white/75">
                 {moko.name}：{moko.line}
               </p>
             </div>

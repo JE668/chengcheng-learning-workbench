@@ -213,6 +213,7 @@ export default function CharacterMatch({
         streak={run.streak}
         time={time}
         extra={'配对 ' + matched.length + '/' + pairs}
+        tone="dark"
       />
       <p className="mb-3 text-center text-xs font-bold text-emerald-100/70">
         翻开两张：汉字 ↔ 它的图画。配错会翻回去，记位置哦。

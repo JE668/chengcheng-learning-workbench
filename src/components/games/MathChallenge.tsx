@@ -216,6 +216,7 @@ export default function MathChallenge({
           streak={run.streak}
           time={time}
           extra={'第 ' + (round + 1) + ' 关'}
+          tone="dark"
         />
 
         {/* 目标与累计：整局唯一的目标数字，避免孩子分心 */}

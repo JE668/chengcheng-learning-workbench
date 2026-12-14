@@ -14,6 +14,7 @@ export function GaHud({
   streak,
   time,
   extra,
+  tone = 'light',
 }: {
   battery: number;
   maxBattery: number;
@@ -23,16 +24,33 @@ export function GaHud({
   time?: number;
   /** 右侧额外信息（如「3/10」「已消除 2/6」） */
   extra?: string;
+  /**
+   * 底色语境：light = 白卡游戏（默认）；dark = 街机深色舞台。
+   * 深色舞台上不能再用 violet-900 / rose-600 这类暗色字，否则读数看不清。
+   */
+  tone?: 'light' | 'dark';
 }) {
   const pct = maxBattery > 0 ? Math.max(0, Math.min(100, (battery / maxBattery) * 100)) : 0;
   const low = battery <= 2;
+  const dark = tone === 'dark';
+  const cls = {
+    time: dark ? 'text-amber-200' : 'text-violet-900',
+    battery: dark ? 'text-amber-200' : 'text-amber-700',
+    track: dark ? 'bg-white/25' : 'bg-gray-200',
+    score: dark ? 'text-white' : 'text-rose-600',
+    extra: dark ? 'text-white/70' : 'text-gray-500',
+  };
   return (
     <div className="mb-4" data-testid="ga-hud">
       <div className="flex items-center justify-between gap-2 text-sm md:text-base font-bold">
-        {typeof time === 'number' && <span className="text-violet-900">⏱️ {time}s</span>}
-        <span className="flex items-center gap-1 text-amber-700" data-testid="ga-battery">
+        {typeof time === 'number' && <span className={cls.time}>⏱️ {time}s</span>}
+        <span className={'flex items-center gap-1 ' + cls.battery} data-testid="ga-battery">
           <span>{low ? '🪫' : '⚡'}</span>
-          <span className="inline-block w-20 h-2.5 rounded-full bg-gray-200 overflow-hidden align-middle">
+          <span
+            className={
+              'inline-block w-20 h-2.5 rounded-full overflow-hidden align-middle ' + cls.track
+            }
+          >
             <span
               className={
                 'block h-full rounded-full transition-all ' +
@@ -43,11 +61,11 @@ export function GaHud({
           </span>
           <span className="tabular-nums">{Math.round(battery * 10) / 10}</span>
         </span>
-        <span className="text-rose-600" data-testid="ga-score">
+        <span className={cls.score} data-testid="ga-score">
           积分 {score}
           {streak >= 2 ? ' 🔥x' + streak : ''}
         </span>
-        {extra && <span className="text-gray-500">{extra}</span>}
+        {extra && <span className={cls.extra}>{extra}</span>}
       </div>
     </div>
   );
