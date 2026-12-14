@@ -19,7 +19,13 @@ vi.mock('@/lib/sfx', () => ({
   sfxBadge: vi.fn(),
 }));
 
-import MathChallenge, { makeProblem, maxBatteryFor } from '@/components/games/MathChallenge';
+import MathChallenge, {
+  crateValue,
+  judgePick,
+  makeProblem,
+  maxBatteryFor,
+  targetFor,
+} from '@/components/games/MathChallenge';
 import { makeRng, judgeAnswer } from '@/lib/ga-engine';
 
 /** 种子固定，保证出题序列可复现（GA 确定性原则）。 */
@@ -100,14 +106,43 @@ describe('judgeAnswer 在电池机制中的口径', () => {
   });
 });
 
-describe('<MathChallenge /> 组件', () => {
-  it('首帧确定性：SSR 首帧不随机出题（种子挂载后生效）', () => {
-    const { container } = render(<MathChallenge level={1} onFinish={() => {}} />);
-    // 挂载后 effect 会拿到种子出题；首帧（种子未就绪）应显示占位
-    expect(container.textContent).toBeTruthy();
+describe('targetFor / crateValue / judgePick · 传送带规则纯函数', () => {
+  it('目标随关卡递增，越界档位钳制', () => {
+    expect(targetFor(1, 0)).toBe(10);
+    expect(targetFor(1, 1)).toBe(20);
+    expect(targetFor(2, 0)).toBe(12);
+    expect(targetFor(3, 0)).toBe(14);
+    expect(targetFor(0, 0)).toBe(10);
+    expect(targetFor(9, 0)).toBe(14);
   });
 
-  it('同一种子两次运行出同一道题', () => {
+  it('箱子数字落在档位范围内（同种子可复现）', () => {
+    const a = makeRng(5);
+    const b = makeRng(5);
+    for (let i = 0; i < 50; i++) {
+      const va = crateValue(a, 1);
+      expect(va).toBeGreaterThanOrEqual(1);
+      expect(va).toBeLessThanOrEqual(6);
+      expect(va).toBe(crateValue(b, 1));
+    }
+    const c = makeRng(5);
+    for (let i = 0; i < 50; i++) expect(crateValue(c, 3)).toBeLessThanOrEqual(9);
+  });
+
+  it('累计和与目标只有三种关系，正好相等才算过关', () => {
+    expect(judgePick(7, 10)).toBe('under');
+    expect(judgePick(10, 10)).toBe('hit');
+    expect(judgePick(11, 10)).toBe('over');
+  });
+});
+
+describe('<MathChallenge /> 组件', () => {
+  it('首帧确定性：挂载前就渲染固定的 6 个箱子', () => {
+    const { container } = render(<MathChallenge level={1} onFinish={() => {}} />);
+    expect(container.querySelectorAll('[data-testid="crate"]')).toHaveLength(6);
+  });
+
+  it('同一种子两次运行出同一车箱子', () => {
     const r1 = render(<MathChallenge level={1} onFinish={() => {}} />);
     const t1 = r1.container.textContent;
     r1.unmount();
@@ -116,15 +151,17 @@ describe('<MathChallenge /> 组件', () => {
     r2.unmount();
   });
 
-  it('答对加分回电、答错扣电不清零分数', () => {
+  it('点箱子上车：累计和立刻显示；再点一次放回', () => {
     const { container } = render(<MathChallenge level={1} onFinish={() => {}} />);
-    // 找到正确选项按钮：从题目文本算出答案
-    const btns = Array.from(container.querySelectorAll('button')) as HTMLButtonElement[];
-    expect(btns.length).toBe(4);
-    const scoreBefore = container.textContent;
-    fireEvent.click(btns[0]);
-    const scoreAfter = container.textContent;
-    // 无论对错，UI 必须即时更新（分数或电量文案变化）
-    expect(scoreAfter).not.toBe(scoreBefore);
+    const crates = Array.from(
+      container.querySelectorAll('[data-testid="crate"]')
+    ) as HTMLButtonElement[];
+    const value = Number(crates[0].textContent?.replace(/\D/g, ''));
+    expect(value).toBeGreaterThan(0);
+    expect(container.textContent).toContain('车厢里 0 /');
+    fireEvent.click(crates[0]);
+    expect(container.textContent).toContain('车厢里 ' + value + ' /');
+    fireEvent.click(crates[0]);
+    expect(container.textContent).toContain('车厢里 0 /');
   });
 });

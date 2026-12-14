@@ -61,8 +61,8 @@ test.describe('学习核心流程', () => {
     await gameEntry.click();
     await expect(page).toHaveURL(/\/games\/make-ten/);
 
-    // 验证游戏界面
-    await expect(page.locator('text=第 1 关')).toBeVisible();
+    // 验证游戏界面：外壳是街机舞台，入口是「开始游戏」实体按钮
+    await expect(page.getByRole('button', { name: /开始游戏/ })).toBeVisible();
   });
 
   test('萌可城堡 - 查看城堡', async ({ page }) => {

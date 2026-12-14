@@ -10,6 +10,15 @@ import { getRecentResults } from '@/lib/ga-engine';
 import { playTts } from '@/lib/speak';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
+// 游戏外壳：所有小游戏共用的一层「街机框」。
+//
+// 第一版是白卡 + 一排关卡按钮，玩起来像作业表单。这一版把外壳做成街机舞台：
+//  - 顶部是带星空的游戏标题屏（镇守萌可站在屏幕里说话）；
+//  - 关卡是一条「关卡链」，第 N 关是链上的节点，选中时放大发光；
+//  - 开始键做成按压式实体按钮（有厚度、按下会陷下去）；
+//  - 结算页保留成绩、最近五次、镇守萌可台词，放进同一块屏幕里。
+// 星星坐标来自 prandAt（编译期确定的伪随机），首帧与 SSR 一致。
+
 export default function GameShell({
   gameId,
   title,
@@ -56,8 +65,23 @@ export default function GameShell({
     []
   );
 
+  // 星空：18 颗，坐标与闪烁节奏都由 prandAt 决定（不随渲染抖动）。
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 18 }).map((_, i) => ({
+        key: i,
+        left: prandAt(i, 10) * 100 + '%',
+        top: prandAt(i, 11) * 100 + '%',
+        size: 1.5 + prandAt(i, 12) * 2.5 + 'px',
+        opacity: 0.2 + prandAt(i, 13) * 0.6,
+        delay: prandAt(i, 14) * 3 + 's',
+      })),
+    []
+  );
+
   // 自适应难度：开局默认档位取该游戏记忆的档位（跨局生效，纯偏好）。
-  // setLevel 在这里调用是合法的初始化模式（仅挂载时运行），set-state-in-effect 规则在配置里已改为 warn。
+  // 用 useUpdateEffect（内部 useEffect + 空依赖抑制）表达「跟 gameId 变化重取偏好」，
+  // 不直接在渲染里读 localStorage，否则 SSR 与客户端首帧会不一致。
   useUpdateEffect(() => {
     setLevel(getGameLevel(gameId));
   }, [gameId]);
@@ -79,17 +103,17 @@ export default function GameShell({
     const mood =
       finalScore > 0 && finalScore >= best ? 'record' : finalScore > 0 ? 'good' : 'tryagain';
     const m = mokoChars[mokoKey] || mokoChars.lemei;
-    const mokoMsg =
+    const mokoLine =
       mood === 'record'
         ? `${m.name}说：哇！${finalScore} 分是新纪录！${m.line}`
         : mood === 'good'
           ? `${m.name}说：${finalScore} 分真不错，我们下次挑战更高！`
           : `${m.name}说：没关系，${m.name}陪你再玩一次！`;
-    setMokoMsg(mokoMsg);
+    setMokoMsg(mokoLine);
     // ⚠️ playTts 的返回值不保证是 Promise（三层 TTS 策略里部分分支返回 void，
     // 测试环境下 mock 也可能缺 then）——用 Promise.resolve 包一层再 void，
     // 语音失败/未返回都不影响结算卡。
-    void Promise.resolve(playTts(mokoMsg, 'zh', { wsRate: 0.85 }));
+    void Promise.resolve(playTts(mokoLine, 'zh', { wsRate: 0.85 }));
     try {
       const res = await fetch('/api/tasks/game-complete', {
         method: 'POST',
@@ -105,58 +129,102 @@ export default function GameShell({
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="bg-white rounded-3xl shadow-xl p-6 mb-6">
-        <div className="flex items-center gap-4">
-          <Image
-            src={moko.img || '/moko/lemei.webp'}
-            alt={moko.name}
-            width={112}
-            height={112}
-            className="w-20 h-20 md:w-28 md:h-28 rounded-full border-4 border-moko-pink shadow object-cover"
-          />
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-violet-900">{title}</h1>
-            <p className="text-gray-600 font-medium">
-              {moko.name}：{moko.line}
-            </p>
+    <div className="mx-auto max-w-3xl">
+      {/* ── 顶屏：星空 + 萌可 + 标题 ─────────────────────────── */}
+      <div className="mb-4 rounded-[2rem] bg-gradient-to-b from-[#2b1055] via-[#5b2a86] to-[#a4508b] p-1 shadow-2xl">
+        <div className="relative overflow-hidden rounded-[1.9rem] bg-gradient-to-b from-[#1b1140]/95 via-[#241552]/95 to-[#3b1f63]/95 px-5 py-5">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            {stars.map((s) => (
+              <span
+                key={s.key}
+                className="absolute rounded-full bg-white animate-[mokoBounce_3s_ease-in-out_infinite]"
+                style={{
+                  left: s.left,
+                  top: s.top,
+                  width: s.size,
+                  height: s.size,
+                  opacity: s.opacity,
+                  animationDelay: s.delay,
+                }}
+              />
+            ))}
+          </div>
+          <div className="relative flex items-center gap-3">
+            <div className="relative shrink-0">
+              <Image
+                src={moko.img || '/moko/lemei.webp'}
+                alt={moko.name}
+                width={112}
+                height={112}
+                className="h-16 w-16 rounded-full border-4 border-white/70 object-cover shadow-lg md:h-24 md:w-24"
+              />
+              <span className="absolute -bottom-1 -right-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-[#3b1f63]">
+                萌可
+              </span>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-black tracking-[0.35em] text-white/40">MINI GAME</p>
+              <h1 className="truncate text-2xl font-black text-white drop-shadow md:text-3xl">
+                {title}
+              </h1>
+              <p className="mt-1 inline-block max-w-full truncate rounded-xl bg-black/25 px-3 py-1 text-xs font-bold text-white/75">
+                {moko.name}：{moko.line}
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* ── 关卡链 ────────────────────────────────────────────── */}
       {!started && !finished && (
-        <div className="text-center py-10">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#1b1140] to-[#2b1b4d] p-5 shadow-xl">
+          <p className="mb-4 text-center text-[11px] font-black tracking-[0.3em] text-white/40">
+            选择关卡
+          </p>
           {levels && levels.length > 0 && (
-            <div className="mb-6">
-              <p className="text-gray-600 mb-3">选择关卡：</p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {levels.map((lv, i) => {
-                  const n = i + 1;
-                  const active = level === n;
-                  return (
+            <div className="relative mb-6 flex items-start justify-center">
+              {levels.map((lv, i) => {
+                const n = i + 1;
+                const active = level === n;
+                return (
+                  <div key={n} className="flex flex-1 items-start justify-center">
+                    {i > 0 && (
+                      <span
+                        aria-hidden
+                        className="mt-7 h-0.5 w-2 shrink-0 rounded-full bg-white/15 sm:w-4"
+                      />
+                    )}
                     <button
-                      key={n}
                       onClick={() => {
                         setLevel(n);
                         setGameLevel(gameId, n);
                       }}
-                      className={`tap px-5 py-3 rounded-2xl font-bold shadow transition border-2 ${
-                        active
-                          ? 'border-moko-rose bg-moko-rose/10 text-rose-700 scale-105'
-                          : 'border-gray-200 text-gray-600 hover:border-moko-pink'
-                      }`}
+                      aria-pressed={active}
+                      className="tap group flex max-w-[7.5rem] flex-col items-center px-1"
                     >
-                      <div className="text-lg">
-                        第 {n} 关 · {lv.name}
-                      </div>
-                      <div className="text-xs font-normal mt-0.5 opacity-80">{lv.tag}</div>
+                      <span
+                        className={`flex h-14 w-14 items-center justify-center rounded-full border-2 text-xl font-black transition-all ${
+                          active
+                            ? 'scale-110 border-amber-300 bg-gradient-to-b from-amber-300 to-orange-400 text-[#3b1f63] shadow-[0_0_0_6px_rgba(251,191,36,0.18)]'
+                            : 'border-white/25 bg-white/10 text-white/70 group-hover:border-white/50'
+                        }`}
+                      >
+                        {n}
+                      </span>
+                      <span
+                        className={`mt-2 block text-xs font-black ${active ? 'text-amber-200' : 'text-white/80'}`}
+                      >
+                        {lv.name}
+                      </span>
+                      <span className="mt-0.5 block text-[10px] leading-tight text-white/45">
+                        {lv.tag}
+                      </span>
                     </button>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
           )}
-          <p className="text-lg text-gray-700 mb-6">准备好接受挑战了吗？完成后可以获得积分哦！</p>
           <button
             onClick={() => {
               try {
@@ -164,18 +232,26 @@ export default function GameShell({
               } catch {}
               setStarted(true);
             }}
-            className="tap px-10 py-4 bg-gradient-to-r from-moko-rose to-moko-pink text-white text-xl font-extrabold rounded-full shadow-lg hover:scale-105 transition"
+            className="relative mx-auto flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-orange-400 px-10 py-4 text-lg font-black text-[#3b1f63] shadow-[0_8px_0_#b45309] transition-all active:translate-y-1 active:shadow-[0_3px_0_#b45309]"
           >
             开始游戏 ▶
           </button>
+          <p className="mt-4 text-center text-xs text-white/45">
+            准备好接受挑战了吗？完成后可以获得积分哦！
+          </p>
         </div>
       )}
 
-      {started && children({ onFinish: handleFinish, started, level })}
+      {/* ── 游戏屏 ────────────────────────────────────────────── */}
+      {started && (
+        <div className="rounded-[2rem] bg-white/95 p-2 shadow-2xl ring-1 ring-white/40">
+          {children({ onFinish: handleFinish, started, level })}
+        </div>
+      )}
 
+      {/* ── 结算屏 ────────────────────────────────────────────── */}
       {finished && (
-        <div className="text-center bg-white rounded-3xl shadow-xl p-8 relative overflow-hidden">
-          {/* 五彩纸屑粒子 */}
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#1b1140] to-[#2b1b4d] p-1.5 shadow-2xl">
           {confetti.map((c) => (
             <div
               key={c.key}
@@ -190,33 +266,33 @@ export default function GameShell({
               }}
             />
           ))}
-          <div className="celebrate-pop">
-            <div className="text-7xl mb-4">🎉</div>
-            <h2 className="text-3xl font-extrabold text-violet-900 mb-2">太棒了！</h2>
-            <p className="text-xl text-rose-600 font-bold mb-4">{msg || `获得 ${score} 积分！`}</p>
+          <div className="celebrate-pop relative rounded-[1.7rem] bg-white p-8 text-center shadow-inner">
+            <div className="mb-4 text-7xl">🎉</div>
+            <h2 className="mb-2 text-3xl font-extrabold text-violet-900">太棒了！</h2>
+            <p className="mb-4 text-xl font-bold text-rose-600">{msg || `获得 ${score} 积分！`}</p>
             {/* 🧸 镇守萌可的收官：立绘+台词（比通用 🎉 多一层「伙伴见证」） */}
-            <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="mb-4 flex items-center justify-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={moko.img || '/moko/lemei.webp'}
                 alt={moko.name}
-                className="w-12 h-12 rounded-full border-2 border-moko-pink object-cover animate-bounce"
+                className="h-12 w-12 animate-bounce rounded-full border-2 border-moko-pink object-cover"
               />
-              <p className="text-sm font-bold text-violet-900 bg-moko-pink/10 rounded-2xl px-4 py-2 max-w-xs text-left">
+              <p className="max-w-xs rounded-2xl bg-moko-pink/10 px-4 py-2 text-left text-sm font-bold text-violet-900">
                 {mokoMsg}
               </p>
             </div>
-            <p className="text-sm text-gray-500 mb-2">
+            <p className="mb-2 text-sm text-gray-500">
               🏆 历史最高分：{Math.max(getGameBest(gameId), score)} 分
             </p>
             {/* 🎮 最近五次成绩：每次挑战的留痕，孩子能看到自己的轨迹 */}
             {recent && recent.length > 0 && (
-              <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
+              <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
                 <span className="text-xs font-bold text-gray-400">最近五次</span>
                 {recent.map((s, i) => (
                   <span
                     key={i}
-                    className={`px-3 py-1 rounded-full text-xs font-black ${
+                    className={`rounded-full px-3 py-1 text-xs font-black ${
                       s >= Math.max(getGameBest(gameId), score)
                         ? 'bg-moko-yellow/30 text-amber-700'
                         : 'bg-gray-100 text-gray-500'
@@ -236,7 +312,7 @@ export default function GameShell({
                   setMsg('');
                   setMokoMsg('');
                 }}
-                className="tap px-8 py-3 bg-sky-700 text-white rounded-full font-bold shadow hover:scale-105 transition"
+                className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"
               >
                 🔄 再玩一次
               </button>

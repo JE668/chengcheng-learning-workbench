@@ -1,36 +1,105 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { feedbackKey, makeRng, seedFromUrl, RunStats, pushRecentResult } from '@/lib/ga-engine';
-import { useUpdateEffect } from '@/lib/use-mount-effect';
+import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useCountdown, useGaRun } from '@/lib/ga-hook';
+import { useMountEffect } from '@/lib/use-mount-effect';
+
+import { GaHud } from './GaHud';
 
 // ---------------------------------------------------------------------------
-// 识字配对 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
+// 识字配对 · 「翻牌记忆」（第二版：从四选一改成记忆翻牌）
 //
-//  1. 即时反馈升级：答对→卡片弹跳 + 音效 + 「+1」飘分；答错→卡片摇头 +
-//     震动 + 正确答案闪烁提示（GA「每个选择立即影响结果」）。
-//  2. 确定性出题：种子随机（?seed= 复现同一局），字库打乱顺序可复现。
-//  3. 一局留痕：RunStats 复盘摘要（答对 x/y · 平均用时 · 最长连击）。
+// 第一版是「大字 + 四个词」的选择题：孩子只要认出字，点一下就结束，
+// 既没有记忆负担，也没有「记住位置」的游戏感。这一版改成经典记忆翻牌：
+//
+//  1. 桌面扣着 2×N 张牌：一半是汉字，一半是对应的图画词（大象 / 太阳 …）；
+//  2. 每次翻开两张，凑成一对（字 ↔ 它的图）就留在桌上，凑错就翻回去；
+//  3. 翻错扣电（battery -1），翻对回电并加分；电量耗尽仍可继续到时间结束；
+//  4. 全部配对成功 → 剩余秒数 ×2 作为奖励分；时间 60/75/90 秒（档位越高越短）。
+//
+// 规则纯函数：pairCountFor / buildDeck / isPair，种子随机（?seed= 可复现），
+// 首帧渲染固定牌序（不打乱），挂载后才按种子洗牌，避免 hydration 不一致。
 // ---------------------------------------------------------------------------
 
-const ROUNDS = [
-  { char: '大', options: ['大象', '小草', '太阳', '小河'], answer: '大象' },
-  { char: '小', options: ['小猫', '大山', '天空', '森林'], answer: '小猫' },
-  { char: '日', options: ['月亮', '太阳', '星星', '云朵'], answer: '太阳' },
-  { char: '月', options: ['太阳', '月亮', '苹果', '花朵'], answer: '月亮' },
-  { char: '水', options: ['火焰', '水滴', '石头', '土壤'], answer: '水滴' },
-  { char: '木', options: ['树木', '汽车', '房屋', '书本'], answer: '树木' },
-  { char: '口', options: ['嘴巴', '耳朵', '眼睛', '鼻子'], answer: '嘴巴' },
-  { char: '手', options: ['手掌', '脚丫', '头发', '肚子'], answer: '手掌' },
-  { char: '火', options: ['火苗', '冰块', '雨水', '沙土'], answer: '火苗' },
-  { char: '山', options: ['高山', '小河', '云朵', '星星'], answer: '高山' },
-  { char: '人', options: ['小人', '大树', '月亮', '花朵'], answer: '小人' },
-  { char: '门', options: ['大门', '窗户', '书本', '苹果'], answer: '大门' },
+interface Pair {
+  char: string;
+  word: string;
+  emoji: string;
+}
+
+/** 12 组「字 ↔ 图」：沿用第一版的词义，补上 emoji 作为图画面。 */
+export const PAIRS: readonly Pair[] = [
+  { char: '大', word: '大象', emoji: '🐘' },
+  { char: '小', word: '小猫', emoji: '🐱' },
+  { char: '日', word: '太阳', emoji: '☀️' },
+  { char: '月', word: '月亮', emoji: '🌙' },
+  { char: '水', word: '水滴', emoji: '💧' },
+  { char: '木', word: '树木', emoji: '🌳' },
+  { char: '口', word: '嘴巴', emoji: '👄' },
+  { char: '手', word: '手掌', emoji: '✋' },
+  { char: '火', word: '火苗', emoji: '🔥' },
+  { char: '山', word: '高山', emoji: '⛰️' },
+  { char: '人', word: '小人', emoji: '🧍' },
+  { char: '门', word: '大门', emoji: '🚪' },
 ] as const;
 
 const COUNT: Record<number, number> = { 1: 6, 2: 8, 3: 10 };
 const TIME: Record<number, number> = { 1: 90, 2: 75, 3: 60 };
+
+export function pairCountFor(lv: number): number {
+  return COUNT[Math.min(3, Math.max(1, lv))];
+}
+
+export interface Card {
+  /** 牌面唯一 id：同一对的两张牌共享 pairId，id 为 pairId*2 / pairId*2+1 */
+  id: number;
+  pairId: number;
+  kind: 'char' | 'word';
+  char: string;
+  word: string;
+  emoji: string;
+}
+
+/** 两张牌是否属于同一组（配对规则唯一出口）。 */
+export function isPair(a: Card, b: Card): boolean {
+  return a.id !== b.id && a.pairId === b.pairId;
+}
+
+/**
+ * 生成一桌牌：先按种子挑 pair 顺序，再让「字」和「图」交错洗牌。
+ * rng 必须外部传入（纯函数），保证同种子同牌局。
+ */
+export function buildDeck(rng: ReturnType<typeof makeRng>, lv: number): Card[] {
+  const n = pairCountFor(lv);
+  const chosen = rng.shuffle([...PAIRS]).slice(0, n);
+  const cards: Card[] = [];
+  chosen.forEach((pair, pairId) => {
+    cards.push({
+      id: pairId * 2,
+      pairId,
+      kind: 'char',
+      char: pair.char,
+      word: pair.word,
+      emoji: pair.emoji,
+    });
+    cards.push({
+      id: pairId * 2 + 1,
+      pairId,
+      kind: 'word',
+      char: pair.char,
+      word: pair.word,
+      emoji: pair.emoji,
+    });
+  });
+  return rng.shuffle(cards);
+}
+
+/** 首帧固定牌序：只取前 N 组，不洗牌（SSR 与客户端首帧一致）。 */
+function initialDeck(lv: number): Card[] {
+  return buildDeck(makeRng(1), lv);
+}
 
 export default function CharacterMatch({
   onFinish,
@@ -40,121 +109,175 @@ export default function CharacterMatch({
   level?: number;
 }) {
   const lv = Math.min(3, Math.max(1, level));
-  const count = COUNT[lv];
+  const pairs = pairCountFor(lv);
+  const seconds = TIME[lv];
 
-  // 种子：?seed= 复现同一局；否则挂载后随机（首帧确定性，避免 hydration 错误）
-  const [order, setOrder] = useState(() => ROUNDS.slice(0, count));
-  const [seed, setSeed] = useState<number | null>(null);
-  useUpdateEffect(() => {
-    const s = seedFromUrl() ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
-    setSeed(s);
-    const rng = makeRng(s);
-    setOrder(rng.shuffle([...ROUNDS]).slice(0, count));
-  }, [count]);
+  const run = useGaRun({
+    gameId: 'character-match',
+    maxBattery: pairs * 3,
+    regen: 1,
+    base: 10,
+    bonusPerStreak: 4,
+    onFinish,
+  });
+  const { time, resetTimer } = useCountdown(seconds, true, () => run.finish());
 
-  const statsRef = useRef(new RunStats());
-  const finishedRef = useRef(false);
-  const [index, setIndex] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [time, setTime] = useState(TIME[lv]);
-  const [done, setDone] = useState(false);
-  /** 即时反馈：{ ok, key, picked } 驱动动画与正确答案提示 */
-  const [feedback, setFeedback] = useState<{ ok: boolean; key: number; picked: string } | null>(
-    null
-  );
-  const current = order[index];
+  const [deck, setDeck] = useState<Card[]>(() => initialDeck(lv));
+  const [flipped, setFlipped] = useState<number[]>([]);
+  const [matched, setMatched] = useState<number[]>([]);
+  const [wrong, setWrong] = useState<number[]>([]);
+  const lockRef = useRef(false);
+  const matchedRef = useRef<number[]>([]);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const finish = useCallback(
-    (c: number) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      setDone(true);
+  // 开局洗牌 + 重置所有局内状态；卸载时清掉延时器（翻牌动画的 setTimeout）。
+  useMountEffect(() => {
+    const seed = seedFromUrl() ?? (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    setDeck(buildDeck(makeRng(seed), lv));
+    setFlipped([]);
+    setMatched([]);
+    setWrong([]);
+    matchedRef.current = [];
+    lockRef.current = false;
+    resetTimer(seconds);
+    run.reset();
+    const timers = timersRef.current;
+    return () => {
+      for (const t of timers) clearTimeout(t);
+      timers.length = 0;
+    };
+  });
+
+  function finishRun() {
+    // 全部配对：剩余秒数折成奖励分（翻得快才是真本事）
+    run.finish(time * 2);
+  }
+
+  function flip(card: Card) {
+    if (lockRef.current || run.isFinished()) return;
+    if (matched.includes(card.pairId)) return;
+    if (flipped.includes(card.id)) return;
+    const next = [...flipped, card.id];
+    setFlipped(next);
+    if (next.length < 2) return;
+    lockRef.current = true;
+    const cards = next
+      .map((id) => deck.find((c) => c.id === id))
+      .filter((c): c is Card => Boolean(c));
+    const [a, b] = cards;
+    if (!a || !b) {
+      lockRef.current = false;
+      return;
+    }
+    if (isPair(a, b)) {
+      run.answer(true);
       try {
-        console.info('[识字配对] ' + statsRef.current.summary());
+        sfxCorrect();
+        navigator.vibrate?.(20);
       } catch {}
-      const finalScore = c * 15 + Math.max(0, time);
-      pushRecentResult('character-match', finalScore);
-      onFinish(finalScore);
-    },
-    [onFinish, time]
-  );
-
-  useEffect(() => {
-    if (done || seed == null) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done, seed]);
-
-  useEffect(() => {
-    if (time === 0 && !done && seed != null) finish(correct);
-  }, [time, done, correct, finish, seed]);
-
-  function choose(opt: string) {
-    if (done) return;
-    const ok = opt === current.answer;
-    statsRef.current.mark(index + 1, ok, ok ? 1 : 0);
-    const nextCorrect = ok ? correct + 1 : correct;
-    setCorrect(nextCorrect);
-    setFeedback({ ok, key: feedbackKey(), picked: opt });
-    try {
-      if (ok) sfxCorrect();
-      else sfxWrong();
-      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
-    } catch {}
-    if (index + 1 >= order.length) {
-      finish(nextCorrect);
+      const nextMatched = [...matchedRef.current, a.pairId];
+      matchedRef.current = nextMatched;
+      timersRef.current.push(
+        setTimeout(() => {
+          setMatched(nextMatched);
+          setFlipped([]);
+          lockRef.current = false;
+          if (nextMatched.length >= pairs) finishRun();
+        }, 420)
+      );
     } else {
-      // 答错时停 700ms 让孩子看清正确答案，再进下一题
-      setTimeout(() => setIndex((i) => i + 1), ok ? 250 : 700);
+      run.answer(false);
+      try {
+        sfxWrong();
+        navigator.vibrate?.([35, 35, 35]);
+      } catch {}
+      setWrong([a.id, b.id]);
+      timersRef.current.push(
+        setTimeout(() => {
+          setFlipped([]);
+          setWrong([]);
+          lockRef.current = false;
+        }, 850)
+      );
     }
   }
 
+  const cols = deck.length <= 12 ? 4 : 4;
+
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-4">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          {index + 1}/{order.length}
-        </span>
-      </div>
-
-      {/* 大字：答对弹跳、答错摇头 */}
-      <div
-        key={feedback?.key ?? 'char'}
-        className={`text-8xl font-black text-rose-600 mb-2 drop-shadow ${
-          feedback?.ok ? 'animate-[mokoBounce_0.5s_ease]' : ''
-        } ${feedback && !feedback.ok ? 'animate-[mokoShake_0.4s_ease-in-out]' : ''}
-        }`}
-      >
-        {current.char}
-      </div>
-      <p className="text-gray-500 mb-6">
-        {feedback && !feedback.ok
-          ? `再看一眼～「${current.char}」代表的是「${current.answer}」`
-          : '这个字代表什么？'}
+    <div className="rounded-[1.6rem] bg-gradient-to-b from-[#0f3d2e] via-[#14513c] to-[#0b2f24] p-4 text-white">
+      <GaHud
+        battery={run.battery}
+        maxBattery={run.maxBattery}
+        score={run.score}
+        streak={run.streak}
+        time={time}
+        extra={'配对 ' + matched.length + '/' + pairs}
+      />
+      <p className="mb-3 text-center text-xs font-bold text-emerald-100/70">
+        翻开两张：汉字 ↔ 它的图画。配错会翻回去，记位置哦。
       </p>
-
-      <div className="grid grid-cols-2 gap-4">
-        {current.options.map((opt) => {
-          const picked = feedback?.picked === opt;
-          const isAnswer = feedback && opt === current.answer;
-          let cls =
-            'py-4 rounded-2xl bg-gradient-to-r from-moko-blue to-moko-cyan text-white text-xl font-extrabold shadow hover:scale-105 active:scale-95 transition';
-          if (picked && feedback?.ok) cls += ' ring-4 ring-green-300 scale-105';
-          if (picked && feedback && !feedback.ok) cls += ' ring-4 ring-red-300 opacity-70';
-          if (isAnswer && feedback && !feedback.ok) cls += ' ring-4 ring-green-300';
+      <div
+        className="grid gap-2 sm:gap-3"
+        style={{ gridTemplateColumns: 'repeat(' + cols + ', minmax(0, 1fr))' }}
+      >
+        {deck.map((card) => {
+          const isMatched = matched.includes(card.pairId);
+          const isOpen = flipped.includes(card.id) || isMatched || wrong.includes(card.id);
+          const isWrong = wrong.includes(card.id);
           return (
-            <button key={opt} onClick={() => choose(opt)} className={cls}>
-              {opt}
+            <button
+              key={card.id}
+              data-testid="card"
+              data-open={isOpen ? '1' : '0'}
+              onClick={() => flip(card)}
+              aria-label={
+                isOpen
+                  ? card.kind === 'char'
+                    ? '汉字 ' + card.char
+                    : '图画 ' + card.word
+                  : '扣着的牌'
+              }
+              className={
+                'relative flex aspect-[3/4] items-center justify-center rounded-2xl border-2 p-1 transition-all duration-200 ' +
+                (isMatched
+                  ? 'border-emerald-300/70 bg-emerald-100/90 text-emerald-800 opacity-80'
+                  : isWrong
+                    ? 'animate-[mokoShake_0.4s_ease-in-out] border-rose-400 bg-rose-100 text-rose-700'
+                    : isOpen
+                      ? 'border-amber-300 bg-amber-50 text-[#3b1f63] shadow-lg'
+                      : 'border-white/20 bg-gradient-to-br from-[#6d28d9] to-[#4c1d95] text-white/70 hover:-translate-y-1 hover:border-white/50')
+              }
+            >
+              {isOpen ? (
+                card.kind === 'char' ? (
+                  <span className="text-3xl font-black sm:text-4xl">{card.char}</span>
+                ) : (
+                  <span className="flex flex-col items-center">
+                    <span className="text-2xl leading-none sm:text-3xl">{card.emoji}</span>
+                    <span className="mt-0.5 text-[10px] font-black sm:text-xs">{card.word}</span>
+                  </span>
+                )
+              ) : (
+                <span className="text-2xl font-black">?</span>
+              )}
+              {isMatched && <span className="absolute right-1 top-1 text-[10px]">✅</span>}
             </button>
           );
         })}
       </div>
-
-      {/* 答对飘分 */}
-      {feedback?.ok && (
-        <div className="mt-4 text-2xl font-black text-emerald-500 animate-bounce">+1 ✨</div>
-      )}
+      <div className="mt-3 flex items-center justify-center gap-2">
+        {matched.length >= pairs && (
+          <span className="animate-bounce text-sm font-black text-amber-300">
+            全部配对！剩余时间翻倍加分 🎉
+          </span>
+        )}
+        {run.streak >= 2 && (
+          <span className="rounded-full bg-orange-500/20 px-3 py-1 text-xs font-black text-orange-200">
+            🔥 连对 {run.streak}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

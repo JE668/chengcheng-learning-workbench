@@ -19,15 +19,69 @@ vi.mock('@/lib/sfx', () => ({
   sfxBadge: vi.fn(),
 }));
 
-import CharacterMatch from '@/components/games/CharacterMatch';
+import CharacterMatch, {
+  PAIRS,
+  buildDeck,
+  isPair,
+  pairCountFor,
+} from '@/components/games/CharacterMatch';
+import { makeRng } from '@/lib/ga-engine';
 
 afterEach(() => {
   cleanup();
   window.history.replaceState({}, '', '/');
 });
 
+function cards(container: HTMLElement): HTMLButtonElement[] {
+  return Array.from(container.querySelectorAll('[data-testid="card"]')) as HTMLButtonElement[];
+}
+
+describe('pairCountFor / buildDeck / isPair · 翻牌规则纯函数', () => {
+  it('每档牌数 = 组数 × 2，且组数随档位递增', () => {
+    expect(pairCountFor(1)).toBe(6);
+    expect(pairCountFor(2)).toBe(8);
+    expect(pairCountFor(3)).toBe(10);
+    expect(pairCountFor(0)).toBe(6);
+    expect(pairCountFor(9)).toBe(10);
+    [1, 2, 3].forEach((lv) => {
+      const deck = buildDeck(makeRng(7), lv);
+      expect(deck).toHaveLength(pairCountFor(lv) * 2);
+      expect(deck.every((c) => PAIRS.some((p) => p.char === c.char))).toBe(true);
+    });
+  });
+
+  it('每组恰好一张汉字牌和一张图画牌，pairId 不会被重复使用', () => {
+    const deck = buildDeck(makeRng(11), 2);
+    const byPair = new Map<number, typeof deck>();
+    for (const c of deck) byPair.set(c.pairId, [...(byPair.get(c.pairId) ?? []), c]);
+    expect(byPair.size).toBe(pairCountFor(2));
+    for (const group of byPair.values()) {
+      expect(group).toHaveLength(2);
+      expect(group.map((c) => c.kind).sort()).toEqual(['char', 'word']);
+      expect(isPair(group[0], group[1])).toBe(true);
+    }
+  });
+
+  it('同种子牌局完全一致，不同种子会换牌序', () => {
+    const a = buildDeck(makeRng(5), 1).map((c) => c.id + ':' + c.char);
+    const b = buildDeck(makeRng(5), 1).map((c) => c.id + ':' + c.char);
+    const c = buildDeck(makeRng(6), 1).map((x) => x.id + ':' + x.char);
+    expect(a).toEqual(b);
+    expect(a.join('|')).not.toBe(c.join('|'));
+  });
+});
+
 describe('<CharacterMatch /> 组件', () => {
-  it('同一种子字序可复现（确定性出题）', () => {
+  it('首帧即有一桌扣着的牌（lv1 = 12 张，全部未翻开）', () => {
+    window.history.replaceState({}, '', '/games/character-match?seed=5');
+    const { container } = render(<CharacterMatch level={1} onFinish={() => {}} />);
+    const all = cards(container);
+    expect(all).toHaveLength(12);
+    expect(all.every((b) => b.getAttribute('data-open') === '0')).toBe(true);
+    expect(container.textContent).toContain('配对 0/6');
+  });
+
+  it('同一种子两次运行牌面一致', () => {
     window.history.replaceState({}, '', '/games/character-match?seed=5');
     const r1 = render(<CharacterMatch level={1} onFinish={() => {}} />);
     const t1 = r1.container.textContent;
@@ -37,50 +91,57 @@ describe('<CharacterMatch /> 组件', () => {
     r2.unmount();
   });
 
-  it('首帧即有题目（关卡数量正确：lv1=6 题，显示 1/6）', () => {
-    window.history.replaceState({}, '', '/games/character-match?seed=5');
-    const { container } = render(<CharacterMatch level={1} onFinish={() => {}} />);
-    expect(container.textContent).toContain('1/6');
-  });
-
-  it('答错展示正确答案提示（700ms 后进入下一题）', async () => {
+  it('翻开一张牌会显示牌面，配对成功留在桌上并加分', async () => {
     vi.useFakeTimers();
     window.history.replaceState({}, '', '/games/character-match?seed=5');
     const { container } = render(<CharacterMatch level={1} onFinish={() => {}} />);
-    // 找一个错误选项：按钮文本 ≠ 当前字的答案。直接点所有按钮中不含正确语义的——
-    // 简单做法：点第一个按钮，若提示出现「再看一眼」说明答错
-    const btns = Array.from(container.querySelectorAll('button')) as HTMLButtonElement[];
-    fireEvent.click(btns[0]);
-    const text = container.textContent ?? '';
-    if (text.includes('再看一眼')) {
-      expect(text).toContain('代表的是');
-      await act(async () => {
-        vi.advanceTimersByTime(800);
-      });
-      expect(container.textContent).toContain('2/6');
-    } else {
-      // 答对路径：250ms 后推进
-      await act(async () => {
-        vi.advanceTimersByTime(300);
-      });
-      expect(container.textContent).toContain('2/6');
-    }
+    const deck = buildDeck(makeRng(5), 1);
+    const first = cards(container)[0];
+    fireEvent.click(first);
+    expect(first.getAttribute('data-open')).toBe('1');
+    // 找到第一张牌的同组伙伴（按钮顺序 = deck 顺序）
+    const partnerIndex = deck.findIndex((c) => c.id !== deck[0].id && c.pairId === deck[0].pairId);
+    fireEvent.click(cards(container)[partnerIndex]);
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(container.textContent).toContain('配对 1/6');
     vi.useRealTimers();
   });
 
-  it('答完全部题目触发 onFinish', async () => {
+  it('配错两张会翻回去，配对计数不变', async () => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, '', '/games/character-match?seed=5');
+    const { container } = render(<CharacterMatch level={1} onFinish={() => {}} />);
+    const deck = buildDeck(makeRng(5), 1);
+    const otherIndex = deck.findIndex((c) => c.pairId !== deck[0].pairId);
+    fireEvent.click(cards(container)[0]);
+    fireEvent.click(cards(container)[otherIndex]);
+    expect(cards(container)[0].getAttribute('data-open')).toBe('1');
+    await act(async () => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(cards(container)[0].getAttribute('data-open')).toBe('0');
+    expect(container.textContent).toContain('配对 0/6');
+    vi.useRealTimers();
+  });
+
+  it('全部配对后触发 onFinish（含剩余时间奖励分）', async () => {
     vi.useFakeTimers();
     window.history.replaceState({}, '', '/games/character-match?seed=5');
     let score = -1;
     const { container } = render(<CharacterMatch level={1} onFinish={(s) => (score = s)} />);
-    for (let i = 0; i < 6; i++) {
-      const btn = container.querySelector('button');
-      if (btn) fireEvent.click(btn);
+    const deck = buildDeck(makeRng(5), 1);
+    const pairs = new Map<number, number[]>();
+    deck.forEach((c, i) => pairs.set(c.pairId, [...(pairs.get(c.pairId) ?? []), i]));
+    for (const [a, b] of pairs.values()) {
+      fireEvent.click(cards(container)[a]);
+      fireEvent.click(cards(container)[b]);
       await act(async () => {
-        vi.advanceTimersByTime(800);
+        vi.advanceTimersByTime(500);
       });
     }
-    expect(score).toBeGreaterThanOrEqual(0);
+    expect(score).toBeGreaterThan(0);
     vi.useRealTimers();
   });
 });

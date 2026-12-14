@@ -527,12 +527,12 @@ export const games: {
     title: '识字配对',
     mokoKey: 'curiousping',
     subject: '语文',
-    desc: '汉字配对闯关，答错会看到正确答案，越连越稳',
+    desc: '翻牌记忆：汉字和它的图画配成一对，配错翻回去，配完按剩余时间加分',
     difficulty: '3 关递进',
     levels: [
-      { name: '入门', tag: '6 字 · 形象字' },
-      { name: '进阶', tag: '8 字 · 常用字' },
-      { name: '高手', tag: '10 字 · 易混字' },
+      { name: '入门', tag: '6 对 · 12 张牌' },
+      { name: '进阶', tag: '8 对 · 16 张牌' },
+      { name: '高手', tag: '10 对 · 20 张牌' },
     ],
   },
   {
@@ -540,12 +540,12 @@ export const games: {
     title: '计算挑战',
     mokoKey: 'courageping',
     subject: '数学',
-    desc: '魔法电池口算闯关，答对回电连击加分，电用完结算',
+    desc: '数字传送带：接住送来的箱子凑出目标数，正好过关、超过爆电',
     difficulty: '3 关递进',
     levels: [
-      { name: '入门', tag: '1~10 加法' },
-      { name: '进阶', tag: '1~20 加减' },
-      { name: '高手', tag: '1~50 加减' },
+      { name: '入门', tag: '凑 10 起 · 箱子 1~6' },
+      { name: '进阶', tag: '凑 12 起 · 箱子 1~8' },
+      { name: '高手', tag: '凑 14 起 · 箱子 1~9' },
     ],
   },
   {
