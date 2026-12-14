@@ -6,6 +6,7 @@ import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { speakPinyin } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 type Combo = { init: string; final: string; forms: string[]; han: string[] };
 
@@ -227,7 +228,7 @@ export default function PinyinSpell({
 
   const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 

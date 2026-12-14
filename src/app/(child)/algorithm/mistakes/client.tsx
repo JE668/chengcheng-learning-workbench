@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { ALGORITHM_TOPICS } from '@/lib/algorithm/topics';
 import { MokoGroupBg } from '@/components/moko-bg';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 interface MistakeItem {
   id: number;
@@ -42,7 +43,7 @@ export function MistakesClient() {
     }
   }, [topicFilter, masteredFilter]);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     loadMistakes();
   }, [loadMistakes]);
 

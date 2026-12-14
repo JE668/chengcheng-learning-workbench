@@ -2,8 +2,9 @@
 
 // 显式导入 React：Next 会自动注入 JSX 运行时，但 vitest/esbuild 直跑时不会，
 // 缺了它单测里会抛 "React is not defined"（与 atomic/a11y.test.tsx 的约定一致）。
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { getGameBest } from '@/lib/game-difficulty';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /**
  * 游戏卡片右上角的「🏆 历史最佳」角标。
@@ -27,7 +28,7 @@ import { getGameBest } from '@/lib/game-difficulty';
 export default function GameBestBadge({ gameId }: { gameId: string }) {
   const [best, setBest] = useState<number | null>(null);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     setBest(getGameBest(gameId));
   }, [gameId]);
 

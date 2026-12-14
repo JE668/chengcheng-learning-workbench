@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { POEMS, POEM_PICTURE_Q, type PoemItem } from '@/lib/study-data/poems';
 
 import { StudyQuiz, type QuizItem } from './StudyQuiz';
 import { useModuleProgress } from '@/lib/module-progress';
 import { speakZh, praise } from '@/lib/speak';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -73,9 +74,9 @@ function LineOrder() {
   const scrambled = useMemo(() => shuffle(poem.lines.map((_, i) => i)), [poem]);
 
   // 挂载后换一首随机的（此时已不参与 SSR，不会造成 hydration 不一致）
-  useEffect(() => {
+  useMountEffect(() => {
     setPoem(POEMS[Math.floor(Math.random() * POEMS.length)]);
-  }, []);
+  });
 
   function tapLine(origIdx: number) {
     if (result !== 'idle') return;

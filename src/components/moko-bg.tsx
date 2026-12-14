@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 const FRIENDS = [
   { src: '/moko/heartping.webp', alt: '爱心萌可', size: 120, top: '6%', left: '4%', delay: '0s' },
@@ -42,7 +43,7 @@ const FRIENDS = [
 
 export function MokoGroupBg() {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useMountEffect(() => setMounted(true));
   return (
     <div
       aria-hidden

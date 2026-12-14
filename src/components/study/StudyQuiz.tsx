@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { speakZh, speakEn, playTtsEnd } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { pickMokoLine } from '@/components/study/MokoPraise';
@@ -13,6 +13,7 @@ import {
   RoundSummary,
   CorrectFeedback,
 } from '@/components/study/StudyQuiz.parts';
+import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 
 /** 一道选择题：prompt 为题目展示（可含 emoji / JSX），options 含正确项，answer 为正确项文本 */
 export interface QuizItem {
@@ -89,11 +90,10 @@ export function StudyQuiz({
   // 首帧用确定性顺序（SSR 与客户端一致），挂载后再按 randomOrder 打乱。
   // 原先用 useMemo(shuffle, []) 在**渲染期**求值：服务端与客户端结果不同 → hydration 不一致。
   const [order, setOrder] = useState<number[]>(() => items.map((_, i) => i));
-  useEffect(() => {
+  useMountEffect(() => {
     if (randomOrder) setOrder(shuffle(items.map((_, i) => i)));
     // 仅在挂载时生成一次题目顺序
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
   const [pos, setPos] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [feedbackLine, setFeedbackLine] = useState(''); // 当前答对/答错时萌可说的一句话（语音与显示共用）
@@ -125,11 +125,10 @@ export function StudyQuiz({
   );
 
   // 进入每题自动朗读（依赖 item 而非 pos：order 打乱后 pos=0 对应的题也换了）
-  useEffect(() => {
+  useUpdateEffect(() => {
     setPicked(null);
     if (autoSpeak === 'zh' && item.speak) speakZh(item.speak);
     else if (autoSpeak === 'en' && item.speakEn) speakEn(item.speakEn);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item]);
 
   function next() {

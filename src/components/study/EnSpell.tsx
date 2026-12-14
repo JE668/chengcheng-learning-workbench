@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { ALL_EN_WORDS } from '@/lib/study-data-en';
 
@@ -8,6 +8,7 @@ import { speakEn, praise } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useModuleProgress } from '@/lib/module-progress';
 import { useMistakeLogger } from '@/lib/mistake-logger';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -29,9 +30,9 @@ export function EnSpellModule() {
   const [done, setDone] = useState(0);
   // 首帧用确定性顺序（SSR 与客户端一致），挂载后再打乱，避免 hydration 不一致
   const [order, setOrder] = useState(() => SPELLABLE.map((_, i) => i));
-  useEffect(() => {
+  useMountEffect(() => {
     setOrder(shuffle(SPELLABLE.map((_, i) => i)));
-  }, []);
+  });
   const [pos, setPos] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [correct, setCorrect] = useState(0);

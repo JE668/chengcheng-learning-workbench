@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { storyChapters } from '@/lib/story';
 import { STUDY_MODULES, type StudySubject } from '@/lib/study-modules';
 import { mokoImgByName } from '@/lib/moko-imgs';
@@ -23,6 +23,7 @@ import {
   chapterTheme,
 } from './components/StoryChapterCard';
 import type { StoryProgress } from './components/types';
+import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 
 type Chapter = (typeof storyChapters)[number];
 
@@ -95,10 +96,10 @@ export default function StoryPage() {
     setModuleDone(map);
   }
 
-  useEffect(() => {
+  useMountEffect(() => {
     load();
     loadModuleProgress();
-  }, []);
+  });
 
   /** 模块绑定章节的解锁判定 + 展示用模块名 */
   function moduleInfo(c: Chapter) {
@@ -379,12 +380,11 @@ export default function StoryPage() {
   }
 
   // 当某集「已读但还没答对」时，自动把题目和选项读给孩子听
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (active && readSet.has(active) && !quizSet.has(active)) {
       const c = storyChapters.find((x) => x.id === active);
       if (c?.quiz) speakQuiz(c);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, readSet, quizSet]);
 
   if (!progress) {

@@ -6,6 +6,7 @@ import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 // 词语接龙：尾字 → 新词首字。词库保证存在可接龙的词。
 // 用 Set 去重，避免重复词让「排除自身」的判断失效。
@@ -376,7 +377,7 @@ export default function WordChain({
 
   const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 

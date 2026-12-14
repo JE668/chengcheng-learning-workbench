@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { speakEn, praise } from '@/lib/speak';
 import { StudyQuiz, type QuizItem } from './StudyQuiz';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /* ============================ 听音选图 ============================ */
 const PICS = [
@@ -271,10 +272,10 @@ export function EnTprModule() {
   const [idx, setIdx] = useState(0);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     setIdx(Math.floor(Math.random() * TPR.length));
     setReady(true);
-  }, []);
+  });
 
   useEffect(() => {
     // 等挂载后的随机结果就绪再朗读：否则会「先读第 0 条、紧接着再读随机条」（双读）

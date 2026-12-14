@@ -1,7 +1,7 @@
 {
-  "note": "ESLint 警告预算。只允许减少，不允许新增；新增一条同类告警也会失败。规则名 -> 允许的最大条数。",
-  "totalWarnings": 71,
+  "note": "ESLint 警告预算。只允许减少，不允许新增；新增一条同类告警也会失败。规则名 -> 允许的最大条数。2026-12-14 起全部规则预算为 0。",
+  "totalWarnings": 0,
   "rules": {
-    "react-hooks/set-state-in-effect": 71
+    "react-hooks/set-state-in-effect": 0
   }
 }

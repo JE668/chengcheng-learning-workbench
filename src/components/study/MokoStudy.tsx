@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { SPLITS } from '@/lib/study-data/math';
 import { TEXT_CHAR_LESSONS, type TextCharItem, type TextCharLesson } from '@/lib/study-data/texts';
@@ -10,6 +10,7 @@ import { RAZ_BOOKS, type RazBook } from '@/lib/raz-books';
 import { speakZh, speakEn } from '@/lib/speak';
 import PdfViewer from '@/components/PdfViewer';
 import { mediaUrl } from '@/lib/media';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -175,7 +176,7 @@ export function SplitModule() {
   const [q, setQ] = useState<SplitQ>(() => makeSplitQ(5));
   const [picked, setPicked] = useState<number | null>(null);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     setQ(makeSplitQ(num));
     setPicked(null);
   }, [num]);

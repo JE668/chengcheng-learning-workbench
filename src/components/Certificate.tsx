@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { mokoChars } from '@/lib/moko';
 import { MokoAvatar } from '@/components/MokoAvatar';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 export type CertData = {
   childName: string;
@@ -82,7 +83,7 @@ export default function Certificate({
 }) {
   const [pref, setPref] = useState<Pref>(initialPref ?? { mokoKey: 'heartping', theme: 'violet' });
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     // 服务端未提供初始值（如纯本地兜底）时，回退到 localStorage
     if (initialPref) return;
     try {

@@ -5,6 +5,7 @@ import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const al = 'abcdefghijklmnopqrstuvwxyz';
@@ -65,7 +66,7 @@ export default function LetterAdventure({
 
   const { time } = useCountdown(TIME[lv], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 

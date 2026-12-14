@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 暗色模式切换按钮
@@ -11,14 +12,14 @@ export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     setMounted(true);
     const stored = localStorage.getItem('ccwb-theme');
     if (stored === 'dark') {
       setIsDark(true);
       document.documentElement.classList.add('dark');
     }
-  }, []);
+  });
 
   const toggle = () => {
     const next = !isDark;

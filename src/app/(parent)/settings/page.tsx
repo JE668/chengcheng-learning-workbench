@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 interface Exemption {
   day: string;
@@ -39,9 +40,9 @@ export default function SettingsPage() {
       /* 静默：卡片里展示空列表即可 */
     }
   }
-  useEffect(() => {
+  useMountEffect(() => {
     void loadExemptions();
-  }, []);
+  });
 
   async function save() {
     // 对齐 resetFactory 的标准：busy 防连点 + try/catch + 网络错误兜底。

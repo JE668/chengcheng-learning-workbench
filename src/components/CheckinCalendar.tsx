@@ -1,12 +1,13 @@
 'use client';
 
 import { useMounted } from '@/lib/use-mounted';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { dateStr } from '@/lib/date';
 import { formatBackfillDayLabel } from '@/lib/backfill-date';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { ClayOverlay } from '@/components/design-system';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 interface CalendarDay {
   day: string;
@@ -45,9 +46,9 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
   // 与设备时区不同的客户端在跨午夜边界判定不一致；首帧用空串表示「尚无今天」，
   // 此时尚未判定任何一天为断签日，与挂载后的差异只在首帧。
   const [today, setToday] = useState('');
-  useEffect(() => {
+  useMountEffect(() => {
     setToday(dateStr());
-  }, []);
+  });
 
   // 把 days 按 ISO 周（周一开始）分组
   const weeks: CalendarDay[][] = [];

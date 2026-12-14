@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 interface CarouselItem {
   img: string;
@@ -22,13 +23,13 @@ interface CarouselItem {
 export function MokoCarousel({ items }: { items: CarouselItem[] }) {
   const [reduced, setReduced] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReduced(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
+  });
 
   const total = items.length;
   // 一屏可见数：手机 3 → 平板 4 → 大屏 5（跑马灯下展示更多伙伴）

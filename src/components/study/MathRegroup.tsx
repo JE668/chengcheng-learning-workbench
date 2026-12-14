@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { speakZh } from '@/lib/speak';
 import { useMistakeLogger } from '@/lib/mistake-logger';
 import type { MathQuestion } from '@/lib/study-data';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /* ============================================================
  * 退位减法（20 以内，个位不够减，需要借位）
@@ -38,7 +39,7 @@ export function BorrowModule() {
   const q = qs[idx];
   const logM = useMistakeLogger();
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     setInput('');
     setResult('idle');
   }, [idx]);

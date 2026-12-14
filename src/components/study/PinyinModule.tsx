@@ -12,6 +12,7 @@ import {
 
 import { speakPinyin } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const TONE_SIGNS = ['ˉ', '´', 'ˇ', '`'];
 
@@ -119,7 +120,7 @@ export default function PinyinModule() {
   }, [doneGroups.size]);
 
   // 切换组时重置已认识
-  useEffect(() => {
+  useUpdateEffect(() => {
     setDoneItems(new Set());
     setCelebrate(null);
   }, [activeGroup]);
@@ -127,7 +128,7 @@ export default function PinyinModule() {
   const activeData = PINYIN_GROUPS.find((g) => g.group === activeGroup) ?? null;
 
   // 当前组全部点过 → 完成打勾 + 稍候自动返回
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!activeData || doneGroups.has(activeData.group)) return;
     if (activeData.items.length > 0 && doneItems.size >= activeData.items.length) {
       setDoneGroups((s) => new Set(s).add(activeData.group));
@@ -135,7 +136,6 @@ export default function PinyinModule() {
       const timer = setTimeout(() => setActiveGroup(null), 1800);
       return () => clearTimeout(timer);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneItems.size, activeGroup]);
 
   // —— 组详情页：一次只看一组拼音 ——

@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { playTts } from '@/lib/speak';
 import { useOfflineStore } from '@/lib/stores';
 import { ClayCard, ClayButton } from '@/components/design-system';
 import { MISTAKE_ERROR_TYPES, mistakeErrorTypeLabel } from '@/lib/mistake-error-types';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 🏫 小老师台词（2026-10-21 ②号内容升级）——固定文案，已进预生成
@@ -105,9 +106,9 @@ export default function ReviewPage() {
     }
   }
 
-  useEffect(() => {
+  useMountEffect(() => {
     void load();
-  }, []);
+  });
 
   async function review(id: number, correct: boolean, type?: string) {
     try {

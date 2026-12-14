@@ -6,6 +6,7 @@ import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const EMOJIS = [
   '🍎',
@@ -118,7 +119,7 @@ export default function SpotDifference({
     ga.finish();
   }, [ga]);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 

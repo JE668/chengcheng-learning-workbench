@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { ClayButton, ClayOverlay } from '@/components/design-system';
 import { useEscapeToClose } from '@/lib/use-escape-key';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const DURATIONS = [10, 15, 20, 30, 40];
 const STORE_ENABLED = 'eyeRestEnabled';
@@ -19,7 +20,7 @@ export default function EyeRest() {
   useEscapeToClose(() => setShowSettings(false), showSettings); // 本次会话计时起点（用 ref，避免 reset 后 tick 闭包读到旧起点导致反复弹窗）
 
   // 初始化：从 localStorage 读取偏好，从 sessionStorage 恢复本次会话的计时起点
-  useEffect(() => {
+  useUpdateEffect(() => {
     setEnabled(localStorage.getItem(STORE_ENABLED) !== 'false');
     const m = Number(localStorage.getItem(STORE_MIN) || '20');
     setMinutes(m);

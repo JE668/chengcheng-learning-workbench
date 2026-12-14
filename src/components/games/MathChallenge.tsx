@@ -10,6 +10,7 @@ import {
   RunStats,
   pushRecentResult,
 } from '@/lib/ga-engine';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 // ---------------------------------------------------------------------------
 // 计算挑战 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
@@ -75,9 +76,9 @@ export default function MathChallenge({
 
   // 种子：?seed= 可复现同一局；否则本局随机（挂载后生成，保证 SSR 一致）
   const [seed, setSeed] = useState<number | null>(null);
-  useEffect(() => {
+  useMountEffect(() => {
     setSeed(seedFromUrl() ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
-  }, []);
+  });
 
   const rngRef = useRef<ReturnType<typeof makeRng> | null>(null);
   const statsRef = useRef(new RunStats());

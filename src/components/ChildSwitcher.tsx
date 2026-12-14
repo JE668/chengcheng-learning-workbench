@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 interface ChildItem {
   id: number;
@@ -27,9 +28,9 @@ export function ChildSwitcher() {
       setSelectedId(data.selectedId);
     }
   }
-  useEffect(() => {
+  useMountEffect(() => {
     load();
-  }, []);
+  });
 
   async function select(id: number) {
     setOpen(false);

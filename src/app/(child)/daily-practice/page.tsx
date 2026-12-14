@@ -28,6 +28,7 @@ import {
 import { QuestionScene } from './components/QuestionScene';
 import { PracticeHud } from './components/PracticeHud';
 import { judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 async function autoPlay(q?: PracticeQuestion) {
   if (!q) return;
@@ -117,7 +118,7 @@ export default function DailyPracticePage() {
     }
   }, []);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     void load();
   }, [load]);
 

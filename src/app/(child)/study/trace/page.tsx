@@ -9,6 +9,7 @@ import { TRACE_CHARS } from '@/lib/study-data/texts';
 import { speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
 import { ClayCard, ClayButton } from '@/components/design-system';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const CHAR_INFO = new Map(CHARACTERS.map((c) => [c.char, c]));
 
@@ -64,7 +65,7 @@ export default function TracePage() {
   }, [drawGrid]);
 
   // 初次挂载 + 切字时重绘
-  useEffect(() => {
+  useUpdateEffect(() => {
     redraw();
     setDone(false);
   }, [redraw, idx]);

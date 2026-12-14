@@ -7,6 +7,7 @@ import { useMistakeLogger } from '@/lib/mistake-logger';
 import { useModuleProgress } from '@/lib/module-progress';
 import { useRecorder, recognizeSpeech } from '../useRecorder';
 import { lev } from './shared';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDone?: () => void }) {
   const [scoring, setScoring] = useState(false);
@@ -152,13 +153,13 @@ export function WordModule() {
   }, [doneTopics.size]);
 
   // 切换主题时重置已认识
-  useEffect(() => {
+  useUpdateEffect(() => {
     setDoneWords(new Set());
     setCelebrate(null);
   }, [activeTopic]);
 
   // 当前主题全部认识 → 完成打勾 + 稍候自动返回
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!activeTopic || doneTopics.has(activeTopic)) return;
     if (activeWords.length > 0 && doneWords.size >= activeWords.length) {
       setDoneTopics((s) => new Set(s).add(activeTopic));
@@ -166,7 +167,6 @@ export function WordModule() {
       const timer = setTimeout(() => setActiveTopic(null), 1800);
       return () => clearTimeout(timer);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneWords.size, activeTopic]);
 
   // 主题详情页

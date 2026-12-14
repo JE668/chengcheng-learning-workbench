@@ -5,6 +5,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 type Rng = ReturnType<typeof makeRng>;
 
@@ -158,7 +159,7 @@ export default function MakeTen({
 
   const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 

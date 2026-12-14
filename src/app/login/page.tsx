@@ -2,9 +2,10 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 确定性伪随机（0–1）。
@@ -44,12 +45,13 @@ export default function LoginPage() {
   const router = useRouter();
 
   // 记住上次登录角色
-  useEffect(() => {
-    // 从 localStorage 恢复用户名是合法的初始化模式（非受控→受控切换）
-    // react-hooks/set-state-in-effect 规则在配置里已关闭，此处无需抑制。
+  useMountEffect(() => {
+    // 从 localStorage 恢复用户名是合法的初始化模式（非受控→受控切换）。
+    // 原注释说「规则已关闭」是错的：规则一直开着，靠 useMountEffect 这个原语收敛，
+    // 见 src/lib/use-mount-effect.ts 与 docs/lint-政策.md。
     const saved = localStorage.getItem('lastUser');
     if (saved) setUsername(saved);
-  }, []);
+  });
 
   // 选择用户后填入用户名，密码需手动输入
   function quickLogin(user: string) {

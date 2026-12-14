@@ -5,6 +5,7 @@ import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const POOLS: Record<number, string[]> = {
   1: ['bā', 'mā', 'tā', 'dà', 'xiǎo', 'rén', 'kǒu', 'shǒu', 'mù', 'rì', 'yuè', 'shuǐ'],
@@ -120,11 +121,11 @@ export default function PinyinEliminate({
 
   const { time } = useCountdown(TIME[lv], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && cards.length && cards.every((c) => c.matched)) finish();
   }, [cards, done, finish]);
 

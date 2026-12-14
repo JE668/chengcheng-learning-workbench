@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useCallback, useState, useRef } from 'react';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /** 每个模块的「关卡进度」：累积最佳星数（0~3）、已玩轮数、最近游玩时间 */
 export interface ModuleProgress {
@@ -29,7 +30,7 @@ export function useModuleProgress(subject: string, moduleKey: string) {
   const [loaded, setLoaded] = useState(false);
   const reqId = useRef(0);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     let active = true;
     const id = ++reqId.current;
     setLoaded(false);

@@ -8,6 +8,7 @@ import { TEXTBOOK_CHARACTERS, textbookCharsUpTo, type TextbookChar } from '@/lib
 import { speakZh } from '@/lib/speak';
 import { useMistakeLogger } from '@/lib/mistake-logger';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 type DiffLevel = 'easy' | 'medium' | 'hard';
 const LEVEL_META: Record<DiffLevel, { label: string; emoji: string }> = {
@@ -102,7 +103,7 @@ export function CharacterQuizModule() {
   const [totalAnswered, setTotalAnswered] = useState(0);
   const logM = useMistakeLogger();
 
-  useEffect(() => {
+  useMountEffect(() => {
     const saved = localStorage.getItem('chineseDiffLevel') as DiffLevel | null;
     if (saved && LEVEL_ORDER.includes(saved)) {
       setLevel(saved);
@@ -111,7 +112,7 @@ export function CharacterQuizModule() {
       // 没有存档时也要把首帧的确定性题目换成随机的，否则会一直停在第一题
       setQ(buildQuestion('easy'));
     }
-  }, []);
+  });
 
   useEffect(() => {
     localStorage.setItem('chineseDiffLevel', level);

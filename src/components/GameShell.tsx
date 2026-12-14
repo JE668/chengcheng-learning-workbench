@@ -1,13 +1,14 @@
 'use client';
 
 import { prandAt } from '@/lib/deco-random';
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { mokoChars } from '@/lib/moko';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
 import { getGameLevel, setGameLevel, recordGameResult, getGameBest } from '@/lib/game-difficulty';
 import { getRecentResults } from '@/lib/ga-engine';
 import { playTts } from '@/lib/speak';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 export default function GameShell({
   gameId,
@@ -57,7 +58,7 @@ export default function GameShell({
 
   // 自适应难度：开局默认档位取该游戏记忆的档位（跨局生效，纯偏好）。
   // setLevel 在这里调用是合法的初始化模式（仅挂载时运行），set-state-in-effect 规则在配置里已改为 warn。
-  useEffect(() => {
+  useUpdateEffect(() => {
     setLevel(getGameLevel(gameId));
   }, [gameId]);
 

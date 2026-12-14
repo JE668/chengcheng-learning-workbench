@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import { EmptyState } from '@/components/EmptyState';
 import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 type PTask = {
   id: number;
@@ -64,7 +65,7 @@ export default function TasksPage() {
       setLoadError(true);
     }
   }
-  useEffect(() => {
+  useMountEffect(() => {
     load();
     // 孩子列表：指派下拉用。多娃家庭才有意义，单娃时下拉仍可用（指派=全家一致）。
     fetch('/api/children')
@@ -73,7 +74,7 @@ export default function TasksPage() {
         setChildrenOpts((d.children || []).map((c) => ({ id: c.id, name: c.name })))
       )
       .catch(() => {});
-  }, []);
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

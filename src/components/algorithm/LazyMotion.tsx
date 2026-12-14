@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 轻量级 motion 替代方案，用于「萌可算法」板块的高频动画，
@@ -41,9 +42,9 @@ export function SimpleMotion({
 }: SimpleMotionProps) {
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     setMounted(true);
-  }, []);
+  });
 
   const duration = transition.duration ?? 0.3;
   const delay = transition.delay ?? 0;

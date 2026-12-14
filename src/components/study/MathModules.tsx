@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import {
   ANGLES,
@@ -16,6 +16,7 @@ import {
 import { speakZh } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useMistakeLogger } from '@/lib/mistake-logger';
+import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 
 /* ---------- 数感：1~10 ---------- */
 export function NumberSenseModule() {
@@ -180,24 +181,22 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
   const q = qs[idx];
   const logM = useMistakeLogger();
 
-  useEffect(() => {
+  useMountEffect(() => {
     if (mode === 'carry') return;
     const saved = localStorage.getItem('mathDiffLevel') as DiffLevel | null;
     if (saved && LEVEL_ORDER.includes(saved)) {
       setLevel(saved);
       setQs(makeMathQuestions(saved));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (mode === 'carry') return;
     localStorage.setItem('mathDiffLevel', level);
     setQs(makeMathQuestions(level));
     setIdx(0);
     setInput('');
     setResult('idle');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level]);
 
   function adjust(next: DiffLevel) {

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { ClayCard } from '@/components/design-system';
 import { useRouter } from 'next/navigation';
 import { formatBackfillDayLabel } from '@/lib/backfill-date';
 import { useOfflineStore } from '@/lib/stores';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 interface StateView {
   today: string;
@@ -30,7 +31,7 @@ export default function ParentCastlePanel() {
     const j = await r.json();
     setState(j);
   }, []);
-  useEffect(() => {
+  useUpdateEffect(() => {
     load();
   }, [load]);
 

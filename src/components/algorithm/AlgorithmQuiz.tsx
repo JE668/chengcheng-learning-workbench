@@ -7,6 +7,7 @@ import { StepVisualDemo } from './StepVisualDemo';
 import { sfxComplete, sfxWrong } from '@/lib/sfx';
 import { FadeIn, Shake } from './LazyMotion';
 import { playTts } from '@/lib/speak';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 interface AlgorithmQuizProps {
   question: AlgorithmQuestion;
@@ -144,7 +145,7 @@ export function AlgorithmQuiz({
   const [muted, setMuted] = useState(false);
 
   // 初始化时重置所有答案
-  useEffect(() => {
+  useUpdateEffect(() => {
     setAnswers({});
     setStepCorrect({});
     setStepIdx(0);

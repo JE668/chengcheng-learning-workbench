@@ -5,6 +5,7 @@ import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 type Rng = ReturnType<typeof makeRng>;
 
@@ -80,11 +81,11 @@ export default function WordMatch({
 
   const { time } = useCountdown(TIME[lv], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && cards.length && cards.every((c) => c.matched)) finish();
   }, [cards, done, finish]);
 

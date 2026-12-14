@@ -30,8 +30,14 @@ export default [
   ...nextConfig,
   // 自定义规则：在同一配置对象中复用 nextConfig 中已注册的插件
   {
+    // ⚠️ 这里把 react-hooks 也注册一遍：flat config 的规则校验只看「当前配置对象」有没有
+    // 注册对应插件，而 nextConfig 里注册 react-hooks 的那一条 files 是
+    // `**/*.{js,jsx,mjs,ts,tsx,mts,cts}`。根目录冒出一个 .cjs/.cts 文件（临时脚本）时，
+    // 它不匹配那条、却匹配本条 → 报 `Could not find plugin "react-hooks"`，整个 lint 直接瘫掉，
+    // 而不是只报一条普通告警。2026-12-14 排查时踩过一次，报错信息完全指不到真凶。
     plugins: {
       '@typescript-eslint': nextConfig[1].plugins['@typescript-eslint'],
+      'react-hooks': nextConfig[0].plugins['react-hooks'],
     },
     rules: {
       // 未使用变量。

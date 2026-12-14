@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { HarvestBtn } from '@/components/castle-client';
 import { useOfflineStore } from '@/lib/stores';
@@ -16,6 +16,7 @@ import { BagTab } from './components/BagTab';
 import { AchievementTab, type Badge } from './components/AchievementTab';
 import { TimeGlassRequestBtn } from './components/TimeGlass';
 import { TABS, type StateView, type CastleTab } from './components/types';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 export default function CastlePage() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function CastlePage() {
     setState(j);
     setBadges(bj.badges || []);
   }, []);
-  useEffect(() => {
+  useUpdateEffect(() => {
     load();
   }, [load]);
 

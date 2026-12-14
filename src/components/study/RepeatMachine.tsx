@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { playTts } from '@/lib/speak';
 import { useRecorder } from './useRecorder';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /**
  * 🔁 萌可复读机（2026-10-19 ③号升级）
@@ -44,7 +45,7 @@ export function RepeatMachine({
   };
 
   // 录音自动停（到 maxMs）后进入对比阶段
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (phase === 'recording' && !rec.recording && rec.audioUrl) {
       setPhase('compare');
     }

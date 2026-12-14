@@ -9,6 +9,7 @@ import { AlgorithmQuiz, speakableMath } from '@/components/algorithm/AlgorithmQu
 import { sfxComplete } from '@/lib/sfx';
 import { prefetchTtsBatch } from '@/lib/speak';
 import { MokoGroupBg } from '@/components/moko-bg';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /** 计算星级：3⭐ ≥90% | 2⭐ ≥70% | 1⭐ ≥50% | 0 <50% */
 function calcStars(correct: number, total: number): number {
@@ -113,7 +114,7 @@ export default function PracticeLevelPage() {
   // 当 allDone 变为 true 时保存进度。
   // 必须用 useEffect：saveProgress 内部会 setSaved(true)，放在 useMemo 里等于在
   // 渲染期间更新 state，StrictMode 下会重复提交并产生警告。
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (allDone && !saved) {
       void saveProgress();
     }

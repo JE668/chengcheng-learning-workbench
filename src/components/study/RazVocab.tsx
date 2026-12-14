@@ -5,6 +5,7 @@ import { RAZ_VOCAB, RAZ_ALL_WORDS } from '@/lib/raz-vocab';
 import { RAZ_BOOKS } from '@/lib/raz-books';
 import { speakEn } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 export function RazVocabModule() {
   const { record } = useModuleProgress('english', 'raz-vocab');
@@ -16,10 +17,10 @@ export function RazVocabModule() {
   const prevStreak = useRef(0);
   const prevLearned = useRef(0);
 
-  useEffect(() => {
+  useMountEffect(() => {
     const saved = localStorage.getItem('raz-vocab-learned');
     if (saved) setLearned(new Set(JSON.parse(saved)));
-  }, []);
+  });
 
   useEffect(() => {
     if (streak === prevStreak.current) return;

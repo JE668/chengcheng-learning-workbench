@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { ALL_EN_WORDS, type WordItem } from '@/lib/study-data-en';
 import { speakEn } from '@/lib/speak';
 import { useMistakeLogger } from '@/lib/mistake-logger';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -65,13 +66,13 @@ function EnListenQuiz() {
   const [streak, setStreak] = useState({ right: 0, wrong: 0 });
   const logM = useMistakeLogger();
 
-  useEffect(() => {
+  useMountEffect(() => {
     const saved = localStorage.getItem('englishDiffLevel') as DiffLevel | null;
     if (saved && LEVEL_ORDER.includes(saved)) {
       setLevel(saved);
       setQ(buildQuestion(saved));
     }
-  }, []);
+  });
 
   useEffect(() => {
     localStorage.setItem('englishDiffLevel', level);

@@ -5,6 +5,7 @@ import { makeRng, seedFromUrl } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 type Rng = ReturnType<typeof makeRng>;
 
@@ -86,7 +87,7 @@ export default function Schulte({
     [ga]
   );
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!finished && ga.battery <= 0) {
       // 电量耗尽：按已完成进度折算，避免「点错几次就一分没有」
       const partial = Math.round((done.length / (size * size)) * (base / 2));

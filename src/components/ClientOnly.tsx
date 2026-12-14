@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 客户端挂载门控：服务端只渲染 loading 占位，挂载后才渲染 children。
@@ -17,7 +18,7 @@ import { useEffect, useState, type ReactNode } from 'react';
  */
 export default function ClientOnly({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useMountEffect(() => setMounted(true));
   if (!mounted) {
     return (
       <div className="rounded-2xl p-8 bg-white/60 border-2 border-moko-purple/10 text-center text-gray-500">

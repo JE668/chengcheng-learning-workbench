@@ -10,6 +10,7 @@ import { CHARACTER_WORDS } from '@/lib/study-data/character-words';
 import { useModuleProgress } from '@/lib/module-progress';
 import dynamic from 'next/dynamic';
 import { hasStrokes } from '@/components/study/stroke-availability';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 // 笔顺动画（hanzi-writer + 566KB 数据）动态加载，不进识字首屏
 const StrokePlayer = dynamic(() => import('@/components/study/StrokePlayer'), { ssr: false });
 
@@ -133,7 +134,7 @@ export function CharacterModule() {
   }, [doneCats.size]);
 
   // 切换分类时重置「已认识」
-  useEffect(() => {
+  useUpdateEffect(() => {
     setDoneChars(new Set());
     setCelebrate(null);
   }, [activeCat]);
@@ -148,7 +149,7 @@ export function CharacterModule() {
   }
 
   // 当前分类全部认完 → 标记分类完成，稍候自动返回
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!activeCat) return;
     const items = CHARACTERS.filter((c) => c.category === activeCat);
     if (items.length > 0 && doneChars.size >= items.length && !doneCats.has(activeCat)) {
@@ -157,7 +158,6 @@ export function CharacterModule() {
       const timer = setTimeout(() => setActiveCat(null), 1800);
       return () => clearTimeout(timer);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneChars.size, activeCat]);
 
   // —— 分类详情页：一次只看一个分类的字 ——

@@ -10,6 +10,7 @@ import {
   RunStats,
   pushRecentResult,
 } from '@/lib/ga-engine';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 // ---------------------------------------------------------------------------
 // 大小比较天平 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
@@ -74,9 +75,9 @@ export default function CompareBalance({
   const lv = Math.min(3, Math.max(1, level));
 
   const [seed, setSeed] = useState<number | null>(null);
-  useEffect(() => {
+  useMountEffect(() => {
     setSeed(seedFromUrl() ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
-  }, []);
+  });
 
   const rngRef = useRef<ReturnType<typeof makeRng> | null>(null);
   const statsRef = useRef(new RunStats());

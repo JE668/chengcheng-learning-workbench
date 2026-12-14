@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 import { PINYIN_TONES } from '@/lib/study-data/pinyin';
@@ -8,6 +8,7 @@ import { PINYIN_TONES } from '@/lib/study-data/pinyin';
 import { speakPinyin, speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
 import { ClayCard, ClayButton } from '@/components/design-system';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /* 真声母（不含 y/w 零声母改写，拼读阶段先不教） */
 const REAL_INITIALS = [
@@ -138,9 +139,9 @@ export default function PinyinBlendPage() {
   const [mode, setMode] = useState<Mode>('blend');
   // 首帧确定性（SSR 一致），挂载后再随机抽一个，避免 hydration 不一致
   const [cur, setCur] = useState(() => BLEND_POOL[0]);
-  useEffect(() => {
+  useMountEffect(() => {
     setCur(rand(BLEND_POOL));
-  }, []);
+  });
   const [picked, setPicked] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   // 难度自适应：连对 3 次升一档，连错 2 次降一档（1 易 ~ 3 难）

@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { ReactNode, useRef, useEffect, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /**
  * 页面过渡容器（**纯 CSS**，不再依赖 framer-motion）
@@ -27,7 +28,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const [flyingMoko, setFlyingMoko] = useState<string | null>(null);
   const lastPath = useRef(pathname);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (pathname === lastPath.current) return;
     lastPath.current = pathname;
     // 「减少动态效果」在 effect 里判断（而不是渲染期读 window）：

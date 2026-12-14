@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { starShop } from '@/lib/moko';
 import { EmptyState } from '@/components/EmptyState';
@@ -8,6 +8,7 @@ import { useOfflineStore, useUIStore } from '@/lib/stores';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { ClayCard, ClayButton, ClayOverlay } from '@/components/design-system';
 import { PageHeader } from '@/components/PageHeader';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 /**
  * 愿望的幂等引用号：同一次「存进去」无论重放多少次，服务端只落一条。
@@ -72,7 +73,7 @@ export default function ShopPage() {
       setWishesError(true);
     }
   }, []);
-  useEffect(() => {
+  useUpdateEffect(() => {
     load();
     loadWishes();
   }, [load, loadWishes]);

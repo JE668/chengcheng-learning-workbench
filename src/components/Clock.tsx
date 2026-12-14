@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -32,11 +33,11 @@ export default function Clock() {
   // 从 localStorage 读取折叠偏好
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     setMounted(true);
     const stored = localStorage.getItem('clock-collapsed');
     if (stored === 'true') setCollapsed(true);
-  }, []);
+  });
 
   useEffect(() => {
     localStorage.setItem('clock-collapsed', String(collapsed));

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ClayCard } from '@/components/design-system';
 import type { ModuleProgressRow } from '@/lib/progress-store';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const SUBJ_META: Record<string, { label: string; color: string; text: string; emoji: string }> = {
   chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-rose-600', emoji: '❤️' },
@@ -27,7 +28,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
   const [data, setData] = useState<Record<string, P>>({});
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (progressData) {
       // 使用 RSC 传入的数据
       const m: Record<string, P> = {};

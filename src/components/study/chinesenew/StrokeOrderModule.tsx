@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useMemo } from 'react';
+import { useRef, useState, useMemo } from 'react';
 import {
   CHAR_UNIT_OPTIONS,
   STROKE_ORDER_CHARS,
@@ -8,6 +8,7 @@ import {
 } from '@/lib/study-data/units';
 import { speakZh } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 function StrokeOrderCard({
   item,
@@ -24,7 +25,7 @@ function StrokeOrderCard({
   // 数据没到位时点「写一写/笔顺」无任何反应——所以显式追踪加载态，失败时给提示。
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     let active = true;
     const el = elRef.current;
     setLoadState('loading');

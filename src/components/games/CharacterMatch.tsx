@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { feedbackKey, makeRng, seedFromUrl, RunStats, pushRecentResult } from '@/lib/ga-engine';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 // ---------------------------------------------------------------------------
 // 识字配对 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
@@ -44,7 +45,7 @@ export default function CharacterMatch({
   // 种子：?seed= 复现同一局；否则挂载后随机（首帧确定性，避免 hydration 错误）
   const [order, setOrder] = useState(() => ROUNDS.slice(0, count));
   const [seed, setSeed] = useState<number | null>(null);
-  useEffect(() => {
+  useUpdateEffect(() => {
     const s = seedFromUrl() ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0;
     setSeed(s);
     const rng = makeRng(s);

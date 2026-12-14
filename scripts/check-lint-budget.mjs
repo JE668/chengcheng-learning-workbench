@@ -1,8 +1,9 @@
 /**
  * ESLint 警告预算门禁。
  *
- * 为什么需要它：`pnpm lint` 有警告也返回 0，所以 71 条 react-hooks/set-state-in-effect
- * 会一直躺在输出里没人管，且新代码加进来的告警同样淹没在噪音中。
+ * 为什么需要它：`pnpm lint` 有警告也返回 0，告警会一直躺在输出里没人管，
+ * 新代码加进来的告警同样淹没在噪音中。当前全仓 0 warnings（2026-12-14 归零），
+ * 基线的存在是为了让第一条新增告警立刻显形。
  * 本脚本用 ESLint Node API 跑一遍全仓，然后：
  *   1. error 一律失败（一条都不许有）；
  *   2. 每种规则的 warning 条数不许超过 scripts/lint-baseline.json 里的预算；

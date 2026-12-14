@@ -6,6 +6,7 @@ import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { speakPinyin } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 // 同一音节不同声调（mā/má/mǎ/mà）用于「同音辨调」训练。
 // 每个条目的 han 必须与 tone 完全一致（TTS 借这个字发出正确声调）。
@@ -112,7 +113,7 @@ export default function ToneDetective({
 
   const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 

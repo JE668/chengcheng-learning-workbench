@@ -1,10 +1,11 @@
 'use client';
 
 import { prandAt } from '@/lib/deco-random';
-import { useEffect, useState, useCallback, useMemo, type CSSProperties } from 'react';
+import { useState, useCallback, useMemo, type CSSProperties } from 'react';
 
 import { MOKO_PALETTE } from '@/lib/moko-palette.generated';
 import { ClayOverlay } from '@/components/design-system';
+import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 interface StarBurstProps {
   /** 3=礼花+彩带, 2=拍拍手, 1=闪烁 */
@@ -74,7 +75,7 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
 
   // 同步内部 show 状态与 auto/props。这是受控/非受控切换的合法模式，
   // react-hooks/set-state-in-effect 会报警但此处无法避免（父组件通过 auto 控制显隐）。
-  useEffect(() => {
+  useUpdateEffect(() => {
     // 同步内部 show 状态与 auto/props。这是受控/非受控切换的合法模式，
     // react-hooks/set-state-in-effect 规则在配置里已关闭，此处无需抑制。
     if (auto) {

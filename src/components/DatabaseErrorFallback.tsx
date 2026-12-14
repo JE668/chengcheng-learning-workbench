@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 interface SerializedError {
   name: string;
@@ -16,9 +17,9 @@ interface DatabaseErrorFallbackProps {
 export default function DatabaseErrorFallback({ error }: DatabaseErrorFallbackProps) {
   const [showError, setShowError] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     setShowError(true);
-  }, []);
+  });
 
   if (!showError) {
     return null;

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 全屏 / 横屏切换按钮。
@@ -12,12 +13,12 @@ export default function FullscreenToggle() {
   const [isFs, setIsFs] = useState(false);
   const [supported, setSupported] = useState(true);
 
-  useEffect(() => {
+  useMountEffect(() => {
     const onChange = () => setIsFs(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', onChange);
     if (typeof document.documentElement.requestFullscreen !== 'function') setSupported(false);
     return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
+  });
 
   async function toggle() {
     try {
