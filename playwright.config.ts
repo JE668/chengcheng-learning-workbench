@@ -31,22 +31,37 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      // 「修改孩子密码」真的会改 cara 的密码，必须在并行窗口之外跑（见 parent-password.spec.ts）。
+      testIgnore: /parent-password\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // 破坏性用例单独成项目：dependencies 让它等整个 chromium 跑完再开始，
+      // 从而与「cara/0000 登录」的几十个用例在时间上隔离。
+      name: 'chromium-destructive',
+      testMatch: /parent-password\.spec\.ts/,
+      dependencies: ['chromium'],
+      fullyParallel: false,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'firefox',
+      testIgnore: /parent-password\.spec\.ts/,
       use: { ...devices['Desktop Firefox'] },
     },
     {
       name: 'webkit',
+      testIgnore: /parent-password\.spec\.ts/,
       use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'Mobile Chrome',
+      testIgnore: /parent-password\.spec\.ts/,
       use: { ...devices['Pixel 5'] },
     },
     {
       name: 'Mobile Safari',
+      testIgnore: /parent-password\.spec\.ts/,
       use: { ...devices['iPhone 12'] },
     },
   ],

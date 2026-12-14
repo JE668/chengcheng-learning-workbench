@@ -393,9 +393,11 @@ jobs:
         # 不再只点名 3 个文件：learning/parent 两个 spec 此前从未在 CI 里跑过。
         # --project=chromium 是因为 CI 只安装 chromium（playwright.config.ts 里另有
         # firefox/webkit/Mobile 项目，声明了但 CI 不执行）。
+        # chromium-destructive 必须一起点名：它承载会改 cara 密码的用例，
+        # dependencies: ['chromium'] 保证它在 chromium 全部跑完之后才开始。
         # 离线用例需要的「今天到期错题」由 tests/e2e/global-setup.ts 在服务就绪后写入。
         run: |
-          pnpm e2e --project=chromium --timeout=180000
+          pnpm e2e --project=chromium --project=chromium-destructive --timeout=180000
         env:
           E2E_BASE_URL: http://localhost:3000
           # 种子脚本必须和服务端使用同一个测试库。

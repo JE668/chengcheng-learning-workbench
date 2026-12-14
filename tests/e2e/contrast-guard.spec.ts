@@ -66,6 +66,24 @@ async function loginAsChild(page: Page) {
 async function collectContrastViolations(page: Page) {
   await expect(page.locator('main')).toBeVisible();
   await page.waitForTimeout(400);
+  // ⚠️ 必须等入场动画跑完再测：`.fade-up`（globals.css `fadeUp 0.5s both`）在头 400ms 里
+  // 把 opacity 从 0 拉到 1，axe 会按「半透明叠加后的实际颜色」算对比度 ——
+  // 同一页面同一元素，跑在动画中途就红、跑在动画结束就绿，表现为随机 flake
+  // （实测 rose-600 白字：静止 4.70:1 达标，opacity 0.9 时约 4.2:1 判失败）。
+  await page.evaluate(async () => {
+    // 只等**有限次**动画：mokoBounce / 眨眼这类 `infinite` 动画永远不会 finished，
+    // 不加过滤会让 evaluate 一直挂到 60s 用例超时（第一次就是这么挂的）。
+    const finite = document.getAnimations().filter((a) => {
+      const timing = a.effect?.getComputedTiming?.();
+      return !timing || timing.iterations !== Infinity;
+    });
+    await Promise.race([
+      Promise.all(finite.map((a) => a.finished.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+  });
+  // 再确认动画真的归位（`both` 填充 + 被取消的动画可能留下中间值）。
+  await expect(page.locator('main')).toHaveCSS('opacity', '1');
   await page.addScriptTag({ content: axeSource });
   return page.evaluate(async () => {
     type AxeNode = { target: string[]; html: string };
