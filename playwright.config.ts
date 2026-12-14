@@ -73,8 +73,8 @@ export default defineConfig({
       CRON_SECRET: 'e2e-cron-secret',
       // 与 CI 对齐：e2e 有几十次登录，默认 5 分钟 10 次会被限流。
       LOGIN_RATE_LIMIT_WINDOW: '3600',
-      LOGIN_RATE_LIMIT_MAX: '100',
-      MAX_LOGIN_FAILS: '100',
+      LOGIN_RATE_LIMIT_MAX: '1000',
+      MAX_LOGIN_FAILS: '1000',
       LOGIN_LOCK_SECONDS: '0',
     },
   },

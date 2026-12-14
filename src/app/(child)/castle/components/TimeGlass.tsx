@@ -39,7 +39,7 @@ export function TimeGlassRequestBtn({
             'shrink-0 px-4 py-2 rounded-xl font-bold text-sm shadow transition-all ' +
             (reqSent
               ? 'bg-gray-200 text-gray-600 cursor-default'
-              : 'bg-purple-500 text-white hover:bg-purple-600 active:scale-95')
+              : 'bg-purple-600 text-white hover:bg-purple-700 active:scale-95')
           }
         >
           {reqSent ? '已申请 ✅' : '申请时光沙漏'}

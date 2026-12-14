@@ -27,8 +27,9 @@ export function HallTab({ state }: { state: StateView }) {
                 height={64}
                 className="trouble-fly absolute w-16 h-16 rounded-full border-2 border-red-400 shadow-lg"
                 style={{
-                  top: `${10 + i * 18}%`,
-                  left: `${20 + i * 25}%`,
+                  // 取模：捣乱萌可再多也只能在卡内游走，否则绝对定位会把卡片 scrollWidth 撑到几千 px
+                  top: `${10 + (i % 4) * 18}%`,
+                  left: `${20 + (i % 3) * 25}%`,
                   animationDelay: `${i * 0.4}s`,
                 }}
               />
