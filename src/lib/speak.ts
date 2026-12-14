@@ -19,7 +19,7 @@ import { playTts } from './tts/runtime/playback';
 export { calibrateRate, toEdgeRate } from './tts/runtime/browser-platform';
 export { prefetchTts, prefetchTtsBatch } from './tts/runtime/audio-cache';
 export { prefetchStaticAudio } from './tts/runtime/audio-player';
-export { playTts, playTtsEnd, playTtsWithResult } from './tts/runtime/playback';
+export { cancelTts, playTts, playTtsEnd, playTtsWithResult } from './tts/runtime/playback';
 export { warmupVoices } from './tts/runtime/voice-policy';
 
 /**

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { genPracticeSet } from '@/lib/algorithm/generators';
 import { getTopic } from '@/lib/algorithm/topics';
-import { AlgorithmQuiz, speakableMath } from '@/components/algorithm/AlgorithmQuiz';
+import { AlgorithmQuiz, buildQuestionSpeech } from '@/components/algorithm/AlgorithmQuiz';
 import { sfxComplete } from '@/lib/sfx';
 import { prefetchTtsBatch } from '@/lib/speak';
 import { MokoGroupBg } from '@/components/moko-bg';
@@ -56,11 +56,17 @@ export default function PracticeLevelPage() {
 
   const currentQuestion = questions[idx];
 
-  // 预取本关全部题目的读题音频（进页面即拉，等孩子点开第 N 题时多半已就绪）。
-  // 文本与 AlgorithmQuiz 的自动朗读同源（speakableMath 转换），保证命中同一缓存。
+  // 预取本关的入口朗读（进页面即拉，等孩子点开第 N 题时多半已就绪）。
+  // 文本必须与 AlgorithmQuiz 自动朗读同源：以前预取的是纯题目，实际播的是
+  // 「题目 + 第一步」，缓存键对不上，等于一条都没预售出去。
   useEffect(() => {
     if (!questions.length) return;
-    const items = questions.map((qq) => ({ text: speakableMath(qq.prompt), lang: 'zh' as const }));
+    const speeches = questions.map((qq) => buildQuestionSpeech(qq));
+    // 入口句优先（每题第一屏必然要念），接口单次最多 10 条，故先铺满入口句。
+    const items = [
+      ...speeches.map((sp) => ({ text: sp.entry, lang: 'zh' as const })),
+      ...speeches.map((sp) => ({ text: sp.done, lang: 'zh' as const })),
+    ];
     prefetchTtsBatch(items);
   }, [questions]);
 

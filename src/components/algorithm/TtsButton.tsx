@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { playTts } from '@/lib/speak';
+import { cancelTts, playTts } from '@/lib/speak';
 
 /**
  * 可复用的 TTS 朗读按钮
@@ -20,8 +20,8 @@ export function TtsButton({
 
   const handleClick = async () => {
     if (state === 'playing') {
-      // 停止朗读
-      window.speechSynthesis?.cancel();
+      // 停止朗读：服务端音频不会跟着 speechSynthesis.cancel() 一起停，必须走 cancelTts
+      cancelTts();
       setState('idle');
       return;
     }
@@ -32,6 +32,8 @@ export function TtsButton({
       // playTts 只在整段朗读结束后才 resolve，所以这里在 await 之前就切到
       // playing，否则 'playing' 永远不会出现、「停止」分支永远不可达。
       setState('playing');
+      // 同时只允许一段语音：先停掉算法页的自动朗读，再念按钮这条
+      cancelTts();
       await playTts(text, 'zh', { wsRate: 0.7, pitch: 1.1 });
     } catch {
       /* 朗读失败静默，恢复到 idle */

@@ -6,10 +6,10 @@ import {
   type PlaybackResult,
   type SpeechLanguage,
 } from './browser-platform';
-import { playLocalAudio, playServerAudio } from './audio-player';
+import { playLocalAudio, playServerAudio, stopActiveAudio } from './audio-player';
 import { ttsDebug } from './browser-platform';
 import { hasStrictVoice } from './voice-policy';
-import { debugWebSpeechLayer, speakLoose, speakStrict } from './web-speech-player';
+import { cancelWebSpeech, debugWebSpeechLayer, speakLoose, speakStrict } from './web-speech-player';
 
 export async function playTtsWithResult(
   text: string,
@@ -76,4 +76,13 @@ export function playTtsEnd(
   opts: PlaybackOptions = {}
 ): Promise<void> {
   return playTts(text, lang, opts);
+}
+/**
+ * 立刻停掉一切朗读（本地音频 / Web Speech / 在途合成请求）。
+ * 自动朗读在切题、切步骤、离开页面时调用 —— 否则上一段会继续念，
+ * 与新一段叠在一起，听起来就是「重复」。
+ */
+export function cancelTts(): void {
+  cancelWebSpeech();
+  stopActiveAudio();
 }

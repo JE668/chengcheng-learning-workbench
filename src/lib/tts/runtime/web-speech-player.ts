@@ -224,6 +224,21 @@ export function speakLoose(
   return speakChunks(text, lang, rate, pitch, pauseMs, pickVoiceLoose, true);
 }
 
+/**
+ * 立刻闭麦。切题/切步骤/用户点「停止」时用：
+ * Web Speech 的队列在页面切换后仍会继续念，不 cancel 就是两段语音叠着播。
+ */
+export function cancelWebSpeech(): void {
+  if (typeof window === 'undefined') return;
+  const synth = window.speechSynthesis;
+  if (!synth) return;
+  try {
+    synth.cancel();
+  } catch {
+    /* 个别 WebView 的 cancel 会抛，静默 */
+  }
+}
+
 export function debugWebSpeechLayer(layer: 'strict' | 'loose', lang: string, text: string): void {
   ttsDebug(
     layer === 'strict' ? '[TTS-L1] strict Web Speech' : '[TTS-L2] loose Web Speech',

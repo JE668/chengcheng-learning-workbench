@@ -1,13 +1,17 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { AlgorithmQuestion, StepField, StepInput } from '@/lib/algorithm/types';
 import { VerticalCalculation } from './VerticalCalculation';
 import { StepVisualDemo } from './StepVisualDemo';
 import { sfxComplete, sfxWrong } from '@/lib/sfx';
 import { FadeIn, Shake } from './LazyMotion';
-import { playTts } from '@/lib/speak';
-import { useUpdateEffect } from '@/lib/use-mount-effect';
+import { cancelTts, playTts } from '@/lib/speak';
+import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
+import { buildNarration, buildQuestionSpeech, chainLabel, numToZh, speakableMath } from './speech';
+
+/** 静音开关的持久化键（跨题、跨关卡记住孩子关过语音）。 */
+const MUTED_KEY = 'cc:algorithm:muted';
 
 interface AlgorithmQuizProps {
   question: AlgorithmQuestion;
@@ -18,60 +22,10 @@ interface AlgorithmQuizProps {
   level?: number;
 }
 
-/**
- * 把分步过程折算成孩子能听懂的读法：
- *   「9 + 5 = ?」→「九 加 五 等于几」
- *   「10 + 4 = ?」→「十 加 四 等于几」
- * 读题的关键是把符号说成汉字——Web Speech / edge-tts 读「=」经常吞字或读成「equals」。
- */
-export function speakableMath(text: string): string {
-  return text
-    .replace(/\+/g, ' 加 ')
-    .replace(/-/g, ' 减 ')
-    .replace(/×/g, ' 乘 ')
-    .replace(/÷/g, ' 除以 ')
-    .replace(/=/g, ' 等于 ')
-    .replace(/\?/g, ' 几')
-    .replace(/\(/g, '，')
-    .replace(/\)/g, '，')
-    .replace(/\s+/g, ' ')
-    .replace(/(\d+)/g, (_, n: string) => numToZh(Number(n)))
-    .trim();
-}
-
-function numToZh(n: number): string {
-  const DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-  if (n < 0) return `负${numToZh(-n)}`;
-  if (n < 10) return DIGITS[n];
-  if (n === 10) return '十';
-  if (n < 20) return `十${DIGITS[n % 10]}`;
-  if (n < 100) {
-    const t = Math.floor(n / 10);
-    const o = n % 10;
-    return `${DIGITS[t]}十${o ? DIGITS[o] : ''}`;
-  }
-  const h = Math.floor(n / 100);
-  const rest = n % 100;
-  if (rest === 0) return `${DIGITS[h]}百`;
-  if (rest < 10) return `${DIGITS[h]}百零${DIGITS[rest]}`;
-  return `${DIGITS[h]}百${numToZh(rest)}`;
-}
-
-/**
- * 把步骤算式转成链上的一环：提取 display 里的「结论性等式」。
- * 规则：从首个算术字符取到结尾，必须含「=」且不含「?」——
- * 带 ? 的是进行中的拆数式/求值式（5 = 1 + ?、9 + 1 = ?），答案未定不能上链；
- * 结论式（10 + 4 = 14、63 = 60 + 3、链式变形等式）整条上链。
- * 纯变形无等号（52 - (27 - 3) → 52 - 27 + 3）和描述句返回 null（链上跳过）。
- */
-export function chainLabel(display: string): string | null {
-  const m = display.match(/[()0-9+\-×÷][()0-9+\-×÷ =]*$/);
-  if (!m) return null;
-  const s = m[0].trim();
-  if (!s.includes('=') || s.includes('?')) return null;
-  return s;
-}
-
+// 读题/复盘的文本构造住在 speech.ts：练习页预取音频和这里的自动朗读
+// 必须拼出**同一段字符串**，否则缓存键对不上，每一步都要服务端现合成。
+// 这里再导出一次，兼容既有调用方（speakable-math.test.ts 等）。
+export { buildNarration, buildQuestionSpeech, chainLabel, numToZh, speakableMath };
 /**
  * 主题 + 步骤序号 → 竖式联动高亮列。
  * - 凑十法第二步（a + b1 = 10）在算个位并产生进位 → 'carry-landing'
@@ -139,10 +93,18 @@ export function AlgorithmQuiz({
   const activeColumn = completed
     ? null
     : stepActiveColumn(question.topicId, stepIdx, question.stepFields.length);
-  // 进入每题自动朗读题目（第四轮后用户反馈：算法页语音读题基本没读出来）。
-  // 题目是纯算式（如「9 + 5 = ?」），转成汉字读法后走 L1 Web Speech / L3 服务端
-  // 都很稳；同时提供手动重听按钮。
+  // 朗读开关：跨题记住（一关 10 题，每题都关一次太烦）。
+  // localStorage 只能在挂载后读 —— 首帧必须确定性，否则 hydration mismatch。
   const [muted, setMuted] = useState(false);
+  const [speechReady, setSpeechReady] = useState(false);
+  useMountEffect(() => {
+    try {
+      setMuted(window.localStorage.getItem(MUTED_KEY) === '1');
+    } catch {
+      /* 隐私模式下读不到，保持默认开声 */
+    }
+    setSpeechReady(true);
+  });
 
   // 初始化时重置所有答案
   useUpdateEffect(() => {
@@ -154,18 +116,30 @@ export function AlgorithmQuiz({
     setErrorInputs(new Set());
   }, [question.id, level]);
 
-  // 自动朗读当前题目 / 当前步骤（muted 或 completed 时不读）
+  // 语音稿与练习页预取同源（buildQuestionSpeech），保证命中同一份缓存。
+  const speech = useMemo(() => buildQuestionSpeech(question), [question]);
+  // 念过哪一段：入口 → 各步 → 完成语，每段只念一次。
+  // 旧实现把「题目 + 当前步骤」绑在一个 effect 上，步骤一推进就从头再念题目：
+  // 三步的题等于把题目念三遍，孩子听到的就是「累赘、重复」。
+  const spokenRef = useRef('');
   useEffect(() => {
-    if (muted) return;
-    const text = completed
-      ? `全部完成！最终答案是 ${numToZh(question.answer)}`
-      : `${speakableMath(question.prompt)}。${currentStep ? currentStep.title.replace(/^第\S+步[：:]/, '') : ''}，${currentStep ? speakableMath(currentStep.display) : ''}`;
+    if (muted || !speechReady) return;
+    const stage = completed ? 'done' : `step-${stepIdx}`;
+    const key = `${question.id}:${stage}`;
+    if (spokenRef.current === key) return;
+    const text = completed ? speech.done : (speech.steps[stepIdx] ?? '');
+    if (!text) return;
     const timer = setTimeout(() => {
+      spokenRef.current = key;
+      // 先闭嘴再开口：上一段（尤其服务端音频）不会自己停，会和新一段叠着播。
+      cancelTts();
       void playTts(text, 'zh', { wsRate: 0.95, pitch: 1.1 });
-    }, 400);
+    }, 350);
     return () => clearTimeout(timer);
-    // 步骤推进/题目切换/完成时都重读
-  }, [question.id, stepIdx, completed, muted, question.prompt, question.answer, currentStep]);
+  }, [muted, speechReady, completed, stepIdx, question.id, speech]);
+
+  // 离开这一题 / 这一页时闭嘴（切题是 key 重挂载，卸载即停）。
+  useMountEffect(() => () => cancelTts());
 
   /** 填写输入框 */
   const handleInput = useCallback(
@@ -330,7 +304,16 @@ export function AlgorithmQuiz({
               {question.prompt}
             </div>
             <button
-              onClick={() => setMuted((v) => !v)}
+              onClick={() => {
+                const next = !muted;
+                setMuted(next);
+                try {
+                  window.localStorage.setItem(MUTED_KEY, next ? '1' : '0');
+                } catch {
+                  /* 存不下不影响本次静音 */
+                }
+                if (next) cancelTts();
+              }}
               className="text-xs font-bold text-violet-900 bg-moko-purple/10 px-3 py-1 rounded-full hover:bg-moko-purple/20 transition mt-1"
             >
               {muted ? '🔇 语音已关，点我打开' : '🔊 语音读题中，点我静音'}
@@ -359,13 +342,14 @@ export function AlgorithmQuiz({
               </span>
               <h3 className="text-lg font-black text-sky-700 flex-1">{currentStep.title}</h3>
               <button
-                onClick={() =>
+                onClick={() => {
+                  cancelTts();
                   void playTts(
                     `${currentStep.title.replace(/^第\S+步[：:]/, '')}，${speakableMath(currentStep.display)}`,
                     'zh',
                     { wsRate: 0.95, pitch: 1.1 }
-                  )
-                }
+                  );
+                }}
                 className="text-xs font-bold text-violet-900 bg-white/70 px-2.5 py-1 rounded-full hover:bg-white transition flex-shrink-0"
                 aria-label="重听这一步"
               >
@@ -516,16 +500,10 @@ export function AlgorithmQuiz({
               </div>
               <button
                 onClick={() => {
-                  const script = [
-                    // explain 含 +-= 和括号，必须同样过 speakableMath（读「=」吞字的老问题）
-                    speakableMath(question.explain),
-                    ...question.stepFields
-                      .map((s) => chainLabel(s.display))
-                      .filter((x): x is string => x !== null)
-                      .map(speakableMath),
-                    `所以 ${speakableMath(question.prompt).replace(/等于 几$/, '')}等于 ${numToZh(question.answer)}`,
-                  ].join('。');
-                  void playTts(script, 'zh', { wsRate: 0.85, pitch: 1.1 });
+                  // explain 自带每一步和答案，只念它；链上等式与结论都在屏幕上可看，
+                  // 再念一遍等于同一道题听三遍（旧实现就是这样）。
+                  cancelTts();
+                  void playTts(buildNarration(question), 'zh', { wsRate: 0.85, pitch: 1.1 });
                 }}
                 className="mt-3 px-5 py-2 rounded-full bg-white/25 border-2 border-white/40 text-white font-black text-sm hover:bg-white/40 transition"
                 aria-label="听萌可把这道题完整讲一遍"
@@ -572,7 +550,7 @@ function StepInputBox({
     <input
       type="number"
       inputMode="numeric"
-      value={value === '' ? '' : value}
+      value={value === '' || value === undefined ? '' : value}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') onEnter();

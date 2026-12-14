@@ -3,6 +3,78 @@
 import { toEdgeRate, type SpeechLanguage } from './browser-platform';
 import { discardCachedBlob, getCachedBlob, persistTtsBlob } from './audio-cache';
 
+/**
+ * 当前在播/在途的音频。为什么需要：每次 new Audio() 都是独立元素，
+ * 新的一段开始播时旧的不会停 —— 切题/切步骤时两段语音会叠在一起。
+ * Web Speech 层的 speakChunks 自己会 cancel()，HTMLAudio 层没有，必须自己管。
+ *
+ * activeStop 是另一半：暂停元素不会触发 onended，调用方（TtsButton 里
+ * `await playTts`）会永远停在 playing。停下时必须让那条 Promise 落地。
+ */
+let activeAudio: HTMLAudioElement | null = null;
+let activeStop: (() => void) | null = null;
+let activeAbort: AbortController | null = null;
+
+function adoptAudio(audio: HTMLAudioElement, stop: () => void): void {
+  const prevAudio = activeAudio;
+  const prevStop = activeStop;
+  activeAudio = audio;
+  activeStop = stop;
+  if (prevAudio && prevAudio !== audio) {
+    try {
+      prevAudio.pause();
+      prevAudio.removeAttribute('src');
+    } catch {
+      /* 已释放的元素重复暂停会抛，静默 */
+    }
+  }
+  if (prevStop && prevStop !== stop) {
+    try {
+      prevStop();
+    } catch {
+      /* 上一段已 settle 过会直接返回 */
+    }
+  }
+}
+
+function releaseAudio(audio: HTMLAudioElement): void {
+  if (activeAudio !== audio) return;
+  activeAudio = null;
+  activeStop = null;
+}
+
+/** 立刻停掉当前音频并中断在途合成请求（「停止朗读」「切题」用）。 */
+export function stopActiveAudio(): void {
+  const audio = activeAudio;
+  const stop = activeStop;
+  activeAudio = null;
+  activeStop = null;
+  if (audio) {
+    try {
+      audio.pause();
+      audio.removeAttribute('src');
+    } catch {
+      /* 元素已失效，无需处理 */
+    }
+  }
+  if (stop) {
+    try {
+      stop(); // 让上层 await playTts 落地，按钮状态才能复位
+    } catch {
+      /* 已 settle 过会直接返回 */
+    }
+  }
+  const controller = activeAbort;
+  activeAbort = null;
+  if (controller) {
+    try {
+      controller.abort();
+    } catch {
+      /* 已经结束的请求 abort 无副作用 */
+    }
+  }
+}
+
 export function localAudioUrl(text: string, lang: SpeechLanguage): string {
   // 英语统一小写：清单把 'Apple' 与 'apple' 合并成一个小写文件；
   // 播放层必须同规则，否则 Linux 上会命中不到文件。
@@ -80,11 +152,13 @@ export function playLocalAudio(
         if (settled) return;
         settled = true;
         if (failTimer) clearTimeout(failTimer);
+        releaseAudio(audio);
         // 失败时释放 src；成功时保留给 Service Worker/HTTP 缓存。
         if (!ok) audio.removeAttribute('src');
         if (ok && pauseMs > 0) setTimeout(() => resolve(true), pauseMs);
         else resolve(ok);
       };
+      adoptAudio(audio, () => done(false));
       // 部分安卓 WebView 解码异常时不触发 onerror，只能用时长兜底。
       failTimer = setTimeout(() => done(false), 15000);
       audio.onended = () => done(true);
@@ -151,6 +225,8 @@ export function playServerAudio(
     let settled = false;
     let abortTimer: ReturnType<typeof setTimeout> | null = null;
     let objectUrl: string | null = null;
+    let currentAudio: HTMLAudioElement | null = null;
+    let requestAbort: AbortController | null = null;
     const settle = (ok: boolean, ms = 0) => {
       if (settled) return;
       settled = true;
@@ -158,6 +234,11 @@ export function playServerAudio(
         clearTimeout(abortTimer);
         abortTimer = null;
       }
+      if (currentAudio) {
+        releaseAudio(currentAudio);
+        currentAudio = null;
+      }
+      if (requestAbort && activeAbort === requestAbort) activeAbort = null;
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
         objectUrl = null;
@@ -171,6 +252,8 @@ export function playServerAudio(
     if (cached) {
       objectUrl = URL.createObjectURL(cached);
       const audio = new Audio(objectUrl);
+      currentAudio = audio;
+      adoptAudio(audio, () => settle(false));
       audio.preload = 'auto';
       audio.onended = () => settle(true, pauseMs);
       audio.onerror = () => {
@@ -182,6 +265,9 @@ export function playServerAudio(
     }
 
     const controller = new AbortController();
+    stopActiveAudio();
+    requestAbort = controller;
+    activeAbort = controller;
     // 长文合成需要更久；播放本身不计入超时。
     const timeoutMs = Math.min(20000, Math.max(6000, text.length * 120));
     abortTimer = setTimeout(() => controller.abort(), timeoutMs);
@@ -199,6 +285,8 @@ export function playServerAudio(
         persistTtsBlob(text, lang, toEdgeRate(wsRate), blob);
         objectUrl = URL.createObjectURL(blob);
         const audio = new Audio(objectUrl);
+        currentAudio = audio;
+        adoptAudio(audio, () => settle(false));
         audio.preload = 'auto';
         audio.onended = () => settle(true, pauseMs);
         audio.onerror = () => settle(false);
