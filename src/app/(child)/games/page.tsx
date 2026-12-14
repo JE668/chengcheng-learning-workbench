@@ -40,6 +40,18 @@ export default function GamesPage() {
           <div className="text-3xl">➡️</div>
         </div>
       </Link>
+      <Link
+        href="/pinyin-quest"
+        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-lg hover:scale-[1.02] transition"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-lg font-black">🎧 拼音闯关 · 一周集训</div>
+            <div className="text-sm opacity-90">五份练习卷 · 比赛前练听辨、拼词、读句子</div>
+          </div>
+          <div className="text-3xl">➡️</div>
+        </div>
+      </Link>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {games.map((g) => (
           <ClayCard key={g.id} theme="violet" className="flex flex-col" href={`/games/${g.id}`}>
