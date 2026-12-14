@@ -30,6 +30,8 @@ export interface PairRound {
 export interface WordSyllable {
   py: string;
   han: string;
+  /** 朗读时借用的汉字：han 是多音字时（如「音乐」的「乐」其实是 lè）用它纠正发音。 */
+  speak?: string;
 }
 
 export interface Word {
@@ -101,7 +103,7 @@ export const PAPERS: Paper[] = [
         a: 'i',
         b: 'u',
         aProbes: [p('i', 'bǐ', '笔'), p('i', 'dī', '低'), p('i', 'tī', '踢')],
-        bProbes: [p('u', 'bù', '不'), p('u', 'dū', '都'), p('u', 'tù', '兔')],
+        bProbes: [p('u', 'bù', '不'), p('u', 'dū', '督'), p('u', 'tù', '兔')],
       },
       {
         key: 'ai-ei',
@@ -208,7 +210,7 @@ export const PAPERS: Paper[] = [
         a: 'en',
         b: 'eng',
         aProbes: [p('en', 'fēn', '分'), p('en', 'mén', '门'), p('en', 'běn', '本')],
-        bProbes: [p('eng', 'fēng', '风'), p('eng', 'méng', '蒙'), p('eng', 'běng', '崩')],
+        bProbes: [p('eng', 'fēng', '风'), p('eng', 'méng', '蒙'), p('eng', 'bēng', '崩')],
       },
     ],
     whole: ['ri', 'zi', 'wu', 'yu'],
@@ -318,7 +320,7 @@ export const PAPERS: Paper[] = [
         emoji: '👂',
         syllables: [
           { py: 'ěr', han: '耳' },
-          { py: 'duo', han: '朵' },
+          { py: 'duǒ', han: '朵' },
         ],
       },
       {
@@ -342,7 +344,7 @@ export const PAPERS: Paper[] = [
         emoji: '🦔',
         syllables: [
           { py: 'cì', han: '刺' },
-          { py: 'wei', han: '猬' },
+          { py: 'wèi', han: '猬' },
         ],
       },
     ],
@@ -516,7 +518,7 @@ export const PAPERS: Paper[] = [
         emoji: '🎵',
         syllables: [
           { py: 'yīn', han: '音' },
-          { py: 'yuè', han: '乐' },
+          { py: 'yuè', han: '乐', speak: '月' },
         ],
       },
       {

@@ -3,37 +3,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 
-import { PINYIN_TONES } from '@/lib/study-data/pinyin';
+import { PINYIN_BLEND } from '@/lib/study-data/pinyin';
 
 import { speakPinyin, speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
 import { ClayCard, ClayButton } from '@/components/design-system';
 import { useMountEffect } from '@/lib/use-mount-effect';
-
-/* 真声母（不含 y/w 零声母改写，拼读阶段先不教） */
-const REAL_INITIALS = [
-  'zh',
-  'ch',
-  'sh',
-  'b',
-  'p',
-  'm',
-  'f',
-  'd',
-  't',
-  'n',
-  'l',
-  'g',
-  'k',
-  'h',
-  'j',
-  'q',
-  'x',
-  'r',
-  'z',
-  'c',
-  's',
-];
 
 /* 声母呼读音（朗读用近似汉字） */
 const INITIAL_HAN: Record<string, string> = {
@@ -90,13 +65,6 @@ const VOWEL_HAN: Record<string, string> = {
 
 const PRAISE = ['你真棒！', '太厉害啦！', '读得真好听！', '就是这样！', '萌可为你鼓掌！'];
 
-function splitSyllable(s: string): { initial: string; final: string } {
-  for (const ini of REAL_INITIALS) {
-    if (s.startsWith(ini)) return { initial: ini, final: s.slice(ini.length) };
-  }
-  return { initial: '', final: s };
-}
-
 function rand<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -109,11 +77,15 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-/* 可拼读音节池：以真声母开头、剩余为韵母的真实音节（来自 PINYIN_TONES，保证合法） */
-const BLEND_POOL = Object.keys(PINYIN_TONES)
-  .map((s) => ({ s, ...splitSyllable(s) }))
-  .filter((x) => x.initial && x.final)
-  .map((x) => ({ syllable: x.s, initial: x.initial, final: x.final, han: PINYIN_TONES[x.s][0] }));
+/* 可拼读音节池：只收「声母 + 单韵母」真正拼得出来的音节（PINYIN_BLEND 已逐条核对）。
+ * 早前这里用 Object.keys(PINYIN_TONES) 反推，池子里全是 zhi / chi / yi / yue 这类整体认读音节，
+ * 于是页面在教「zh + i = zhi」——整体认读本来就不该拼，得换回真拼读数据。 */
+const BLEND_POOL = PINYIN_BLEND.map((b) => ({
+  syllable: b.syllable,
+  initial: b.sheng,
+  final: b.yun,
+  han: b.word,
+}));
 
 const ALL_FINALS = Array.from(new Set(BLEND_POOL.map((b) => b.final)));
 

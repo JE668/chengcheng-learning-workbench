@@ -17,7 +17,7 @@ export const PINYIN_GROUPS: { group: string; sub?: string; items: PinyinItem[] }
     items: [
       { pinyin: 'a', tone: 1, examples: ['阿姨 ā yí', '啊 ā'] },
       { pinyin: 'o', tone: 1, examples: ['喔 ō', '哦 ó'] },
-      { pinyin: 'e', tone: 1, examples: ['鹅 é', '饿 è'] },
+      { pinyin: 'e', tone: 2, examples: ['鹅 é', '饿 è'] },
       { pinyin: 'i', tone: 1, examples: ['衣服 yī fu', '一 yī'] },
       { pinyin: 'u', tone: 1, examples: ['乌龟 wū guī', '五 wǔ'] },
       { pinyin: 'ü', tone: 2, examples: ['鱼 yú', '雨 yǔ'] },
@@ -71,7 +71,7 @@ export const PINYIN_GROUPS: { group: string; sub?: string; items: PinyinItem[] }
     group: '前鼻韵母',
     sub: 'an en in un ün',
     items: [
-      { pinyin: 'an', tone: 0, examples: ['天安门 ān', '晚 wǎn'] },
+      { pinyin: 'an', tone: 1, examples: ['安 ān', '晚 wǎn'] },
       { pinyin: 'en', tone: 0, examples: ['恩 ēn', '本 běn'] },
       { pinyin: 'in', tone: 0, examples: ['音乐 yīn yuè', '进 jìn'] },
       { pinyin: 'un', tone: 0, examples: ['温 wēn', '蚊子 wén zi'] },
@@ -126,9 +126,9 @@ export const PINYIN_HAN: Record<string, string> = {
   // 而题目问的是「这个字读什么拼音」，答案就成了错的。
   a: '啊', o: '喔', e: '鹅', i: '衣', u: '屋', ü: '鱼',
   // 声母
-  b: '爸', p: '坡', m: '妈', f: '佛', d: '大', t: '特', n: '拿', l: '拉',
+  b: '玻', p: '坡', m: '摸', f: '佛', d: '得', t: '特', n: '讷', l: '勒',
   g: '哥', k: '科', h: '喝', j: '鸡', q: '七', x: '西',
-  zh: '知', ch: '吃', sh: '师', r: '日', z: '字', c: '词', s: '丝',
+  zh: '知', ch: '吃', sh: '诗', r: '日', z: '资', c: '雌', s: '思',
   y: '衣', w: '屋',
   // 复韵母
   ai: '爱', ei: '诶', ui: '威', ao: '奥', ou: '欧', iu: '优',
@@ -150,9 +150,11 @@ export const PINYIN_HAN: Record<string, string> = {
  */
 export const PINYIN_TONES: Record<string, [string, string, string, string]> = {
   // 单韵母
-  a: ['啊', '啊', '阿', '啊'],
-  o: ['喔', '哦', '噢', '哦'],
-  e: ['阿', '鹅', '恶', '饿'],
+  // a / o 的非一声字只有「啊 / 哦」可借（字典里同字多调，TTS 一律读成 ā / ó），
+  // 与其让读音错，不如留空由 UI 禁用该声调按钮。
+  a: ['阿', '', '', ''],
+  o: ['喔', '哦', '', '哦'],
+  e: ['婀', '鹅', '恶', '饿'],
   // 复韵母（零声母能完整四声的）
   ai: ['哀', '挨', '矮', '爱'],
   ao: ['凹', '熬', '袄', '傲'],
@@ -168,7 +170,7 @@ export const PINYIN_TONES: Record<string, [string, string, string, string]> = {
   yi: ['衣', '姨', '椅', '意'],
   wu: ['屋', '吴', '五', '物'],
   yu: ['迂', '鱼', '雨', '玉'],
-  ye: ['耶', '爷', '也', '夜'],
+  ye: ['椰', '爷', '也', '夜'],
   yue: ['约', '', '', '月'],
   yuan: ['冤', '圆', '远', '院'],
   yin: ['音', '银', '引', '印'],

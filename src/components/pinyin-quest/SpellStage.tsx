@@ -103,7 +103,7 @@ export default function SpellStage({
       setWrongRows([]);
       setHint('拼对啦！' + question.syllable.py + ' 就是「' + question.syllable.han + '」');
       sfxCorrect();
-      speakPinyin(question.syllable.py, 0, question.syllable.han);
+      speakPinyin(question.syllable.py, 0, question.syllable.speak ?? question.syllable.han);
       return;
     }
     setWrongRows(result.wrong);
@@ -122,7 +122,7 @@ export default function SpellStage({
       });
       setSolved(true);
       setHint('正确答案是 ' + question.syllable.py + ' ，听一听再跟读一遍');
-      speakPinyin(question.syllable.py, 0, question.syllable.han);
+      speakPinyin(question.syllable.py, 0, question.syllable.speak ?? question.syllable.han);
       timerRef.current = window.setTimeout(advance, 1400);
       return;
     }
@@ -199,7 +199,11 @@ export default function SpellStage({
             type="button"
             onClick={() => {
               sfxClick();
-              speakPinyin(question.syllable.py, 0, question.syllable.han);
+              speakPinyin(
+                question.syllable.py,
+                0,
+                question.syllable.speak ?? question.syllable.han
+              );
             }}
             className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500 text-2xl text-white shadow-md active:scale-95"
             aria-label="听一听这个音节"
