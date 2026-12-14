@@ -67,6 +67,10 @@ export async function playTts(
   lang: SpeechLanguage,
   opts: PlaybackOptions = {}
 ): Promise<void> {
+  // 串行语义：同一时刻只念一段。
+  // 朗读按钮连点、切题/切步骤时上一段还在播，两段叠在一起听起来就是「重复」；
+  // 需要真的叠加播放（极少见）时直接调 playTtsWithResult。
+  cancelTts();
   await playTtsWithResult(text, lang, opts);
 }
 
