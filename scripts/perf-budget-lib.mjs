@@ -80,6 +80,28 @@ function collectClientChunks(clientModules) {
   return chunks;
 }
 
+/**
+ * 找出该路由自己的 page artifact（磁盘上的实际文件）。
+ *
+ * 为什么需要它：App Router 的「整个 page 都是客户端组件」路由（例如
+ * /games/[game]），page chunk 不会出现在 server 端导出的 client-reference-manifest 里，
+ * 旧逻辑因此漏算了它 —— 实测 /games/[game] 漏了 74.9KB（全站最大的 page chunk），
+ * 预算看起来很低其实没算全。这里直接按路径约定从磁盘补回，与清单互相独立。
+ * 目录不存在时返回空数组（服务端路由没有 page chunk 是正常的）。
+ */
+function listPageArtifacts(distDir, directory) {
+  const pageDir = join(distDir, APP_CHUNKS_DIR, directory);
+  let entries;
+  try {
+    entries = readdirSync(pageDir);
+  } catch {
+    return [];
+  }
+  return entries
+    .filter((name) => name.endsWith('.js') && (name === 'page.js' || /^page-[^/]+\.js$/.test(name)))
+    .map((name) => `${appBase(directory)}/${name}`);
+}
+
 export function collectRouteChunkPaths({ route, appPathsManifest, buildManifest, distDir }) {
   const appPath = findAppPath(appPathsManifest, route);
   if (!appPath) {
@@ -103,41 +125,47 @@ export function collectRouteChunkPaths({ route, appPathsManifest, buildManifest,
   }
 
   const chunks = new Set(rootMainFiles);
+  const directory = appPath.slice(1, -'/page'.length);
   const entryChunks = Object.values(manifest.entryJSFiles || {})
     .flat()
     .filter((file) => file.endsWith('.js'));
+
   if (entryChunks.length > 0) {
+    // 新版清单直接给出整条路由的首屏引用，照单全收；page artifact 仍从磁盘补一遍。
     for (const chunkPath of entryChunks) chunks.add(chunkPath);
-    return [...chunks];
-  }
-
-  const clientChunks = collectClientChunks(manifest.clientModules);
-  const directory = appPath.slice(1, -'/page'.length);
-  const directoryParts = directory.split('/').filter(Boolean);
-  const pageChunks = [...clientChunks].filter((chunkPath) => isPageArtifact(chunkPath, directory));
-  const routeArtifacts = new Set(pageChunks);
-  for (let index = 0; index <= directoryParts.length; index += 1) {
-    const layoutDirectory = directoryParts.slice(0, index).join('/');
-    for (const chunkPath of clientChunks) {
-      if (isLayoutArtifact(chunkPath, layoutDirectory)) {
-        routeArtifacts.add(chunkPath);
+  } else {
+    const clientChunks = collectClientChunks(manifest.clientModules);
+    const directoryParts = directory.split('/').filter(Boolean);
+    const pageChunks = [...clientChunks].filter((chunkPath) =>
+      isPageArtifact(chunkPath, directory)
+    );
+    const routeArtifacts = new Set(pageChunks);
+    for (let index = 0; index <= directoryParts.length; index += 1) {
+      const layoutDirectory = directoryParts.slice(0, index).join('/');
+      for (const chunkPath of clientChunks) {
+        if (isLayoutArtifact(chunkPath, layoutDirectory)) {
+          routeArtifacts.add(chunkPath);
+        }
       }
     }
-  }
-  if (routeArtifacts.size === 0) {
-    throw new Error(`核心路由 ${route} 没有可识别的 webpack 路由 chunk`);
-  }
+    if (routeArtifacts.size === 0) {
+      throw new Error(`核心路由 ${route} 没有可识别的 webpack 路由 chunk`);
+    }
 
-  for (const clientModule of Object.values(manifest.clientModules || {})) {
-    const moduleChunks = (clientModule?.chunks || []).filter((file) => file.endsWith('.js'));
-    if (!moduleChunks.some((file) => routeArtifacts.has(file))) continue;
-    for (const chunkPath of moduleChunks) {
-      if (!chunkPath.startsWith(`${APP_CHUNKS_DIR}/`)) {
-        chunks.add(chunkPath);
+    for (const clientModule of Object.values(manifest.clientModules || {})) {
+      const moduleChunks = (clientModule?.chunks || []).filter((file) => file.endsWith('.js'));
+      if (!moduleChunks.some((file) => routeArtifacts.has(file))) continue;
+      for (const chunkPath of moduleChunks) {
+        if (!chunkPath.startsWith(`${APP_CHUNKS_DIR}/`)) {
+          chunks.add(chunkPath);
+        }
       }
     }
+    for (const chunkPath of routeArtifacts) chunks.add(chunkPath);
   }
-  for (const chunkPath of routeArtifacts) chunks.add(chunkPath);
+
+  // 无论清单是否列出，该路由自己的 page chunk 都要计入首屏（见 listPageArtifacts）。
+  for (const chunkPath of listPageArtifacts(distDir, directory)) chunks.add(chunkPath);
 
   return [...chunks];
 }

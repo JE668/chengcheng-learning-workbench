@@ -49,6 +49,11 @@ const ROUTE_BUDGET_KB = {
   '/castle': 770,
   '/login': 585,
   '/mistakes': 600,
+  // 游戏页 2026-12-15 起把 16 个游戏组件改成按需懒加载：page chunk 74.9KB → 12.7KB，
+  // 首屏（修正采集器漏算 page chunk 之后）663.6KB → 605.5KB。预算按改动后 +4% 设定。
+  // 若有人把游戏改回静态 import，/games/[game] 会回到 ~664KB，超过 630KB 直接红。
+  '/games': 620,
+  '/games/[game]': 630,
 };
 
 /** 学习 Hub 与三科页共用同一套大体积模块（实测 1697~1703）。 */

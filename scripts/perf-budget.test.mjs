@@ -176,4 +176,30 @@ describe('性能预算构建产物解析', () => {
     expect(result.over[0].route).toBe('/');
     expect(result.totalOverKb).toBeGreaterThan(0);
   });
+
+  it('整页都是客户端组件的动态路由：page chunk 不在 client-reference 清单里也要计入', () => {
+    const pageChunk = 'static/chunks/app/(child)/games/[game]/page-games.js';
+    const childLayout = 'static/chunks/app/(child)/layout-child.js';
+    const distDir = makeFixture({
+      appPathsManifest: {
+        '/(child)/games/[game]/page': 'app/(child)/games/[game]/page.js',
+      },
+      chunks: {
+        'static/chunks/webpack.js': 10,
+        [pageChunk]: 500,
+        [childLayout]: 30,
+      },
+    });
+    // 真实构建里这类客户端的 page chunk 不会出现在 server 导出的 clientModules.chunks 里，
+    // 旧逻辑因此把它漏掉了（/games/[game] 实测漏 74.9KB）。
+    writeClientManifest(distDir, '/(child)/games/[game]/page', {
+      clientModules: {
+        'src/app/(child)/layout.tsx': { chunks: [childLayout] },
+      },
+    });
+
+    const [stat] = collectRouteStats({ distDir, routes: ['/games/[game]'] });
+    expect(stat.firstLoadChunkPaths).toContain(pageChunk);
+    expect(stat.firstLoadUncompressedJsBytes).toBe(540);
+  });
 });

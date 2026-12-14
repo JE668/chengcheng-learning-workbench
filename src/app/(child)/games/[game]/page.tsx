@@ -1,42 +1,53 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
+import type { ComponentType } from 'react';
 import GameShell from '@/components/GameShell';
 import { games } from '@/lib/moko';
-import PinyinEliminate from '@/components/games/PinyinEliminate';
-import CharacterMatch from '@/components/games/CharacterMatch';
-import MathChallenge from '@/components/games/MathChallenge';
-import CompareBalance from '@/components/games/CompareBalance';
-import WordMatch from '@/components/games/WordMatch';
-import LetterAdventure from '@/components/games/LetterAdventure';
-import AngleMagic from '@/components/games/AngleMagic';
-import CountChallenge from '@/components/games/CountChallenge';
-import MakeTen from '@/components/games/MakeTen';
-import ToneDetective from '@/components/games/ToneDetective';
-import WordChain from '@/components/games/WordChain';
-import Schulte from '@/components/games/Schulte';
-import PinyinSpell from '@/components/games/PinyinSpell';
-import SpotDifference from '@/components/games/SpotDifference';
-import SoundMemory from '@/components/games/SoundMemory';
-import OralMaster from '@/components/games/OralMaster';
 
-const gameMap: Record<string, React.FC<{ onFinish: (score: number) => void; level?: number }>> = {
-  'pinyin-eliminate': PinyinEliminate,
-  'character-match': CharacterMatch,
-  'math-challenge': MathChallenge,
-  'compare-balance': CompareBalance,
-  'word-match': WordMatch,
-  'letter-adventure': LetterAdventure,
-  'angle-magic': AngleMagic,
-  'count-challenge': CountChallenge,
-  'make-ten': MakeTen,
-  'tone-detective': ToneDetective,
-  'word-chain': WordChain,
-  schulte: Schulte,
-  'pinyin-spell': PinyinSpell,
-  'spot-difference': SpotDifference,
-  'sound-memory': SoundMemory,
-  'oral-master': OralMaster,
+/**
+ * 每个小游戏单独一个懒加载 chunk。
+ *
+ * 原来这里静态 import 了全部 16 个游戏组件：打开任何一个游戏页，webpack 都要下载并
+ * 解析整张表（实测 page chunk 74KB，是全站最大的页面 chunk），而孩子一局只会玩其中一个。
+ * 改成 next/dynamic 后，路由本身只剩外壳与关卡表，进入哪个游戏才拉哪个游戏的代码。
+ * 学习模块表（src/lib/study-module-components.ts）早就是同样的做法，这里补齐游戏侧。
+ */
+type GameProps = { onFinish: (score: number) => void; level?: number };
+
+function GameLoading() {
+  return (
+    <div className="rounded-2xl border-2 border-moko-purple/10 bg-white/70 p-10 text-center text-sm font-bold text-gray-500">
+      🎮 正在装载关卡…
+    </div>
+  );
+}
+
+function lazyGame(
+  loader: () => Promise<{ default: ComponentType<GameProps> }>
+): ComponentType<GameProps> {
+  return dynamic(loader, { loading: () => <GameLoading /> });
+}
+
+// 注意：每个 loader 必须是「无参箭头 + 静态 import()」，webpack 才能为每个游戏切出独立 chunk。
+const gameMap: Record<string, ComponentType<GameProps>> = {
+  'pinyin-eliminate': lazyGame(() => import('@/components/games/PinyinEliminate')),
+  'character-match': lazyGame(() => import('@/components/games/CharacterMatch')),
+  'math-challenge': lazyGame(() => import('@/components/games/MathChallenge')),
+  'compare-balance': lazyGame(() => import('@/components/games/CompareBalance')),
+  'word-match': lazyGame(() => import('@/components/games/WordMatch')),
+  'letter-adventure': lazyGame(() => import('@/components/games/LetterAdventure')),
+  'angle-magic': lazyGame(() => import('@/components/games/AngleMagic')),
+  'count-challenge': lazyGame(() => import('@/components/games/CountChallenge')),
+  'make-ten': lazyGame(() => import('@/components/games/MakeTen')),
+  'tone-detective': lazyGame(() => import('@/components/games/ToneDetective')),
+  'word-chain': lazyGame(() => import('@/components/games/WordChain')),
+  schulte: lazyGame(() => import('@/components/games/Schulte')),
+  'pinyin-spell': lazyGame(() => import('@/components/games/PinyinSpell')),
+  'spot-difference': lazyGame(() => import('@/components/games/SpotDifference')),
+  'sound-memory': lazyGame(() => import('@/components/games/SoundMemory')),
+  'oral-master': lazyGame(() => import('@/components/games/OralMaster')),
 };
 
 export default function GamePage() {
