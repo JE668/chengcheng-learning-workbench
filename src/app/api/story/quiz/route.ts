@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { hasReadStory, createStoryQuizPass } from '@/lib/repo/story';
 import { safeJson } from '@/lib/safe-json';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { getChapter, getChapterQuiz } from '@/lib/story';
@@ -43,12 +43,7 @@ export async function POST(req: NextRequest) {
   if (!chapter) return NextResponse.json({ error: '章节不存在' }, { status: 404 });
 
   // 必须先读完故事，才能答题
-  const db = getDb();
-  const rd = await db.execute({
-    sql: 'SELECT 1 FROM story_read WHERE child_id = ? AND chapter_id = ?',
-    args: [user.id, chapterId],
-  });
-  if (rd.rows.length === 0) {
+  if (!(await hasReadStory(user.id, chapterId))) {
     return NextResponse.json(
       {
         ok: false,
@@ -73,10 +68,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  await db.execute({
-    sql: `INSERT OR IGNORE INTO story_quiz (child_id, chapter_id) VALUES (?, ?)`,
-    args: [user.id, chapterId],
-  });
+  await createStoryQuizPass(user.id, chapterId);
 
   return NextResponse.json({ ok: true, chapterId });
 }

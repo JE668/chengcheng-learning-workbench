@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { getDb, withWriteLock } from '@/lib/db';
 import { generateQuestions } from '@/lib/daily-practice';
 import { dateStr } from '@/lib/date';
+import { getInventoryQty } from '@/lib/repo/castle';
+import {
+  consumeTimeGlass,
+  isDailyPracticeCompleted,
+  resetDailyPractice,
+  runPracticeTransaction,
+} from '@/lib/repo/practice';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,15 +23,10 @@ export async function POST() {
   if (!user || user.role !== 'child')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
 
-  const db = getDb();
   const today = dateStr();
 
   // 检查时光沙漏
-  const inv = await db.execute({
-    sql: 'SELECT qty FROM inventory WHERE child_id = ? AND item_key = ?',
-    args: [user.id, 'timeglass'],
-  });
-  if (!inv.rows.length || Number(inv.rows[0].qty) <= 0) {
+  if ((await getInventoryQty(user.id, 'timeglass')) <= 0) {
     return NextResponse.json(
       { ok: false, message: '没有时光沙漏，请爸爸妈妈在家长端送给你吧～' },
       { status: 400 }
@@ -33,11 +34,7 @@ export async function POST() {
   }
 
   // 检查今天是否已完成
-  const row = await db.execute({
-    sql: 'SELECT completed FROM daily_practice WHERE child_id = ? AND day = ?',
-    args: [user.id, today],
-  });
-  if (!row.rows.length || Number(row.rows[0].completed) !== 1) {
+  if (!(await isDailyPracticeCompleted(user.id, today))) {
     return NextResponse.json(
       { ok: false, message: '今天还没做完一练呢，先去做完吧～' },
       { status: 400 }
@@ -64,38 +61,26 @@ export async function POST() {
   // 「锁 + 事务」，唯独这里裸奔：并发请求的语句会穿插进 BEGIN/COMMIT 之间
   // （本地 sqlite3 单连接驱动，else 分支会报 cannot start a transaction within
   //  a transaction → 500，或把别人的写卷进本事务）。补上锁，与其余路径同纪律。
-  const result = await withWriteLock(async () => {
-    await db.execute({ sql: 'BEGIN IMMEDIATE', args: [] });
-    try {
-      const deducted = await db.execute({
-        // AND qty > 0 是并发下的**最后一道闸门**：让扣减本身成为原子操作，
-        // 即使前面的检查已过时，也不会把 qty 扣成负数。
-        sql: 'UPDATE inventory SET qty = qty - 1 WHERE child_id = ? AND item_key = ? AND qty > 0',
-        args: [user.id, 'timeglass'],
-      });
-      if (Number(deducted.rowsAffected ?? 0) === 0) {
-        await db.execute({ sql: 'ROLLBACK', args: [] });
-        return NextResponse.json(
+  return runPracticeTransaction(async () => {
+    // consumeTimeGlass 内的 `AND qty > 0` 是并发下的**最后一道闸门**：
+    // 让扣减本身成为原子操作，即使前面的检查已过时，也不会把 qty 扣成负数。
+    if ((await consumeTimeGlass(user.id)) === 0) {
+      return {
+        commit: false,
+        value: NextResponse.json(
           { ok: false, message: '没有时光沙漏，请爸爸妈妈在家长端送给你吧～' },
           { status: 400 }
-        );
-      }
+        ),
+      };
+    }
 
-      await db.execute({
-        sql: 'UPDATE daily_practice SET completed = 0, correct = 0, total = ?, questions = ? WHERE child_id = ? AND day = ?',
-        args: [qs.length, JSON.stringify(qs), user.id, today],
-      });
-      await db.execute({ sql: 'COMMIT', args: [] });
-      return NextResponse.json({
+    await resetDailyPractice(user.id, today, qs.length, qs);
+    return {
+      commit: true,
+      value: NextResponse.json({
         ok: true,
         message: '⏳ 时光沙漏生效！今天可以再做一次每日一练啦～',
-      });
-    } catch (e) {
-      // 失败必须回滚，否则沙漏已扣但题目没重置 —— 孩子白损失道具
-      await db.execute({ sql: 'ROLLBACK', args: [] }).catch(() => {});
-      throw e;
-    }
+      }),
+    };
   });
-
-  return result;
 }

@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
-import { getDb } from '@/lib/db';
+import {
+  findPendingTimeGlassWish,
+  createTimeGlassWish,
+  getPendingTimeGlassWishes,
+} from '@/lib/repo/castle';
 
 /**
  * 孩子发起时光沙漏申请（写入 wishes 表，供家长审批）。
@@ -12,7 +16,6 @@ export async function POST(req: Request) {
   if (!user || user.role !== 'child') {
     return NextResponse.json({ error: '只有孩子才能申请时光沙漏' }, { status: 403 });
   }
-  const db = getDb();
 
   // 解析可选的 day 参数
   let day: string | null = null;
@@ -38,14 +41,10 @@ export async function POST(req: Request) {
   // 不同日期各发一条 pending（每条文本都不同），把家长审批列表灌满。沙漏是
   // 「家长逐条审批」的异步流程，同一孩子同时只应有一件待审批的沙漏申请，
   // 所以改为按前缀查「任意 pending 沙漏申请」。
-  const existing = await db.execute({
-    sql: "SELECT id, text FROM wishes WHERE child_id = ? AND text LIKE '⏳%' AND status = 'pending'",
-    args: [user.id],
-  });
-  if (existing.rows.length > 0) {
+  const existing = await findPendingTimeGlassWish(user.id);
+  if (existing) {
     // 申请的日期与已有 pending 相同 → 视为重复；不同日期 → 请家长先处理完手头这条
-    const prevText = String(existing.rows[0].text);
-    const sameDay = day && prevText === wishText;
+    const sameDay = day && existing.text === wishText;
     return NextResponse.json({
       ok: true,
       message: sameDay
@@ -54,10 +53,7 @@ export async function POST(req: Request) {
     });
   }
 
-  await db.execute({
-    sql: 'INSERT INTO wishes (child_id, text, status) VALUES (?, ?, ?)',
-    args: [user.id, wishText, 'pending'],
-  });
+  await createTimeGlassWish(user.id, wishText);
 
   // 家长推送：申请已写库，通知是锦上添花——失败不影响响应（内部已兜底）。
   // 沙漏是「异步等审批」的典型场景：家长不看板就不知道孩子申请了。
@@ -75,9 +71,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true, message: msg });
 }
 
-/**
- * 家长查看待审批的时光沙漏申请。
- */
+/** 家长查看待审批的时光沙漏申请。 */
 export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent') {
@@ -86,17 +80,6 @@ export async function GET() {
   const childId = await resolveChildId(user);
   if (!childId) return NextResponse.json({ error: '没有孩子账号' }, { status: 404 });
 
-  const db = getDb();
-  const rows = await db.execute({
-    sql: "SELECT id, child_id, text, created_at FROM wishes WHERE child_id = ? AND text LIKE '⏳%' AND status = 'pending' ORDER BY created_at DESC",
-    args: [childId],
-  });
-  return NextResponse.json({
-    requests: rows.rows.map((r) => ({
-      id: Number(r.id),
-      childId: Number(r.child_id),
-      text: String(r.text),
-      createdAt: String(r.created_at ?? ''),
-    })),
-  });
+  const requests = await getPendingTimeGlassWishes(childId);
+  return NextResponse.json({ requests });
 }

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb, getChildPoints } from '@/lib/db';
+import { getChildPoints } from '@/lib/db';
+import { claimDailyGameCompletion } from '@/lib/repo/tasks';
 import { safeJson } from '@/lib/safe-json';
 import { getCurrentUser } from '@/lib/auth';
-import { dateStr, LOCAL_DAY_COL } from '@/lib/date';
+import { dateStr } from '@/lib/date';
 import { games } from '@/lib/moko';
 
 /** 已知的游戏 ID 白名单：防止用任意字符串刷出无数条 completions 记录。 */
@@ -46,18 +47,10 @@ export async function POST(req: NextRequest) {
   }
   const points = Math.min(rawScore, MAX_GAME_SCORE);
 
-  const db = getDb();
-  const today = dateStr();
   // 防重放刷分：同一孩子同一游戏当天只计分一次。
-  // 注意：created_at 是 UTC 的 CURRENT_TIMESTAMP，用 LOCAL_DAY_COL（'localtime'）折算到服务器本地日期，
-  // 与上文 today（本地日期）对齐，避免部署在 UTC 服务器时「每日一次」跨时区错位。
-  const res = await db.execute({
-    sql: `INSERT INTO completions (child_id, points, source)
-          SELECT ?, ?, ?
-          WHERE NOT EXISTS (SELECT 1 FROM completions WHERE child_id = ? AND source = ? AND ${LOCAL_DAY_COL} = ?)`,
-    args: [user.id, points, String(gameId), user.id, String(gameId), today],
-  });
-  if (Number(res.rowsAffected ?? 0) === 0) {
+  // 日期口径（UTC created_at 折算本地日）见 repo/tasks.claimDailyGameCompletion。
+  const affected = await claimDailyGameCompletion(user.id, points, String(gameId), dateStr());
+  if (affected === 0) {
     return NextResponse.json({ error: '今天已经玩过这个游戏啦，明天再来挑战！' }, { status: 409 });
   }
   const balance = await getChildPoints(user.id);

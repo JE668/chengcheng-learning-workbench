@@ -1,12 +1,22 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
-import { getDb, withWriteLock } from '@/lib/db';
 import { restoreDay } from '@/lib/castle';
+import {
+  addInventoryItem,
+  createGiftGrowthEvent,
+  getTimeGlassWish,
+  claimWishFulfilled,
+  claimWishRejected,
+  runCastleTransaction,
+} from '@/lib/repo/castle';
 import {
   formatBackfillDayLabel,
   parseBackfillDateFromWish,
   validateBackfillDay,
 } from '@/lib/backfill-date';
+
+/** 批准结果：restoreDay 的正常返回，或「已被并发处理」的占位失败标记。 */
+type ApproveResult = Awaited<ReturnType<typeof restoreDay>> | { ok: false; duplicate: true };
 
 /**
  * 家长审批时光沙漏申请。
@@ -29,21 +39,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: '参数错误' }, { status: 400 });
   }
 
-  const db = getDb();
-
   // 越权防护：只能操作自己孩子的沙漏申请（支持带日期的新格式）
-  const wish = await db.execute({
-    sql: "SELECT id, child_id, text, status FROM wishes WHERE id = ? AND child_id = ? AND text LIKE '⏳%'",
-    args: [wishId, childId],
-  });
-  if (!wish.rows.length) {
+  const wish = await getTimeGlassWish(Number(wishId), childId);
+  if (!wish) {
     return NextResponse.json({ error: '申请不存在或已处理' }, { status: 404 });
   }
-  if (String(wish.rows[0].status) !== 'pending') {
+  if (wish.status !== 'pending') {
     return NextResponse.json({ error: '该申请已被处理过了' }, { status: 400 });
   }
 
-  const wishText = String(wish.rows[0].text);
+  const wishText = wish.text;
   // 提取补打卡日期：格式 "⏳ 申请时光沙漏（补 08月18日）"
   //
   // ⚠️ 必须解析后立刻校验，不能直接拿去 restoreDay。
@@ -64,28 +69,16 @@ export async function POST(req: Request) {
       // restoreDay 已无锁化（2026-10-17）：假定调用方持锁+开事务——
       // 这里把「补打卡 + 标记申请 fulfilled」收进同一事务，中途崩溃整体回滚，
       // 不会出现「打卡补了但申请还挂着 pending 可重复批准」。
-      const result = await withWriteLock(async () => {
-        await db.execute('BEGIN IMMEDIATE');
-        try {
-          // 原子占位：并发第二次批准在这里 rowsAffected=0 直接退出
-          // （restoreDay 自身幂等，但占位提前能在发通知前拦住重复响应）
-          const upd = await db.execute({
-            sql: "UPDATE wishes SET status = 'fulfilled' WHERE id = ? AND status = 'pending'",
-            args: [wishId],
-          });
-          if (Number(upd.rowsAffected ?? 0) === 0) {
-            await db.execute('COMMIT');
-            return { ok: false as const, message: '该申请已被处理过了', duplicate: true };
-          }
-          const r = await restoreDay(childId, day);
-          await db.execute('COMMIT');
-          return r;
-        } catch (e) {
-          await db.execute('ROLLBACK');
-          throw e;
+      const result = await runCastleTransaction<ApproveResult>(async () => {
+        // 原子占位：并发第二次批准在这里 rowsAffected=0 直接退出
+        // （restoreDay 自身幂等，但占位提前能在发通知前拦住重复响应）
+        if ((await claimWishFulfilled(Number(wishId))) === 0) {
+          return { commit: true, value: { ok: false as const, duplicate: true as const } };
         }
+        const r = await restoreDay(childId, day);
+        return { commit: true, value: r };
       });
-      if ('duplicate' in result && result.duplicate) {
+      if ('duplicate' in result) {
         return NextResponse.json({ error: '该申请已被处理过了' }, { status: 400 });
       }
       if (!result.ok) {
@@ -113,32 +106,19 @@ export async function POST(req: Request) {
       // （第五轮审查 2026-11-12：原为三条独立写且 pending 检查在锁外——
       //   家长双击「批准」会各发 1 个沙漏。改成锁内事务 + 原子状态守卫，
       //   与上方带日期分支同一纪律。）
-      const claim = await withWriteLock(async () => {
-        await db.execute('BEGIN IMMEDIATE');
-        try {
-          // 原子占位：只有仍处 pending 的申请能通过（rowsAffected=0 即已被并发处理）
-          const upd = await db.execute({
-            sql: "UPDATE wishes SET status = 'fulfilled' WHERE id = ? AND status = 'pending'",
-            args: [wishId],
-          });
-          if (Number(upd.rowsAffected ?? 0) === 0) {
-            await db.execute('COMMIT');
-            return false;
-          }
-          await db.execute({
-            sql: 'INSERT INTO inventory (child_id, item_key, qty) VALUES (?, ?, 1) ON CONFLICT(child_id, item_key) DO UPDATE SET qty = qty + 1',
-            args: [childId, 'timeglass'],
-          });
-          await db.execute({
-            sql: "INSERT INTO growth_events (child_id, day, type, emoji, title, desc) VALUES (?, date('now','localtime'), 'gift', '⏳', '爸爸妈妈批准了时光沙漏申请', '收到 1 个时光沙漏，快去补打卡吧！')",
-            args: [childId],
-          });
-          await db.execute('COMMIT');
-          return true;
-        } catch (e) {
-          await db.execute('ROLLBACK');
-          throw e;
+      const claim = await runCastleTransaction(async () => {
+        // 原子占位：只有仍处 pending 的申请能通过（rowsAffected=0 即已被并发处理）
+        if ((await claimWishFulfilled(Number(wishId))) === 0) {
+          return { commit: true, value: false };
         }
+        await addInventoryItem(childId, 'timeglass');
+        await createGiftGrowthEvent(
+          childId,
+          '⏳',
+          '爸爸妈妈批准了时光沙漏申请',
+          '收到 1 个时光沙漏，快去补打卡吧！'
+        );
+        return { commit: true, value: true };
       });
       if (!claim) {
         return NextResponse.json({ error: '该申请已被处理过了' }, { status: 400 });
@@ -155,11 +135,7 @@ export async function POST(req: Request) {
     }
   } else {
     // 拒绝（原子守卫：并发双击只生效一次）
-    const rej = await db.execute({
-      sql: "UPDATE wishes SET status = 'rejected' WHERE id = ? AND status = 'pending'",
-      args: [wishId],
-    });
-    if (Number(rej.rowsAffected ?? 0) === 0) {
+    if ((await claimWishRejected(Number(wishId))) === 0) {
       return NextResponse.json({ error: '该申请已被处理过了' }, { status: 400 });
     }
     import('@/lib/push-notifications').then(({ notifyChildSubscribers }) =>

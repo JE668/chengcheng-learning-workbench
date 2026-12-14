@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDb, withWriteLock } from '@/lib/db';
+import { isTaskOwnedByParent, isOwnChild, updateTask, deleteTaskCascade } from '@/lib/repo/tasks';
 import { safeJson } from '@/lib/safe-json';
 import { getCurrentUser } from '@/lib/auth';
 import {
@@ -17,13 +17,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
-  const db = getDb();
   // 越权防护：只能改自己创建的任务
-  const own = await db.execute({
-    sql: 'SELECT 1 FROM tasks WHERE id = ? AND created_by = ?',
-    args: [id, user.id],
-  });
-  if (!own.rows.length) return NextResponse.json({ error: '无权限' }, { status: 403 });
+  if (!(await isTaskOwnedByParent(id, user.id)))
+    return NextResponse.json({ error: '无权限' }, { status: 403 });
   const { title, subject, description, points, assignedTo } = await safeJson(req, {});
   // 与 POST 共用同一套校验（lib/tasks-validation.ts），杜绝两处分叉
   const parsedPoints = parseTaskPoints(points);
@@ -48,18 +44,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!Number.isInteger(cid) || cid <= 0) {
       return NextResponse.json({ error: '指派对象无效' }, { status: 400 });
     }
-    const ownChild = await db.execute({
-      sql: 'SELECT 1 FROM users WHERE id = ? AND parent_id = ? AND role = ?',
-      args: [cid, user.id, 'child'],
-    });
-    if (!ownChild.rows.length) {
+    if (!(await isOwnChild(user.id, cid))) {
       return NextResponse.json({ error: '只能指派给自己的小孩' }, { status: 400 });
     }
     assigned = cid;
   }
-  await db.execute({
-    sql: 'UPDATE tasks SET title = ?, subject = ?, description = ?, points = ?, assigned_to = ? WHERE id = ?',
-    args: [parsedTitle, parsedSubject, description || '', parsedPoints, assigned, id],
+  await updateTask({
+    taskId: id,
+    title: parsedTitle,
+    subject: parsedSubject,
+    description: description || '',
+    points: parsedPoints,
+    assignedTo: assigned,
   });
   return NextResponse.json({ ok: true });
 }
@@ -70,25 +66,10 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
-  const db = getDb();
   // 越权防护：只能删自己创建的任务
-  const own = await db.execute({
-    sql: 'SELECT 1 FROM tasks WHERE id = ? AND created_by = ?',
-    args: [id, user.id],
-  });
-  if (!own.rows.length) return NextResponse.json({ error: '无权限' }, { status: 403 });
-  // 先清掉该任务的完成记录（外键无级联），再删任务本身。
-  // 两条写收进一个事务：中途崩溃不至于「积分记录没了任务还在」。
-  await withWriteLock(async () => {
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      await db.execute({ sql: 'DELETE FROM completions WHERE task_id = ?', args: [id] });
-      await db.execute({ sql: 'DELETE FROM tasks WHERE id = ?', args: [id] });
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
-  });
+  if (!(await isTaskOwnedByParent(id, user.id)))
+    return NextResponse.json({ error: '无权限' }, { status: 403 });
+  // 先清完成记录再删任务，两条写同一事务（理由见 repo/tasks.deleteTaskCascade）
+  await deleteTaskCascade(id);
   return NextResponse.json({ ok: true });
 }
