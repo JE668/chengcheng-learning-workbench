@@ -8,10 +8,8 @@ import { sfxComplete, sfxWrong } from '@/lib/sfx';
 import { FadeIn, Shake } from './LazyMotion';
 import { cancelTts, playTts } from '@/lib/speak';
 import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
+import { useTtsMuted } from '@/lib/use-tts-muted';
 import { buildNarration, buildQuestionSpeech, chainLabel, numToZh, speakableMath } from './speech';
-
-/** 静音开关的持久化键（跨题、跨关卡记住孩子关过语音）。 */
-const MUTED_KEY = 'cc:algorithm:muted';
 
 interface AlgorithmQuizProps {
   question: AlgorithmQuestion;
@@ -93,18 +91,10 @@ export function AlgorithmQuiz({
   const activeColumn = completed
     ? null
     : stepActiveColumn(question.topicId, stepIdx, question.stepFields.length);
-  // 朗读开关：跨题记住（一关 10 题，每题都关一次太烦）。
+  // 朗读开关：跨页/跨题记住（一关 10 题，每题都关一次太烦）。
+  // 与 daily-practice / StudyQuiz / moko-house 共用 useTtsMuted：
   // localStorage 只能在挂载后读 —— 首帧必须确定性，否则 hydration mismatch。
-  const [muted, setMuted] = useState(false);
-  const [speechReady, setSpeechReady] = useState(false);
-  useMountEffect(() => {
-    try {
-      setMuted(window.localStorage.getItem(MUTED_KEY) === '1');
-    } catch {
-      /* 隐私模式下读不到，保持默认开声 */
-    }
-    setSpeechReady(true);
-  });
+  const { muted, ready: speechReady, toggleMuted } = useTtsMuted();
 
   // 初始化时重置所有答案
   useUpdateEffect(() => {
@@ -304,16 +294,8 @@ export function AlgorithmQuiz({
               {question.prompt}
             </div>
             <button
-              onClick={() => {
-                const next = !muted;
-                setMuted(next);
-                try {
-                  window.localStorage.setItem(MUTED_KEY, next ? '1' : '0');
-                } catch {
-                  /* 存不下不影响本次静音 */
-                }
-                if (next) cancelTts();
-              }}
+              onClick={toggleMuted}
+              aria-pressed={muted}
               className="text-xs font-bold text-violet-900 bg-moko-purple/10 px-3 py-1 rounded-full hover:bg-moko-purple/20 transition mt-1"
             >
               {muted ? '🔇 语音已关，点我打开' : '🔊 语音读题中，点我静音'}

@@ -145,12 +145,12 @@ describe('AlgorithmQuiz 自动朗读', () => {
     });
     await answerStep('4');
     expect(spokenTexts()).toHaveLength(1);
-    expect(localStorage.getItem('cc:algorithm:muted')).toBe('1');
+    expect(localStorage.getItem('cc:tts:muted')).toBe('1');
     expect(cancelTts).toHaveBeenCalled();
   });
 
   it('记住上次的静音选择（重挂载后开声前先读设置）', async () => {
-    localStorage.setItem('cc:algorithm:muted', '1');
+    localStorage.setItem('cc:tts:muted', '1');
     renderQuiz();
     await act(async () => {
       vi.advanceTimersByTime(600);

@@ -29,6 +29,8 @@ import { QuestionScene } from './components/QuestionScene';
 import { PracticeHud } from './components/PracticeHud';
 import { judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
+import { useTtsMuted } from '@/lib/use-tts-muted';
+import { TtsMuteButton } from '@/components/study/TtsMuteButton';
 
 async function autoPlay(q?: PracticeQuestion) {
   if (!q) return;
@@ -62,6 +64,8 @@ export default function DailyPracticePage() {
    * 文案与语音取自同一句（pickMokoLine），保证「听到的=看到的」。
    */
   const [praise, setPraise] = useState<Praise | null>(null);
+  /** 语音静音开关：与算法页 / 学习模块共用 useTtsMuted（localStorage 持久化）。 */
+  const { muted, ready: speechReady, toggleMuted } = useTtsMuted();
   /** 每题第一次点击的选项；答错后的重选只影响通关，不污染掌握度。 */
   const firstAnswersRef = useRef<number[]>([]);
   /** 每题从进入页面到第一次点击的耗时，供服务端聚合掌握度。 */
@@ -132,8 +136,9 @@ export default function DailyPracticePage() {
   // 切到新题时自动朗读（拼音/英语），不点也能听到。
   // 但已完成时不要朗读，避免在「已完成」页面后面偷偷播放语音。
   useEffect(() => {
+    if (!speechReady || muted) return;
     if (q && !data?.completed && !result) autoPlay(q);
-  }, [q, data?.completed, result]);
+  }, [q, data?.completed, result, speechReady, muted]);
 
   // TTS 批量预取：只覆盖与 autoPlay 同口径、会被朗读的动态文本。
   useEffect(() => {
@@ -227,18 +232,21 @@ export default function DailyPracticePage() {
         // 轻触觉反馈（安卓平板支持，iOS Safari 忽略）
         navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
       } catch {}
-      setTimeout(() => {
-        // TTS 只读反馈内容本身，不带「萌可名说：」前缀与口头禅收尾
-        //（2026-11-11 用户反馈：听到「爱心萌可说：」冗余）。文字横幅仍显示
-        // 萌可头像与名字，人格陪伴感在视觉侧保留。
-        void playTts(text, 'zh', {
-          wsRate: 0.85,
-          preferStatic: true,
-        });
-      }, 350);
+      // 静音开关打开时只显示文字横幅，不再朗读反馈台词。
+      if (!muted) {
+        setTimeout(() => {
+          // TTS 只读反馈内容本身，不带「萌可名说：」前缀与口头禅收尾
+          //（2026-11-11 用户反馈：听到「爱心萌可说：」冗余）。文字横幅仍显示
+          // 萌可头像与名字，人格陪伴感在视觉侧保留。
+          void playTts(text, 'zh', {
+            wsRate: 0.85,
+            preferStatic: true,
+          });
+        }, 350);
+      }
     },
     // selected 走函数式更新，无需列入依赖；q/idx/streak 变化需重建
-    [q, idx, selected, streak]
+    [q, idx, selected, streak, muted]
   );
 
   const retry = useCallback(() => {
@@ -411,11 +419,14 @@ export default function DailyPracticePage() {
         <Link href="/home" className="text-sm text-gray-500">
           ‹ 返回
         </Link>
-        <GuideModal
-          trigger={
-            <span className="text-sm text-violet-900 font-bold cursor-pointer">📖 攻略</span>
-          }
-        />
+        <div className="flex items-center gap-2">
+          <TtsMuteButton muted={muted} onToggle={toggleMuted} />
+          <GuideModal
+            trigger={
+              <span className="text-sm text-violet-900 font-bold cursor-pointer">📖 攻略</span>
+            }
+          />
+        </div>
       </div>
 
       <PracticeHud battery={battery} maxBattery={BATTERY_MAX} score={score} streak={streak} />

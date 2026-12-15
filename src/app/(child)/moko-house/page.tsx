@@ -8,6 +8,8 @@ import { mokoCollection } from '@/lib/moko-collection';
 import { playTts } from '@/lib/speak';
 import MokoTasks from '@/components/MokoTasks';
 import { PageHeader } from '@/components/PageHeader';
+import { useTtsMuted } from '@/lib/use-tts-muted';
+import { TtsMuteButton } from '@/components/study/TtsMuteButton';
 
 const COLLECTION_MAP = new Map(mokoCollection.map((m) => [m.key, m]));
 
@@ -25,6 +27,8 @@ export default function MokoHousePage() {
   const [theme, setTheme] = useState<Theme>(THEMES[0]);
   const [bouncing, setBouncing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // 语音静音开关：与题页共用同一份 localStorage 设置；静音时点萌可只弹跳不出声。
+  const { muted, ready: speechReady, toggleMuted } = useTtsMuted();
 
   useEffect(() => {
     fetch('/api/story/progress')
@@ -52,7 +56,8 @@ export default function MokoHousePage() {
     setBouncing(key);
     // 图鉴台词已全部预生成（150 条裸句）——preferStatic 直查本地
     // MP3，弱网/断网点萌可必出声（此前走服务端合成，网络差就哑）
-    if (line) void playTts(line, 'zh', { wsRate: 0.85, preferStatic: true });
+    if (line && speechReady && !muted)
+      void playTts(line, 'zh', { wsRate: 0.85, preferStatic: true });
     setTimeout(() => setBouncing((b) => (b === key ? null : b)), 900);
   };
 
@@ -67,7 +72,8 @@ export default function MokoHousePage() {
         className="mt-2 mb-1"
         title="萌可小屋 🏠"
         actions={
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 items-center">
+            <TtsMuteButton muted={muted} onToggle={toggleMuted} />
             {THEMES.map((t) => (
               <button
                 key={t.key}

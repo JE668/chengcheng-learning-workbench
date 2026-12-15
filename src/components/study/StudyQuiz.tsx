@@ -14,6 +14,7 @@ import {
   CorrectFeedback,
 } from '@/components/study/StudyQuiz.parts';
 import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
+import { useTtsMuted } from '@/lib/use-tts-muted';
 
 /** 一道选择题：prompt 为题目展示（可含 emoji / JSX），options 含正确项，answer 为正确项文本 */
 export interface QuizItem {
@@ -110,6 +111,8 @@ export function StudyQuiz({
   const answeredRef = useRef(0);
   const feedbackGen = useRef(0); // 每次作答自增，避免旧反馈的「读完回调」误改当前状态
   const logM = useMistakeLogger();
+  // 语音静音开关：跨页共享（useTtsMuted 读写 localStorage，静音时立刻 cancelTts）。
+  const { muted, ready: speechReady, toggleMuted } = useTtsMuted();
 
   const item = items[order[pos % order.length]];
 
@@ -127,9 +130,11 @@ export function StudyQuiz({
   // 进入每题自动朗读（依赖 item 而非 pos：order 打乱后 pos=0 对应的题也换了）
   useUpdateEffect(() => {
     setPicked(null);
+    // 挂载后读完 localStorage 才知道是否静音；静音时既不自动读题，也不重新开声。
+    if (!speechReady || muted) return;
     if (autoSpeak === 'zh' && item.speak) speakZh(item.speak);
     else if (autoSpeak === 'en' && item.speakEn) speakEn(item.speakEn);
-  }, [item]);
+  }, [item, speechReady, muted]);
 
   function next() {
     setPicked(null);
@@ -195,10 +200,13 @@ export function StudyQuiz({
       if (answeredRef.current % roundSize === 0) {
         finishRound();
       } else {
-        // 等萌可把这句夸夸读完，再切下一题并朗读新题，避免被新题朗读盖住
+        // 等萌可把这句夸夸读完，再切下一题并朗读新题，避免被新题朗读盖住。
+        // 静音时跳过朗读，直接按时切题（不等 4.5 秒）。
         void waitSpeechEnd(
-          playTtsEnd(`${line}`, 'zh', { wsRate: 0.85, preferStatic: true }),
-          4500
+          muted
+            ? Promise.resolve()
+            : playTtsEnd(`${line}`, 'zh', { wsRate: 0.85, preferStatic: true }),
+          muted ? 0 : 4500
         ).then(() => {
           if (feedbackGen.current === gen) next();
         });
@@ -216,8 +224,10 @@ export function StudyQuiz({
       });
       // 等萌可鼓励读完再撤掉反馈条（期间选项禁用，孩子不会误触重做导致两句叠加）
       void waitSpeechEnd(
-        playTtsEnd(`${line}`, 'zh', { wsRate: 0.85, preferStatic: true }),
-        4500
+        muted
+          ? Promise.resolve()
+          : playTtsEnd(`${line}`, 'zh', { wsRate: 0.85, preferStatic: true }),
+        muted ? 0 : 4500
       ).then(() => {
         if (feedbackGen.current === gen) setPicked(null);
       });
@@ -250,6 +260,8 @@ export function StudyQuiz({
           questionsAnswered={questionsAnswered}
           roundSize={roundSize}
           item={item}
+          muted={muted}
+          onToggleMute={toggleMuted}
           onSpeak={() => (item.speak ? speakZh(item.speak) : item.speakEn && speakEn(item.speakEn))}
         />
         <div className="text-center mb-4 text-lg font-bold text-gray-700">{item.prompt}</div>

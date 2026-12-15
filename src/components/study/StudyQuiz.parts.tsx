@@ -5,6 +5,7 @@
  * 抽离自 StudyQuiz.tsx 以保持主组件聚焦于状态机与业务逻辑。
  */
 import { MokoPraiseBanner } from '@/components/study/MokoPraise';
+import { TtsMuteButton } from '@/components/study/TtsMuteButton';
 import type { QuizItem } from '@/components/study/StudyQuiz';
 
 /** 题头：进度统计 + 听题目按钮 */
@@ -16,6 +17,8 @@ export function QuizHeader({
   roundSize,
   item,
   onSpeak,
+  muted,
+  onToggleMute,
 }: {
   rightCount: number;
   progressPct: number;
@@ -24,21 +27,26 @@ export function QuizHeader({
   roundSize: number;
   item: QuizItem;
   onSpeak: () => void;
+  muted: boolean;
+  onToggleMute: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between mb-3">
+    <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
       <span className="text-xs font-bold text-gray-500">
         已答对 {rightCount} · 正确率 {progressPct}%
         {moduleKey ? ` · 本轮第 ${Math.min(questionsAnswered + 1, roundSize)}/${roundSize} 题` : ''}
       </span>
-      {item.speak || item.speakEn ? (
-        <button
-          onClick={onSpeak}
-          className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold active:scale-95 transition"
-        >
-          🔊 听题目
-        </button>
-      ) : null}
+      <div className="flex items-center gap-2">
+        <TtsMuteButton muted={muted} onToggle={onToggleMute} />
+        {item.speak || item.speakEn ? (
+          <button
+            onClick={onSpeak}
+            className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold active:scale-95 transition"
+          >
+            🔊 听题目
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
