@@ -506,6 +506,8 @@ export const games: {
   mokoKey: string;
   subject: string;
   desc: string;
+  /** 萌可委托：开局前的剧情引子（把玩法包进萌可故事里） */
+  mission: string;
   difficulty: string;
   levels: { name: string; tag: string }[];
 }[] = [
@@ -515,6 +517,7 @@ export const games: {
     mokoKey: 'heartping',
     subject: '语文',
     desc: '翻卡配对相同的拼音卡，配对成功回电，连对更值钱',
+    mission: '捣蛋萌可把拼音卡片撒了一地！翻开两张一样的卡片，帮爱心萌可把拼音一对对收回来。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '6 对 · 基础拼音' },
@@ -528,6 +531,8 @@ export const games: {
     mokoKey: 'curiousping',
     subject: '语文',
     desc: '翻牌记忆：汉字和它的图画配成一对，配错翻回去，配完按剩余时间加分',
+    mission:
+      '好奇萌可的识字卡被施了隐身魔法。记住每张牌的位置，把汉字和图画配成一对，魔法就解开啦！',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '6 对 · 12 张牌' },
@@ -541,6 +546,8 @@ export const games: {
     mokoKey: 'courageping',
     subject: '数学',
     desc: '数字传送带：接住送来的箱子凑出目标数，正好过关、超过爆电',
+    mission:
+      '正正萌可的星光列车要出发了！从传送带上挑数字箱装进车厢，正好凑出目标数才能发车，装多了会爆电哦。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '凑 10 起 · 箱子 1~6' },
@@ -554,6 +561,7 @@ export const games: {
     mokoKey: 'gemsping',
     subject: '数学',
     desc: '真天平宝石称重，看哪边沉就选哪边大',
+    mission: '宝石矿洞的天平被碰歪啦！看清两堆宝石哪边多，把答案指给宝石萌可看，让天平重新平衡。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '1~20 比较' },
@@ -567,6 +575,7 @@ export const games: {
     mokoKey: 'keyping',
     subject: '英语',
     desc: '用钥匙补出字母链里缺的那个字母，连对加速',
+    mission: '钥匙萌可的单词钥匙串缺了一个字母！补上正确的字母，才能打开英语宝库的大门。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '6 对 · 基础词' },
@@ -580,6 +589,8 @@ export const games: {
     mokoKey: 'singping',
     subject: '英语',
     desc: '唱唱糖果收集字母，完成字母表',
+    mission:
+      '唱唱萌可的字母歌唱到一半，糖果字母被风吹散了。按字母顺序把糖果收集起来，帮她把歌唱完吧！',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '大写字母' },
@@ -593,6 +604,7 @@ export const games: {
     mokoKey: 'auroraping',
     subject: '数学',
     desc: '转流星弓箭对准目标角度，越准精度奖励越高',
+    mission: '流星弓箭偏离了星轨！转动弓箭对准极光萌可报出的角度，把流星一颗颗送回家。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '5 题 · 宽松' },
@@ -606,6 +618,7 @@ export const games: {
     mokoKey: 'moonping',
     subject: '数学',
     desc: '跟着月光萌可数星星，数对回电，数错再数一遍',
+    mission: '月亮萌可要数清今晚的星星才能哄大家入睡。睁大眼睛，帮她一起数一数吧！',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '1~20 数数' },
@@ -619,6 +632,7 @@ export const games: {
     mokoKey: 'courageping',
     subject: '数学',
     desc: '60 秒口算冲刺，答错的题会再回来找你',
+    mission: '60 秒口算冲刺！正正萌可在旁边计时，答错的口算题还会折回来再考你一次，准备好了吗？',
     difficulty: '3 档难度',
     levels: [
       { name: '入门', tag: '10 以内加法' },
@@ -632,6 +646,7 @@ export const games: {
     mokoKey: 'diamondping',
     subject: '数学',
     desc: '凑十·破十·进位·退位·混合，电池耗尽才结算',
+    mission: '十格阵魔法屋的电量只够撑一会儿！用凑十、破十、进位、退位算出每道题，电耗光就结算啦。',
     difficulty: '5 关递进',
     levels: [
       { name: '入门', tag: '凑十法' },
@@ -647,6 +662,7 @@ export const games: {
     mokoKey: 'heartping',
     subject: '语文',
     desc: '声母＋韵母＋声调拼一个音节，拼对回电',
+    mission: '声母、韵母和声调帽子被吹散了！把它们拼回一个完整的音节，爱心萌可的拼音灯就会亮起来。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '基础拼读' },
@@ -660,6 +676,7 @@ export const games: {
     mokoKey: 'mihu',
     subject: '语文',
     desc: '听拼音判断第几声，答错会看到正确声调',
+    mission: '迷糊萌可把声调帽子戴错啦！听一听拼音，判断这是第几声，帮它把帽子戴回正确的位置。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '基础四声' },
@@ -673,6 +690,8 @@ export const games: {
     mokoKey: 'wisejingping',
     subject: '语文',
     desc: '词语接龙，接出以尾字开头的新词，连对加分',
+    mission:
+      '睿智萌可出了一道词语接龙题：用上一个词的最后一个字开头，再接出一个新词，看看你能接多长！',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '常见词' },
@@ -686,6 +705,7 @@ export const games: {
     mokoKey: 'cometping',
     subject: '专注',
     desc: '按 1→N 顺序点格，点错耗电，越快分越高',
+    mission: '彗星萌可的星星信号乱了顺序！从 1 开始按顺序点下去，越快越准，星星就越亮。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '3×3' },
@@ -699,6 +719,7 @@ export const games: {
     mokoKey: 'curiousping',
     subject: '专注',
     desc: '两图找不同，圈对进下一关，圈错耗电',
+    mission: '好奇萌可把两幅图画混在了一起，左边和右边只有一处不一样。睁大眼睛，把它找出来圈住！',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '4×3 · 12 格' },
@@ -712,6 +733,7 @@ export const games: {
     mokoKey: 'wisejingping',
     subject: '专注',
     desc: '听数字串按顺序复述，一关比一关长',
+    mission: '数字小精灵排好队钻进睿智萌可的耳朵里啦！仔细听，再按顺序把它们点出来。',
     difficulty: '3 关递进',
     levels: [
       { name: '入门', tag: '3 位数字' },

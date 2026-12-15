@@ -60,8 +60,12 @@ const ROUTE_BUDGET_KB = {
 const STUDY_BUDGET_KB = 625;
 const STUDY_ROUTES = ['/study', '/study/chinese', '/study/math', '/study/english'];
 
-/** 所有 chunk 之和的兜底（2026-11-09 外置后重测）。 */
-const TOTAL_BUDGET_KB = 3500;
+/**
+ * 所有 chunk 之和的兜底（2026-11-09 外置后重测）。
+ * 2026-12-15 萌可伙伴系统（MokoCoach / moko-bond / ga-pulse）新增约 21KB，
+ * 3499KB 已贴到 3500KB 上限，按「功能需要」上调到 3600KB 留出余量。
+ */
+const TOTAL_BUDGET_KB = 3600;
 
 function fail(lines) {
   for (const line of lines) console.error(line);

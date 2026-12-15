@@ -2,14 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import {
-  feedbackKey,
-  makeRng,
-  seedFromUrl,
-  judgeAnswer,
-  RunStats,
-  pushRecentResult,
-} from '@/lib/ga-engine';
+import { feedbackKey, makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { useGaRun } from '@/lib/ga-hook';
+import GaHud from '@/components/games/GaHud';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 // ---------------------------------------------------------------------------
@@ -79,8 +74,16 @@ export default function CompareBalance({
     setSeed(seedFromUrl() ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
   });
 
+  const run = useGaRun({
+    gameId: 'compare-balance',
+    maxBattery: 10,
+    regen: 0.7,
+    base: 12,
+    bonusPerStreak: 0,
+    onFinish,
+  });
+  const { reset: resetRun, finish: finishRun } = run;
   const rngRef = useRef<ReturnType<typeof makeRng> | null>(null);
-  const statsRef = useRef(new RunStats());
   const finishedRef = useRef(false);
 
   const [round, setRound] = useState<Round | null>(null);
@@ -93,7 +96,7 @@ export default function CompareBalance({
   useEffect(() => {
     if (seed == null) return;
     rngRef.current = makeRng(seed);
-    statsRef.current.reset();
+    resetRun();
     setRound(makeRound(rngRef.current, lv));
     setIdx(0);
     setCorrect(0);
@@ -101,22 +104,15 @@ export default function CompareBalance({
     setDone(false);
     setFeedback(null);
     finishedRef.current = false;
-  }, [seed, lv]);
+  }, [seed, lv, resetRun]);
 
-  const finish = useCallback(
-    (c: number) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      setDone(true);
-      try {
-        console.info('[大小比较天平] ' + statsRef.current.summary());
-      } catch {}
-      const finalScore = c * 12 + Math.max(0, time);
-      pushRecentResult('compare-balance', finalScore);
-      onFinish(finalScore);
-    },
-    [onFinish, time]
-  );
+  // 得分 = 每答对一题 +12（useGaRun 内累计）+ 剩余时间每秒 +1（同旧口径）。
+  const finish = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    setDone(true);
+    finishRun(Math.max(0, time));
+  }, [finishRun, time]);
 
   useEffect(() => {
     if (done || seed == null) return;
@@ -125,15 +121,14 @@ export default function CompareBalance({
   }, [done, seed]);
 
   useEffect(() => {
-    if (time === 0 && !done && seed != null) finish(correct);
-  }, [time, done, correct, finish, seed]);
+    if (time === 0 && !done && seed != null) finish();
+  }, [time, done, finish, seed]);
 
   function pick(sym: '>' | '<' | '=') {
     if (done || !round) return;
     const ok = sym === round.answer;
-    const { streak: nextStreak } = judgeAnswer({ ok: ok ? 'correct' : 'wrong', streak: 0 });
-    void nextStreak;
-    statsRef.current.mark(idx + 1, ok, ok ? 1 : 0);
+    const batteryBefore = run.battery;
+    run.answer(ok);
     const nextCorrect = ok ? correct + 1 : correct;
     setCorrect(nextCorrect);
     setFeedback({ ok, key: feedbackKey() });
@@ -143,7 +138,10 @@ export default function CompareBalance({
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
     if (idx + 1 >= TOTAL) {
-      finish(nextCorrect);
+      finish();
+    } else if (!ok && batteryBefore <= 1) {
+      // 电量耗尽：本局提前结算（和「数字传送带」同一口径）
+      finish();
     } else {
       setIdx(idx + 1);
       const rng = rngRef.current;
@@ -164,12 +162,14 @@ export default function CompareBalance({
 
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <div className="flex justify-between mb-4">
-        <span className="font-bold text-violet-900">⏱️ {time}s</span>
-        <span className="font-bold text-rose-600">
-          {idx + 1}/{TOTAL} 对 {correct}
-        </span>
-      </div>
+      <GaHud
+        battery={run.battery}
+        maxBattery={run.maxBattery}
+        score={run.score}
+        streak={run.streak}
+        time={time}
+        extra={`${idx + 1}/${TOTAL} 对 ${correct}`}
+      />
 
       {/* 天平：支柱 + 可倾斜的横梁 + 两端宝石 */}
       <div

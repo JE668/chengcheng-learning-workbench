@@ -3,12 +3,14 @@
 import { prandAt } from '@/lib/deco-random';
 import { useState, useMemo } from 'react';
 import Image from 'next/image';
-import { mokoChars } from '@/lib/moko';
+import { games, mokoChars } from '@/lib/moko';
+import { addMokoBond, bondStatus, bondXpForScore, getMokoBond } from '@/lib/moko-bond';
+import MokoCoach from '@/components/games/MokoCoach';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
 import { getGameLevel, setGameLevel, recordGameResult, getGameBest } from '@/lib/game-difficulty';
 import { getRecentResults } from '@/lib/ga-engine';
 import { playTts } from '@/lib/speak';
-import { useUpdateEffect } from '@/lib/use-mount-effect';
+import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 
 // 游戏外壳：所有小游戏共用的一层「街机框」。
 //
@@ -47,8 +49,18 @@ export default function GameShell({
   const [level, setLevel] = useState(1);
   /** 🎮 GA 风格：结算页展示最近五次成绩（last-five-results），null=无记录 */
   const [recent, setRecent] = useState<number[] | null>(null);
+  /** 💞 和镇守萌可的默契值（localStorage；首帧 0，挂载后补真实值避免水合不一致） */
+  const [bondXp, setBondXp] = useState(0);
+  /** 本局结算时加的默契（用于结算页的「默契 +N / 升级」） */
+  const [bondGain, setBondGain] = useState<{
+    gained: number;
+    after: ReturnType<typeof bondStatus>;
+    leveledUp: boolean;
+  } | null>(null);
   const moko = mokoChars[mokoKey] || mokoChars.lemei;
   const maxLevels = levels?.length ?? 1;
+  const mission = games.find((g) => g.id === gameId)?.mission ?? '';
+  const bond = bondStatus(bondXp);
 
   // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算（purity 规则）
   const confetti = useMemo(
@@ -82,9 +94,15 @@ export default function GameShell({
   // 自适应难度：开局默认档位取该游戏记忆的档位（跨局生效，纯偏好）。
   // 用 useUpdateEffect（内部 useEffect + 空依赖抑制）表达「跟 gameId 变化重取偏好」，
   // 不直接在渲染里读 localStorage，否则 SSR 与客户端首帧会不一致。
+  useMountEffect(() => {
+    setBondXp(getMokoBond(mokoKey).xp);
+  });
+
+  // 与镇守萌可的默契值同样只在挂载后读（localStorage 是客户端专属）。
   useUpdateEffect(() => {
     setLevel(getGameLevel(gameId));
-  }, [gameId]);
+    setBondXp(getMokoBond(mokoKey).xp);
+  }, [gameId, mokoKey]);
 
   async function handleFinish(finalScore: number) {
     setScore(finalScore);
@@ -97,6 +115,14 @@ export default function GameShell({
     setLevel(recordGameResult(gameId, finalScore, maxLevels));
     // 🎮 刷新「最近五次成绩」复盘条（游戏组件已通过 pushRecentResult 落库）
     setRecent(getRecentResults(gameId));
+    // 💞 和镇守萌可的默契：每局都会成长，升级时在台词里告诉孩子。
+    const bondUpdate = addMokoBond(mokoKey, bondXpForScore(finalScore));
+    setBondGain({
+      gained: bondUpdate.gained,
+      after: bondUpdate.after,
+      leveledUp: bondUpdate.leveledUp,
+    });
+    setBondXp(bondUpdate.after.xp);
     // 🧸 镇守萌可收官台词：按成绩给三档情绪（破纪录/不错/再接再厉）。
     // 结算页文案与语音同源；这里不 await，结算卡先出来、语音随后到。
     const best = getGameBest(gameId);
@@ -109,11 +135,14 @@ export default function GameShell({
         : mood === 'good'
           ? `${m.name}说：${finalScore} 分真不错，我们下次挑战更高！`
           : `${m.name}说：没关系，${m.name}陪你再玩一次！`;
-    setMokoMsg(mokoLine);
+    const spokenLine = bondUpdate.leveledUp
+      ? `${mokoLine} ${m.name}和你升级成「${bondUpdate.after.title}」啦！`
+      : mokoLine;
+    setMokoMsg(spokenLine);
     // ⚠️ playTts 的返回值不保证是 Promise（三层 TTS 策略里部分分支返回 void，
     // 测试环境下 mock 也可能缺 then）——用 Promise.resolve 包一层再 void，
     // 语音失败/未返回都不影响结算卡。
-    void Promise.resolve(playTts(mokoLine, 'zh', { wsRate: 0.85 }));
+    void Promise.resolve(playTts(spokenLine, 'zh', { wsRate: 0.85 }));
     try {
       const res = await fetch('/api/tasks/game-complete', {
         method: 'POST',
@@ -178,6 +207,29 @@ export default function GameShell({
       {/* ── 关卡链 ────────────────────────────────────────────── */}
       {!started && !finished && (
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#1b1140] to-[#2b1b4d] p-5 shadow-xl">
+          {/* 📜 萌可委托：把「做题」包进萌可的小故事，孩子是在帮萌可的忙 */}
+          {mission && (
+            <div className="mb-5 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/10">
+              <p className="mb-1 text-[11px] font-black tracking-[0.2em] text-amber-300">
+                📜 萌可委托
+              </p>
+              <p className="text-sm font-bold leading-relaxed text-white/90">{mission}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <span className="shrink-0 text-[11px] font-black text-violet-100">
+                  {'💞 和' + moko.name + '的默契 Lv.' + bond.level + ' · ' + bond.title}
+                </span>
+                <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/15">
+                  <span
+                    className="block h-full rounded-full bg-gradient-to-r from-pink-300 to-amber-300"
+                    style={{ width: bond.pct + '%' }}
+                  />
+                </span>
+                <span className="shrink-0 text-[11px] font-black text-amber-200">
+                  {bond.maxed ? 'MAX' : bond.toNext + ' 升级'}
+                </span>
+              </div>
+            </div>
+          )}
           <p className="mb-4 text-center text-[11px] font-black tracking-[0.3em] text-white/40">
             选择关卡
           </p>
@@ -245,6 +297,8 @@ export default function GameShell({
       {/* ── 游戏屏 ────────────────────────────────────────────── */}
       {started && (
         <div className="rounded-[2rem] bg-white/95 p-2 shadow-2xl ring-1 ring-white/40">
+          {/* 🧸 萌可教练：答对/答错/连击/电量告急都会给反应，攒满能量还能求一次祝福 */}
+          <MokoCoach gameId={gameId} mokoKey={mokoKey} />
           {children({ onFinish: handleFinish, started, level })}
         </div>
       )}
@@ -282,6 +336,22 @@ export default function GameShell({
                 {mokoMsg}
               </p>
             </div>
+            {/* 💞 默契成长：和萌可一起玩出来的等级 */}
+            {bondGain && (
+              <p
+                data-testid="moko-bond-result"
+                className="mx-auto mb-3 inline-block rounded-full bg-violet-50 px-4 py-1.5 text-xs font-black text-violet-800"
+              >
+                {'💞 和' +
+                  moko.name +
+                  '的默契 Lv.' +
+                  bondGain.after.level +
+                  ' · ' +
+                  bondGain.after.title}
+                {'（+' + bondGain.gained + '）'}
+                {bondGain.leveledUp ? ' 🎉 默契升级！' : ''}
+              </p>
+            )}
             <p className="mb-2 text-sm text-gray-500">
               🏆 历史最高分：{Math.max(getGameBest(gameId), score)} 分
             </p>
@@ -311,6 +381,7 @@ export default function GameShell({
                   setScore(0);
                   setMsg('');
                   setMokoMsg('');
+                  setBondGain(null);
                 }}
                 className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"
               >

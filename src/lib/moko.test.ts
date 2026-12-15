@@ -147,6 +147,7 @@ describe('games', () => {
       expect(g.mokoKey).toBeTruthy();
       expect(g.subject).toBeTruthy();
       expect(g.desc).toBeTruthy();
+      expect(g.mission).toBeTruthy();
       expect(g.difficulty).toBeTruthy();
       expect(Array.isArray(g.levels)).toBe(true);
       expect(g.levels.length).toBeGreaterThan(0);

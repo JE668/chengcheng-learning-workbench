@@ -21,6 +21,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { judgeAnswer, pushRecentResult, RunStats } from './ga-engine';
+import { emitGaPulse, MOKO_BLESS_BATTERY, MOKO_CHARGE_MAX, subscribeGaPulse } from './ga-pulse';
 
 export interface GaRunOptions {
   /** 成绩归属（最近五次成绩的 localStorage 键后缀，与游戏 id 一致） */
@@ -42,6 +43,10 @@ export interface GaRun {
   streak: number;
   /** 电量耗尽（仍可继续答题直到一局结束） */
   lowBattery: boolean;
+  /** 萌可能量：每答对 +1，攒满 MOKO_CHARGE_MAX 可发动一次「萌可祝福」 */
+  charge: number;
+  /** 消耗满格能量回复 MOKO_BLESS_BATTERY 电量；能量不足或已结算返回 false */
+  bless: () => boolean;
   /** 记录一次作答，返回本次得分增量 */
   answer: (ok: boolean) => number;
   /** 把额外奖励分计入本局（如「剩余时间奖励」） */
@@ -67,8 +72,11 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
   const [battery, setBattery] = useState(maxBattery);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [charge, setCharge] = useState(0);
   const scoreRef = useRef(0);
   const streakRef = useRef(0);
+  const batteryRef = useRef(maxBattery);
+  const chargeRef = useRef(0);
   const statsRef = useRef<RunStats>(new RunStats());
   const finishedRef = useRef(false);
   const onFinishRef = useRef(opts.onFinish);
@@ -90,14 +98,47 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
       setStreak(r.streak);
       setScore(scoreRef.current);
       statsRef.current.mark(statsRef.current.total + 1, ok, r.streak);
-      setBattery((b) => {
-        const gain = ok ? regen + (r.streak >= 3 ? regen : 0) : 0;
-        return Math.min(maxBattery, Math.max(0, b - 1 + gain));
+      if (ok) {
+        chargeRef.current = Math.min(MOKO_CHARGE_MAX, chargeRef.current + 1);
+        setCharge(chargeRef.current);
+      }
+      const gain = ok ? regen + (r.streak >= 3 ? regen : 0) : 0;
+      const nextBattery = Math.min(maxBattery, Math.max(0, batteryRef.current - 1 + gain));
+      batteryRef.current = nextBattery;
+      setBattery(nextBattery);
+      // 通知「萌可教练」：答对/答错/连击/能量满格，都要立刻给一句专属反应。
+      emitGaPulse({
+        type: 'answer',
+        gameId,
+        ok,
+        streak: r.streak,
+        charge: chargeRef.current,
+        battery: nextBattery,
       });
       return r.scoreDelta;
     },
-    [base, bonusPerStreak, maxBattery, regen]
+    [base, bonusPerStreak, gameId, maxBattery, regen]
   );
+
+  /** 萌可祝福：消耗满格能量，给电量续航（每个选择都立刻有回报）。 */
+  const bless = useCallback((): boolean => {
+    if (finishedRef.current) return false;
+    if (chargeRef.current < MOKO_CHARGE_MAX) return false;
+    chargeRef.current = 0;
+    setCharge(0);
+    const nextBattery = Math.min(maxBattery, batteryRef.current + MOKO_BLESS_BATTERY);
+    batteryRef.current = nextBattery;
+    setBattery(nextBattery);
+    emitGaPulse({ type: 'blessed', gameId });
+    return true;
+  }, [gameId, maxBattery]);
+
+  // 订阅「萌可祝福」请求：只有同一个游戏实例才响应，其它局不受影响。
+  useEffect(() => {
+    return subscribeGaPulse((pulse) => {
+      if (pulse.type === 'bless' && pulse.gameId === gameId) bless();
+    });
+  }, [bless, gameId]);
 
   const bonus = useCallback((extra: number) => {
     if (!Number.isFinite(extra) || extra === 0) return;
@@ -131,8 +172,11 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
     scoreRef.current = 0;
     streakRef.current = 0;
     statsRef.current.reset();
+    batteryRef.current = maxBattery;
+    chargeRef.current = 0;
     setScore(0);
     setStreak(0);
+    setCharge(0);
     setBattery(maxBattery);
   }, [maxBattery]);
 
@@ -142,6 +186,8 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
     score,
     streak,
     lowBattery: battery <= 0,
+    charge,
+    bless,
     answer,
     bonus,
     finish,
