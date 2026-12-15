@@ -75,23 +75,36 @@ export function stopActiveAudio(): void {
   }
 }
 
+/**
+ * 静态音频的磁盘文件名 —— 必须与 scripts/audio-manifest.mjs 的 audioFileName 同规则：
+ * 只把路径不安全字符换成 %XX 字面量，! ' ( ) , 等保持原样。
+ */
+const UNSAFE_FILE_CHARS = /[\\/:*?"<>|]/g;
+const UNSAFE_FILE_MAP: Record<string, string> = {
+  '\\': '%5C',
+  '/': '%2F',
+  ':': '%3A',
+  '*': '%2A',
+  '?': '%3F',
+  '"': '%22',
+  '<': '%3C',
+  '>': '%3E',
+  '|': '%7C',
+};
+
+export function localAudioFileName(text: string): string {
+  return `${text.replace(UNSAFE_FILE_CHARS, (c) => UNSAFE_FILE_MAP[c] || c)}.mp3`;
+}
+
 export function localAudioUrl(text: string, lang: SpeechLanguage): string {
   // 英语统一小写：清单把 'Apple' 与 'apple' 合并成一个小写文件；
   // 播放层必须同规则，否则 Linux 上会命中不到文件。
   const source = lang === 'en' ? text.toLowerCase() : text;
-  // 磁盘存明文文件名，URL 按浏览器语义 percent-encode；服务器解码后再查文件。
-  const encoded = encodeURIComponent(source).replace(/[()*!']/g, (char) => {
-    return (
-      {
-        '(': '%28',
-        ')': '%29',
-        '*': '%2A',
-        '!': '%21',
-        "'": '%27',
-      }[char] || char
-    );
-  });
-  return `/audio/${lang}/${encoded}.mp3`;
+  // 磁盘上是「%3F 字面量」文件名，URL 要对整个磁盘名做 encodeURIComponent，
+  // 让 % 变成 %25 —— 服务器解码一次后正好得到磁盘上的 %3F.mp3。
+  // 旧实现直接 encode 原文再手工把 ! ( ) 转 %21… 与磁盘名不一致，24 条英文句子 404。
+  const encoded = encodeURIComponent(localAudioFileName(source));
+  return `/audio/${lang}/${encoded}`;
 }
 
 const staticPreloaded = new Set<string>();

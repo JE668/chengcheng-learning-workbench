@@ -4,7 +4,9 @@
  *
  * 从构建期数据源（audio-manifest.mjs 的教材静态集 = 汉字+英语单词）
  * 生成 URL 数组，供 warm-audio.ts 空闲预热使用。
- * 与 speak.ts 的 localAudioUrl 同一编码算法（encodeURIComponent + 特殊字符替换）。
+ * 与 src/lib/tts/runtime/audio-player.ts 的 localAudioUrl 同一编码算法：
+ * 先把文本换成磁盘文件名（audioFileName），再对整个文件名 encodeURIComponent
+ * （磁盘名里的 %3F 字面量会被编码成 %253F，服务器解码一次正好查到文件）。
  *
  * 重新生成：node scripts/gen-audio-manifest-client.mjs
  * CI 门禁：本脚本输出与提交版本 diff 即红（与 gen-moko-collection 同模式）。
@@ -12,19 +14,16 @@
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractAudioManifest } from './audio-manifest.mjs';
+import { audioFileName, extractAudioManifest } from './audio-manifest.mjs';
 import { extractMokoPhrases } from './moko-phrases-manifest.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src/lib/audio-manifest-client.generated.ts');
 
-const ENC_RE = /[()*!']/g;
-const ENC_MAP = { '(': '%28', ')': '%29', '*': '%2A', '!': '%21', "'": '%27' };
-
 function audioUrl(text, lang) {
   const src = lang === 'en' ? text.toLowerCase() : text;
-  const enc = encodeURIComponent(src).replace(ENC_RE, (c) => ENC_MAP[c] || c);
-  return `/audio/${lang}/${enc}.mp3`;
+  // 与磁盘文件名同源：对 audioFileName 的结果整体编码（%3F → %253F，! 原样保留）。
+  return `/audio/${lang}/${encodeURIComponent(audioFileName(src))}`;
 }
 
 const manifest = extractAudioManifest();
