@@ -9,6 +9,7 @@ import { POEMS } from '@/lib/study-data/poems';
 import { speakZh, praise } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
 import { useModuleProgress } from '@/lib/module-progress';
+import { makeRng } from '@/lib/ga-engine';
 import { ModuleStars } from '@/components/study/ModuleStars';
 import { ClayCard } from '@/components/design-system';
 
@@ -60,15 +61,6 @@ function pickDistractors(blanks: string[], n: number): string[] {
   return out;
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 export default function PoemFillPage() {
   const [pIdx, setPIdx] = useState(0);
   const poem = POEMS[pIdx];
@@ -91,10 +83,17 @@ export default function PoemFillPage() {
   const [consumed, setConsumed] = useState<Set<number>>(new Set());
   const [solved, setSolved] = useState(false);
 
-  const candidates = useMemo(
-    () => shuffle([...blanks, ...pickDistractors(blanks, Math.min(3, blanks.length))]),
-    [blanks]
-  );
+  // 候选字卡顺序：必须用确定性种子洗牌。旧实现用 Math.random()，SSR 与客户端首帧
+  // 洗出不同顺序 → React #418（hydration 文本不一致，只在线上/生产暴露）。
+  // 种子由诗的内容派生：同一首诗每次进入顺序一致，换诗即换顺序。
+  const candidates = useMemo(() => {
+    const seed = [...poem.lines.join('')].reduce(
+      (acc, ch) => acc * 31 + ch.charCodeAt(0),
+      pIdx + 11
+    );
+    const rng = makeRng(seed);
+    return rng.shuffle([...blanks, ...pickDistractors(blanks, Math.min(3, blanks.length))]);
+  }, [blanks, poem.lines, pIdx]);
 
   const reset = useCallback(() => {
     setSlots(Array(blankCount).fill(null));
