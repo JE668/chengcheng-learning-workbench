@@ -112,7 +112,7 @@ export async function POST(req: Request) {
     const { success } = await notifyChildSubscribers(childId, {
       title: `📊 ${name} 的一周学习报告`,
       body,
-      icon: '/icons/icon-192.png',
+      icon: '/icon-192.png',
     });
     pushed += success;
     details.push(

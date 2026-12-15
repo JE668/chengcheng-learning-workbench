@@ -19,7 +19,14 @@ import { useUpdateEffect } from '@/lib/use-mount-effect';
  */
 
 // 萌可头像列表（用于页面切换时的飞行装饰）
-const MOKO_AVATARS = ['/moko/lemei.webp', '/moko/love.jpg', '/moko/wisdom.jpg', '/moko/brave.jpg'];
+// ⚠️ 只能是 public/moko 下真实存在的文件：旧列表后三个（love/wisdom/brave.jpg）不存在，
+// 每次切页 3/4 概率飞出 404。新增头像时先放图再改这里（static-asset-paths.test.ts 会拦）。
+const MOKO_AVATARS = [
+  '/moko/lemei.webp',
+  '/moko/heartping.webp',
+  '/moko/courageping.webp',
+  '/moko/sweetsping.webp',
+];
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
