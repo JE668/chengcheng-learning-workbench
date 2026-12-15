@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { getChildrenOfParent, getSelectedChildId } from '@/lib/db';
-import { countChildrenOfParent, isUsernameTaken, createChildUser } from '@/lib/repo/family';
+import {
+  countChildrenOfParent,
+  isUsernameTaken,
+  createChildUser,
+  getParentIdOfChild,
+} from '@/lib/repo/family';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from '@/lib/rate-limit';
 import {
@@ -14,11 +19,31 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-// 列出当前家长名下的孩子，并标出选中项
+// 列出孩子：家长看名下全部孩子（标出当前选中项）；
+// 孩子看同家庭的兄弟姐妹（标出「我」）。
+// 孩子端「萌可帮帮忙」/co-op 依赖这份列表做加油与星星币互赠 ——
+// 之前这里只放行 parent，孩子拿到 403 后页面永远显示「还没有其他小朋友」。
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'parent')
-    return NextResponse.json({ error: '无权限' }, { status: 403 });
+  if (!user) return NextResponse.json({ error: '未登录' }, { status: 401 });
+
+  if (user.role === 'child') {
+    // 只返回同一家长名下的孩子（不跨家庭），selected 标记自己；
+    // 不回传兄弟姐妹的登录名（孩子端页面用不到 username）。
+    const parentId = await getParentIdOfChild(user.id);
+    const siblings = parentId ? await getChildrenOfParent(parentId) : [];
+    return NextResponse.json({
+      children: siblings.map((c) => ({
+        id: c.id,
+        name: c.displayName,
+        username: '',
+        selected: c.id === user.id,
+      })),
+      selectedId: user.id,
+    });
+  }
+
+  if (user.role !== 'parent') return NextResponse.json({ error: '无权限' }, { status: 403 });
   const children = await getChildrenOfParent(user.id);
   const selectedId = await getSelectedChildId(user.id);
   return NextResponse.json({
