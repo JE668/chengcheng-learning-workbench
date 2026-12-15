@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { cn } from '@/components/atomic/utils';
 import { useEscapeToClose } from '@/lib/use-escape-key';
+import { useDialogFocus } from '@/lib/use-dialog-focus';
 
 /**
  * 全屏遮罩层 —— 手写弹层的单一入口。
@@ -45,6 +46,11 @@ export interface ClayOverlayProps extends React.HTMLAttributes<HTMLDivElement> {
   onClose?: () => void;
   /** 点击遮罩是否关闭（默认 true，配合 onClose 使用） */
   closeOnBackdrop?: boolean;
+  /**
+   * 是否按「模态对话框」管理焦点与背景滚动（默认 true）。
+   * 纯演出/提示遮罩（星星雨、庆祝演出）或 role="presentation" 的调用方自动跳过。
+   */
+  modal?: boolean;
 }
 
 export function ClayOverlay({
@@ -53,6 +59,7 @@ export function ClayOverlay({
   padding = '',
   onClose,
   closeOnBackdrop = true,
+  modal = true,
   className,
   children,
   onClick,
@@ -61,6 +68,11 @@ export function ClayOverlay({
   // Esc 关闭：孩子端弹层常常只有一个很小的关闭按钮，小手点不到；
   // 统一在这里挂 Esc，所有用 ClayOverlay 的弹层自动获得键盘出口。
   useEscapeToClose(() => onClose?.(), Boolean(onClose));
+
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+  // role="presentation" 的调用方（导航抽屉遮罩）是纯视觉层，不能抢焦点。
+  const trapFocus = modal && props.role !== 'presentation';
+  useDialogFocus(dialogRef, trapFocus);
 
   const handleClick = onClose
     ? (e: React.MouseEvent<HTMLDivElement>) => {
@@ -72,6 +84,7 @@ export function ClayOverlay({
 
   return (
     <div
+      ref={dialogRef}
       // 默认 dialog 语义；纯视觉遮罩的调用方通过 props 覆盖成
       // role="presentation" + aria-hidden="true"（Nav / StarBurst 等）
       role="dialog"

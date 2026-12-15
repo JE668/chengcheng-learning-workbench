@@ -99,7 +99,7 @@ export function StarBurst({ stars, auto = true, onClose }: StarBurstProps) {
   if (!show) return null;
 
   return (
-    <ClayOverlay level={9999} className="pointer-events-none">
+    <ClayOverlay level={9999} modal={false} className="pointer-events-none">
       {/* 背景遮罩 */}
       {stars >= 3 && (
         <div

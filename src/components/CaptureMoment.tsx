@@ -50,7 +50,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
   }, [showLight, data.line]);
 
   return (
-    <ClayOverlay level={50} className="overflow-hidden">
+    <ClayOverlay level={50} modal={false} className="overflow-hidden">
       {/* 遮罩 */}
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500" />
 
