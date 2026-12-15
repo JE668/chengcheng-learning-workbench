@@ -132,7 +132,7 @@ global.AudioContext = vi.fn().mockImplementation(() => ({
   }),
   destination: {},
   close: vi.fn(),
-})) as any;
+})) as unknown as typeof AudioContext;
 
 // Mock fetch
 global.fetch = vi.fn();

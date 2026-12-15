@@ -64,13 +64,14 @@ function PdfCanvas({ url, className = '' }: { url: string; className?: string })
 
     (async () => {
       try {
-        // 兜底：Promise.withResolvers 是较新的 API，老设备/浏览器可能没有
-        if (typeof (Promise as any).withResolvers !== 'function') {
-          (Promise as any).withResolvers = function () {
-            let resolve!: (v: unknown) => void;
+        // 兜底：Promise.withResolvers 是较新的 API，老设备/浏览器可能没有。
+        // TS 的 lib 已声明该方法，这里按原生签名手写一份 polyfill，不用 any。
+        if (typeof Promise.withResolvers !== 'function') {
+          Promise.withResolvers = function <T>() {
+            let resolve!: (v: T | PromiseLike<T>) => void;
             let reject!: (e: unknown) => void;
-            const promise = new Promise((res, rej) => {
-              resolve = res as (v: unknown) => void;
+            const promise = new Promise<T>((res, rej) => {
+              resolve = res;
               reject = rej;
             });
             return { promise, resolve, reject };

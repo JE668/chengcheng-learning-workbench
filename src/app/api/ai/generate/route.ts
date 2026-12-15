@@ -36,7 +36,9 @@ export async function POST(req: Request) {
 
     // 2026-11-10 第三轮审查：改用 safeJson——裸 req.json() 遇到畸形 JSON 会直接 500，
     // 与全仓其余路由的解析口径不一致（见 safe-json.ts）。
-    const body = await safeJson(req, {}).catch(() => ({}));
+    const body = await safeJson<Record<string, unknown>>(req, {}).catch(
+      () => ({}) as Record<string, unknown>
+    );
     const {
       subject = '语文',
       kind = 'chinese',

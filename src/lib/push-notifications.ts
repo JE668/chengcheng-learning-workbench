@@ -52,7 +52,7 @@ export async function sendPushNotification(
     body: string;
     icon?: string;
     badge?: string;
-    data?: Record<string, any>;
+    data?: Record<string, unknown>;
     actions?: Array<{ action: string; title: string; icon?: string }>;
   }
 ): Promise<boolean> {
@@ -73,10 +73,12 @@ export async function sendPushNotification(
       })
     );
     return true;
-  } catch (error: any) {
-    if (error.statusCode === 410 || error.statusCode === 404) {
+  } catch (error) {
+    // web-push 的错误对象带 statusCode；用 unknown 接住再窄化，不用 any。
+    const err = error as { statusCode?: number; message?: string };
+    if (err.statusCode === 410 || err.statusCode === 404) {
       // 订阅已失效，需要从数据库中删除
-      console.warn('Push subscription expired or invalid:', error.message);
+      console.warn('Push subscription expired or invalid:', err.message);
     } else {
       console.error('Failed to send push notification:', error);
     }

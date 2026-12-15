@@ -60,7 +60,13 @@ export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user || user.role !== 'parent')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
-  const { title, subject, description, points, assignedTo } = await safeJson(req, {});
+  const { title, subject, description, points, assignedTo } = await safeJson<{
+    title?: unknown;
+    subject?: unknown;
+    description?: string;
+    points?: unknown;
+    assignedTo?: unknown;
+  }>(req, {});
   // 未传积分用默认值；传了但非法则拒绝（校验口径见 lib/tasks-validation.ts）
   const parsedPoints = parseTaskPoints(points);
   if (parsedPoints === null) {

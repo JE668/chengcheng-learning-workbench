@@ -25,7 +25,7 @@ interface OfflineAction {
     | 'mistake-review'
     | 'confirm'
     | 'wish';
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   timestamp: number;
   retries: number;
 }

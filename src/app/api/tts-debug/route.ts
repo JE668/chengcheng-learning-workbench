@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const results: Record<string, any> = {};
+  const results: Record<string, unknown> = {};
   const date = new Date().toUTCString();
 
   // 测试 1: edge.microsoft.com /tts/cfg/security

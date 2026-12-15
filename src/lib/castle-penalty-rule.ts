@@ -59,7 +59,7 @@ export async function applyPenalty(childId: number, day: string, consecutiveMiss
       args: [dec, id],
     });
 
-  const getMokoName = (r: any) => {
+  const getMokoName = (r: (typeof residents)[number]) => {
     const mc = mokoChars[String(r.moko_key)];
     return mc?.name ?? String(r.moko_key);
   };

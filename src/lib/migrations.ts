@@ -256,7 +256,7 @@ export const MIGRATIONS: Migration[] = [
     description: '为旧 cert_requests 表补 status 列',
     up: async (db) => {
       const cols = await db.execute({ sql: 'PRAGMA table_info(cert_requests)', args: [] });
-      const hasStatus = cols.rows.some((r: any) => r.name === 'status');
+      const hasStatus = cols.rows.some((r) => r.name === 'status');
       if (!hasStatus) {
         await db.execute({
           sql: `ALTER TABLE cert_requests ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`,

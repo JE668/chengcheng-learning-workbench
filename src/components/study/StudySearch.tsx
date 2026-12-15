@@ -5,19 +5,24 @@ import { useState } from 'react';
  * 学习模块搜索栏：客户端过滤，不影响服务端渲染的模块进度数据。
  * 接收模块数据后在前端按关键词实时过滤。
  */
+type SearchModule = {
+  key: string;
+  label: string;
+  emoji: string;
+  desc: string;
+  color: string;
+};
+
 export default function StudySearch({
   moduleData,
   children,
 }: {
-  moduleData: Record<
-    string,
-    { key: string; label: string; emoji: string; desc: string; color: string }[]
-  >;
-  children: (filtered: Record<string, any[]>) => React.ReactNode;
+  moduleData: Record<string, SearchModule[]>;
+  children: (filtered: Record<string, SearchModule[]>) => React.ReactNode;
 }) {
   const [query, setQuery] = useState('');
 
-  const filtered: Record<string, any[]> = {};
+  const filtered: Record<string, SearchModule[]> = {};
   for (const [subject, modules] of Object.entries(moduleData)) {
     filtered[subject] = query
       ? modules.filter(

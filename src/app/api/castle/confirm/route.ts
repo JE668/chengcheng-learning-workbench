@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   const childId = await getChildId(user);
   if (!childId) return NextResponse.json({ error: '没有孩子账号' }, { status: 404 });
-  const { day, subject } = await safeJson(req, {});
+  const { day, subject } = await safeJson<{ day?: unknown; subject: string }>(req, {});
   if (!['语文', '数学', '英语'].includes(subject))
     return NextResponse.json({ error: '科目无效' }, { status: 400 });
 

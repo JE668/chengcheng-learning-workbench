@@ -104,7 +104,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
         let total = 0;
         let mastered = 0;
         let got = 0;
-        mods.forEach((md: any) => {
+        mods.forEach((md) => {
           const p = data[`${s}:${md.key}`];
           if (p) {
             total += p.stars;
@@ -118,7 +118,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
           mastered,
           got,
           count: mods.length,
-          mods: mods.map((md: any) => ({ key: md.key, label: md.label, emoji: md.emoji })),
+          mods: mods.map((md) => ({ key: md.key, label: md.label, emoji: md.emoji })),
         };
       });
       const totalStars = perCalc.reduce((a, b) => a + b.total, 0);
@@ -130,7 +130,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
       // 本周新学会：近 7 天内有练习记录且至少拿到 1 星的模块
       const newThisWeek: { emoji: string; label: string; subject: string; stars: number }[] = [];
       perCalc.forEach((subj) => {
-        subj.mods.forEach((md: any) => {
+        subj.mods.forEach((md) => {
           const p = data[`${subj.s}:${md.key}`];
           if (p && p.stars > 0 && p.lastPlayed && Date.now() - p.lastPlayed < 7 * 864e5) {
             newThisWeek.push({ emoji: md.emoji, label: md.label, subject: subj.s, stars: p.stars });

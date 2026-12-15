@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   if (!user || user.role !== 'child')
     return NextResponse.json({ error: 'unauthorized' }, { status: 403 });
 
-  const { chapterId } = await safeJson(req, {});
+  const { chapterId } = await safeJson<{ chapterId: string }>(req, {});
   const chapter = getChapter(chapterId);
   if (!chapter) return NextResponse.json({ error: 'chapter not found' }, { status: 404 });
 

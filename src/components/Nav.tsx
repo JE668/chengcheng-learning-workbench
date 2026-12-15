@@ -99,7 +99,7 @@ export default function Nav({ user }: { user: User }) {
           </div>
         </div>
         <nav className="flex-1 space-y-1 min-h-0 overflow-y-auto no-scrollbar pr-1">
-          {(isParent ? parentLinks : MOKO_NAV_ENTRIES).map((l: any) => (
+          {(isParent ? parentLinks : MOKO_NAV_ENTRIES).map((l) => (
             <Item key={l.href} {...l} />
           ))}
         </nav>

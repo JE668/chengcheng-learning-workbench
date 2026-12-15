@@ -38,7 +38,10 @@ export async function POST(req: NextRequest) {
   if (!user || user.role !== 'child')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
 
-  const { chapterId, answer } = await safeJson(req, {});
+  const { chapterId, answer } = await safeJson<{ chapterId: string; answer?: number | string }>(
+    req,
+    {}
+  );
   const chapter = getChapter(chapterId);
   if (!chapter) return NextResponse.json({ error: '章节不存在' }, { status: 404 });
 

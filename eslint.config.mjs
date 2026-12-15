@@ -62,19 +62,20 @@ export default [
           ignoreRestSiblings: true,
         },
       ],
-      // `any` 在本仓库有大量既有使用（主要是 db 行与第三方库的动态数据）。
-      // 一次性收紧会把 CI 卡住，而 strict tsc 已在类型层面把关。待存量清零后再启用。
-      '@typescript-eslint/no-explicit-any': 'off',
+      // 2026-12-15：存量 any 已逐处收窄（unknown + 局部断言 / 具体行类型），
+      // 源码里再出现显式 any 直接报 error（测试文件的断言仍允许，见下方 override）。
+      '@typescript-eslint/no-explicit-any': 'error',
 
-      // ── react-hooks v6 新规则（2026-11-29 改为 warn）──
-      // eslint-config-next@16 带上了 react-hooks v6，比 15 严格得多，对存量代码报了
-      // 119 个问题。这些代码在 15 下合规，16 变严了。逐个修需要碰几十个文件。
-      // 先改为 warn 让 CI 通过，后续单独排期逐条清理后再改为 error。
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/purity': 'warn',
-      'react-hooks/use-memo': 'warn',
-      'react-hooks/static-components': 'warn',
-      'react-hooks/refs': 'warn',
+      // ── react-hooks v6 新规则（2026-12-15 起 error）──
+      // eslint-config-next@16 带上了 react-hooks v6，比 15 严格得多，存量曾报 119 个问题；
+      // 2026-11-29 先降为 warn，随后分批真修（set-state-in-effect 用 useMountEffect /
+      // useUpdateEffect，其余修纯度与 useMemo）。现在全仓 0 warnings，规则升回 error，
+      // 与 scripts/lint-baseline.json 的 0 预算双保险：再出现同类写法 CI 直接红。
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/purity': 'error',
+      'react-hooks/use-memo': 'error',
+      'react-hooks/static-components': 'error',
+      'react-hooks/refs': 'error',
     },
   },
   {
@@ -88,6 +89,8 @@ export default [
         'error',
         { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^_' },
       ],
+      // 测试里构造失败响应 / 局部桩对象时 any 是合适的逃生口。
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
 ];

@@ -9,6 +9,7 @@ import {
 import { speakZh } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
+import type HanziWriter from 'hanzi-writer';
 
 function StrokeOrderCard({
   item,
@@ -20,7 +21,7 @@ function StrokeOrderCard({
   onLearned?: () => void;
 }) {
   const elRef = useRef<HTMLDivElement>(null);
-  const writerRef = useRef<any>(null);
+  const writerRef = useRef<HanziWriter | null>(null);
   // 笔顺数据加载状态：hanzi-writer 的 create 是同步返回的，字形数据异步拉取；
   // 数据没到位时点「写一写/笔顺」无任何反应——所以显式追踪加载态，失败时给提示。
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -29,8 +30,8 @@ function StrokeOrderCard({
     let active = true;
     const el = elRef.current;
     setLoadState('loading');
-    import('hanzi-writer').then((mod: any) => {
-      const HW = mod.default ?? mod;
+    import('hanzi-writer').then((mod) => {
+      const HW = mod.default;
       if (!active || !el) return;
       el.innerHTML = '';
       writerRef.current = HW.create(el, item.char, {

@@ -20,7 +20,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // 越权防护：只能改自己创建的任务
   if (!(await isTaskOwnedByParent(id, user.id)))
     return NextResponse.json({ error: '无权限' }, { status: 403 });
-  const { title, subject, description, points, assignedTo } = await safeJson(req, {});
+  const { title, subject, description, points, assignedTo } = await safeJson<{
+    title?: unknown;
+    subject?: unknown;
+    description?: string;
+    points?: unknown;
+    assignedTo?: unknown;
+  }>(req, {});
   // 与 POST 共用同一套校验（lib/tasks-validation.ts），杜绝两处分叉
   const parsedPoints = parseTaskPoints(points);
   if (parsedPoints === null) {

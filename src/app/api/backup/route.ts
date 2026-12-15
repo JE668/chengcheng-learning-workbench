@@ -69,15 +69,6 @@ const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 /** 单表行数上限：防止构造超大数组撑爆 batch。 */
 const MAX_ROWS_PER_TABLE = 20000;
 
-/**
- * 备份里出现、但库里不存在的账号所用的占位密码哈希。
- *
- * 这是一个**无法通过任何密码校验**的 bcrypt 串（明文 'ccwb-unknown-user-never-matches'），
- * 刻意不使用可猜测的默认口令 —— 恢复出一个「知道默认密码就能登录」的账号，
- * 比恢复不出这个账号危险得多。
- */
-const DEFAULT_RESTORED_HASH = '$2a$10$gVNu30jU6HtAZ/jB5a2TmeEdpwRk9FFmVQnv2T3jBuwEhLP4sJ1qO';
-
 type LimitedBody = { ok: true; value: unknown } | { ok: false; status: number; reason: string };
 
 /**
@@ -200,10 +191,39 @@ export async function POST(req: NextRequest) {
   // 而 password_hash 是 NOT NULL 列，恢复时需要按 id 回填，否则账号无法登录。
   // 备份里若出现了库里不存在的 id，则用一个不可登录的占位哈希兜底
   // （bcrypt 的固定串，无法通过任何密码校验，也不该让人猜到默认口令）。
+  // 2026-12-15：users 表只接受**本机已存在**的 id。
+  // 备份导入曾允许带任意 users 行：一段 JSON 就能新增一个 role=parent 的账号，
+  // 等于借备份通道给自己开后门。现在库里没有的 id 一律拒绝（整份备份 422 不动库），
+  // 已有账号的 password_hash / username / role / parent_id 也一律以当前库为准，
+  // 备份只能恢复展示名等资料，不能改身份、更不能提权。
+  // 代价：不能在空库里凭一份备份重建账号（本接口本来也要求家长先登录）。
   const existingHashes = await getAllPasswordHashes();
+  const existingUsers = await getUsersForBackup();
   const passwordHashesById = new Map<number, string>();
   for (const row of existingHashes) {
     passwordHashesById.set(Number(row.id), String(row.password_hash));
+  }
+  const existingById = new Map<number, Record<string, unknown>>();
+  for (const row of existingUsers) {
+    existingById.set(Number(row.id), row as Record<string, unknown>);
+  }
+  const unknownUserIds: unknown[] = [];
+  for (const raw of data.users) {
+    const id = Number((raw as Record<string, unknown> | null)?.id);
+    if (!Number.isInteger(id) || !existingById.has(id)) {
+      unknownUserIds.push((raw as Record<string, unknown> | null)?.id ?? raw);
+    }
+  }
+  if (unknownUserIds.length > 0) {
+    return NextResponse.json(
+      {
+        error:
+          '备份里有本机不存在的账号 id（' +
+          unknownUserIds.slice(0, 5).join(', ') +
+          '）：只能恢复已有账号的数据，不能通过备份新增账号',
+      },
+      { status: 422 }
+    );
   }
 
   // 逐表恢复：先清空再插入，整段放进互斥锁保护的写事务，失败整体回滚。
@@ -253,11 +273,16 @@ export async function POST(req: NextRequest) {
           for (const row of rows) {
             const r = row as Record<string, unknown>;
             // users 表：备份里刻意不含 password_hash（见 GET 侧说明），
-            // 而 password_hash 是 NOT NULL 列。若直接按现有列插入会失败，
-            // 因此回填**清表前**记下的原密码哈希，保证恢复后账号仍可登录。
-            if (t === 'users' && !('password_hash' in r)) {
+            // 而 password_hash 是 NOT NULL 列，必须回填**清表前**记下的原哈希。
+            // 身份列（username/role/parent_id）同样以当前库为准，防止备份改角色提权。
+            if (t === 'users') {
+              const orig = existingById.get(Number(r.id));
               const origHash = passwordHashesById.get(Number(r.id));
-              r.password_hash = origHash ?? DEFAULT_RESTORED_HASH;
+              if (!orig || !origHash) continue;
+              r.password_hash = origHash;
+              r.username = orig.username;
+              r.role = orig.role;
+              r.parent_id = orig.parent_id;
             }
             const cols = Object.keys(r).filter((c) => validCols.has(c));
             if (cols.length === 0) continue;

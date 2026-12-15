@@ -180,7 +180,7 @@ export default function TtsDiagPage() {
       `Web Speech 支持: ${typeof window !== 'undefined' && !!window.speechSynthesis ? '是' : '否'}`
     );
     push(
-      `AudioContext 支持: ${typeof window !== 'undefined' && (!!window.AudioContext || !!(window as any).webkitAudioContext) ? '是' : '否'}`
+      `AudioContext 支持: ${typeof window !== 'undefined' && (!!window.AudioContext || !!(window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) ? '是' : '否'}`
     );
 
     if (platformInfo) {

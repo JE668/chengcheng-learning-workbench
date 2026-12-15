@@ -171,7 +171,8 @@ const ClayCard = React.forwardRef<HTMLDivElement, ClayCardProps>(
     // For Link, we don't pass ref to avoid issues
     const isLink =
       Component === Link ||
-      (typeof Component === 'object' && (Component as any).displayName === 'Link');
+      (typeof Component === 'object' &&
+        (Component as unknown as { displayName?: string }).displayName === 'Link');
 
     return (
       <Component ref={isLink ? undefined : ref} className={base} href={href} {...props}>

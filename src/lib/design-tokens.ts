@@ -302,15 +302,18 @@ export const childSpecs = {
 /** 获取主题色值 */
 export function getColor(path: string, theme: 'light' | 'dark' = 'light'): string {
   const keys = path.split('.');
-  let value: any = colors;
+  // 颜色表是嵌套的只读字面量，路径是运行时字符串 → 用 unknown 逐层收窄，不用 any。
+  let value: unknown = colors;
   for (const key of keys) {
-    value = value?.[key];
+    if (typeof value !== 'object' || value === null) return '';
+    value = (value as Record<string, unknown>)[key];
     if (value === undefined) return '';
   }
-  if (typeof value === 'object' && 'light' in value && 'dark' in value) {
-    return value[theme];
+  if (typeof value === 'object' && value !== null && 'light' in value && 'dark' in value) {
+    const pair = value as { light?: unknown; dark?: unknown };
+    return String(pair[theme] ?? '');
   }
-  return value;
+  return typeof value === 'string' ? value : '';
 }
 
 /** 获取语义色值 */

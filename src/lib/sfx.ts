@@ -17,7 +17,9 @@ let ctx: AudioContext | null = null;
 function getCtx(): AudioContext | null {
   try {
     if (!ctx) {
-      const AC = (window as any).AudioContext || (window as any).webkitAudioContext;
+      const AC =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
     }

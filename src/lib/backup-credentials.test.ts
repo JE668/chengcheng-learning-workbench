@@ -178,11 +178,64 @@ describe('备份恢复 · 密码回填（防止恢复后无法登录）', () => 
     expect(bcrypt.compareSync(PARENT_PLAIN, restored), '恢复后原密码应仍然有效').toBe(true);
   });
 
-  it('备份里不存在的账号拿到的是不可登录的占位哈希，而非默认口令', async () => {
+  it('备份里出现本机不存在的账号 id：整份备份 422，不新增账号、不动现有数据', async () => {
+    // 2026-12-15：导入曾允许带任意 users 行并给未知 id 塞占位哈希 —— 等于借备份
+    // 通道新增账号（甚至 role=parent 的家长号）。现在只接受本机已存在的 id。
+    await getDb().execute({
+      sql: "UPDATE users SET display_name = '原始名字' WHERE id = ?",
+      args: [PARENT_ID],
+    });
     const backup = {
       data: {
         users: [
+          {
+            id: PARENT_ID,
+            username: 'bk-parent',
+            role: 'parent',
+            display_name: '被改了',
+            parent_id: null,
+          },
           { id: 99999, username: 'ghost', role: 'child', display_name: '幽灵', parent_id: null },
+        ],
+      },
+      password: PARENT_PLAIN,
+    };
+    const res = await backupPOST(req(backup));
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { error?: string };
+    expect(String(body.error ?? '')).toContain('不存在的账号');
+    expect(String(body.error ?? '')).toContain('99999');
+
+    const ghost = await getDb().execute({
+      sql: 'SELECT id FROM users WHERE id = ?',
+      args: [99999],
+    });
+    expect(ghost.rows.length, '不存在的账号不应被备份创建').toBe(0);
+    const parent = await getDb().execute({
+      sql: 'SELECT display_name FROM users WHERE id = ?',
+      args: [PARENT_ID],
+    });
+    expect(String(parent.rows[0]?.display_name ?? ''), '422 时不应改动现有数据').toBe('原始名字');
+  });
+
+  it('备份不能改已有账号的用户名 / 角色 / 上级：身份列以当前库为准', async () => {
+    const backup = {
+      data: {
+        users: [
+          {
+            id: PARENT_ID,
+            username: 'bk-parent',
+            role: 'parent',
+            display_name: '家长',
+            parent_id: null,
+          },
+          {
+            id: CHILD_ID,
+            username: 'hacked',
+            role: 'parent',
+            display_name: '新展示名',
+            parent_id: null,
+          },
         ],
       },
       password: PARENT_PLAIN,
@@ -191,14 +244,14 @@ describe('备份恢复 · 密码回填（防止恢复后无法登录）', () => 
     expect(res.status).toBe(200);
 
     const row = await getDb().execute({
-      sql: 'SELECT password_hash FROM users WHERE id = ?',
-      args: [99999],
+      sql: 'SELECT username, role, parent_id, display_name, password_hash FROM users WHERE id = ?',
+      args: [CHILD_ID],
     });
-    const h = String(row.rows[0]?.password_hash ?? '');
-    expect(h).not.toBe('');
-    // 绝不能是弱口令默认值
-    for (const weak of ['12345678', '0000', '123456', 'password']) {
-      expect(bcrypt.compareSync(weak, h), `占位哈希竟能以「${weak}」登录`).toBe(false);
-    }
+    const r = row.rows[0] as Record<string, unknown>;
+    expect(r.username).toBe('bk-child');
+    expect(r.role, '备份不能把孩子提权成家长').toBe('child');
+    expect(Number(r.parent_id)).toBe(PARENT_ID);
+    expect(r.display_name).toBe('新展示名');
+    expect(bcrypt.compareSync('child-pass', String(r.password_hash ?? ''))).toBe(true);
   });
 });

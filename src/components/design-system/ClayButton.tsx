@@ -211,7 +211,8 @@ const ClayButton = React.forwardRef<HTMLButtonElement, ClayButtonProps>(
     const isLink =
       Comp === Link ||
       as === Link ||
-      (typeof as === 'object' && (as as any).displayName === 'Link');
+      (typeof as === 'object' &&
+        (as as unknown as { displayName?: string }).displayName === 'Link');
 
     return (
       <Comp

@@ -66,7 +66,7 @@ export type OfflineActionType =
  */
 export function buildOfflineRequest(action: {
   type: string;
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
 }): { url: string; init: RequestInit } | null {
   const P = action.payload ?? {};
   const json = (body: unknown): RequestInit => ({
