@@ -31,6 +31,7 @@ const PHONE_PAGES = [
   '/study/dictation',
   '/study/poem-fill',
   '/study/review',
+  '/study/mistake-quest',
   '/study/trace',
   '/study/talk',
   '/study/picto',

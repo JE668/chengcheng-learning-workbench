@@ -109,8 +109,20 @@ export function StudyClient({ rec }: StudyClientProps) {
 
       <StudyRecommendClient rec={rec} />
 
-      <div className="mb-6">
+      <div className="mb-6 space-y-3">
         <ReviewBadge />
+        <Link
+          href="/study/mistake-quest"
+          className="block rounded-2xl bg-gradient-to-r from-amber-700 to-orange-700 p-4 text-white shadow-lg transition hover:scale-[1.02]"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-lg font-black">🎮 错题闯关</div>
+              <div className="text-sm opacity-90">把到期错题变成闯关：答对前进、连对得分更多！</div>
+            </div>
+            <div className="text-3xl">➡️</div>
+          </div>
+        </Link>
       </div>
 
       {/* 三大主学科 */}

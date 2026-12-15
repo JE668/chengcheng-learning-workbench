@@ -136,10 +136,24 @@ export default function ReviewPage() {
         </Link>
       </div>
       <h1 className="page-title mb-2">🏫 萌可小课堂</h1>
-      <p className="text-gray-600 mb-6">
+      <p className="text-gray-600 mb-4">
         萌可们有些题还没弄懂，程程来当<b className="text-violet-900">小老师</b>教教它们吧！
         想一想正确答案是哪个，点出来讲给萌可听～
       </p>
+      <Link
+        href="/study/mistake-quest"
+        className="mb-6 block rounded-2xl bg-gradient-to-r from-moko-purple to-moko-violet p-4 text-white shadow-lg transition hover:scale-[1.02]"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-lg font-black">🎮 错题闯关</div>
+            <div className="text-sm opacity-90">
+              把今天的错题变成一关一关的挑战：答对前进，连对加分！
+            </div>
+          </div>
+          <div className="text-3xl">➡️</div>
+        </div>
+      </Link>
 
       {loading ? (
         <div className="text-center text-gray-500 py-16 flex flex-col items-center justify-center gap-3">

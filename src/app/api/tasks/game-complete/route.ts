@@ -5,9 +5,14 @@ import { safeJson } from '@/lib/safe-json';
 import { getCurrentUser } from '@/lib/auth';
 import { dateStr } from '@/lib/date';
 import { games } from '@/lib/moko';
+import { MISTAKE_QUEST_GAME_ID } from '@/lib/mistake-quest';
 
-/** 已知的游戏 ID 白名单：防止用任意字符串刷出无数条 completions 记录。 */
-const KNOWN_GAME_IDS = new Set(games.map((g) => g.id));
+/**
+ * 已知的游戏 ID 白名单：防止用任意字符串刷出无数条 completions 记录。
+ * mistake-quest 不在 /games 的 16 个游戏列表里（它是 /study/mistake-quest 的错题闯关），
+ * 但同样走每日一次的积分入账。
+ */
+const KNOWN_GAME_IDS = new Set([...games.map((g) => g.id), MISTAKE_QUEST_GAME_ID]);
 
 /**
  * 单局游戏积分的服务端上限。

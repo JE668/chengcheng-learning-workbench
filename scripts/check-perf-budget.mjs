@@ -54,6 +54,10 @@ const ROUTE_BUDGET_KB = {
   // 若有人把游戏改回静态 import，/games/[game] 会回到 ~664KB，超过 630KB 直接红。
   '/games': 620,
   '/games/[game]': 630,
+  // 错题闯关（2026-12-16 新增）：除学习页的公共壳外还带 MokoCoach/moko-bond/ga-hook
+  // （萌可教练 + 电量/连击），实测 745KB —— 与 /home 740、/castle 750 同一档。
+  // 预算按实测 +4% 取整：775KB。
+  '/study/mistake-quest': 775,
 };
 
 /** 学习 Hub 与三科页共用同一套大体积模块（实测 1697~1703）。 */
