@@ -18,13 +18,6 @@ function nextChild(): number {
   return ++childSeq;
 }
 
-async function insertChild(id: number) {
-  await getDb().execute({
-    sql: "INSERT INTO users (id, username, password_hash, role, display_name) VALUES (?, ?, '', 'child', '测试娃')",
-    args: [id, 'testchild' + id],
-  });
-}
-
 describe('progress-store 进度存储层', () => {
   beforeAll(async () => {
     await ensureSchema();
@@ -58,13 +51,6 @@ describe('progress-store 进度存储层', () => {
     await db.execute({ sql: "DELETE FROM users WHERE role = 'child'", args: [] });
     await db.execute({ sql: "DELETE FROM users WHERE role = 'parent'", args: [] });
   });
-
-  async function insertChild(id: number) {
-    await getDb().execute({
-      sql: "INSERT INTO users (id, username, password_hash, role, display_name) VALUES (?, ?, '', 'child', '测试娃')",
-      args: [id, 'testchild' + id],
-    });
-  }
 
   describe('progress-store 进度存储层', () => {
     beforeEach(async () => {

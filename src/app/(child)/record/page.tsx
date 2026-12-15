@@ -14,7 +14,7 @@ import GrowthTree from '@/components/GrowthTree';
 import CheckinCalendar from '@/components/CheckinCalendar';
 import { EmptyState } from '@/components/EmptyState';
 import { dateStr } from '@/lib/date';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { ClayCard } from '@/components/design-system';
 
 export default async function RecordPage() {
   const user = await getCurrentUser();
@@ -59,7 +59,6 @@ export default async function RecordPage() {
     weeklyTrend.push({ day: dateStr(d), pts: ptsByDay.get(dateStr(d)) ?? 0 });
   }
   const calDays: { day: string; count: number; hasTrouble: boolean }[] = [];
-  const todayKey = dateStr();
   for (let i = 34; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);

@@ -23,9 +23,7 @@ export function IdiomModule() {
     if (streak >= 10) record(3);
   }, [streak]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Generate the idiom with blank
   const chars = item.idiom.split('');
-  const displayIdiom = chars.map((c, i) => (i === item.position ? '_' : c)).join('');
 
   function playIdiom() {
     speakZh(item.idiom);

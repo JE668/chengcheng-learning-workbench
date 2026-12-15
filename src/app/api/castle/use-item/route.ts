@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user || user.role !== 'child')
     return NextResponse.json({ error: '无权限' }, { status: 403 });
-  const { itemKey, day, subject } = await safeJson(req, {});
+  const { itemKey, day } = await safeJson(req, {});
   if (itemKey === 'spray') {
     const res = await castSpray(user.id);
     return NextResponse.json(res);

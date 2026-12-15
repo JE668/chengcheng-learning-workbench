@@ -90,40 +90,4 @@ export default [
       ],
     },
   },
-  {
-    // ── 人工判定为「有意保留」的未使用符号 ──
-    // 每一组都写明理由。新增豁免时请一并写清楚为什么不能删。
-    files: [
-      // ① 写了一半的功能：setter 已调用，但值从未被读取，UI 尚未接上。
-      'src/app/tts-diag/page.tsx', // isMobile
-      'src/app/(child)/home/page.tsx', // ownedCount
-      'src/app/(child)/record/page.tsx', // todayKey
-      'src/app/(child)/study/StudyClient.tsx', // ReviewBadge / textColor
-      'src/app/(child)/algorithm/page.tsx', // Link
-      'src/app/(child)/algorithm/**/practice/**/page.tsx', // stars / finalStars
-      // ② 接口契约：入参已接收但逻辑尚未使用（该路由目前也无 UI 调用方）。
-      'src/app/api/castle/use-item/route.ts', // subject
-      'src/app/api/push/test/route.ts', // 调试参数
-      // ③ 可读性：先取出当前值便于与后续计算对比，保留。
-      'src/lib/sm2.ts', // repetitions / interval / nextReview
-      'src/lib/mistakes.ts', // currentEasiness / currentReps / currentInterval
-      'src/lib/daily-practice/gen-english.ts', // answer
-      'src/lib/daily-practice/gen-math.ts', // answer
-      'src/components/study/Idiom.tsx', // displayIdiom
-      // ④ 测试文件里刻意「执行但不留变量」的写法：靠 await/调用的副作用就是要的。
-      //    典型如 `const r = await db.execute(INSERT ...)`（靠 await 产生副作用）、
-      //    `const before = await db.execute(...)`（先取旧值做对比但断言里没直接用）。
-      //    删掉会让测试失去本来的效果 —— 清理时曾因此挂掉 4 个测试。
-      'src/lib/approve-timeglass-date.test.ts',
-      'src/lib/castle.test.ts',
-      'src/lib/csrf-middleware.test.ts',
-      'src/lib/daily-practice/english.test.ts',
-      'src/lib/progress-store.test.ts',
-      'src/lib/reward.test.ts',
-      'src/lib/story.test.ts',
-    ],
-    rules: {
-      '@typescript-eslint/no-unused-vars': 'off',
-    },
-  },
 ];

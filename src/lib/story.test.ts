@@ -157,7 +157,7 @@ describe('Story constants', () => {
   });
 
   it('CAT_TITLE should have array of titles for each category', () => {
-    for (const [cat, titles] of Object.entries(CAT_TITLE)) {
+    for (const [, titles] of Object.entries(CAT_TITLE)) {
       expect(Array.isArray(titles)).toBe(true);
       expect(titles.length).toBeGreaterThan(0);
     }

@@ -32,7 +32,6 @@ export default function TtsDiagPage() {
       const ua = navigator.userAgent;
       const isEdge = /Edg\//i.test(ua);
       const isAndroid = /Android/i.test(ua);
-      const isMobile = /Mobile|Tablet/i.test(ua) || (isAndroid && !/Chrome/i.test(ua));
       const isEdgeOnAndroid = isEdge && isAndroid;
       const isProblematic = isEdgeOnAndroid;
       setPlatformInfo({ isEdgeOnAndroid, isProblematic });

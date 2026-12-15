@@ -1,4 +1,4 @@
-import { ALL_EN_WORDS, EN_WORD_TOPICS, EN_UNITS } from '../study-data';
+import { ALL_EN_WORDS, EN_UNITS } from '../study-data';
 import type { PracticeQuestion, WordItem } from './types';
 import { shuffle } from './types';
 
@@ -47,7 +47,7 @@ export function genEnglishQ(
     cn: w.cn,
     emoji: w.emoji,
     options: options.map((o) => o.word),
-    answer: options.indexOf(w),
+    answer,
     explain: `${w.emoji} ${w.word} = ${w.cn}`,
   };
 }
@@ -68,7 +68,7 @@ export function genEnPicQ(
     cn: w.cn,
     emoji: w.emoji,
     options: options.map((o) => o.word),
-    answer: options.indexOf(w),
+    answer,
     explain: `${w.emoji} ${w.word} = ${w.cn}`,
   };
 }
@@ -95,7 +95,7 @@ export function genEnInitialQ(
     cn: w.cn,
     emoji: w.emoji,
     options,
-    answer: options.indexOf(first),
+    answer,
     explain: `${w.word} 以 ${first} 开头`,
   };
 }

@@ -101,10 +101,6 @@ export async function reviewMistake(
   const today = localDate();
   if (String(row.next_review ?? '') > today) return false;
 
-  const currentEasiness = Number(row.easiness_factor ?? 2.5);
-  const currentReps = Number(row.reps ?? 0);
-  const currentInterval = Number(row.interval_days ?? 1);
-
   // SM-2 质量：正确=4, 错误=1
   const quality = correct ? 4 : 1;
 

@@ -70,7 +70,7 @@ export function genWordProblemQ(): PracticeQuestion {
     subject: '数学',
     prompt: p.text,
     options,
-    answer: options.indexOf(p.answer),
+    answer,
     explain: `答案是 ${p.answer}`,
     emoji: p.emoji || '🧮',
   };

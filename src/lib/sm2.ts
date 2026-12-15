@@ -54,8 +54,7 @@ export const INITIAL_SM2_STATE: SM2State = {
  * @returns Updated SM-2 state
  */
 export function calculateSM2Next(state: SM2State, quality: SM2Quality, today: string): SM2State {
-  const { easinessFactor, repetitions, interval } = state;
-  let nextReview: string;
+  const { easinessFactor } = state;
 
   if (quality < 3) {
     // Failed recall - reset repetitions, short interval

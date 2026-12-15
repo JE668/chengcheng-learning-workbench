@@ -129,7 +129,7 @@ describe('genEnInitialQ', () => {
     };
     expect(eq.options.every((o) => o.length === 1 && /^[A-Z]$/.test(o))).toBe(true);
     const unique = new Set(eq.options);
-    expect(new Set(eq.options).size).toBe(4);
+    expect(unique.size).toBe(4);
   });
 
   it('answer should match first letter of word', () => {
@@ -142,6 +142,6 @@ describe('genEnInitialQ', () => {
       answer: number;
     };
     const expectedFirst = eq.word[0].toUpperCase();
-    expect(eq.answer).toBe(eq.options.indexOf(eq.word[0].toUpperCase()));
+    expect(eq.answer).toBe(eq.options.indexOf(expectedFirst));
   });
 });

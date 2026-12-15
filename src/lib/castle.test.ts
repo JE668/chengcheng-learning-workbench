@@ -378,12 +378,6 @@ describe('时光沙漏与补打卡', () => {
       await confirmSubject(cid, addDays(today, -2), subj);
     await getCastleState(cid);
 
-    // 应该有捣蛋萌可
-    const before = await db.execute({
-      sql: 'SELECT COUNT(*) AS n FROM troublemakers WHERE child_id = ?',
-      args: [cid],
-    });
-
     // 给背包加一个时光沙漏
     await db.execute({
       sql: "INSERT INTO inventory (child_id, item_key, qty) VALUES (?, 'timeglass', 1)",

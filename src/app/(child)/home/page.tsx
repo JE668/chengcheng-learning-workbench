@@ -73,7 +73,7 @@ export default async function HomePage() {
     { label: '星星币', value: castle.starCoins, icon: '⭐', theme: 'gold' as const, href: '/shop' },
     {
       label: '萌可图鉴',
-      value: `${totalMoko} 种`,
+      value: `${ownedCount} / ${totalMoko}`,
       icon: '🧸',
       theme: 'violet' as const,
       href: '/castle',

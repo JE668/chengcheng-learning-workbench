@@ -50,7 +50,6 @@ export default function PracticeLevelPage() {
   const [mistakes, setMistakes] = useState<string[]>([]);
   const [allDone, setAllDone] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [stars, setStars] = useState(0);
   // 练题时的「口诀 + 识别信号」回看面板（默认收起）
   const [hintOpen, setHintOpen] = useState(false);
 
@@ -108,10 +107,7 @@ export default function PracticeLevelPage() {
           mistakes,
         }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setStars(data.stars);
-      }
+      if (!res.ok) console.error('Failed to save progress', res.status);
     } catch (e) {
       console.error('Failed to save progress', e);
     }
@@ -135,7 +131,6 @@ export default function PracticeLevelPage() {
   if (!topic || isNaN(level) || totalQuestions === 0) notFound();
 
   if (allDone) {
-    const finalStars = calcStars(correctCount, totalQuestions);
     return (
       <div className="relative max-w-2xl mx-auto min-h-screen pb-28 fade-up flex items-center justify-center p-6">
         <div className="bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl p-8 text-center text-white shadow-2xl">

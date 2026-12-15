@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import ReviewBadge from '@/components/ReviewBadge';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { ClayCard } from '@/components/design-system';
 
 const TOOLS = [
   { href: '/study/talk', emoji: '🗣️', title: '看图说话', sub: '看场景说 3 句话，录下自己的声音' },

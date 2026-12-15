@@ -35,8 +35,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '没有孩子账号' }, { status: 404 });
     }
 
-    const { title, body, variant = 'info' } = await req.json();
-
     const rows = await getPushSubscriptionsForChild(childId);
 
     const subscriptions = rows.map((row) => ({

@@ -137,7 +137,7 @@ describe('奖励/经济逻辑：confirm / buy / submitPractice', () => {
     });
     expect(Number(inv.rows[0]?.qty)).toBe(1);
 
-    const poor = await insertCastle2(cid); // 把阳光清零
+    await insertCastle2(cid); // 把阳光清零
     const fail = await buy(cid, 'spray');
     expect(fail.ok).toBe(false);
     expect((await readCastle(cid)).sunlight).toBe(0);

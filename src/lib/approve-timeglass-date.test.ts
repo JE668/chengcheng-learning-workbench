@@ -30,7 +30,7 @@ async function seedWish(text: string): Promise<number> {
     sql: "INSERT OR IGNORE INTO users (id, username, password_hash, role, display_name, parent_id) VALUES (9002,'c2','x','child','娃',9001)",
     args: [],
   });
-  const r = await db.execute({
+  await db.execute({
     sql: "INSERT INTO wishes (child_id, text, status) VALUES (9002, ?, 'pending')",
     args: [text],
   });
