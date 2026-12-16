@@ -1,92 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-const POOLS: Record<number, string[]> = {
-  1: ['bā', 'mā', 'tā', 'dà', 'xiǎo', 'rén', 'kǒu', 'shǒu', 'mù', 'rì', 'yuè', 'shuǐ'],
-  2: [
-    'bā',
-    'mā',
-    'tā',
-    'dà',
-    'xiǎo',
-    'rén',
-    'kǒu',
-    'shǒu',
-    'mù',
-    'rì',
-    'yuè',
-    'shuǐ',
-    'pā',
-    'fā',
-    'lái',
-    'hǎo',
-    'shàng',
-    'xià',
-    'shān',
-    'huǒ',
-  ],
-  3: [
-    'bā',
-    'mā',
-    'tā',
-    'dà',
-    'xiǎo',
-    'rén',
-    'kǒu',
-    'shǒu',
-    'mù',
-    'rì',
-    'yuè',
-    'shuǐ',
-    'chuán',
-    'qiū',
-    'xuě',
-    'juān',
-    'zhōng',
-    'chē',
-    'shū',
-    'yǔ',
-    'fēng',
-    'yún',
-    'huā',
-    'niǎo',
-    'má',
-    'mǎ',
-    'mà',
-    'bá',
-    'bǎ',
-    'bà',
-    'dá',
-    'dǎ',
-    'tǎ',
-    'tà',
-    'lǐ',
-    'lí',
-    'nǐ',
-    'nì',
-  ],
-};
-const PAIRS: Record<number, number> = { 1: 6, 2: 8, 3: 10 };
-const TIME: Record<number, number> = { 1: 90, 2: 75, 3: 60 };
-
-const BATTERY = 10;
-
-type Card = { id: number; text: string; flipped: boolean; matched: boolean };
-
-/** 生成牌组（确定性）：同一 seed → 同一副牌。 */
-export function makeDeck(rng: ReturnType<typeof makeRng>, lv: number): Card[] {
-  const pairCount = PAIRS[lv] ?? PAIRS[1];
-  const pool = rng.shuffle(POOLS[lv] ?? POOLS[1]).slice(0, pairCount);
-  return rng
-    .shuffle([...pool, ...pool])
-    .map((text, i) => ({ id: i, text, flipped: false, matched: false }));
-}
+import { PAIRS, TIME, BATTERY, Card, makeDeck } from '@/lib/game-rules/pinyin-eliminate';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 拼音消消乐：翻牌找同音（记忆 + 拼音复现）。
 // GA 化：确定性种子（同 seed 同牌序）、魔法电池（翻错更耗电）、连击回电、一局复盘。
@@ -108,7 +30,7 @@ export default function PinyinEliminate({
   const ga = useGaRun({ gameId: 'pinyin-eliminate', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('pinyin-eliminate') ?? Date.now() >>> 0);
     setCards(makeDeck(rngRef.current, lv));
     setFlipped([]);
   }, [lv]);
@@ -131,6 +53,7 @@ export default function PinyinEliminate({
 
   function clickCard(idx: number) {
     if (done || cards[idx].flipped || cards[idx].matched || flipped.length >= 2) return;
+    recordGameAction(idx);
     // ⚠️ 不可变更新 + 函数式 setState：避免 ① 就地改 state 对象，
     // ② setTimeout 回调基于点击时的旧闭包把过期状态写回。
     setCards((prev) => prev.map((c, k) => (k === idx ? { ...c, flipped: true } : c)));

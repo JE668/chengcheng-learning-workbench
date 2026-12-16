@@ -2,81 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { speakZh, praise } from '@/lib/speak';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-const EMOJIS = [
-  '🍎',
-  '🍌',
-  '🍇',
-  '🍓',
-  '🍊',
-  '🍉',
-  '🍑',
-  '🍒',
-  '🥝',
-  '🍍',
-  '🐶',
-  '🐱',
-  '🐰',
-  '🐻',
-  '🐼',
-  '🐯',
-  '🦁',
-  '🐸',
-  '🐵',
-  '🐷',
-  '🌸',
-  '🌻',
-  '🌟',
-  '⭐',
-  '🌈',
-  '🔥',
-  '💧',
-  '🌙',
-  '☀️',
-  '🍀',
-  '🚗',
-  '🚀',
-  '⚽',
-  '🎈',
-  '🎁',
-  '📚',
-  '🎈',
-  '🍔',
-  '🍕',
-  '🐟',
-];
-
-const TOTAL_ROUNDS = 6;
-const BATTERY = 10;
-
-type Rng = ReturnType<typeof makeRng>;
-
-interface Round {
-  left: string[];
-  right: string[];
-  diff: number; // 左右不一致的格子下标
-  cols: number;
-}
-
-/** 生成一关（确定性）。 */
-export function makeRound(rng: Rng, level: number): Round {
-  const size = level === 1 ? 12 : level === 2 ? 20 : 30;
-  const cols = level === 1 ? 4 : level === 2 ? 5 : 6;
-  const base: string[] = [];
-  for (let i = 0; i < size; i++) base.push(rng.pick(EMOJIS));
-  const diff = rng.int(0, size - 1);
-  const right = [...base];
-  let replacement = rng.pick(EMOJIS);
-  let guard = 0;
-  while (replacement === base[diff] && guard++ < 50) replacement = rng.pick(EMOJIS);
-  right[diff] = replacement;
-  return { left: base, right, diff, cols };
-}
+import { TOTAL_ROUNDS, BATTERY, Rng, Round, makeRound } from '@/lib/game-rules/spot-difference';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 找不同：左右两幅图只有一处不同。
 // GA 化：确定性题面、好奇电量（点错耗电、找对回电）、连击、一局复盘。
@@ -101,7 +34,7 @@ export default function SpotDifference({
   const ga = useGaRun({ gameId: 'spot-difference', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('spot-difference') ?? Date.now() >>> 0);
     setR(makeRound(rngRef.current, lv));
     setRound(0);
   }, [lv]);
@@ -125,6 +58,7 @@ export default function SpotDifference({
 
   function tap(panel: 'l' | 'r', i: number) {
     if (found || done) return;
+    recordGameAction(i);
     if (i === r.diff) {
       setFound(true);
       ga.answer(true);

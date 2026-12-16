@@ -71,10 +71,25 @@ describe('奖励防伪 · 游戏积分', () => {
     expect(res.status).toBe(400);
   });
 
-  it('把伪造的超大分数钳制到服务端上限 500', async () => {
+  it('16 个 /games 小游戏不再接受上报分数（改走 /api/games/run 服务端重放）', async () => {
     const res = await gameCompletePOST(
       jsonRequest('http://localhost/api/tasks/game-complete', {
         gameId: 'math-challenge',
+        score: 1e9,
+      })
+    );
+    expect(res.status).toBe(400);
+    const row = await getDb().execute({
+      sql: 'SELECT COUNT(*) AS n FROM completions WHERE child_id = ?',
+      args: [CHILD_ID],
+    });
+    expect(Number(row.rows[0]?.n)).toBe(0);
+  });
+
+  it('遗留的错题闯关通道仍把超大分数钳制到 500', async () => {
+    const res = await gameCompletePOST(
+      jsonRequest('http://localhost/api/tasks/game-complete', {
+        gameId: 'mistake-quest',
         score: 1e9,
       })
     );
@@ -89,10 +104,10 @@ describe('奖励防伪 · 游戏积分', () => {
     expect(Number(row.rows[0]?.points)).toBe(500);
   });
 
-  it('合法分数按原值入账（不削减正常奖励）', async () => {
+  it('错题闯关的合法分数按原值入账（不削减正常奖励）', async () => {
     const res = await gameCompletePOST(
       jsonRequest('http://localhost/api/tasks/game-complete', {
-        gameId: 'make-ten',
+        gameId: 'mistake-quest',
         score: 42,
       })
     );

@@ -1,52 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-type Rng = ReturnType<typeof makeRng>;
-
-const WORDS = [
-  { en: 'apple', zh: '苹果' },
-  { en: 'cat', zh: '小猫' },
-  { en: 'dog', zh: '小狗' },
-  { en: 'sun', zh: '太阳' },
-  { en: 'moon', zh: '月亮' },
-  { en: 'book', zh: '书本' },
-  { en: 'water', zh: '水' },
-  { en: 'bird', zh: '小鸟' },
-  { en: 'fish', zh: '鱼' },
-  { en: 'star', zh: '星星' },
-  { en: 'ball', zh: '球' },
-  { en: 'tree', zh: '树' },
-  { en: 'car', zh: '汽车' },
-  { en: 'red', zh: '红色' },
-  { en: 'happy', zh: '开心' },
-  { en: 'milk', zh: '牛奶' },
-];
-
-const COUNT: Record<number, number> = { 1: 6, 2: 7, 3: 8 };
-const TIME: Record<number, number> = { 1: 100, 2: 90, 3: 80 };
-const BATTERY = 10;
-
-type Card = { id: number; text: string; kind: 'en' | 'zh'; flipped: boolean; matched: boolean };
-
-/** 生成一副牌（确定性）。 */
-export function makeDeck(rng: Rng, pairCount: number): { pairs: typeof WORDS; deck: Card[] } {
-  const pairs = rng.shuffle(WORDS).slice(0, pairCount);
-  const deck = rng
-    .shuffle(
-      pairs.flatMap((p, i) => [
-        { id: i * 2, text: p.en, kind: 'en' as const, flipped: false, matched: false },
-        { id: i * 2 + 1, text: p.zh, kind: 'zh' as const, flipped: false, matched: false },
-      ])
-    )
-    .map((c, i) => ({ ...c, id: i }));
-  return { pairs, deck };
-}
+import { Rng, COUNT, TIME, BATTERY, Card, makeDeck } from '@/lib/game-rules/word-match';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 export default function WordMatch({
   onFinish,
@@ -67,7 +29,7 @@ export default function WordMatch({
   const ga = useGaRun({ gameId: 'word-match', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('word-match') ?? Date.now() >>> 0);
     const next = makeDeck(rngRef.current, pairCount);
     setPairs(next.pairs);
     setCards(next.deck);
@@ -91,6 +53,7 @@ export default function WordMatch({
 
   function click(i: number) {
     if (done || cards[i].flipped || cards[i].matched || flipped.length >= 2) return;
+    recordGameAction(i);
     // 不可变更新：新对象 + 函数式 setState（见 PinyinEliminate 的同类注释）
     setCards((prev) => prev.map((c, k) => (k === i ? { ...c, flipped: true } : c)));
     const nf = [...flipped, i];

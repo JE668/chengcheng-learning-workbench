@@ -109,6 +109,20 @@ describe('P2-1 缺失索引（v28）', () => {
 
   it('回滚 v28 会把 5 个索引全部撤掉（不残留半套）', async () => {
     const db = await seededDb();
+    // v28 之后还排着更新的迁移（如 v29 game_runs）：rollbackLast 只撤最后一版，
+    // 所以先把比 v28 新的一版版回滚掉，再撤 v28 本身。
+    for (let guard = 0; guard < 50; guard++) {
+      const v = Number(
+        (
+          await db.execute({
+            sql: "SELECT MAX(version) AS v FROM schema_migrations WHERE status = 'applied'",
+            args: [],
+          })
+        ).rows[0]?.v ?? 0
+      );
+      if (v <= 28) break;
+      await rollbackLast(db);
+    }
     await rollbackLast(db);
     const names = (
       await db.execute({

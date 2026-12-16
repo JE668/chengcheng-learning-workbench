@@ -60,7 +60,8 @@ describe('GameShell × 萌可同行', () => {
   it('进入游戏后萌可教练常驻，结算时结算默契并升级', async () => {
     renderShell();
     fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
-    expect(screen.getByTestId('moko-coach')).toBeTruthy();
+    // 开局要先向服务端领种子（POST /api/games/run）——游戏屏在响应回来之后才挂载。
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
 
     fireEvent.click(screen.getByText('交卷'));
     await waitFor(() => expect(screen.getByTestId('moko-bond-result')).toBeTruthy());
@@ -72,6 +73,6 @@ describe('GameShell × 萌可同行', () => {
 
     fireEvent.click(screen.getByText(/再玩一次/));
     await waitFor(() => expect(screen.queryByTestId('moko-bond-result')).toBeNull());
-    expect(screen.getByTestId('moko-coach')).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
   });
 });

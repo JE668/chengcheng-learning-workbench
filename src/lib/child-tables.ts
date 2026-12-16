@@ -49,6 +49,8 @@ export const CHILD_TABLES = [
   'coop_challenge_progress',
   // —— 第五次由护栏测试抓到：v24 的掌握度证据表。 ——
   'mastery_daily',
+  // —— v29 游戏服务端台账（开局种子 + 作答流水，服务端重放判分）。 ——
+  'game_runs',
 ] as const;
 
 export type ChildTable = (typeof CHILD_TABLES)[number];

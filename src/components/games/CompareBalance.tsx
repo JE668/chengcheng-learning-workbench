@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { feedbackKey, makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { feedbackKey, makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import GaHud from '@/components/games/GaHud';
 import { useMountEffect } from '@/lib/use-mount-effect';
@@ -17,32 +17,10 @@ import { useMountEffect } from '@/lib/use-mount-effect';
 //  4. 一局留痕：RunStats 复盘摘要。
 // ---------------------------------------------------------------------------
 
-interface Round {
-  a: number;
-  b: number;
-  answer: '>' | '<' | '=';
-  choices: ('>' | '<' | '=')[];
-}
+import { Round, makeRound, tiltDeg, TOTAL, TIME } from '@/lib/game-rules/compare-balance';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
-/** 种子出题：a/b 在档位范围内，答案必是三者之一。 */
-export function makeRound(rng: ReturnType<typeof makeRng>, lv: number): Round {
-  const range = [20, 50, 100][Math.min(2, Math.max(0, lv - 1))];
-  const a = rng.int(1, range);
-  const b = rng.int(1, range);
-  const answer: '>' | '<' | '=' = a > b ? '>' : a < b ? '<' : '=';
-  return { a, b, answer, choices: rng.shuffle(['>', '<', '=']) };
-}
-
-/** 天平倾角（度）：差值越大越斜，封顶 18°。纯函数，可单测。 */
-export function tiltDeg(a: number, b: number): number {
-  const diff = a - b;
-  const span = Math.max(a, b, 1);
-  const t = Math.max(-1, Math.min(1, diff / span));
-  return Math.round(t * 18);
-}
-
-const TOTAL = 12;
-const TIME: Record<number, number> = { 1: 60, 2: 50, 3: 45 };
+export { makeRound, tiltDeg } from '@/lib/game-rules/compare-balance';
 
 /** 宝石堆：把数字拆成「十位塔 + 个位珠」的可视化（最多 10 颗珠）。 */
 function GemStack({ n, color }: { n: number; color: string }) {
@@ -71,7 +49,7 @@ export default function CompareBalance({
 
   const [seed, setSeed] = useState<number | null>(null);
   useMountEffect(() => {
-    setSeed(seedFromUrl() ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
+    setSeed(getGameSeed('compare-balance') ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
   });
 
   const run = useGaRun({
@@ -126,6 +104,7 @@ export default function CompareBalance({
 
   function pick(sym: '>' | '<' | '=') {
     if (done || !round) return;
+    recordGameAction(sym);
     const ok = sym === round.answer;
     const batteryBefore = run.battery;
     run.answer(ok);

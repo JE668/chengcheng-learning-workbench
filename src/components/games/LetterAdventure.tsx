@@ -1,36 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const al = 'abcdefghijklmnopqrstuvwxyz';
-
-type Round = { seq: string[]; hiddenAt: number; answer: string; choices: string[] };
-
-/** 生成一题「字母表挖空」（确定性）。 */
-export function makeRound(
-  rng: ReturnType<typeof makeRng>,
-  mode: 'upper' | 'lower' | 'mixed'
-): Round {
-  const pool = mode === 'upper' ? AL : mode === 'lower' ? al : rng.chance(0.5) ? AL : al;
-  const idx = rng.int(2, pool.length - 3);
-  const seq = pool.slice(idx - 2, idx + 3).split('');
-  const hiddenAt = 2;
-  const answer = seq[hiddenAt];
-  const others = pool.split('').filter((c) => c !== answer);
-  const choices = rng.shuffle([answer, ...rng.shuffle(others).slice(0, 3)]);
-  return { seq, hiddenAt, answer, choices };
-}
-
-const MODE: Record<number, 'upper' | 'lower' | 'mixed'> = { 1: 'upper', 2: 'lower', 3: 'mixed' };
-const TOTAL: Record<number, number> = { 1: 12, 2: 14, 3: 16 };
-const TIME: Record<number, number> = { 1: 90, 2: 80, 3: 70 };
-const BATTERY = 10;
+import { Round, makeRound, MODE, TOTAL, TIME, BATTERY } from '@/lib/game-rules/letter-adventure';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 字母大冒险：找出字母表里空缺的那个字母。
 // GA 化：确定性种子 + 电量 + 连击 + 一局复盘（结算含剩余时间奖励）。
@@ -53,7 +31,7 @@ export default function LetterAdventure({
   const ga = useGaRun({ gameId: 'letter-adventure', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('letter-adventure') ?? Date.now() >>> 0);
     setRound(makeRound(rngRef.current, mode));
     setIdx(0);
   }, [mode]);
@@ -72,6 +50,7 @@ export default function LetterAdventure({
 
   function pick(l: string) {
     if (done) return;
+    recordGameAction(l);
     const ok = l === round.answer;
     try {
       if (ok) sfxCorrect();

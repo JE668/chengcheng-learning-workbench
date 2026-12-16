@@ -920,6 +920,38 @@ export const MIGRATIONS: Migration[] = [
       for (const sql of statements) await db.execute({ sql, args: [] });
     },
   },
+  {
+    version: 29,
+    name: 'game_runs',
+    description:
+      '游戏服务端台账：开局发种子，结束时用种子 + 作答流水重放判分（不再信客户端上报的 score）',
+    up: async (db) => {
+      await db.execute({
+        sql: `CREATE TABLE IF NOT EXISTS game_runs (
+          id TEXT PRIMARY KEY,
+          child_id INTEGER NOT NULL,
+          game_id TEXT NOT NULL,
+          level INTEGER NOT NULL,
+          seed INTEGER NOT NULL,
+          status TEXT NOT NULL DEFAULT 'active',
+          score INTEGER NOT NULL DEFAULT 0,
+          gained INTEGER NOT NULL DEFAULT 0,
+          actions TEXT,
+          started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          settled_at DATETIME
+        )`,
+        args: [],
+      });
+      await db.execute({
+        sql: 'CREATE INDEX IF NOT EXISTS idx_game_runs_child ON game_runs (child_id, started_at)',
+        args: [],
+      });
+    },
+    down: async (db) => {
+      await db.execute({ sql: 'DROP INDEX IF EXISTS idx_game_runs_child', args: [] });
+      await db.execute({ sql: 'DROP TABLE IF EXISTS game_runs', args: [] });
+    },
+  },
 ];
 
 export async function ensureMigrationTable(db: Client): Promise<void> {

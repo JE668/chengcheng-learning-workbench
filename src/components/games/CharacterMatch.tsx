@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
@@ -23,83 +23,17 @@ import { GaHud } from './GaHud';
 // 首帧渲染固定牌序（不打乱），挂载后才按种子洗牌，避免 hydration 不一致。
 // ---------------------------------------------------------------------------
 
-interface Pair {
-  char: string;
-  word: string;
-  emoji: string;
-}
+import {
+  TIME,
+  pairCountFor,
+  Card,
+  isPair,
+  buildDeck,
+  initialDeck,
+} from '@/lib/game-rules/character-match';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
-/** 12 组「字 ↔ 图」：沿用第一版的词义，补上 emoji 作为图画面。 */
-export const PAIRS: readonly Pair[] = [
-  { char: '大', word: '大象', emoji: '🐘' },
-  { char: '小', word: '小猫', emoji: '🐱' },
-  { char: '日', word: '太阳', emoji: '☀️' },
-  { char: '月', word: '月亮', emoji: '🌙' },
-  { char: '水', word: '水滴', emoji: '💧' },
-  { char: '木', word: '树木', emoji: '🌳' },
-  { char: '口', word: '嘴巴', emoji: '👄' },
-  { char: '手', word: '手掌', emoji: '✋' },
-  { char: '火', word: '火苗', emoji: '🔥' },
-  { char: '山', word: '高山', emoji: '⛰️' },
-  { char: '人', word: '小人', emoji: '🧍' },
-  { char: '门', word: '大门', emoji: '🚪' },
-] as const;
-
-const COUNT: Record<number, number> = { 1: 6, 2: 8, 3: 10 };
-const TIME: Record<number, number> = { 1: 90, 2: 75, 3: 60 };
-
-export function pairCountFor(lv: number): number {
-  return COUNT[Math.min(3, Math.max(1, lv))];
-}
-
-export interface Card {
-  /** 牌面唯一 id：同一对的两张牌共享 pairId，id 为 pairId*2 / pairId*2+1 */
-  id: number;
-  pairId: number;
-  kind: 'char' | 'word';
-  char: string;
-  word: string;
-  emoji: string;
-}
-
-/** 两张牌是否属于同一组（配对规则唯一出口）。 */
-export function isPair(a: Card, b: Card): boolean {
-  return a.id !== b.id && a.pairId === b.pairId;
-}
-
-/**
- * 生成一桌牌：先按种子挑 pair 顺序，再让「字」和「图」交错洗牌。
- * rng 必须外部传入（纯函数），保证同种子同牌局。
- */
-export function buildDeck(rng: ReturnType<typeof makeRng>, lv: number): Card[] {
-  const n = pairCountFor(lv);
-  const chosen = rng.shuffle([...PAIRS]).slice(0, n);
-  const cards: Card[] = [];
-  chosen.forEach((pair, pairId) => {
-    cards.push({
-      id: pairId * 2,
-      pairId,
-      kind: 'char',
-      char: pair.char,
-      word: pair.word,
-      emoji: pair.emoji,
-    });
-    cards.push({
-      id: pairId * 2 + 1,
-      pairId,
-      kind: 'word',
-      char: pair.char,
-      word: pair.word,
-      emoji: pair.emoji,
-    });
-  });
-  return rng.shuffle(cards);
-}
-
-/** 首帧固定牌序：只取前 N 组，不洗牌（SSR 与客户端首帧一致）。 */
-function initialDeck(lv: number): Card[] {
-  return buildDeck(makeRng(1), lv);
-}
+export { PAIRS, buildDeck, isPair, pairCountFor } from '@/lib/game-rules/character-match';
 
 export default function CharacterMatch({
   onFinish,
@@ -132,7 +66,8 @@ export default function CharacterMatch({
 
   // 开局洗牌 + 重置所有局内状态；卸载时清掉延时器（翻牌动画的 setTimeout）。
   useMountEffect(() => {
-    const seed = seedFromUrl() ?? (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    const seed =
+      getGameSeed('character-match') ?? (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
     setDeck(buildDeck(makeRng(seed), lv));
     setFlipped([]);
     setMatched([]);
@@ -157,6 +92,7 @@ export default function CharacterMatch({
     if (lockRef.current || run.isFinished()) return;
     if (matched.includes(card.pairId)) return;
     if (flipped.includes(card.id)) return;
+    recordGameAction(card.id);
     const next = [...flipped, card.id];
     setFlipped(next);
     if (next.length < 2) return;

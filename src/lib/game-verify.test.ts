@@ -1,0 +1,388 @@
+// @vitest-environment node
+/**
+ * 服务端权威判分（src/lib/game-verify.ts）回归测试。
+ *
+ * 断言分两头：
+ *  ① 用与客户端同一份 game-rules 生成器造出「完美通关流水」，服务端重放得到的分必须
+ *    等于客户端 useGaRun 口径（base + 连击奖励 + 各游戏额外奖励/时间奖励）算出的分；
+ *  ② 伪造流水（越界、重复翻牌、凑和不足、多交一步…）必须被判 null，不入账。
+ */
+import { describe, expect, it } from 'vitest';
+import { makeRng } from '@/lib/ga-engine';
+import { hasGameVerifier, verifyGameRun, VERIFIABLE_GAME_IDS } from '@/lib/game-verify';
+import * as Angle from '@/lib/game-rules/angle-magic';
+import * as Character from '@/lib/game-rules/character-match';
+import * as Compare from '@/lib/game-rules/compare-balance';
+import * as Count from '@/lib/game-rules/count-challenge';
+import * as Letter from '@/lib/game-rules/letter-adventure';
+import * as MakeTen from '@/lib/game-rules/make-ten';
+import * as Oral from '@/lib/game-rules/oral-master';
+import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
+import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
+import * as SoundMem from '@/lib/game-rules/sound-memory';
+import * as Spot from '@/lib/game-rules/spot-difference';
+import * as Tone from '@/lib/game-rules/tone-detective';
+import * as WordChain from '@/lib/game-rules/word-chain';
+import * as WordMatch from '@/lib/game-rules/word-match';
+
+const SEED = 20261216;
+
+/** useGaRun 的计分公式：第 k 次连对得 base + bonusPerStreak*(k-1)。 */
+function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
+  return n * base + (bonusPerStreak * n * (n - 1)) / 2;
+}
+
+describe('game-verify 注册表', () => {
+  it('16 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+    const ids = [
+      'angle-magic',
+      'character-match',
+      'compare-balance',
+      'count-challenge',
+      'letter-adventure',
+      'make-ten',
+      'math-challenge',
+      'oral-master',
+      'pinyin-eliminate',
+      'pinyin-spell',
+      'schulte',
+      'sound-memory',
+      'spot-difference',
+      'tone-detective',
+      'word-chain',
+      'word-match',
+    ];
+    expect([...VERIFIABLE_GAME_IDS].sort()).toEqual([...ids].sort());
+    for (const id of ids) expect(hasGameVerifier(id)).toBe(true);
+    expect(hasGameVerifier('mistake-quest')).toBe(false);
+    expect(verifyGameRun('mistake-quest', 1, 1, [], 0)).toBeNull();
+  });
+
+  it('流水超过 500 步 / 种子非法直接判 null', () => {
+    expect(verifyGameRun('make-ten', SEED, 1, new Array(501).fill(0), 0)).toBeNull();
+    expect(verifyGameRun('make-ten', Number.NaN, 1, [1], 0)).toBeNull();
+  });
+});
+
+describe('angle-magic 重放', () => {
+  const rounds = Angle.makeRounds(makeRng(SEED), Angle.ROUNDS[1]);
+  const perfect = rounds.map((r) => r.target);
+
+  it('全打出靶心：连击分 + 每轮精度 +20', () => {
+    expect(verifyGameRun('angle-magic', SEED, 1, perfect, 0)).toEqual({
+      ok: true,
+      score: streakScore(5) + 5 * 20,
+      correct: 5,
+      total: 5,
+    });
+    expect(streakScore(5) + 5 * 20).toBe(200);
+  });
+
+  it('偏 100° 判错：0 分；多交一步直接判 null', () => {
+    expect(verifyGameRun('angle-magic', SEED, 1, [rounds[0].target + 100], 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+    expect(verifyGameRun('angle-magic', SEED, 1, [...perfect, 90], 0)).toBeNull();
+  });
+});
+
+describe('count-challenge 重放', () => {
+  it('答对 10 题：每对一题关卡状态 +1（与客户端 makeRound 序列同源）', () => {
+    const rng = makeRng(SEED);
+    let levelState = 3; // lv1 × 3
+    const actions: number[] = [];
+    for (let i = 0; i < Count.TOTAL; i++) {
+      const r = Count.makeRound(rng, levelState);
+      actions.push(r.count);
+      levelState = Math.min(9, levelState + 1);
+    }
+    expect(verifyGameRun('count-challenge', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(10),
+      correct: 10,
+      total: 10,
+    });
+  });
+});
+
+describe('make-ten 重放', () => {
+  it('答对 8 题后答错 1 题：只算连对的那 8 题', () => {
+    const rng = makeRng(SEED);
+    const actions: number[] = [];
+    for (let i = 0; i < 8; i++) actions.push(MakeTen.makeProblem(rng, 1).answer);
+    const wrong = MakeTen.makeProblem(rng, 1).answer + 99;
+    actions.push(wrong);
+    expect(verifyGameRun('make-ten', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(8),
+      correct: 8,
+      total: 9,
+    });
+  });
+});
+
+describe('letter-adventure 重放', () => {
+  it('12 题全对：连击分 + 剩余秒数奖励（TIME[1]=90）', () => {
+    const rng = makeRng(SEED);
+    const actions: string[] = [];
+    for (let i = 0; i < Letter.TOTAL[1]; i++) actions.push(Letter.makeRound(rng, 'upper').answer);
+    expect(verifyGameRun('letter-adventure', SEED, 1, actions, 12)).toEqual({
+      ok: true,
+      score: streakScore(12) + (Letter.TIME[1] - 12),
+      correct: 12,
+      total: 12,
+    });
+    // 没答完（提前被电量耗尽结算）→ 没有时间奖励
+    expect(verifyGameRun('letter-adventure', SEED, 1, actions.slice(0, 11), 12)).toEqual({
+      ok: true,
+      score: streakScore(11),
+      correct: 11,
+      total: 11,
+    });
+    // 非字符串事件判 null
+    expect(verifyGameRun('letter-adventure', SEED, 1, [123], 0)).toBeNull();
+  });
+});
+
+describe('tone-detective / pinyin-spell / word-chain 重放', () => {
+  it('tone-detective：按种子题序交声调', () => {
+    const rng = makeRng(SEED);
+    const actions: number[] = [];
+    for (let i = 0; i < 6; i++) actions.push(Tone.pickItem(rng, 1).tone);
+    expect(verifyGameRun('tone-detective', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(6),
+      correct: 6,
+      total: 6,
+    });
+  });
+
+  it('pinyin-spell：交带调韵母', () => {
+    const rng = makeRng(SEED);
+    const actions: string[] = [];
+    for (let i = 0; i < 8; i++) actions.push(PinyinSpell.makeQ(rng).target);
+    expect(verifyGameRun('pinyin-spell', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(8),
+      correct: 8,
+      total: 8,
+    });
+  });
+
+  it('word-chain：prev 必须是上一题的 prompt', () => {
+    const rng = makeRng(SEED);
+    const actions: string[] = [];
+    let prev: string | undefined;
+    for (let i = 0; i < 6; i++) {
+      const q = WordChain.makeQuestion(rng, prev);
+      actions.push(q.correct);
+      prev = q.prompt;
+    }
+    expect(verifyGameRun('word-chain', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(6),
+      correct: 6,
+      total: 6,
+    });
+  });
+});
+
+describe('spot-difference / pinyin-eliminate / word-match 重放', () => {
+  it('spot-difference：只有点中 diff 才算对，点错不换题', () => {
+    const rng = makeRng(SEED);
+    const actions: number[] = [];
+    for (let i = 0; i < Spot.TOTAL_ROUNDS; i++) actions.push(Spot.makeRound(rng, 1).diff);
+    expect(verifyGameRun('spot-difference', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(6),
+      correct: 6,
+      total: 6,
+    });
+    // 伪造：先点一个错误格 → 记一次错，且不会翻到下一题
+    const r0 = Spot.makeRound(makeRng(SEED), 1);
+    const wrong = (r0.diff + 1) % 12;
+    expect(verifyGameRun('spot-difference', SEED, 1, [wrong], 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+  });
+
+  it('pinyin-eliminate：按同文本配对翻开；重复点同一张判 null', () => {
+    const deck = PinyinElim.makeDeck(makeRng(SEED), 1);
+    const byText = new Map<string, number[]>();
+    deck.forEach((c, i) => {
+      const arr = byText.get(c.text) ?? [];
+      arr.push(i);
+      byText.set(c.text, arr);
+    });
+    const actions: number[] = [];
+    for (const [, idxs] of byText) actions.push(idxs[0], idxs[1]);
+    expect(verifyGameRun('pinyin-eliminate', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(deck.length / 2),
+      correct: deck.length / 2,
+      total: deck.length / 2,
+    });
+    expect(verifyGameRun('pinyin-eliminate', SEED, 1, [0, 0], 0)).toBeNull();
+    expect(verifyGameRun('pinyin-eliminate', SEED, 1, [0, 999], 0)).toBeNull();
+  });
+
+  it('word-match：en↔zh 成对；错配记一次错', () => {
+    const { pairs, deck } = WordMatch.makeDeck(makeRng(SEED), WordMatch.COUNT[1]);
+    const enIdx = (en: string) => deck.findIndex((c) => c.kind === 'en' && c.text === en);
+    const zhIdx = (zh: string) => deck.findIndex((c) => c.kind === 'zh' && c.text === zh);
+    const actions: number[] = [];
+    for (const p of pairs) actions.push(enIdx(p.en), zhIdx(p.zh));
+    expect(verifyGameRun('word-match', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(WordMatch.COUNT[1]),
+      correct: WordMatch.COUNT[1],
+      total: WordMatch.COUNT[1],
+    });
+    // 错配：两张不同对 → 0 分 1 题
+    expect(
+      verifyGameRun('word-match', SEED, 1, [enIdx(pairs[0].en), zhIdx(pairs[1].zh)], 0)
+    ).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+  });
+});
+
+describe('sound-memory / schulte / compare-balance / character-match 重放', () => {
+  it('sound-memory：5 轮全对（序列逐轮变长）', () => {
+    const rng = makeRng(SEED);
+    const baseLen = 3;
+    let round = 0;
+    const actions: number[][] = [];
+    let seq = SoundMem.makeSeq(rng, baseLen);
+    actions.push(seq);
+    while (round + 1 < SoundMem.TOTAL_ROUNDS) {
+      round += 1;
+      seq = SoundMem.makeSeq(rng, baseLen + Math.floor(round / 2));
+      actions.push(seq);
+    }
+    expect(verifyGameRun('sound-memory', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: streakScore(5, 20),
+      correct: 5,
+      total: 5,
+    });
+    expect(verifyGameRun('sound-memory', SEED, 1, [[0]], 0)).toBeNull();
+  });
+
+  it('schulte：1..9 顺序点完，时间奖励 = base - elapsed', () => {
+    const actions = Array.from({ length: 9 }, (_, i) => i + 1);
+    expect(verifyGameRun('schulte', SEED, 1, actions, 10)).toEqual({
+      ok: true,
+      score: streakScore(9) + (120 - 10),
+      correct: 9,
+      total: 9,
+    });
+    // 全部点错把电量耗光：部分分按完成比例（0 个 → 0 分）
+    const wrongs = new Array(20).fill(99);
+    const drained = verifyGameRun('schulte', SEED, 1, wrongs, 10);
+    expect(drained).toEqual({ ok: true, score: 0, correct: 0, total: drained?.total });
+    expect(drained!.total).toBeLessThan(20);
+  });
+
+  it('compare-balance：12 轮全对 + 剩余时间奖励（base=12，无连击奖励）', () => {
+    const rng = makeRng(SEED);
+    const actions: string[] = [];
+    for (let i = 0; i < Compare.TOTAL; i++) actions.push(Compare.makeRound(rng, 1).answer);
+    expect(verifyGameRun('compare-balance', SEED, 1, actions, 10)).toEqual({
+      ok: true,
+      score: streakScore(12, 12, 0) + (Compare.TIME[1] - 10),
+      correct: 12,
+      total: 12,
+    });
+    expect(verifyGameRun('compare-balance', SEED, 1, ['?'], 0)).toBeNull();
+  });
+
+  it('character-match：按对翻牌，6 对全配 + 剩余时间 ×2', () => {
+    const deck = Character.buildDeck(makeRng(SEED), 1);
+    const n = Character.pairCountFor(1);
+    const actions: number[] = [];
+    for (let p = 0; p < n; p++) {
+      const cards = deck.filter((c) => c.pairId === p).map((c) => c.id);
+      actions.push(cards[0], cards[1]);
+    }
+    expect(verifyGameRun('character-match', SEED, 1, actions, 20)).toEqual({
+      ok: true,
+      score: streakScore(n, 10, 4) + (Character.TIME[1] - 20) * 2,
+      correct: n,
+      total: n,
+    });
+    // 同一张牌翻两次判 null；不存在的 id 判 null
+    expect(verifyGameRun('character-match', SEED, 1, [0, 0], 0)).toBeNull();
+    expect(verifyGameRun('character-match', SEED, 1, [0, 9999], 0)).toBeNull();
+  });
+});
+
+describe('oral-master / math-challenge 重放', () => {
+  it('oral-master：连对 10 题按 combo 递增奖励（10+min(30, combo*2)）', () => {
+    const rng = makeRng(SEED);
+    const actions: number[] = [];
+    let q = Oral.genQ(rng, 1);
+    actions.push(q.answer);
+    for (let i = 1; i < 10; i++) {
+      q = Oral.genQ(rng, 1);
+      actions.push(q.answer);
+    }
+    const expected =
+      9 * 10 +
+      10 +
+      Array.from({ length: 10 }).reduce<number>((a, _, i) => a + Math.min(30, i * 2), 0);
+    expect(verifyGameRun('oral-master', SEED, 1, actions, 0)).toEqual({
+      ok: true,
+      score: expected,
+      correct: 10,
+      total: 10,
+    });
+  });
+
+  it('oral-master：答错的题进重学队列，下一题重出同一题', () => {
+    const rng = makeRng(SEED);
+    const q = Oral.genQ(rng, 1);
+    const res = verifyGameRun('oral-master', SEED, 1, [q.answer + 1, q.answer], 0);
+    expect(res).toEqual({ ok: true, score: 10, correct: 1, total: 2 });
+  });
+
+  it('math-challenge：凑和正好过关，超过判错，不足判 null', () => {
+    // lv1 起始目标 10：[4,6] 命中；下一关目标 20：[6,6,6,2] 命中
+    expect(
+      verifyGameRun(
+        'math-challenge',
+        SEED,
+        1,
+        [
+          [4, 6],
+          [6, 6, 6, 2],
+        ],
+        0
+      )
+    ).toEqual({
+      ok: true,
+      score: streakScore(2, 12, 3),
+      correct: 2,
+      total: 2,
+    });
+    expect(verifyGameRun('math-challenge', SEED, 1, [[3]], 0)).toBeNull();
+    expect(verifyGameRun('math-challenge', SEED, 1, [[6, 6]], 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+    // 超过 6 个箱子 / 面值越界都判 null
+    expect(verifyGameRun('math-challenge', SEED, 1, [[1, 1, 1, 1, 1, 1, 1]], 0)).toBeNull();
+    expect(verifyGameRun('math-challenge', SEED, 1, [[9]], 0)).toBeNull();
+  });
+});

@@ -1,21 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-type Rng = ReturnType<typeof makeRng>;
-
-function makeGrid(rng: Rng, size: number): number[] {
-  return rng.shuffle(Array.from({ length: size * size }, (_, i) => i + 1));
-}
-
-const SIZE = [3, 4, 5];
-const BASE = [120, 200, 320];
-const BATTERY = 10;
+import { Rng, makeGrid, SIZE, BASE, BATTERY } from '@/lib/game-rules/schulte';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 舒尔特方格：按顺序点出 1→N，训练专注力与视觉搜索。计时越短得分越高。
 // GA 化：确定性牌面（?seed= 复现同一盘）、专注电量（点错才耗电、点对回电）、一局复盘。
@@ -56,7 +49,7 @@ export default function Schulte({
    * 所以这不是在修线上故障，而是让组件对**自己的 props** 负责。顺带「换一批」也需要它。
    */
   const restart = useCallback(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('schulte') ?? Date.now() >>> 0);
     setGrid(makeGrid(rngRef.current, size));
     setDone([]);
     setNext(1);
@@ -97,6 +90,7 @@ export default function Schulte({
 
   function tap(n: number) {
     if (finished) return;
+    recordGameAction(n);
     if (n === next) {
       const d = [...done, n];
       setDone(d);

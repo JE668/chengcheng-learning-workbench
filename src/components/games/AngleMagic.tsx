@@ -1,28 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-const TARGETS = [30, 45, 60, 90, 120, 135, 150];
-const ROUNDS: Record<number, number> = { 1: 5, 2: 7, 3: 10 };
-const TOL: Record<number, { great: number; good: number; ok: number }> = {
-  1: { great: 5, good: 10, ok: 18 },
-  2: { great: 4, good: 8, ok: 15 },
-  3: { great: 3, good: 6, ok: 12 },
-};
-const BATTERY = 10;
-
-type Round = { target: number };
-
-/** 生成一局的全部靶角度（确定性）。 */
-export function makeRounds(rng: ReturnType<typeof makeRng>, total: number): Round[] {
-  const pool = rng.shuffle(TARGETS);
-  return Array.from({ length: total }, (_, i) => ({ target: pool[i % pool.length] }));
-}
+import { ROUNDS, TOL, BATTERY, Round, makeRounds } from '@/lib/game-rules/angle-magic';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 角度魔法：拖动光线对准靶角度，发射流星箭。
 // GA 化：确定性靶序（同 seed 复现）、电量=还能射几箭、精度奖励（越准分越高）、一局复盘。
@@ -49,7 +35,7 @@ export default function AngleMagic({
   const target = rounds[idx % rounds.length].target;
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('angle-magic') ?? Date.now() >>> 0);
     setRounds(makeRounds(rngRef.current, total));
     setIdx(0);
     setAngle(90);
@@ -67,6 +53,7 @@ export default function AngleMagic({
 
   function shoot() {
     if (done) return;
+    recordGameAction(angle);
     const diff = Math.abs(angle - target);
     const ok = diff <= tol.ok;
     setLast({ diff, pts: ok ? 10 : 0 });

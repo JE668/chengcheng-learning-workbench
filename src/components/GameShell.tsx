@@ -1,14 +1,15 @@
 'use client';
 
 import { prandAt } from '@/lib/deco-random';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { games, mokoChars } from '@/lib/moko';
 import { addMokoBond, bondStatus, bondXpForScore, getMokoBond } from '@/lib/moko-bond';
 import MokoCoach from '@/components/games/MokoCoach';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
 import { getGameLevel, setGameLevel, recordGameResult, getGameBest } from '@/lib/game-difficulty';
-import { getRecentResults } from '@/lib/ga-engine';
+import { getRecentResults, seedFromUrl } from '@/lib/ga-engine';
+import { beginGameRun, endGameRun, getActiveGameRun, getGameActions } from '@/lib/game-run-client';
 import { playTts } from '@/lib/speak';
 import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -42,6 +43,9 @@ export default function GameShell({
 }) {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
+  /** 正在向服务端领这一局的种子（POST /api/games/run）；回来之前不挂载游戏组件 */
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
   const [score, setScore] = useState(0);
   const [msg, setMsg] = useState('');
   /** 🧸 镇守萌可的收官台词（结算页展示+语音同源） */
@@ -143,18 +147,82 @@ export default function GameShell({
     // 测试环境下 mock 也可能缺 then）——用 Promise.resolve 包一层再 void，
     // 语音失败/未返回都不影响结算卡。
     void Promise.resolve(playTts(spokenLine, 'zh', { wsRate: 0.85 }));
+    // 🎲 服务端权威判分：客户端只交「哪一局 + 作答流水」，分数由服务端用开局种子重放算出
+    // （POST /api/games/run 发种子 → 这里 POST /api/games/run/finish）。
+    const run = getActiveGameRun();
+    if (!run || run.gameId !== gameId) {
+      // 没有服务端台账（离线 / 单测直接挂载）：只在本机留痕。
+      setMsg(`游戏结束！获得 ${finalScore} 积分（本次仅本地记录）`);
+      onScore?.();
+      return;
+    }
     try {
-      const res = await fetch('/api/tasks/game-complete', {
+      const res = await fetch('/api/games/run/finish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameId, score: finalScore }),
+        body: JSON.stringify({ runId: run.runId, actions: getGameActions() }),
       });
-      const data = await res.json();
-      setMsg(data.message || `获得 ${finalScore} 积分！`);
+      const data = (await res.json()) as {
+        ok?: boolean;
+        score?: number;
+        message?: string;
+        error?: string;
+      };
+      if (res.ok && data && data.ok) {
+        // 分数以服务端重放结果为准（时间奖励按服务端时钟算，和本地可能差一两秒）。
+        const serverScore = typeof data.score === 'number' ? data.score : finalScore;
+        if (serverScore !== finalScore) setScore(serverScore);
+        setMsg(data.message || `获得 ${serverScore} 积分！`);
+      } else {
+        setMsg(data?.error || `游戏结束！获得 ${finalScore} 积分（本次仅本地记录）`);
+      }
       onScore?.();
     } catch {
       setMsg(`游戏结束！获得 ${finalScore} 积分（本次仅本地记录）`);
+    } finally {
+      endGameRun();
     }
+  }
+
+  /**
+   * 开局前先向服务端领一局台账：runId + seed 落库，本局所有作答事件随后按同一份
+   * 种子规则重放。网络失败（离线 / 测试环境没有 fetch）时照常开局 —— 此时
+   * getActiveGameRun() 为空，游戏退回 URL ?seed= 或本地时间种子，只是不入账。
+   */
+  async function startRun(targetLevel: number) {
+    if (startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
+    try {
+      sfxClick();
+    } catch {}
+    try {
+      const urlSeed = seedFromUrl();
+      const res = await fetch('/api/games/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gameId,
+          level: targetLevel,
+          seed: urlSeed === undefined ? undefined : urlSeed,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { runId?: string; seed?: number };
+        if (typeof data.runId === 'string' && typeof data.seed === 'number') {
+          beginGameRun({ runId: data.runId, gameId, seed: data.seed, level: targetLevel });
+        } else {
+          endGameRun();
+        }
+      } else {
+        endGameRun();
+      }
+    } catch {
+      endGameRun();
+    }
+    startingRef.current = false;
+    setStarting(false);
+    setStarted(true);
   }
 
   return (
@@ -278,15 +346,11 @@ export default function GameShell({
             </div>
           )}
           <button
-            onClick={() => {
-              try {
-                sfxClick();
-              } catch {}
-              setStarted(true);
-            }}
-            className="relative mx-auto flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-orange-400 px-10 py-4 text-lg font-black text-[#3b1f63] shadow-[0_8px_0_#b45309] transition-all active:translate-y-1 active:shadow-[0_3px_0_#b45309]"
+            onClick={() => void startRun(level)}
+            disabled={starting}
+            className="relative mx-auto flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-orange-400 px-10 py-4 text-lg font-black text-[#3b1f63] shadow-[0_8px_0_#b45309] transition-all active:translate-y-1 active:shadow-[0_3px_0_#b45309] disabled:opacity-70"
           >
-            开始游戏 ▶
+            {starting ? '正在准备关卡…' : '开始游戏 ▶'}
           </button>
           <p className="mt-4 text-center text-xs text-white/45">
             准备好接受挑战了吗？完成后可以获得积分哦！
@@ -377,11 +441,11 @@ export default function GameShell({
               <button
                 onClick={() => {
                   setFinished(false);
-                  setStarted(true);
                   setScore(0);
                   setMsg('');
                   setMokoMsg('');
                   setBondGain(null);
+                  void startRun(level);
                 }}
                 className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"
               >

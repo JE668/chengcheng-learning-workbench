@@ -1,50 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-type Rng = ReturnType<typeof makeRng>;
-type Round =
-  | { type: 'count'; count: number; prompt: string }
-  | { type: 'skip'; count: number; prompt: string; seq: number[] };
-
-export function makeRound(rng: Rng, level: number): Round {
-  if (level <= 3) {
-    // 第四轮 D+E 审查：上限从 20 降到 12 —— 此前高分支渲染 ⭐/🌙 交替图形，
-    // 按「数星星」的题意数永远不等于答案（星星只有一半）。
-    const count = rng.int(1, 12);
-    return { type: 'count', count, prompt: '数一数有多少颗星星？' };
-  } else if (level <= 6) {
-    const start = rng.int(1, 10);
-    const step = rng.pick([2, 5]);
-    const seq = Array.from({ length: 5 }, (_, i) => start + i * step);
-    return {
-      type: 'skip',
-      count: seq[seq.length - 1],
-      prompt: `从 ${start} 开始，每次加 ${step}，最后一个数是几？`,
-      seq,
-    };
-  }
-  // 高分支改为等差数列续数（原「数 21~50 个月亮」最多渲染 40 个图形，
-  // 51~60 只显示「+N」文本，孩子无法数出来 —— 不可解题）。
-  const start = rng.int(2, 10);
-  const step = rng.pick([3, 4, 5]);
-  const seq = Array.from({ length: 4 }, (_, i) => start + i * step);
-  return {
-    type: 'skip',
-    count: seq[seq.length - 1],
-    prompt: `从 ${start} 开始，每次加 ${step}，最后一个数是几？`,
-    seq,
-  };
-}
-
-const TIME: Record<number, number> = { 1: 100, 2: 90, 3: 80 };
-const TOTAL = 10;
-const BATTERY = 10;
+import { Rng, makeRound, TIME, TOTAL, BATTERY } from '@/lib/game-rules/count-challenge';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 export default function CountChallenge({
   onFinish,
@@ -66,7 +30,7 @@ export default function CountChallenge({
   const ga = useGaRun({ gameId: 'count-challenge', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('count-challenge') ?? Date.now() >>> 0);
     setRound(makeRound(rngRef.current, baseLevel));
   }, [baseLevel]);
 
@@ -84,6 +48,7 @@ export default function CountChallenge({
 
   function submit() {
     if (done || input.trim() === '') return;
+    recordGameAction(Number(input));
     const ok = Number(input) === round.count;
     setLastOk(ok);
     try {

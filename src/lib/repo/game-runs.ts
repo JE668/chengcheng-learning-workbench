@@ -1,0 +1,75 @@
+/**
+ * 游戏服务端台账（game_runs）仓储层。
+ *
+ * 一局游戏的生命周期：
+ *   POST /api/games/run        → createGameRun：发一个只有服务端知道的随机种子
+ *   客户端用这个种子出题（同一份 src/lib/game-rules/* 纯函数）并记录作答流水
+ *   POST /api/games/run/finish → getGameRun → verifyGameRun 重放算分 → settleGameRun
+ *
+ * 状态机只有 active → settled 一条边；settleGameRun 的 `AND status = 'active'` 是
+ * 幂等的最后一道闸门（并发重复提交时只有一条 UPDATE 生效，调用方按返回值决定是否重读）。
+ */
+import { getDb } from '@/lib/db';
+
+export interface GameRunRow {
+  id: string;
+  childId: number;
+  gameId: string;
+  level: number;
+  seed: number;
+  status: string;
+  score: number;
+  gained: number;
+  actions: string | null;
+  /** 服务端时钟口径的已用秒数（strftime('%s','now') - started_at），用于时间奖励重放 */
+  elapsedSeconds: number;
+}
+
+export async function createGameRun(input: {
+  id: string;
+  childId: number;
+  gameId: string;
+  level: number;
+  seed: number;
+}): Promise<void> {
+  await getDb().execute({
+    sql: 'INSERT INTO game_runs (id, child_id, game_id, level, seed) VALUES (?, ?, ?, ?, ?)',
+    args: [input.id, input.childId, input.gameId, input.level, input.seed],
+  });
+}
+
+export async function getGameRun(id: string): Promise<GameRunRow | null> {
+  const res = await getDb().execute({
+    sql: `SELECT id, child_id, game_id, level, seed, status, score, gained, actions,
+            CAST(strftime('%s', 'now') - strftime('%s', started_at) AS INTEGER) AS elapsed
+          FROM game_runs WHERE id = ?`,
+    args: [id],
+  });
+  const r = res.rows[0];
+  if (!r) return null;
+  return {
+    id: String(r.id),
+    childId: Number(r.child_id),
+    gameId: String(r.game_id),
+    level: Number(r.level),
+    seed: Number(r.seed),
+    status: String(r.status),
+    score: Number(r.score ?? 0),
+    gained: Number(r.gained ?? 0),
+    actions: r.actions === null || r.actions === undefined ? null : String(r.actions),
+    elapsedSeconds: Math.max(0, Number(r.elapsed ?? 0)),
+  };
+}
+
+/** active → settled 的原子跃迁；返回 false = 这局已经结算过（调用方重读存档）。 */
+export async function settleGameRun(
+  id: string,
+  result: { score: number; gained: number; actions: unknown[] }
+): Promise<boolean> {
+  const res = await getDb().execute({
+    sql: `UPDATE game_runs SET status = 'settled', score = ?, gained = ?, actions = ?, settled_at = datetime('now')
+          WHERE id = ? AND status = 'active'`,
+    args: [result.score, result.gained, JSON.stringify(result.actions), id],
+  });
+  return Number(res.rowsAffected ?? 0) > 0;
+}

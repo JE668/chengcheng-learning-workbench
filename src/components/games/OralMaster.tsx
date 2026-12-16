@@ -23,56 +23,19 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 
-interface OralQuestion {
-  prompt: string;
-  answer: number;
-}
-
-type Rng = ReturnType<typeof makeRng>;
-
-/** 按难度档生成一题（level: 0/1/2，确定性 rng）。 */
-export function genQ(rng: Rng, level: number): OralQuestion {
-  const ri = (n: number) => rng.int(0, n - 1);
-  if (level === 0) {
-    // 10 以内加法
-    const a = 1 + ri(9);
-    const b = 1 + ri(9);
-    return { prompt: a + ' + ' + b, answer: a + b };
-  }
-  if (level === 1) {
-    // 20 以内加减（结果恒非负）
-    const a = 5 + ri(15);
-    if (rng.chance(0.5)) {
-      const b = 1 + ri(Math.min(9, 20 - a));
-      return { prompt: a + ' + ' + b, answer: a + b };
-    }
-    const b = 1 + ri(a - 1);
-    return { prompt: a + ' - ' + b, answer: a - b };
-  }
-  // level 2：50 以内加减 + 乘法口诀混合
-  if (rng.chance(0.4)) {
-    const a = 2 + ri(8);
-    const b = 2 + ri(8);
-    return { prompt: a + ' × ' + b, answer: a * b };
-  }
-  const a = 10 + ri(40);
-  if (rng.chance(0.5)) {
-    const b = 5 + ri(20);
-    return { prompt: a + ' + ' + b, answer: a + b };
-  }
-  const b = 1 + ri(a - 5);
-  return { prompt: a + ' - ' + b, answer: a - b };
-}
-
-/** 数字键盘 0-9 + 退格。口算达人只输入非负整数答案。 */
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '退', '0', '✓'];
-
-const TOTAL_SECONDS = 60;
-const BATTERY = 20;
+import {
+  OralQuestion,
+  Rng,
+  genQ,
+  KEYS,
+  TOTAL_SECONDS,
+  BATTERY,
+} from '@/lib/game-rules/oral-master';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 export default function OralMaster({
   onFinish,
@@ -138,7 +101,7 @@ export default function OralMaster({
   }, [level]);
 
   const start = () => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('oral-master') ?? Date.now() >>> 0);
     pendingRef.current = [];
     ga.reset();
     setCombo(0);
@@ -154,6 +117,7 @@ export default function OralMaster({
     if (phase !== 'run' || !q || input === '') return;
     const val = Number(input);
     if (Number.isNaN(val)) return;
+    recordGameAction(val);
     if (val === q.answer) {
       const gained = 10 + Math.min(30, combo * 2);
       ga.answer(true);

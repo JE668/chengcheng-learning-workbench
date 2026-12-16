@@ -1,0 +1,530 @@
+/**
+ * 服务端权威判分：从「种子 + 关卡 + 作答事件流水」重算一局的得分。
+ *
+ * 为什么需要：此前 /api/tasks/game-complete 只收客户端上报的 score，服务端只能钳制
+ * 到 500 —— 改一改请求就能拿满分。现在客户端在开局时领一份服务端种子（runId + seed），
+ * 结束时只上交「作答事件」（选了哪个数字 / 哪张牌 / 哪一带声调韵母…），
+ * 这里用与客户端同一份 src/lib/game-rules/* 纯函数重放，分数由服务端算出。
+ *
+ * 判分口径必须与 src/lib/ga-hook.ts 的 useGaRun 一致：
+ *   judgeAnswer({ok, streak, base, bonusPerStreak}) 累加 + 各游戏的额外奖励分。
+ * 任何不符合规则的事件（越界下标、重复翻已配对的牌、凑出的和 ≠ 目标 等）→ 整局判为无效。
+ */
+import { judgeAnswer, makeRng } from '@/lib/ga-engine';
+import * as Angle from '@/lib/game-rules/angle-magic';
+import * as Character from '@/lib/game-rules/character-match';
+import * as Compare from '@/lib/game-rules/compare-balance';
+import * as Count from '@/lib/game-rules/count-challenge';
+import * as Letter from '@/lib/game-rules/letter-adventure';
+import * as MakeTen from '@/lib/game-rules/make-ten';
+import * as MathGame from '@/lib/game-rules/math-challenge';
+import * as Oral from '@/lib/game-rules/oral-master';
+import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
+import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
+import * as Schulte from '@/lib/game-rules/schulte';
+import * as SoundMem from '@/lib/game-rules/sound-memory';
+import * as Spot from '@/lib/game-rules/spot-difference';
+import * as Tone from '@/lib/game-rules/tone-detective';
+import * as WordChain from '@/lib/game-rules/word-chain';
+import * as WordMatch from '@/lib/game-rules/word-match';
+
+interface Tally {
+  streak: number;
+  score: number;
+  correct: number;
+  total: number;
+}
+
+export interface GameVerifyResult {
+  ok: boolean;
+  score: number;
+  correct: number;
+  total: number;
+}
+
+class InvalidAction extends Error {}
+
+function newTally(): Tally {
+  return { streak: 0, score: 0, correct: 0, total: 0 };
+}
+
+/** 与 useGaRun.answer 完全同口径：连击/基础分/连击奖励。 */
+function scoreAnswer(t: Tally, ok: boolean, base = 10, bonusPerStreak = 5): void {
+  const r = judgeAnswer({ ok: ok ? 'correct' : 'wrong', streak: t.streak, base, bonusPerStreak });
+  t.streak = r.streak;
+  t.score += r.scoreDelta;
+  t.total += 1;
+  if (ok) t.correct += 1;
+}
+
+function clampLevel(level: number, max: number): number {
+  return Math.min(max, Math.max(1, Math.floor(level)));
+}
+
+function finiteNum(raw: unknown): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) throw new InvalidAction();
+  return n;
+}
+
+function remainingTime(full: number, elapsed: number): number {
+  return Math.max(0, full - Math.floor(Math.max(0, elapsed)));
+}
+
+function verifyAngleMagic(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const total = Angle.ROUNDS[lv];
+  if (actions.length > total) throw new InvalidAction();
+  const tol = Angle.TOL[lv];
+  const rounds = Angle.makeRounds(makeRng(seed), total);
+  const t = newTally();
+  actions.forEach((raw, i) => {
+    const angle = finiteNum(raw);
+    const diff = Math.abs(angle - rounds[i % rounds.length].target);
+    const ok = diff <= tol.ok;
+    scoreAnswer(t, ok);
+    if (diff <= tol.great) t.score += 20;
+    else if (diff <= tol.good) t.score += 10;
+  });
+  return t;
+}
+
+function verifyCountChallenge(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  if (actions.length > Count.TOTAL) throw new InvalidAction();
+  const rng = makeRng(seed);
+  let levelState = lv * 3;
+  const t = newTally();
+  for (const raw of actions) {
+    const round = Count.makeRound(rng, levelState);
+    const ok = finiteNum(raw) === round.count;
+    scoreAnswer(t, ok);
+    levelState = Math.min(9, ok ? levelState + 1 : levelState);
+  }
+  return t;
+}
+
+function verifyMakeTen(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = clampLevel(level, 5);
+  if (actions.length > 200) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  for (const raw of actions) {
+    const q = MakeTen.makeProblem(rng, lv);
+    scoreAnswer(t, finiteNum(raw) === q.answer);
+  }
+  return t;
+}
+
+function verifyLetterAdventure(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const total = Letter.TOTAL[lv];
+  if (actions.length > total) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  for (const raw of actions) {
+    if (typeof raw !== 'string') throw new InvalidAction();
+    const round = Letter.makeRound(rng, Letter.MODE[lv]);
+    scoreAnswer(t, raw === round.answer);
+  }
+  if (actions.length === total) t.score += remainingTime(Letter.TIME[lv], elapsed);
+  return t;
+}
+
+function verifyToneDetective(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  if (actions.length > 200) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  for (const raw of actions) {
+    const item = Tone.pickItem(rng, lv);
+    scoreAnswer(t, finiteNum(raw) === item.tone);
+  }
+  return t;
+}
+
+function verifySpotDifference(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const rng = makeRng(seed);
+  const t = newTally();
+  let round = 0;
+  let r = Spot.makeRound(rng, lv);
+  for (const raw of actions) {
+    if (round >= Spot.TOTAL_ROUNDS) throw new InvalidAction();
+    const idx = finiteNum(raw);
+    if (!Number.isInteger(idx)) throw new InvalidAction();
+    const ok = idx === r.diff;
+    scoreAnswer(t, ok);
+    if (ok) {
+      round += 1;
+      if (round < Spot.TOTAL_ROUNDS) r = Spot.makeRound(rng, lv);
+    }
+  }
+  return t;
+}
+
+function verifyPinyinEliminate(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const cards = PinyinElim.makeDeck(makeRng(seed), lv).map((c) => ({ ...c }));
+  const t = newTally();
+  const flipped: number[] = [];
+  let matched = 0;
+  for (const raw of actions) {
+    if (matched === cards.length) throw new InvalidAction();
+    const idx = finiteNum(raw);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= cards.length) throw new InvalidAction();
+    const card = cards[idx];
+    if (card.matched || card.flipped || flipped.length >= 2) throw new InvalidAction();
+    card.flipped = true;
+    flipped.push(idx);
+    if (flipped.length === 2) {
+      const [a, b] = flipped;
+      const ok = cards[a].text === cards[b].text;
+      scoreAnswer(t, ok);
+      cards[a].flipped = false;
+      cards[b].flipped = false;
+      if (ok) {
+        cards[a].matched = true;
+        cards[b].matched = true;
+        matched += 2;
+      }
+      flipped.length = 0;
+    }
+  }
+  return t;
+}
+
+function verifyWordMatch(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = clampLevel(level, 3);
+  const deals = WordMatch.makeDeck(makeRng(seed), WordMatch.COUNT[lv]);
+  const pairs = deals.pairs;
+  const cards = deals.deck.map((c) => ({ ...c }));
+  const t = newTally();
+  const flipped: number[] = [];
+  let matched = 0;
+  for (const raw of actions) {
+    if (matched === cards.length) throw new InvalidAction();
+    const idx = finiteNum(raw);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= cards.length) throw new InvalidAction();
+    const card = cards[idx];
+    if (card.matched || card.flipped || flipped.length >= 2) throw new InvalidAction();
+    card.flipped = true;
+    flipped.push(idx);
+    if (flipped.length === 2) {
+      const [x, y] = flipped;
+      const cx = cards[x];
+      const cy = cards[y];
+      const ok = pairs.some(
+        (p) =>
+          (cx.kind === 'en' && cx.text === p.en && cy.kind === 'zh' && cy.text === p.zh) ||
+          (cy.kind === 'en' && cy.text === p.en && cx.kind === 'zh' && cx.text === p.zh)
+      );
+      scoreAnswer(t, ok);
+      cards[x].flipped = false;
+      cards[y].flipped = false;
+      if (ok) {
+        cards[x].matched = true;
+        cards[y].matched = true;
+        matched += 2;
+      }
+      flipped.length = 0;
+    }
+  }
+  return t;
+}
+
+function verifyPinyinSpell(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  void level;
+  if (actions.length > 200) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  for (const raw of actions) {
+    if (typeof raw !== 'string') throw new InvalidAction();
+    const q = PinyinSpell.makeQ(rng);
+    scoreAnswer(t, raw === q.target);
+  }
+  return t;
+}
+
+function verifyWordChain(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  void level;
+  if (actions.length > 200) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  let prev: string | undefined;
+  for (const raw of actions) {
+    if (typeof raw !== 'string') throw new InvalidAction();
+    const q = WordChain.makeQuestion(rng, prev);
+    scoreAnswer(t, raw === q.correct);
+    prev = q.prompt;
+  }
+  return t;
+}
+
+function verifySoundMemory(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const baseLen = lv === 1 ? 3 : lv === 2 ? 4 : 5;
+  const rng = makeRng(seed);
+  let seq = SoundMem.makeSeq(rng, baseLen);
+  let round = 0;
+  const t = newTally();
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== seq.length) throw new InvalidAction();
+    const vals = raw.map((x) => finiteNum(x));
+    const ok = vals.every((d, i) => d === seq[i]);
+    scoreAnswer(t, ok, 20);
+    if (ok) {
+      if (round + 1 >= SoundMem.TOTAL_ROUNDS) break;
+      round += 1;
+      seq = SoundMem.makeSeq(rng, baseLen + Math.floor(round / 2));
+    }
+  }
+  return t;
+}
+
+function verifySchulte(seed: number, level: number, actions: unknown[], elapsed: number): Tally {
+  const lv = clampLevel(level, 3);
+  const size = Schulte.SIZE[lv - 1];
+  const base = Schulte.BASE[lv - 1];
+  // 网格本身不用校验，但生成它确保 seeds 合法性之外也保证规则同源。
+  void Schulte.makeGrid(makeRng(seed), size);
+  const t = newTally();
+  let next = 1;
+  let done = 0;
+  let mistakes = 0;
+  let battery: number = Schulte.BATTERY;
+  for (const raw of actions) {
+    const n = finiteNum(raw);
+    if (!Number.isInteger(n)) throw new InvalidAction();
+    const ok = n === next;
+    scoreAnswer(t, ok);
+    const gain = ok ? 0.5 + (t.streak >= 3 ? 0.5 : 0) : 0;
+    battery = Math.min(Schulte.BATTERY, Math.max(0, battery - 1 + gain));
+    if (ok) {
+      done += 1;
+      next += 1;
+      if (done === size * size) {
+        t.score += Math.max(30, base - Math.floor(Math.max(0, elapsed)) - mistakes * 5);
+        break;
+      }
+    } else {
+      mistakes += 1;
+    }
+    if (battery <= 0) {
+      t.score += Math.max(0, Math.round((done / (size * size)) * (base / 2)));
+      break;
+    }
+  }
+  return t;
+}
+
+function verifyCompareBalance(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  if (actions.length > Compare.TOTAL) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  for (const raw of actions) {
+    if (raw !== '>' && raw !== '<' && raw !== '=') throw new InvalidAction();
+    const round = Compare.makeRound(rng, lv);
+    scoreAnswer(t, raw === round.answer, 12, 0);
+  }
+  if (actions.length === Compare.TOTAL) t.score += remainingTime(Compare.TIME[lv], elapsed);
+  return t;
+}
+
+function verifyCharacterMatch(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const pairCount = Character.pairCountFor(lv);
+  const deck = Character.buildDeck(makeRng(seed), lv);
+  const byId = new Map(deck.map((c) => [c.id, c]));
+  const t = newTally();
+  let flipped: number[] = [];
+  const matched = new Set<number>();
+  for (const raw of actions) {
+    const id = finiteNum(raw);
+    if (!Number.isInteger(id)) throw new InvalidAction();
+    const card = byId.get(id);
+    if (!card) throw new InvalidAction();
+    if (matched.has(card.pairId) || flipped.includes(id) || flipped.length >= 2)
+      throw new InvalidAction();
+    flipped.push(id);
+    if (flipped.length === 2) {
+      const a = byId.get(flipped[0]);
+      const b = byId.get(flipped[1]);
+      if (!a || !b) throw new InvalidAction();
+      const ok = Character.isPair(a, b);
+      scoreAnswer(t, ok, 10, 4);
+      if (ok) matched.add(a.pairId);
+      flipped = [];
+      if (matched.size >= pairCount) {
+        t.score += remainingTime(Character.TIME[lv], elapsed) * 2;
+        break;
+      }
+    }
+  }
+  return t;
+}
+
+function verifyOralMaster(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  if (actions.length > 300) throw new InvalidAction();
+  const rng = makeRng(seed);
+  const t = newTally();
+  const pending: Array<{ prompt: string; answer: number }> = [];
+  let q = Oral.genQ(rng, Math.max(0, Math.floor(level)));
+  let combo = 0;
+  for (const raw of actions) {
+    const val = finiteNum(raw);
+    if (val === q.answer) {
+      t.score += 10 + Math.min(30, combo * 2);
+      t.correct += 1;
+      t.total += 1;
+      combo += 1;
+      q = pending.length > 0 ? pending.shift()! : Oral.genQ(rng, Math.max(0, Math.floor(level)));
+    } else {
+      t.total += 1;
+      combo = 0;
+      pending.push(q);
+      q = pending.length > 0 ? pending.shift()! : Oral.genQ(rng, Math.max(0, Math.floor(level)));
+    }
+  }
+  return t;
+}
+
+function verifyMathChallenge(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  void seed;
+  const lv = clampLevel(level, 3);
+  const maxCrate = [6, 8, 9][lv - 1];
+  const t = newTally();
+  let round = 0;
+  let target = MathGame.targetFor(lv, 0);
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length === 0 || raw.length > MathGame.SLOTS)
+      throw new InvalidAction();
+    const vals = raw.map((x) => finiteNum(x));
+    if (!vals.every((v) => Number.isInteger(v) && v >= 1 && v <= maxCrate))
+      throw new InvalidAction();
+    const sum = vals.reduce((a, b) => a + b, 0);
+    if (sum === target) {
+      scoreAnswer(t, true, 12, 3);
+      round += 1;
+      target = MathGame.targetFor(lv, round);
+    } else if (sum > target) {
+      scoreAnswer(t, false, 12, 3);
+    } else {
+      throw new InvalidAction();
+    }
+  }
+  return t;
+}
+
+const VERIFIERS: Record<
+  string,
+  (seed: number, level: number, actions: unknown[], elapsed: number) => Tally
+> = {
+  'angle-magic': verifyAngleMagic,
+  'character-match': verifyCharacterMatch,
+  'compare-balance': verifyCompareBalance,
+  'count-challenge': verifyCountChallenge,
+  'letter-adventure': verifyLetterAdventure,
+  'make-ten': verifyMakeTen,
+  'math-challenge': verifyMathChallenge,
+  'oral-master': verifyOralMaster,
+  'pinyin-eliminate': verifyPinyinEliminate,
+  'pinyin-spell': verifyPinyinSpell,
+  schulte: verifySchulte,
+  'sound-memory': verifySoundMemory,
+  'spot-difference': verifySpotDifference,
+  'tone-detective': verifyToneDetective,
+  'word-chain': verifyWordChain,
+  'word-match': verifyWordMatch,
+};
+
+/** 服务端权威判分入口。返回 null = 这份流水不合法（伪造 / 越界 / 顺序不符）。 */
+export function verifyGameRun(
+  gameId: string,
+  seed: number,
+  level: number,
+  actions: unknown[],
+  elapsedSeconds: number
+): GameVerifyResult | null {
+  const fn = VERIFIERS[gameId];
+  if (!fn || !Array.isArray(actions) || actions.length > 500) return null;
+  if (!Number.isFinite(seed) || !Number.isFinite(level)) return null;
+  try {
+    const t = fn(seed >>> 0, level, actions, elapsedSeconds);
+    return {
+      ok: true,
+      score: Math.max(0, Math.round(t.score)),
+      correct: t.correct,
+      total: t.total,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function hasGameVerifier(gameId: string): boolean {
+  return gameId in VERIFIERS;
+}
+
+export const VERIFIABLE_GAME_IDS: string[] = Object.keys(VERIFIERS);

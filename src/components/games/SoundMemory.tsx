@@ -2,23 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { speakZh, praise, playTtsEnd } from '@/lib/speak';
-import { makeRng, seedFromUrl } from '@/lib/ga-engine';
+import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-const TOTAL_ROUNDS = 5;
-const BATTERY = 10;
-
-type Rng = ReturnType<typeof makeRng>;
-
-/** 生成一串数字（确定性）。 */
-export function makeSeq(rng: Rng, len: number): number[] {
-  const s: number[] = [];
-  for (let i = 0; i < len; i++) s.push(rng.int(0, 9));
-  return s;
-}
+import { TOTAL_ROUNDS, BATTERY, Rng, makeSeq } from '@/lib/game-rules/sound-memory';
+import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 声音记忆：听一串数字，按顺序点出来。
 // GA 化：确定性数字串、耳力电量（顺序点错耗电，听对回电）、连击 +20 起、
@@ -45,7 +36,7 @@ export default function SoundMemory({
   const ga = useGaRun({ gameId: 'sound-memory', onFinish, base: 20, maxBattery: BATTERY });
 
   useEffect(() => {
-    rngRef.current = makeRng(seedFromUrl() ?? Date.now() >>> 0);
+    rngRef.current = makeRng(getGameSeed('sound-memory') ?? Date.now() >>> 0);
     setSeq(makeSeq(rngRef.current, baseLen));
     setRound(0);
   }, [baseLen]);
@@ -104,6 +95,7 @@ export default function SoundMemory({
 
   function submit() {
     if (input.length !== seq.length || done) return;
+    recordGameAction([...input]);
     const ok = input.every((d, i) => d === seq[i]);
     try {
       if (ok) sfxCorrect();
