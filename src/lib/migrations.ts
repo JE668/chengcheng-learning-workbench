@@ -952,6 +952,30 @@ export const MIGRATIONS: Migration[] = [
       await db.execute({ sql: 'DROP TABLE IF EXISTS game_runs', args: [] });
     },
   },
+  {
+    version: 30,
+    name: 'mistake_quest_runs',
+    description: '错题闯关服务端快照：开局把本局题目（含答案）落库，作答逐题由服务端判定并记流水',
+    up: async (db) => {
+      await db.execute({
+        sql: `CREATE TABLE IF NOT EXISTS mistake_quest_runs (
+          run_id TEXT PRIMARY KEY,
+          child_id INTEGER NOT NULL,
+          questions TEXT NOT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`,
+        args: [],
+      });
+      await db.execute({
+        sql: 'CREATE INDEX IF NOT EXISTS idx_mistake_quest_runs_child ON mistake_quest_runs (child_id)',
+        args: [],
+      });
+    },
+    down: async (db) => {
+      await db.execute({ sql: 'DROP INDEX IF EXISTS idx_mistake_quest_runs_child', args: [] });
+      await db.execute({ sql: 'DROP TABLE IF EXISTS mistake_quest_runs', args: [] });
+    },
+  },
 ];
 
 export async function ensureMigrationTable(db: Client): Promise<void> {

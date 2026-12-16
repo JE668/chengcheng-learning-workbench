@@ -7,7 +7,7 @@
  *
  * 本文件不碰 DOM / localStorage / Math.random，可单测、可复现。
  */
-import { makeRng } from './ga-engine';
+import { judgeAnswer, makeRng } from './ga-engine';
 
 export const MISTAKE_QUEST_GAME_ID = 'mistake-quest';
 
@@ -23,8 +23,8 @@ export const MISTAKE_QUEST_RUN = {
 export const MISTAKE_QUEST_PERFECT_BONUS = 20;
 
 /**
- * 一局最多 10 题：最多 500 分——正好落在服务端单局上限 MAX_GAME_SCORE=500 以内，
- * 不会出现「本局得分 900 / 实发 500」的显示落差；还有到期错题就再闯一局。
+ * 一局最多 10 题：答满全对最高 15+20+…+60 + 20（全对奖励）= 395 分；
+ * 还有到期错题就再闯一局（服务端按快照重放算分，不再有客户端上报与截断）。
  */
 export const MISTAKE_QUEST_MAX_QUESTIONS = 10;
 
@@ -107,4 +107,72 @@ export function buildQuest(items: readonly QuestMistakeSource[], seed: number): 
     wrong: item.wrong ?? null,
     sourceModule: item.source_module ?? null,
   }));
+}
+/** 发给客户端的题面：不含 answer / wrong（作答后由服务端判定并揭晓）。 */
+export type QuestPublicQuestion = Omit<QuestQuestion, 'answer' | 'wrong'>;
+
+/** 把一条到期错题（数据库原始行）整理成规则层的输入形状。 */
+export function toQuestMistakeSource(row: Record<string, unknown>): QuestMistakeSource {
+  return {
+    id: Number(row.id),
+    subject: String(row.subject ?? ''),
+    kind: row.kind == null ? null : String(row.kind),
+    prompt: String(row.prompt ?? ''),
+    answer: String(row.answer ?? ''),
+    wrong: row.wrong == null ? null : String(row.wrong),
+    source_module: row.source_module == null ? null : String(row.source_module),
+  };
+}
+
+/** 去掉答案与上次错答，只把题面与选项发给客户端。 */
+export function toQuestPublicQuestion(q: QuestQuestion): QuestPublicQuestion {
+  return {
+    id: q.id,
+    subject: q.subject,
+    kind: q.kind,
+    prompt: q.prompt,
+    options: q.options,
+    sourceModule: q.sourceModule,
+  };
+}
+
+export interface QuestReplayResult {
+  score: number;
+  streak: number;
+  correct: number;
+  total: number;
+}
+
+/**
+ * 服务端权威重放：从开局快照题目 + 按题序的作答选项重新算分。
+ * 口径与 useGaRun + MISTAKE_QUEST_RUN 一致；答满且全对再加 MISTAKE_QUEST_PERFECT_BONUS。
+ * 返回 null = 流水不合法（长度超出 / 选项非字符串或不在该题选项里）。
+ */
+export function verifyMistakeQuest(
+  questions: readonly QuestQuestion[],
+  actions: readonly unknown[]
+): QuestReplayResult | null {
+  if (!Array.isArray(actions) || actions.length > questions.length) return null;
+  let streak = 0;
+  let score = 0;
+  let correct = 0;
+  for (let i = 0; i < actions.length; i++) {
+    const action = actions[i];
+    const q = questions[i];
+    if (!q || typeof action !== 'string' || !q.options.includes(action)) return null;
+    const ok = action === q.answer;
+    const r = judgeAnswer({
+      ok: ok ? 'correct' : 'wrong',
+      streak,
+      base: MISTAKE_QUEST_RUN.base,
+      bonusPerStreak: MISTAKE_QUEST_RUN.bonusPerStreak,
+    });
+    streak = r.streak;
+    score += r.scoreDelta;
+    if (ok) correct += 1;
+  }
+  if (questions.length > 0 && actions.length === questions.length && correct === questions.length) {
+    score += MISTAKE_QUEST_PERFECT_BONUS;
+  }
+  return { score, streak, correct, total: actions.length };
 }

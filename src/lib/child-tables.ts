@@ -51,6 +51,8 @@ export const CHILD_TABLES = [
   'mastery_daily',
   // —— v29 游戏服务端台账（开局种子 + 作答流水，服务端重放判分）。 ——
   'game_runs',
+  // —— v30 错题闯关题目快照（含答案，只留服务端）。 ——
+  'mistake_quest_runs',
 ] as const;
 
 export type ChildTable = (typeof CHILD_TABLES)[number];

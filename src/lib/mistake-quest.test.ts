@@ -4,6 +4,10 @@ import {
   questOptions,
   questSeed,
   MISTAKE_QUEST_RUN,
+  MISTAKE_QUEST_PERFECT_BONUS,
+  toQuestMistakeSource,
+  toQuestPublicQuestion,
+  verifyMistakeQuest,
   type QuestMistakeSource,
 } from './mistake-quest';
 
@@ -87,5 +91,57 @@ describe('错题闯关纯规则', () => {
   it('一局参数是确定的电量与计分配置', () => {
     expect(MISTAKE_QUEST_RUN.maxBattery).toBeGreaterThan(0);
     expect(MISTAKE_QUEST_RUN.base).toBeGreaterThan(0);
+  });
+});
+describe('错题闯关服务端重放（verifyMistakeQuest）', () => {
+  const seed = questSeed('2026-12-16');
+  const quest = buildQuest(ITEMS, seed);
+
+  it('全对：15 + 20 + … 的连击分 + 全对奖励', () => {
+    const r = verifyMistakeQuest(
+      quest,
+      quest.map((q) => q.answer)
+    );
+    expect(r).toEqual({
+      score: 15 + 20 + 25 + MISTAKE_QUEST_PERFECT_BONUS,
+      streak: 3,
+      correct: 3,
+      total: 3,
+    });
+  });
+
+  it('答错重置连击，没全对就没有全对奖励', () => {
+    const wrong0 = quest[0].options.find((o) => o !== quest[0].answer);
+    const r = verifyMistakeQuest(quest, [wrong0, quest[1].answer, quest[2].answer]);
+    expect(r).toEqual({ score: 15 + 20, streak: 2, correct: 2, total: 3 });
+  });
+
+  it('非法流水直接判 null：越界 / 空选项 / 非字符串 / 不在选项里', () => {
+    expect(verifyMistakeQuest(quest, new Array(quest.length + 1).fill('x'))).toBeNull();
+    expect(verifyMistakeQuest(quest, [42])).toBeNull();
+    expect(verifyMistakeQuest(quest, ['不存在的选项'])).toBeNull();
+    expect(verifyMistakeQuest(quest, [null])).toBeNull();
+  });
+
+  it('公开发给客户端的题面不含 answer / wrong', () => {
+    const pub = toQuestPublicQuestion(quest[0]);
+    expect('answer' in pub).toBe(false);
+    expect('wrong' in pub).toBe(false);
+    expect(pub.options).toEqual(quest[0].options);
+    expect(pub.prompt).toBe(quest[0].prompt);
+  });
+
+  it('数据库行整理成规则输入：数字 id、空字段归一', () => {
+    expect(
+      toQuestMistakeSource({ id: '7', subject: '数学', prompt: 'p', answer: '1', wrong: null })
+    ).toEqual({
+      id: 7,
+      subject: '数学',
+      kind: null,
+      prompt: 'p',
+      answer: '1',
+      wrong: null,
+      source_module: null,
+    });
   });
 });

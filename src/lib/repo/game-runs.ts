@@ -73,3 +73,11 @@ export async function settleGameRun(
   });
   return Number(res.rowsAffected ?? 0) > 0;
 }
+/** 往 active 对局追加/更新作答流水（错题闯关逐题记流水用；已结算的对局不写，返回 false）。 */
+export async function updateGameRunActions(id: string, actions: unknown[]): Promise<boolean> {
+  const res = await getDb().execute({
+    sql: `UPDATE game_runs SET actions = ? WHERE id = ? AND status = 'active'`,
+    args: [JSON.stringify(actions), id],
+  });
+  return Number(res.rowsAffected ?? 0) > 0;
+}

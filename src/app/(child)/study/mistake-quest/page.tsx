@@ -1,24 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ClayButton, ClayCard } from '@/components/design-system';
 import GaHud from '@/components/games/GaHud';
 import MokoCoach from '@/components/games/MokoCoach';
-import { dateStr } from '@/lib/date';
 import { seedFromUrl } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import {
-  buildQuest,
-  questSeed,
   MISTAKE_QUEST_GAME_ID,
   MISTAKE_QUEST_PERFECT_BONUS,
   MISTAKE_QUEST_RUN,
-  type QuestMistakeSource,
-  type QuestQuestion,
+  type QuestPublicQuestion,
 } from '@/lib/mistake-quest';
 import { sfxClick, sfxComplete, sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { useOfflineStore } from '@/lib/stores';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 const SUBJECT_EMOJI: Record<string, string> = { 语文: '💗', 数学: '🔵', 英语: '💛' };
@@ -26,25 +21,32 @@ const SUBJECT_EMOJI: Record<string, string> = { 语文: '💗', 数学: '🔵', 
 type Phase = 'loading' | 'error' | 'ready';
 
 /**
- * 🎮 错题闯关（2026-12-16）：把「今天到期的错题」做成一局 GA 闯关。
+ * 🎮 错题闯关（服务端权威判分版）：把「今天到期的错题」做成一局 GA 闯关。
  *
- * 和 /study/review「萌可小课堂」的区别：小课堂是「先自己讲一遍」的复盘本；
- * 这里是限时闯关视角 —— 一题一关、电量/连击/得分即时反馈（GaHud + MokoCoach），
- * 每个选择都会立刻写回 SM-2 复习计划（/api/mistakes/review），
- * 通关后按当天一次发积分奖励（/api/tasks/game-complete，服务端白名单 gameId）。
- * 选项顺序由「当天种子 + 错题 id」确定性洗牌，刷新不跳位。
+ * 开局 POST /api/mistake-quest/run：服务端把本局题目快照落库，只回不含答案的题面；
+ * 每次选择 POST /api/mistake-quest/answer：服务端判对错、记流水、写回 SM-2 复习计划；
+ * 通关 POST /api/mistake-quest/finish：服务端按快照 + 流水重放算分并发当天一次积分。
+ * 客户端不再看到答案，也不能自报分数；选项顺序仍由种子确定性洗牌。
  */
 export default function MistakeQuestPage() {
   const [phase, setPhase] = useState<Phase>('loading');
-  const [questions, setQuestions] = useState<QuestQuestion[]>([]);
+  const [runId, setRunId] = useState<string | null>(null);
+  const [questions, setQuestions] = useState<QuestPublicQuestion[]>([]);
   const [dueTotal, setDueTotal] = useState(0);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [outcomes, setOutcomes] = useState<Record<number, boolean>>({});
+  const [reveals, setReveals] = useState<Record<number, { answer: string; wrong: string | null }>>(
+    {}
+  );
   const [finished, setFinished] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
   const [reward, setReward] = useState<string | null>(null);
   const [lastGain, setLastGain] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [answerError, setAnswerError] = useState<string | null>(null);
+  /** 已经计入本地 GA 计分的题：网络重试拿到幂等回放时不再重复 run.answer */
+  const answeredRef = useRef<Set<number>>(new Set());
 
   const run = useGaRun({
     gameId: MISTAKE_QUEST_GAME_ID,
@@ -53,16 +55,17 @@ export default function MistakeQuestPage() {
       setFinalScore(score);
       setFinished(true);
       sfxComplete();
-      void claimQuestReward(score);
+      void finishQuest();
     },
   });
 
-  async function claimQuestReward(score: number) {
+  async function finishQuest() {
+    if (!runId) return;
     try {
-      const r = await fetch('/api/tasks/game-complete', {
+      const r = await fetch('/api/mistake-quest/finish', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ gameId: MISTAKE_QUEST_GAME_ID, score }),
+        body: JSON.stringify({ runId }),
       });
       if (r.status === 409) {
         setReward('今天的错题闯关奖励已经领过啦，明天再来挑战！');
@@ -70,6 +73,7 @@ export default function MistakeQuestPage() {
       }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json().catch(() => null);
+      if (d && typeof d.score === 'number') setFinalScore(d.score);
       setReward(
         d && typeof d.message === 'string' ? d.message : '闯关完成，积分已经记到你的账户上啦！'
       );
@@ -81,20 +85,32 @@ export default function MistakeQuestPage() {
   async function load() {
     setPhase('loading');
     try {
-      const r = await fetch('/api/mistakes');
+      const seed = seedFromUrl();
+      const r = await fetch('/api/mistake-quest/run', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(seed === undefined ? {} : { seed }),
+      });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = (await r.json()) as { due?: QuestMistakeSource[] };
-      const due = Array.isArray(d?.due) ? d.due : [];
-      const seed = seedFromUrl() ?? questSeed(dateStr());
-      setQuestions(buildQuest(due, seed));
-      setDueTotal(due.length);
+      const d = (await r.json()) as {
+        runId?: string | null;
+        questions?: QuestPublicQuestion[];
+        dueTotal?: number;
+      };
+      setQuestions(Array.isArray(d?.questions) ? d.questions : []);
+      setRunId(typeof d?.runId === 'string' ? d.runId : null);
+      setDueTotal(Number(d?.dueTotal) || 0);
       setIdx(0);
       setPicked(null);
       setOutcomes({});
+      setReveals({});
       setFinished(false);
       setFinalScore(0);
       setReward(null);
       setLastGain(0);
+      setPending(false);
+      setAnswerError(null);
+      answeredRef.current = new Set();
       run.reset();
       setPhase('ready');
     } catch {
@@ -106,34 +122,48 @@ export default function MistakeQuestPage() {
     void load();
   });
 
-  async function recordReview(id: number, correct: boolean) {
-    const errorType = correct ? undefined : 'concept';
+  const q = questions[idx];
+  const reveal = q ? (reveals[q.id] ?? null) : null;
+  const isCorrect = q ? outcomes[q.id] === true : false;
+
+  async function pick(option: string) {
+    if (!q || picked || pending || !runId) return;
+    setPending(true);
+    setAnswerError(null);
     try {
-      const r = await fetch('/api/mistakes/review', {
+      const r = await fetch('/api/mistake-quest/answer', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id, correct, errorType }),
+        body: JSON.stringify({ runId, index: idx, option }),
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = (await r.json()) as {
+        correct?: unknown;
+        action?: unknown;
+        answer?: unknown;
+        wrong?: unknown;
+      };
+      const ok = d.correct === true;
+      setPicked(typeof d.action === 'string' ? d.action : option);
+      setReveals((prev) => ({
+        ...prev,
+        [q.id]: {
+          answer: typeof d.answer === 'string' ? d.answer : '',
+          wrong: typeof d.wrong === 'string' ? d.wrong : null,
+        },
+      }));
+      setOutcomes((prev) => ({ ...prev, [q.id]: ok }));
+      if (!answeredRef.current.has(q.id)) {
+        answeredRef.current.add(q.id);
+        setLastGain(run.answer(ok));
+      }
+      if (ok) sfxCorrect();
+      else sfxWrong();
     } catch {
-      // 网络错误：入离线队列，联网后由 OfflineSync 重放（与 /study/review 同一套）
-      useOfflineStore
-        .getState()
-        .addAction({ type: 'mistake-review', payload: { id, correct, errorType } });
+      setAnswerError('答案没有送到，检查网络后再点一次吧～');
+    } finally {
+      setPending(false);
     }
-  }
-
-  const q = questions[idx];
-
-  function pick(option: string) {
-    if (!q || picked) return;
-    const ok = option === q.answer;
-    setPicked(option);
-    setOutcomes((prev) => ({ ...prev, [q.id]: ok }));
-    setLastGain(run.answer(ok));
-    if (ok) sfxCorrect();
-    else sfxWrong();
-    void recordReview(q.id, ok);
   }
 
   function next() {
@@ -147,10 +177,13 @@ export default function MistakeQuestPage() {
     setIdx((i) => i + 1);
     setPicked(null);
     setLastGain(0);
+    setAnswerError(null);
   }
 
   const correctTotal = Object.values(outcomes).filter(Boolean).length;
-  const wrongList = questions.filter((x) => outcomes[x.id] === false);
+  const wrongList = questions
+    .filter((x) => outcomes[x.id] === false)
+    .map((x) => ({ id: x.id, prompt: x.prompt, answer: reveals[x.id]?.answer ?? '' }));
 
   return (
     <div className="mx-auto max-w-3xl pb-28 fade-up">
@@ -287,7 +320,7 @@ export default function MistakeQuestPage() {
             <div className="mb-4 text-xl font-black text-gray-800">{q.prompt}</div>
             <div className="grid gap-2 sm:grid-cols-2" data-testid="quest-options">
               {q.options.map((opt) => {
-                const isAnswer = opt === q.answer;
+                const isAnswer = reveal !== null && opt === reveal.answer;
                 const isPicked = picked === opt;
                 let cls =
                   'border-violet-200 bg-white text-violet-900 hover:border-violet-400 hover:bg-violet-50';
@@ -300,7 +333,7 @@ export default function MistakeQuestPage() {
                   <button
                     key={opt}
                     type="button"
-                    disabled={picked !== null}
+                    disabled={picked !== null || pending}
                     onClick={() => pick(opt)}
                     className={
                       'rounded-2xl border-2 px-4 py-3 text-left text-lg font-bold transition ' + cls
@@ -311,18 +344,23 @@ export default function MistakeQuestPage() {
                 );
               })}
             </div>
-            {picked && (
+            {answerError && (
+              <p className="mt-3 text-sm font-bold text-rose-700" role="alert">
+                {answerError}
+              </p>
+            )}
+            {picked && reveal && (
               <div
                 className="mt-4 rounded-2xl bg-violet-50 p-4"
                 data-testid="quest-feedback"
                 role="status"
               >
-                {picked === q.answer ? (
+                {isCorrect ? (
                   <p className="font-black text-emerald-700">✅ 答对啦！+{lastGain} 分</p>
                 ) : (
                   <p className="font-black text-rose-700">
-                    ❌ 差一点点～正确答案是「{q.answer}」。
-                    {q.wrong ? `上次你写的是「${q.wrong}」。` : ''}
+                    ❌ 差一点点～正确答案是「{reveal.answer}」。
+                    {reveal.wrong ? `上次你写的是「${reveal.wrong}」。` : ''}
                   </p>
                 )}
                 <p className="mt-1 text-xs text-gray-500">

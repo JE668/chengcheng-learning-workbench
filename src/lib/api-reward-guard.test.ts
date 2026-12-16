@@ -3,9 +3,10 @@
  * 奖励防伪回归测试（对应 docs/评审修复计划与交接.md 的 P0 批次）。
  *
  * 目的：证明「客户端上报的分数 / 星级」无法被用来伪造奖励。
- * 这些断言在修复前必然失败：
- *   - 游戏积分：POST score 为 1e9 曾可凭空造出十亿积分；
- *   - 模块星级：未知 moduleKey 曾可写入任意行，stars 为 'abc' 曾会写入 NaN。
+ *   - 模块星级：未知 moduleKey 曾可写入任意行，stars 为 'abc' 曾会写入 NaN；
+ *   - 16 个 /games 小游戏的分数防伪：见 games-run-api.test.ts（服务端种子重放）；
+ *   - 错题闯关：旧 /api/tasks/game-complete 通道已删除，服务端权威判分见
+ *     mistake-quest-api.test.ts。
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
@@ -24,7 +25,6 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 import { getDb, ensureSchema } from '@/lib/db';
-import { POST as gameCompletePOST } from '@/app/api/tasks/game-complete/route';
 import { POST as moduleProgressPOST } from '@/app/api/module-progress/route';
 
 const CHILD_ID = 9001;
@@ -51,70 +51,6 @@ async function prepareDb() {
     args: [CHILD_ID, 'guard-child'],
   });
 }
-
-describe('奖励防伪 · 游戏积分', () => {
-  beforeAll(async () => {
-    await prepareDb();
-  });
-
-  beforeEach(async () => {
-    await getDb().execute({ sql: 'DELETE FROM completions', args: [] });
-  });
-
-  it('拒绝未知 gameId（防止用任意字符串刷记录）', async () => {
-    const res = await gameCompletePOST(
-      jsonRequest('http://localhost/api/tasks/game-complete', {
-        gameId: 'not-a-real-game',
-        score: 10,
-      })
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it('16 个 /games 小游戏不再接受上报分数（改走 /api/games/run 服务端重放）', async () => {
-    const res = await gameCompletePOST(
-      jsonRequest('http://localhost/api/tasks/game-complete', {
-        gameId: 'math-challenge',
-        score: 1e9,
-      })
-    );
-    expect(res.status).toBe(400);
-    const row = await getDb().execute({
-      sql: 'SELECT COUNT(*) AS n FROM completions WHERE child_id = ?',
-      args: [CHILD_ID],
-    });
-    expect(Number(row.rows[0]?.n)).toBe(0);
-  });
-
-  it('遗留的错题闯关通道仍把超大分数钳制到 500', async () => {
-    const res = await gameCompletePOST(
-      jsonRequest('http://localhost/api/tasks/game-complete', {
-        gameId: 'mistake-quest',
-        score: 1e9,
-      })
-    );
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.gained).toBe(500);
-
-    const row = await getDb().execute({
-      sql: 'SELECT points FROM completions WHERE child_id = ?',
-      args: [CHILD_ID],
-    });
-    expect(Number(row.rows[0]?.points)).toBe(500);
-  });
-
-  it('错题闯关的合法分数按原值入账（不削减正常奖励）', async () => {
-    const res = await gameCompletePOST(
-      jsonRequest('http://localhost/api/tasks/game-complete', {
-        gameId: 'mistake-quest',
-        score: 42,
-      })
-    );
-    expect(res.status).toBe(200);
-    expect((await res.json()).gained).toBe(42);
-  });
-});
 
 describe('奖励防伪 · 模块星级', () => {
   beforeAll(async () => {
