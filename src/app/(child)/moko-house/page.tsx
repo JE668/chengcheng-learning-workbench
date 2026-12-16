@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { storyChapters } from '@/lib/story';
+import type { StorySummary } from '@/lib/story';
 import { mokoCollection } from '@/lib/moko-collection';
 import { playTts } from '@/lib/speak';
 import MokoTasks from '@/components/MokoTasks';
@@ -23,34 +23,51 @@ const THEMES: Theme[] = [
 export default function MokoHousePage() {
   const [captured, setCaptured] = useState<string[]>([]);
   const [nextIndex, setNextIndex] = useState(0);
-  const [total, setTotal] = useState(storyChapters.length);
+  const [total, setTotal] = useState(0);
   const [theme, setTheme] = useState<Theme>(THEMES[0]);
   const [bouncing, setBouncing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [summaries, setSummaries] = useState<StorySummary[]>([]);
   // 语音静音开关：与题页共用同一份 localStorage 设置；静音时点萌可只弹跳不出声。
   const { muted, ready: speechReady, toggleMuted } = useTtsMuted();
 
+  // 章节元数据与进度并行取：不再 import 整本 story.ts（省掉 22KB 正文）
   useEffect(() => {
-    fetch('/api/story/progress')
-      .then((r) => r.json())
-      .then((d) => {
+    let cancelled = false;
+    Promise.all([
+      fetch('/api/story/progress').then((r) => r.json()),
+      fetch('/api/story/chapters')
+        .then((r) => r.json())
+        .catch(() => null),
+    ])
+      .then(([d, s]) => {
+        if (cancelled) return;
+        const list: StorySummary[] = Array.isArray(s?.chapters) ? s.chapters : [];
+        setSummaries(list);
         setCaptured(d.captured ?? []);
         setNextIndex(d.nextIndex ?? 0);
-        setTotal(d.total ?? storyChapters.length);
+        setTotal(d.total ?? list.length);
       })
-      .catch(() => setCaptured([]))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) setCaptured([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // 已捕捉的萌可详情
   const owned = useMemo(() => {
-    const byChapter = new Map(storyChapters.map((c) => [c.id, c]));
+    const byChapter = new Map(summaries.map((c) => [c.id, c]));
     return captured
       .map((id) => byChapter.get(id)?.mokoKey)
       .filter((k): k is string => !!k)
       .map((k) => COLLECTION_MAP.get(k))
       .filter((m): m is NonNullable<typeof m> => !!m);
-  }, [captured]);
+  }, [captured, summaries]);
 
   const tap = (key: string, line: string) => {
     setBouncing(key);
@@ -61,7 +78,7 @@ export default function MokoHousePage() {
     setTimeout(() => setBouncing((b) => (b === key ? null : b)), 900);
   };
 
-  const nextMoko = nextIndex < storyChapters.length ? storyChapters[nextIndex] : null;
+  const nextMoko = nextIndex < summaries.length ? summaries[nextIndex] : null;
 
   return (
     <div className="max-w-4xl mx-auto fade-up">

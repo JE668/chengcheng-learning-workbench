@@ -12,7 +12,7 @@ interface Chapter {
   gradient: string;
   scene: string;
   mokoName: string;
-  paragraphs: string[];
+  paragraphs?: string[];
   tip?: string;
   quiz?: { q: string; options: string[] };
 }
@@ -93,7 +93,8 @@ export function StoryReadingPanel({
           🔊 正在读故事…
         </div>
       )}
-      {chapter.paragraphs.map((p, k) => (
+      {!chapter.paragraphs && <p className="text-violet-900 font-bold mb-2">📖 正在翻开这一页…</p>}
+      {(chapter.paragraphs ?? []).map((p, k) => (
         <p
           key={k}
           className={`mb-2 leading-relaxed transition ${isNarrating && readPara === k ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2 font-bold text-violet-900' : ''}`}
@@ -103,7 +104,7 @@ export function StoryReadingPanel({
       ))}
       {chapter.tip && (
         <p
-          className={`text-sm text-violet-900 font-semibold mt-2 transition ${isNarrating && readPara === chapter.paragraphs.length ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2' : ''}`}
+          className={`text-sm text-violet-900 font-semibold mt-2 transition ${isNarrating && readPara === (chapter.paragraphs ?? []).length ? 'bg-moko-yellow/30 rounded-lg px-2 -mx-2' : ''}`}
         >
           💡 {chapter.tip}
         </p>

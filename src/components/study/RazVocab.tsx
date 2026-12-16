@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { RAZ_VOCAB, RAZ_ALL_WORDS } from '@/lib/raz-vocab';
-import { RAZ_BOOKS } from '@/lib/raz-books';
+import { razBookTitle } from '@/lib/raz-book-title';
 import { speakEn } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
 import { useMountEffect } from '@/lib/use-mount-effect';
@@ -117,9 +117,7 @@ export function RazVocabModule() {
             <div className="text-sm text-gray-600">📖 {word.sentence}</div>
             <div className="text-xs text-gray-500 mt-1">
               来自《
-              {RAZ_BOOKS.find((b) => b.id === word.book)?.title ||
-                word.book.replace('AA-', '').replace(/_/g, ' ')}
-              》
+              {razBookTitle(word.book)}》
             </div>
           </div>
         )}

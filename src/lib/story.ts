@@ -505,6 +505,24 @@ export const autoChapters: StoryChapter[] = mokoCollection
  */
 export const storyChapters: StoryChapter[] = [...HERO_CHAPTERS_Q, ...autoChapters];
 
+/**
+ * 章节列表元数据（不含正文 paragraphs/tip/quiz）。
+ * 故事页首屏只传这些，正文展开/朗读时再走 /api/story/chapter 按需取，
+ * 不让整本书的正文都打进客户端 JS 包。
+ */
+export type StorySummary = Omit<StoryChapter, 'paragraphs' | 'tip' | 'quiz'>;
+
+export const storySummaries: StorySummary[] = storyChapters.map((c) => ({
+  id: c.id,
+  title: c.title,
+  mokoName: c.mokoName,
+  mokoKey: c.mokoKey,
+  emoji: c.emoji,
+  gradient: c.gradient,
+  scene: c.scene,
+  module: c.module,
+}));
+
 /** 把章节里的萌可名字解析成数据集中真实的 key（用于写入 moko_owned） */
 export function resolveChapterMokoKey(name: string): string | null {
   return mokoCollectionByName[name]?.key ?? null;

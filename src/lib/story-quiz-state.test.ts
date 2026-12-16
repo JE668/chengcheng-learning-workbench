@@ -15,7 +15,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const SRC = readFileSync(join(process.cwd(), 'src/app/(child)/story/page.tsx'), 'utf8');
+// 2026-12-16：故事页拆成 RSC 壳 page.tsx + 客户端 StoryClient.tsx，状态都搬到了后者。
+const SRC = readFileSync(join(process.cwd(), 'src/app/(child)/story/StoryClient.tsx'), 'utf8');
 // 2026-11 技术债清理：答题反馈的**渲染**逻辑抽到了 StoryChapterCard 子组件，
 // 状态（quizWrongFor/quizRightFor）仍留在 page.tsx，并在调用处以 `=== c.id`
 // 归一化成布尔 prop 传入（per-chapter 隔离由此保证）。渲染相关断言读子组件。

@@ -6,7 +6,7 @@ import { SPLITS } from '@/lib/study-data/math';
 import { TEXT_CHAR_LESSONS, type TextCharItem, type TextCharLesson } from '@/lib/study-data/texts';
 import { RADICALS, STROKES, STROKE_RULES } from '@/lib/study-data/writing';
 
-import { RAZ_BOOKS, type RazBook } from '@/lib/raz-books';
+import type { RazBook } from '@/lib/raz-books';
 import { speakZh, speakEn } from '@/lib/speak';
 import PdfViewer from '@/components/PdfViewer';
 import { mediaUrl } from '@/lib/media';
@@ -324,14 +324,14 @@ function ReaderCard({ book }: { book: RazBook }) {
   );
 }
 
-export function RazReaderModule() {
+export function RazReaderModule({ books }: { books: RazBook[] }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-gray-500">
         🎵 唱唱萌可带你读 RAZ AA
         绘本～点开一本书，先看动画听发音，再翻绘本跟读；点「读标题」听单词发音！
       </p>
-      {RAZ_BOOKS.map((b) => (
+      {books.map((b) => (
         <ReaderCard key={b.id} book={b} />
       ))}
     </div>

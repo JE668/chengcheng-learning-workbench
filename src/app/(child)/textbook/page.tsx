@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MokoHelper } from '@/components/MokoHelper';
 import TextbookViewer from '@/components/study/TextbookViewer';
 import { RazReaderModule } from '@/components/study/MokoStudy';
+import { RAZ_BOOKS } from '@/lib/raz-books';
 
 export default function TextbookPage() {
   return (
@@ -34,7 +35,7 @@ export default function TextbookPage() {
       {/* 英语绘本 · RAZ AA（原在「英语乐园」，现归入课本，排在英语位） */}
       <section className="mt-10">
         <h2 className="text-2xl font-black text-violet-900 mb-3">🇬🇧 英语绘本 · RAZ AA</h2>
-        <RazReaderModule />
+        <RazReaderModule books={RAZ_BOOKS} />
       </section>
 
       <div className="mt-8 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
