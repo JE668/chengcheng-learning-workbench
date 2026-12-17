@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   //
   // ⚠️ 写锁只解决**并发**，不解决**崩溃**：此前这里只有锁、没有事务，
   // 若进程在「读余额」与「写兑换记录」之间被杀/重启，余额检查与落库就不一致。
-  // 这里补 BEGIN IMMEDIATE/COMMIT（与 castle.confirm / castle.buy 同一套做法）。
+  // 这里走 runFamilyTransaction（写锁 + 显式事务，与 castle.confirm / castle.buy 同一套做法）。
   return runFamilyTransaction<NextResponse>(async () => {
     const points = await getChildPoints(childId);
     if (points < numCost) {

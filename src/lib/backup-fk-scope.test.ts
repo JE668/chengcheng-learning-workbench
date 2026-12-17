@@ -41,14 +41,19 @@ describe('备份恢复 · 外键保护不得被关闭', () => {
 
   it('✅ 替代方案：defer_foreign_keys 只影响本事务，事务外始终为 1', async () => {
     const db = await mkDb();
-    await db.execute('BEGIN IMMEDIATE');
-    await db.execute('PRAGMA defer_foreign_keys = ON');
-    // 事务内可以按「先子后父」顺序恢复
-    await db.execute('DELETE FROM child');
-    await db.execute('DELETE FROM parent');
-    await db.execute('INSERT INTO parent (id) VALUES (5)');
-    await db.execute('INSERT INTO child (pid) VALUES (5)');
-    await db.execute('COMMIT');
+    // @libsql/client 0.18：显式事务 API（每次 execute 各自借还连接，手写 BEGIN 已无效）
+    const tx = await db.transaction('write');
+    try {
+      await tx.execute('PRAGMA defer_foreign_keys = ON');
+      // 事务内可以按「先子后父」顺序恢复
+      await tx.execute('DELETE FROM child');
+      await tx.execute('DELETE FROM parent');
+      await tx.execute('INSERT INTO parent (id) VALUES (5)');
+      await tx.execute('INSERT INTO child (pid) VALUES (5)');
+      await tx.commit();
+    } finally {
+      tx.close();
+    }
     expect(await fkOn(db), '事务结束后 foreign_keys 必须仍是 1').toBe(1);
     const rows = await db.execute('SELECT pid FROM child');
     expect(rows.rows.map((r) => Number(r.pid))).toEqual([5]);
@@ -56,17 +61,21 @@ describe('备份恢复 · 外键保护不得被关闭', () => {
 
   it('✅ defer 下若真留下孤儿行，COMMIT 会被拒绝（而不是静默写坏库）', async () => {
     const db = await mkDb();
-    await db.execute('BEGIN IMMEDIATE');
-    await db.execute('PRAGMA defer_foreign_keys = ON');
-    await db.execute('DELETE FROM parent');
-    await db.execute('INSERT INTO child (pid) VALUES (999)');
+    const tx = await db.transaction('write');
     let rejected = false;
     try {
-      await db.execute('COMMIT');
-    } catch {
-      rejected = true;
+      await tx.execute('PRAGMA defer_foreign_keys = ON');
+      await tx.execute('DELETE FROM parent');
+      await tx.execute('INSERT INTO child (pid) VALUES (999)');
+      try {
+        await tx.commit();
+      } catch {
+        rejected = true;
+      }
+      if (rejected) await tx.rollback().catch(() => {});
+    } finally {
+      tx.close();
     }
-    await db.execute('ROLLBACK').catch(() => {});
     expect(rejected, '留下孤儿行却提交成功了').toBe(true);
     // 整笔回滚，原数据还在
     const p = await db.execute('SELECT id FROM parent');

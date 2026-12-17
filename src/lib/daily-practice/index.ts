@@ -1,4 +1,4 @@
-import { getDb, withWriteLock } from '../db';
+import { getDb, withWriteTransaction } from '../db';
 import { confirm, logGrowthEvent } from '../castle';
 import { GRADE1_CHAR_UNITS, MATH_UNITS } from '../study-data';
 import { mokoChars, subjectMokoKey, SUN_PER_SUBJECT } from '../moko';
@@ -19,7 +19,7 @@ import type {
 } from './types';
 
 // 导入所有生成器
-import { passThreshold, DAILY_CORE_MODULE, shuffle, computePracticeStreak } from './types';
+import { passThreshold, DAILY_CORE_MODULE, shuffle } from './types';
 
 import {
   genProverbQ,
@@ -59,7 +59,7 @@ export type {
 } from './types';
 
 // 核心函数导出
-export { passThreshold, DAILY_CORE_MODULE, computePracticeStreak };
+export { passThreshold, DAILY_CORE_MODULE };
 
 /* ============================================================
    核心生成逻辑
@@ -172,7 +172,7 @@ export async function generateQuestions(childId: number): Promise<PracticeQuesti
 }
 
 /* ----------------------------- 连续练习天数 ----------------------------- */
-export async function computePracticeStreakFromDB(childId: number, today: string): Promise<number> {
+export async function computePracticeStreak(childId: number, today: string): Promise<number> {
   const db = getDb();
   // 一次性查询最近 400 天的记录，避免循环 N 次 DB 查询
   const start = addDays(today, -400);
@@ -391,10 +391,10 @@ export async function submitPractice(
     // 读 streak_rewarded + 写奖励必须在同一把写锁内，否则两个并发提交都能通过检查导致双倍奖励。
     // 锁内的多步写再包一层事务：崩溃（断电/docker 重启）落在「+10 币」与
     // 「streak_rewarded=1」之间时，重启后该天未标记已奖励 → 重放会再发一次 10 币。
-    // 包进 BEGIN/COMMIT 后要么都成、要么都回滚（与 castle.confirm 同一套做法）。
+    // 包进 withWriteTransaction 后要么都成、要么都回滚（与 castle.confirm 同一套做法）。
     // 锁内嵌事务在本仓是安全的：这里调用的都是单语句（upsert/log），
     // 不经过任何再持 withWriteLock 的函数，无重入死锁风险。
-    await withWriteLock(async () => {
+    await withWriteTransaction(async () => {
       const stRow = (
         await db.execute({
           sql: 'SELECT streak_rewarded FROM daily_practice WHERE child_id = ? AND day = ?',
@@ -402,54 +402,47 @@ export async function submitPractice(
         })
       ).rows[0];
       if (MILESTONE_DAYS.includes(practiceStreak!) && Number(stRow?.streak_rewarded ?? 0) !== 1) {
-        await db.execute('BEGIN IMMEDIATE');
-        try {
-          // 先查候选萌可（图鉴里下一只未拥有的 col_ 萌可）
-          const ownedKeys = (
-            await db.execute({
-              sql: 'SELECT moko_key FROM moko_owned WHERE child_id = ?',
-              args: [childId],
-            })
-          ).rows.map((r) => String(r.moko_key));
-          const candidate = mokoCollection.find(
-            (m) => m.key.startsWith('col_') && !ownedKeys.includes(m.key)
-          );
-          // +10 星星币与事件日志独立于「是否能再解锁新萌可」，
-          // 否则图鉴集齐后（无候选萌可）里程碑奖励会静默消失。
+        // 先查候选萌可（图鉴里下一只未拥有的 col_ 萌可）
+        const ownedKeys = (
           await db.execute({
-            sql: 'UPDATE castle_state SET star_coins = star_coins + 10 WHERE child_id = ?',
+            sql: 'SELECT moko_key FROM moko_owned WHERE child_id = ?',
             args: [childId],
-          });
-          const mokoNote = candidate ? `解锁新萌可「${candidate.name}」，并` : '';
-          await logGrowthEvent(
-            childId,
-            'milestone',
-            '🌟',
-            `连续 ${practiceStreak} 日一练达成！`,
-            `${mokoNote}收获 10 星星币！`
-          );
-          if (candidate) {
-            await db.execute({
-              sql: `INSERT INTO moko_owned (child_id, moko_key, subject, stage, stage_at, mood, status)
-                    VALUES (?, ?, NULL, 'obtained', CURRENT_TIMESTAMP, 3, 'resident')
-                    ON CONFLICT(child_id, moko_key) DO UPDATE SET status = 'resident', mood = 3`,
-              args: [childId, candidate.key],
-            });
-            milestone = {
-              mokoKey: candidate.key,
-              mokoName: candidate.name ?? '新萌可',
-              img: candidate.img ?? '',
-            };
-          }
+          })
+        ).rows.map((r) => String(r.moko_key));
+        const candidate = mokoCollection.find(
+          (m) => m.key.startsWith('col_') && !ownedKeys.includes(m.key)
+        );
+        // +10 星星币与事件日志独立于「是否能再解锁新萌可」，
+        // 否则图鉴集齐后（无候选萌可）里程碑奖励会静默消失。
+        await db.execute({
+          sql: 'UPDATE castle_state SET star_coins = star_coins + 10 WHERE child_id = ?',
+          args: [childId],
+        });
+        const mokoNote = candidate ? `解锁新萌可「${candidate.name}」，并` : '';
+        await logGrowthEvent(
+          childId,
+          'milestone',
+          '🌟',
+          `连续 ${practiceStreak} 日一练达成！`,
+          `${mokoNote}收获 10 星星币！`
+        );
+        if (candidate) {
           await db.execute({
-            sql: 'UPDATE daily_practice SET streak_rewarded = 1 WHERE child_id = ? AND day = ?',
-            args: [childId, dateStr()],
+            sql: `INSERT INTO moko_owned (child_id, moko_key, subject, stage, stage_at, mood, status)
+                  VALUES (?, ?, NULL, 'obtained', CURRENT_TIMESTAMP, 3, 'resident')
+                  ON CONFLICT(child_id, moko_key) DO UPDATE SET status = 'resident', mood = 3`,
+            args: [childId, candidate.key],
           });
-          await db.execute('COMMIT');
-        } catch (e) {
-          await db.execute('ROLLBACK');
-          throw e;
+          milestone = {
+            mokoKey: candidate.key,
+            mokoName: candidate.name ?? '新萌可',
+            img: candidate.img ?? '',
+          };
         }
+        await db.execute({
+          sql: 'UPDATE daily_practice SET streak_rewarded = 1 WHERE child_id = ? AND day = ?',
+          args: [childId, dateStr()],
+        });
       }
     });
   }

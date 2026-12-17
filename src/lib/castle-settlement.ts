@@ -1,6 +1,6 @@
 /** 每日城堡结算：补算截止昨日的连续打卡、冰冻保护与逐级惩罚。 */
 
-import { getDb, withWriteLock } from './db';
+import { getDb, withWriteTransaction } from './db';
 import { addDays } from './date';
 import { getRow, logGrowthEvent } from './castle-core';
 import { applyPenalty } from './castle-penalty-rule';
@@ -22,7 +22,7 @@ export async function settleCastle(childId: number, today: string) {
   const preLast = pre.last_settled_day ? String(pre.last_settled_day) : today;
   if (addDays(preLast, 1) > addDays(today, -1)) return;
 
-  return withWriteLock(async () => {
+  return withWriteTransaction(async () => {
     const row = await getRow(childId);
     if (!row) return;
     const initialLast = row.last_settled_day ? String(row.last_settled_day) : today;
@@ -30,23 +30,14 @@ export async function settleCastle(childId: number, today: string) {
     const yesterday = addDays(today, -1);
     if (cursor > yesterday) return;
     const db = getDb();
-    // ⚠️ 整个补结算循环包进事务：循环中途崩溃（NAS 断电 / docker 重启）时，
+    // ⚠️ 整个补结算循环在同一个事务里：中途崩溃（NAS 断电 / docker 重启）时，
     // 若 last_settled_day 未推进，重启后同一天会被**二次惩罚**——捣蛋萌可翻倍、
-    // 星星币重复藏、冰冻徽章重复消耗。与 castle.confirm / castle.buy 同一套做法
-    //（withWriteLock 解决并发，BEGIN/COMMIT 解决崩溃）。
-    // 逐日 UPDATE streak_days 保留：万一真崩溃，进度最多丢整段（可重放），不会半段生效。
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      await settleLocked(db, childId, today, initialLast, Number(row.streak_days ?? 0), cursor);
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
+    // 星星币重复藏、冰冻徽章重复消耗。失败整体回滚，不会半段生效。
+    await settleLocked(db, childId, today, initialLast, Number(row.streak_days ?? 0), cursor);
   });
 }
 
-/** 事务主体（仅在 settleCastle 的 BEGIN/COMMIT 之间调用）。 */
+/** 事务主体（仅在 settleCastle 的 withWriteTransaction 回调内调用）。 */
 async function settleLocked(
   db: ReturnType<typeof getDb>,
   childId: number,

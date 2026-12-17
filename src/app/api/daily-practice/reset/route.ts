@@ -55,12 +55,8 @@ export async function POST() {
   // 顺序：先生成题目（最可能失败且无副作用），再开事务做扣减+重置。
   const qs = await generateQuestions(user.id);
 
-  // ⚠️ 第四轮审查（2026-11-10）：手写 BEGIN/COMMIT 必须包 withWriteLock——
-  // 全仓其余 9 处手写事务（castle.confirm/buy/settle、gift-stars、redeem、
-  // mistakes、backup、parent-reset、story/capture、daily-practice 里程碑）都是
-  // 「锁 + 事务」，唯独这里裸奔：并发请求的语句会穿插进 BEGIN/COMMIT 之间
-  // （本地 sqlite3 单连接驱动，else 分支会报 cannot start a transaction within
-  //  a transaction → 500，或把别人的写卷进本事务）。补上锁，与其余路径同纪律。
+  // 扣减 + 重置必须原子：统一走 runPracticeTransaction（进程内写锁 + libsql 显式事务），
+  // 与 castle.confirm/buy/settle、redeem、mistakes、story/capture 等路径同一套纪律。
   return runPracticeTransaction(async () => {
     // consumeTimeGlass 内的 `AND qty > 0` 是并发下的**最后一道闸门**：
     // 让扣减本身成为原子操作，即使前面的检查已过时，也不会把 qty 扣成负数。

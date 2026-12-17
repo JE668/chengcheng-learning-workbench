@@ -8,8 +8,8 @@
  * 现在按表收敛到本模块：路由只保留身份校验、参数解析与校验、错误码/中文文案、
  * 响应体整形；语句逐字搬运，参数顺序与个数与搬运前完全一致。
  *
- * 事务原语（BEGIN IMMEDIATE / COMMIT / ROLLBACK / defer_foreign_keys）也放在这里，
- * 但调用方仍须把整段流程包在**同一个** withWriteLock 事务边界内。
+ * 事务内 helper（defer_foreign_keys）也放在这里；事务边界由调用方用
+ * withWriteTransaction / withWriteTransactionOutcome 持有。
  */
 import { getDb } from '@/lib/db';
 
@@ -260,22 +260,9 @@ export async function getAllPasswordHashes() {
   return res.rows;
 }
 
-/** 开启写事务（libSQL 单连接，须与 withWriteLock 同一临界区）。 */
-export async function beginWriteTransaction() {
-  return getDb().execute('BEGIN IMMEDIATE');
-}
-
 /** 事务内推迟外键检查：只到 COMMIT 才校验，事务外 foreign_keys 始终保持 1。 */
 export async function deferForeignKeyChecks() {
   return getDb().execute('PRAGMA defer_foreign_keys = ON');
-}
-
-export async function commitWriteTransaction() {
-  return getDb().execute('COMMIT');
-}
-
-export async function rollbackWriteTransaction() {
-  return getDb().execute('ROLLBACK');
 }
 
 /** 清空单表（恢复前按外键依赖顺序逐表清空）。 */

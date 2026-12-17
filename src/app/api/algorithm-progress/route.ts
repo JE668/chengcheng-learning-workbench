@@ -123,16 +123,14 @@ export async function POST(req: Request) {
 
   // 三段写（进度 UPSERT + 错题 batch + 掌握标记）收进同一事务：
   // 中断不至于「星星已记、错题丢失」（第五轮审查 2026-11-12）。
-  // 与全仓纪律一致：withWriteLock + 手动 BEGIN/COMMIT。
+  // 事务边界由 runPracticeTransaction（withWriteTransactionOutcome）持有。
   await runPracticeTransaction(async () => {
     // —— 更新进度（UPSERT）——
     await upsertAlgorithmProgress(childId, topicId, lv, effectiveCorrect, expectedTotal, stars);
 
     // 记录错题（答错的题）。
-    // ⚠️ 事务内**不能用 db.batch**：libsql 的 batch 自带 BEGIN/COMMIT，
-    // 在手动事务里调用会「cannot start a transaction within a transaction」
-    // 并把外层事务一并终止（实测复现）。batch 的 N+1 收益只在无外层事务时
-    // 存在；这里在事务内逐条 execute —— 同一事务、同一连接，无额外开销。
+    // libsql 0.18 起事务内的 db.batch 也会经 AsyncLocalStorage 路由到当前事务；
+    // 这里保持逐条 execute，写法直白且同为同一事务连接，无额外开销。
     for (const qid of cappedMistakes) {
       await recordAlgorithmMistake(childId, topicId, lv, qid);
     }

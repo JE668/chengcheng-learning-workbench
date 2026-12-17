@@ -173,8 +173,8 @@ export async function backupDatabase(): Promise<BackupResult> {
   /**
    * 整个备份过程（VACUUM INTO / checkpoint / 拷贝 / 产物自检 / 清理）都在写锁内。
    *
-   * 为什么必须持锁：本地驱动是**单连接**。若另一个请求正处在
-   * `BEGIN IMMEDIATE … COMMIT` 之间的 await 点上，这里两条语句都会直接失败：
+   * 为什么必须持锁：备份与全站写事务共用同一把进程内写锁串行化，避免
+   * VACUUM INTO / wal_checkpoint 与另一个请求正处在事务 await 点上时互相干扰：
    *   VACUUM INTO          → cannot VACUUM from within a transaction
    *   wal_checkpoint(...)  → database table is locked
    * 于是备份在没有锁保护时，会以「恰好在别人写的时候跑」为条件随机失败，

@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   // （或前端重试、多标签页），两个请求都查到「没有未解决记录」，于是各插一条 ——
   // 复习列表里同一道题出现两次。本仓其他地方已经改用原子写法
   // （progress-store.ts:82 的 UPSERT、castle.ts:73 的 ON CONFLICT DO NOTHING），
-  // 这里用 withWriteLock + BEGIN IMMEDIATE 把「查 + 写」收成一段临界区。
+  // 这里用 runPracticeTransaction（写锁 + 显式事务）把「查 + 写」收成一段临界区。
   //
   // 注：resolved 参与查询条件，无法直接建 UNIQUE(child_id,subject,prompt,answer)
   // 约束（会挡住「复习完又错、应当新开一条」的场景），所以用事务串行化。

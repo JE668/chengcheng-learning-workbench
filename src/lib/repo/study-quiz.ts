@@ -6,7 +6,7 @@
  * 答满一轮后同事务算星并写入 module_progress（客户端上报的分一律不作数）。
  * 同一 attemptId 的重复提交（网络重试）幂等回放第一次的判定，不重复计次。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransaction } from '@/lib/db';
 import { getModuleProgress, upsertModuleProgress } from '@/lib/progress-store';
 import {
   quizAccuracyPct,
@@ -87,18 +87,7 @@ export interface RecordStudyQuizAnswerInput {
 export async function recordStudyQuizAnswer(
   input: RecordStudyQuizAnswerInput
 ): Promise<QuizAnswerOutcome> {
-  return withWriteLock(async () => {
-    const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const outcome = await recordLocked(input);
-      await db.execute('COMMIT');
-      return outcome;
-    } catch (e) {
-      await db.execute('ROLLBACK').catch(() => {});
-      throw e;
-    }
-  });
+  return withWriteTransaction(() => recordLocked(input));
 }
 
 async function recordLocked(input: RecordStudyQuizAnswerInput): Promise<QuizAnswerOutcome> {

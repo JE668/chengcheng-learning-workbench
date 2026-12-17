@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.136",
-    "@libsql/client": "^0.14.0",
+    "@libsql/client": "^0.18.0",
     "@radix-ui/react-slot": "^1.5.3",
     "@sentry/nextjs": "^11.27.0",
     "ai": "7.1.7",

@@ -175,21 +175,4 @@ export function shapeOf(s: string): string {
   return 'other';
 }
 
-/* ----------------------------- 连续练习天数 ----------------------------- */
-export async function computePracticeStreak(childId: number, today: string): Promise<number> {
-  const db = (await import('../db')).getDb();
-  // 一次性查询最近 400 天的记录，避免循环 N 次 DB 查询
-  const start = (await import('../date')).addDays(today, -400);
-  const res = await db.execute({
-    sql: 'SELECT day FROM daily_practice WHERE child_id = ? AND completed = 1 AND day >= ? AND day <= ? ORDER BY day DESC',
-    args: [childId, start, today],
-  });
-  const completedDays = new Set(res.rows.map((r) => String(r.day)));
-  let streak = 0;
-  let d = today;
-  while (completedDays.has(d)) {
-    streak++;
-    d = (await import('../date')).addDays(d, -1);
-  }
-  return streak;
-}
+/* 连续练习天数查询依赖 DB，已移至服务端模块 ./index.ts（本文件会被客户端组件间接引用）。 */

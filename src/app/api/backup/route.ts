@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, verifyPassword } from '@/lib/auth';
-import { withWriteLock } from '@/lib/db';
+import { withWriteTransactionOutcome } from '@/lib/db';
 import { CHILD_TABLES } from '@/lib/child-tables';
 import {
-  beginWriteTransaction,
-  commitWriteTransaction,
   createRowInTable,
   deferForeignKeyChecks,
   deleteAllFromTable,
@@ -13,7 +11,6 @@ import {
   getPasswordHashById,
   getTableColumns,
   getUsersForBackup,
-  rollbackWriteTransaction,
 } from '@/lib/repo/infra';
 import { serverLog } from '@/lib/server-log';
 
@@ -238,93 +235,91 @@ export async function POST(req: NextRequest) {
   // 改用 `PRAGMA defer_foreign_keys = ON`：它是**事务级**的，只把外键检查推迟到
   // COMMIT，因此「先清子表、再清父表、再按顺序插回」这种合法的恢复顺序可以走完，
   // 而事务外 foreign_keys 始终保持 1（已实测验证）。
-  return withWriteLock(async () => {
-    await beginWriteTransaction();
-    try {
-      // 事务内推迟外键检查；随 COMMIT 自动失效，无需手动恢复。
-      await deferForeignKeyChecks();
-      // 恢复失败的表（触发整体回滚，见下方说明）
-      const failedTables: string[] = [];
-      // 先清空所有表（按外键依赖顺序）；sessions 不在 IMPORT_TABLES 里
-      for (const t of IMPORT_TABLES) {
-        if (!allowed.has(t)) continue;
-        if (!Array.isArray(data[t])) continue;
-        try {
-          await deleteAllFromTable(t);
-        } catch {
-          /* 表不存在跳过 */
-        }
+  return withWriteTransactionOutcome<NextResponse>(async () => {
+    // 事务内推迟外键检查；随 COMMIT 自动失效，无需手动恢复。
+    await deferForeignKeyChecks();
+    // 恢复失败的表（触发整体回滚，见下方说明）
+    const failedTables: string[] = [];
+    // 先清空所有表（按外键依赖顺序）；sessions 不在 IMPORT_TABLES 里
+    for (const t of IMPORT_TABLES) {
+      if (!allowed.has(t)) continue;
+      if (!Array.isArray(data[t])) continue;
+      try {
+        await deleteAllFromTable(t);
+      } catch {
+        /* 表不存在跳过 */
       }
-      // 逐表恢复数据
-      for (const t of IMPORT_TABLES) {
-        if (!allowed.has(t)) continue;
-        const rows = data[t];
-        if (!Array.isArray(rows) || rows.length === 0) continue;
-        try {
-          // 列名白名单：只允许目标表真实存在的列，杜绝备份 JSON 里的列名注入。
-          const info = await getTableColumns(t);
-          const validCols = new Set((info as Array<{ name?: unknown }>).map((r) => String(r.name)));
-          if (validCols.size === 0) continue;
-          // ⚠️ 不要用 db.batch()：实测它会**隐式提交并结束**外层的手动事务
-          // （随后 batch 自身再开一个事务），导致：
-          //   ① 手动 COMMIT 报 "cannot commit - no transaction is active"；
-          //   ② 更要命的是原子性失效 —— 每张表各自提交，中途失败会留下
-          //      「清了一半」的残缺库状态，而代码注释声称"失败整体回滚"。
-          // 因此这里逐条 execute()，让所有写入真正落在同一个事务里。
-          for (const row of rows) {
-            const r = row as Record<string, unknown>;
-            // users 表：备份里刻意不含 password_hash（见 GET 侧说明），
-            // 而 password_hash 是 NOT NULL 列，必须回填**清表前**记下的原哈希。
-            // 身份列（username/role/parent_id）同样以当前库为准，防止备份改角色提权。
-            if (t === 'users') {
-              const orig = existingById.get(Number(r.id));
-              const origHash = passwordHashesById.get(Number(r.id));
-              if (!orig || !origHash) continue;
-              r.password_hash = origHash;
-              r.username = orig.username;
-              r.role = orig.role;
-              r.parent_id = orig.parent_id;
-            }
-            const cols = Object.keys(r).filter((c) => validCols.has(c));
-            if (cols.length === 0) continue;
-            const values = cols.map((c) =>
-              r[c] === undefined || r[c] === null ? null : (r[c] as string | number | boolean)
-            );
-            await createRowInTable(t, cols, values);
+    }
+    // 逐表恢复数据
+    for (const t of IMPORT_TABLES) {
+      if (!allowed.has(t)) continue;
+      const rows = data[t];
+      if (!Array.isArray(rows) || rows.length === 0) continue;
+      try {
+        // 列名白名单：只允许目标表真实存在的列，杜绝备份 JSON 里的列名注入。
+        const info = await getTableColumns(t);
+        const validCols = new Set((info as Array<{ name?: unknown }>).map((r) => String(r.name)));
+        if (validCols.size === 0) continue;
+        // ⚠️ 不要用 db.batch()：实测它会**隐式提交并结束**外层的手动事务
+        // （随后 batch 自身再开一个事务），导致：
+        //   ① 手动 COMMIT 报 "cannot commit - no transaction is active"；
+        //   ② 更要命的是原子性失效 —— 每张表各自提交，中途失败会留下
+        //      「清了一半」的残缺库状态，而代码注释声称"失败整体回滚"。
+        // 因此这里逐条 execute()，让所有写入真正落在同一个事务里。
+        for (const row of rows) {
+          const r = row as Record<string, unknown>;
+          // users 表：备份里刻意不含 password_hash（见 GET 侧说明），
+          // 而 password_hash 是 NOT NULL 列，必须回填**清表前**记下的原哈希。
+          // 身份列（username/role/parent_id）同样以当前库为准，防止备份改角色提权。
+          if (t === 'users') {
+            const orig = existingById.get(Number(r.id));
+            const origHash = passwordHashesById.get(Number(r.id));
+            if (!orig || !origHash) continue;
+            r.password_hash = origHash;
+            r.username = orig.username;
+            r.role = orig.role;
+            r.parent_id = orig.parent_id;
           }
-        } catch (err) {
-          // 单表恢复失败：不再静默吞掉。该表已被 DELETE 且前 k 行已插入，
-          // 继续提交会留下「清空且部分恢复」的残缺状态还谎报成功（第五轮
-          // 审查 2026-11-12）。记录失败表，走整体 ROLLBACK 回到导入前，
-          // 并在响应里明确告知失败明细。
-          failedTables.push(t + '：' + (err instanceof Error ? err.message : String(err)));
-          break;
+          const cols = Object.keys(r).filter((c) => validCols.has(c));
+          if (cols.length === 0) continue;
+          const values = cols.map((c) =>
+            r[c] === undefined || r[c] === null ? null : (r[c] as string | number | boolean)
+          );
+          await createRowInTable(t, cols, values);
         }
+      } catch (err) {
+        // 单表恢复失败：不再静默吞掉。该表已被 DELETE 且前 k 行已插入，
+        // 继续提交会留下「清空且部分恢复」的残缺状态还谎报成功（第五轮
+        // 审查 2026-11-12）。记录失败表，走整体 ROLLBACK 回到导入前，
+        // 并在响应里明确告知失败明细。
+        failedTables.push(t + '：' + (err instanceof Error ? err.message : String(err)));
+        break;
       }
-      if (failedTables.length > 0) {
-        await rollbackWriteTransaction();
-        return NextResponse.json(
-          {
-            ok: false,
-            error: '恢复失败，已回滚到导入前的状态。失败明细：' + failedTables.join('；'),
-          },
-          { status: 422 }
-        );
-      }
-      // COMMIT 时才真正做外键检查（defer_foreign_keys 的语义）：
-      // 若恢复数据留下了孤儿行，这里会失败 → 走 ROLLBACK，不会写进残缺库。
-      await commitWriteTransaction();
-      return NextResponse.json({
+    }
+    if (failedTables.length > 0) {
+      const response = NextResponse.json(
+        {
+          ok: false,
+          error: '恢复失败，已回滚到导入前的状态。失败明细：' + failedTables.join('；'),
+        },
+        { status: 422 }
+      );
+      return { commit: false, value: response };
+    }
+    // COMMIT 时才真正做外键检查（defer_foreign_keys 的语义）：
+    // 若恢复数据留下了孤儿行，这里会失败 → 走 ROLLBACK，不会写进残缺库。
+    return {
+      commit: true,
+      value: NextResponse.json({
         ok: true,
         message: '数据已恢复（' + IMPORT_TABLES.length + ' 张表，登录会话需重新登录）✅',
-      });
-    } catch (e) {
-      // 无需再手动恢复 foreign_keys：defer_foreign_keys 随 ROLLBACK 自动失效，
-      // 事务外的外键保护自始至终都是开着的。
-      await rollbackWriteTransaction().catch(() => {});
-      // 细节只写日志：原先把原始异常回传客户端，会泄露表名/驱动信息
-      serverLog.error('api.backup.import_failed', { route: '/api/backup', method: 'POST', err: e });
-      return NextResponse.json({ error: '恢复失败，请稍后重试或查看容器日志' }, { status: 500 });
-    }
+      }),
+    };
+  }).catch((e) => {
+    // 无需再手动恢复 foreign_keys：defer_foreign_keys 随 ROLLBACK 自动失效，
+    // 事务外的外键保护自始至终都是开着的。
+    // 细节只写日志：原先把原始异常回传客户端，会泄露表名/驱动信息
+    serverLog.error('api.backup.import_failed', { route: '/api/backup', method: 'POST', err: e });
+    return NextResponse.json({ error: '恢复失败，请稍后重试或查看容器日志' }, { status: 500 });
   });
 }

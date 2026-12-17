@@ -8,9 +8,9 @@
  * 三条路由共用同一张 wishes 表与同一套「pending 才能被处理」纪律，
  * 收敛到这里后路由只保留身份校验、日期校验、文案与推送。
  *
- * 事务：手写 BEGIN IMMEDIATE + 进程内写锁（理由见 repo/story.ts 与 db-core.withWriteLock）。
+ * 事务：withWriteTransactionOutcome（进程内写锁 + libsql 显式事务，见 db-core）。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransactionOutcome } from '@/lib/db';
 
 /** 时光沙漏申请的文本前缀：wishes 表用它区分「沙漏申请」与普通愿望。 */
 export const TIMEGLASS_WISH_PREFIX = '⏳';
@@ -145,18 +145,7 @@ export interface CastleTxOutcome<T> {
   value: T;
 }
 
-/** 在「写锁 + BEGIN IMMEDIATE … COMMIT/ROLLBACK」边界内执行一组城堡写操作。 */
+/** 在「写锁 + libsql 显式事务（COMMIT/ROLLBACK）」边界内执行一组城堡写操作。 */
 export async function runCastleTransaction<T>(fn: () => Promise<CastleTxOutcome<T>>): Promise<T> {
-  return withWriteLock(async () => {
-    const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const outcome = await fn();
-      await db.execute(outcome.commit ? 'COMMIT' : 'ROLLBACK');
-      return outcome.value;
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
-  });
+  return withWriteTransactionOutcome(fn);
 }

@@ -1,20 +1,20 @@
 /** 城堡商城：道具购买、护盾兑换与皮肤切换。 */
 
-import { getDb, withWriteLock } from './db';
+import { getDb, withWriteTransaction } from './db';
 import { dateStr } from './date';
 import { COST_SPRAY, COST_SHIELD, COST_FREEZE } from './economy';
 import { SHIELD_STREAK_REQ } from './moko';
 import { computeStreak, ensureCastle } from './castle-core';
 
 export async function buy(childId: number, itemKey: string) {
-  return withWriteLock(async () => {
+  return withWriteTransaction(async () => {
     const db = getDb();
     await ensureCastle(childId);
 
     // ⚠️ 本函数每条分支都是「先扣货币、再发货」两次写。此前只有 withWriteLock
     // （进程内串行队列），**没有事务**：容器在两次写之间被重启/被杀（NAS 断电、
     // docker 重启）就会「扣了阳光但没拿到道具」。withWriteLock 解决并发，
-    // 不解决崩溃 —— 那正是 BEGIN/COMMIT 的职责（与 castle.confirm 同一套做法）。
+    // 不解决崩溃 —— 那正是事务的职责（withWriteTransaction，与 castle.confirm 同一套做法）。
     const runPurchase = async (): Promise<{ ok: boolean; message: string }> => {
       if (itemKey === 'spray') {
         const cost = COST_SPRAY;
@@ -80,17 +80,10 @@ export async function buy(childId: number, itemKey: string) {
       return { ok: true, message: '兑换「' + starItem.name + '」成功！' };
     };
 
-    // 「余额不足 / 未知商品」这些提前返回没有写入任何东西，COMMIT 空事务即可；
-    // 真正的异常（磁盘满 / SQL 错 / 进程被杀）由 ROLLBACK 保证不出现「扣了没发货」。
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const result = await runPurchase();
-      await db.execute('COMMIT');
-      return result;
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
+    // 「余额不足 / 未知商品」这些提前返回没有写入任何东西，事务空提交即可；
+    // 真正的异常（磁盘满 / SQL 错 / 进程被杀）由 withWriteTransaction 回滚，
+    // 保证不出现「扣了没发货」。
+    return runPurchase();
   });
 }
 

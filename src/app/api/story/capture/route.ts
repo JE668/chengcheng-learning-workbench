@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   if (!mokoKey) return NextResponse.json({ error: 'moko data missing' }, { status: 500 });
 
   // Atomic idempotent capture：事务边界由 repo/story.runStoryCaptureTransaction 持有
-  // （单连接同步驱动下用手写事务 + 互斥锁串行化；sqlite3 驱动的 transaction() 会新开连接，勿用）。
+  // （libsql 显式事务 + 进程内写锁串行化）。
   return runStoryCaptureTransaction<NextResponse>(async () => {
     // 1) Record progress (unique constraint child_id + chapter_id)
     const isNewCapture = (await createStoryProgress(user.id, chapterId)) > 0;

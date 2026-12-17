@@ -6,7 +6,7 @@
  * answer / wrong。每次作答由 recordQuestAnswer 在写锁 + 事务里判对错、记流水、推进 SM-2；
  * 结算由 verifyMistakeQuest 基于快照重放算分，客户端上报的分数一律不作数。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransaction } from '@/lib/db';
 import { MISTAKE_QUEST_GAME_ID, type QuestQuestion } from '@/lib/mistake-quest';
 import { reviewMistake } from '@/lib/mistakes';
 import { createGameRun, getGameRun, updateGameRunActions } from '@/lib/repo/game-runs';
@@ -18,26 +18,19 @@ export async function createMistakeQuestRun(input: {
   seed: number;
   questions: QuestQuestion[];
 }): Promise<void> {
-  await withWriteLock(async () => {
+  await withWriteTransaction(async () => {
     const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      await createGameRun({
-        id: input.runId,
-        childId: input.childId,
-        gameId: MISTAKE_QUEST_GAME_ID,
-        level: 1,
-        seed: input.seed,
-      });
-      await db.execute({
-        sql: 'INSERT INTO mistake_quest_runs (run_id, child_id, questions) VALUES (?, ?, ?)',
-        args: [input.runId, input.childId, JSON.stringify(input.questions)],
-      });
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
+    await createGameRun({
+      id: input.runId,
+      childId: input.childId,
+      gameId: MISTAKE_QUEST_GAME_ID,
+      level: 1,
+      seed: input.seed,
+    });
+    await db.execute({
+      sql: 'INSERT INTO mistake_quest_runs (run_id, child_id, questions) VALUES (?, ?, ?)',
+      args: [input.runId, input.childId, JSON.stringify(input.questions)],
+    });
   });
 }
 
@@ -97,18 +90,7 @@ export async function recordQuestAnswer(input: {
   index: number;
   option: string;
 }): Promise<QuestAnswerOutcome> {
-  return withWriteLock(async () => {
-    const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const outcome = await recordQuestAnswerLocked(input);
-      await db.execute('COMMIT');
-      return outcome;
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
-  });
+  return withWriteTransaction(() => recordQuestAnswerLocked(input));
 }
 
 async function recordQuestAnswerLocked(input: {

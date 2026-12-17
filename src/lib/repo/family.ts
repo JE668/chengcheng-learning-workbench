@@ -8,7 +8,7 @@
  *
  * 事务：星星币互赠、兑换、还原出厂设置由调用方用 runFamilyTransaction 包裹。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransactionOutcome } from '@/lib/db';
 import { CHILD_TABLES } from '@/lib/child-tables';
 
 /* ------------------------------- 孩子账号 ------------------------------- */
@@ -346,18 +346,7 @@ export interface FamilyTxOutcome<T> {
   value: T;
 }
 
-/** 在「写锁 + BEGIN IMMEDIATE … COMMIT/ROLLBACK」边界内执行一组家庭写操作。 */
+/** 在「写锁 + libsql 显式事务（COMMIT/ROLLBACK）」边界内执行一组家庭写操作。 */
 export async function runFamilyTransaction<T>(fn: () => Promise<FamilyTxOutcome<T>>): Promise<T> {
-  return withWriteLock(async () => {
-    const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const outcome = await fn();
-      await db.execute(outcome.commit ? 'COMMIT' : 'ROLLBACK');
-      return outcome.value;
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
-  });
+  return withWriteTransactionOutcome(fn);
 }

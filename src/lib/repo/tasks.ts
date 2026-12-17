@@ -13,7 +13,7 @@
  * ⚠️ 必须走 barrel '@/lib/db'：测试用 vi.mock('@/lib/db') 注入假 db，
  * 直接 import db-core 会让 mock 失效、测试连真实数据库。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransaction } from '@/lib/db';
 import { LOCAL_DAY_COL } from '@/lib/date';
 
 /** 任务列表列（家长/孩子两个 GET 共用一份，避免列口径分叉）。 */
@@ -188,17 +188,10 @@ export async function updateTask(input: UpdateTaskInput): Promise<void> {
  * 两条写收进一个事务：中途崩溃不至于「积分记录没了任务还在」。
  */
 export async function deleteTaskCascade(taskId: number): Promise<void> {
-  const db = getDb();
-  await withWriteLock(async () => {
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      await db.execute({ sql: 'DELETE FROM completions WHERE task_id = ?', args: [taskId] });
-      await db.execute({ sql: 'DELETE FROM tasks WHERE id = ?', args: [taskId] });
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
+  await withWriteTransaction(async () => {
+    const db = getDb();
+    await db.execute({ sql: 'DELETE FROM completions WHERE task_id = ?', args: [taskId] });
+    await db.execute({ sql: 'DELETE FROM tasks WHERE id = ?', args: [taskId] });
   });
 }
 

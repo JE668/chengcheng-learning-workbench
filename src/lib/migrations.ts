@@ -1,4 +1,4 @@
-import type { Client } from '@libsql/client';
+import type { Client, InStatement, ResultSet } from '@libsql/client';
 
 /**
  * 轻量 Schema 迁移机制（唯一迁移入口）。
@@ -52,12 +52,17 @@ export async function addColumnIfMissing(
   }
 }
 
+/** 迁移 down 只需要 execute；@libsql/client 的 Client 与 Transaction 都满足。 */
+export interface MigrationExecutor {
+  execute(stmt: InStatement): Promise<ResultSet>;
+}
+
 export interface Migration {
   version: number;
   name: string;
   description?: string;
   up: (db: Client) => Promise<void>;
-  down?: (db: Client) => Promise<void>;
+  down?: (db: MigrationExecutor) => Promise<void>;
 }
 
 export const MIGRATIONS: Migration[] = [
@@ -1185,21 +1190,22 @@ export async function rollbackLast(db: Client): Promise<void> {
   // defer_foreign_keys：down 里的重建顺序必然短暂违反外键（先 DROP 被引用表再 RENAME）。
   // 原先不 defer 时实测报 `FOREIGN KEY constraint failed`；它把这个检查推迟到 COMMIT，
   // 事务结束时结构已合法，检查自然通过。
+  // @libsql/client 0.18：事务必须显式用 client.transaction('write') 开启，
+  // 手写 BEGIN/COMMIT 会散到连接池里不同的连接上。
+  const tx = await db.transaction('write');
   try {
-    await db.execute({ sql: 'BEGIN IMMEDIATE', args: [] });
-    await db.execute({
-      sql: 'PRAGMA defer_foreign_keys = ON',
-      args: [],
-    });
-    await migration.down(db);
-    await db.execute({
+    await tx.execute('PRAGMA defer_foreign_keys = ON');
+    await migration.down(tx);
+    await tx.execute({
       sql: 'DELETE FROM schema_migrations WHERE version = ?',
       args: [currentVersion],
     });
-    await db.execute({ sql: 'COMMIT', args: [] });
+    await tx.commit();
   } catch (e) {
-    await db.execute({ sql: 'ROLLBACK', args: [] }).catch(() => {});
+    await tx.rollback().catch(() => {});
     const msg = e instanceof Error ? e.message : String(e);
     throw new Error(`回滚 v${currentVersion}（${migration.name}）失败，已回滚事务：${msg}`);
+  } finally {
+    tx.close();
   }
 }

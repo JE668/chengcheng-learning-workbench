@@ -1,6 +1,6 @@
 /** 城堡道具链路：喷雾修复、资源赠送、时光沙漏补签与星星币收获。 */
 
-import { getDb, withWriteLock } from './db';
+import { getDb, withWriteLock, withWriteTransaction } from './db';
 import { dateStr, addDays } from './date';
 import { formatBackfillDayLabel } from './backfill-date';
 import { STAR_PER_FRIEND } from './moko';
@@ -9,7 +9,7 @@ import { ensureCastle, getRow, logGrowthEvent, SUBJECTS } from './castle-core';
 import { confirmRewardsTx } from './castle-rewards';
 
 export async function castSpray(childId: number) {
-  return withWriteLock(async () => {
+  return withWriteTransaction(async () => {
     const db = getDb();
     await ensureCastle(childId);
     const inv = await db.execute({
@@ -54,45 +54,38 @@ export async function castSpray(childId: number) {
     const returnCoins = Math.ceil(Number(row?.last_stolen ?? 0) * 0.5);
     const today = dateStr();
     const yesterday = addDays(today, -1);
-    // ⚠️ 多步写包进事务：清捣蛋 → 恢复心情 → 还币 → 推游标 → 扣道具共 5 步，
-    // 只靠 withWriteLock 挡不住崩溃（断电/docker 重启）——最坏组合是
-    // 「捣蛋清了但喷雾没扣」（白嫖）或「币加了但游标没推进」（重复找回）。
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      if (latestTrouble.rows.length) {
-        await db.execute({
-          sql: 'UPDATE troublemakers SET resolved = 1 WHERE child_id = ? AND resolved = 0 AND day = ?',
-          args: [childId, String(latestTrouble.rows[0].day)],
-        });
-      }
+    // ⚠️ 多步写在同一事务里：清捣蛋 → 恢复心情 → 还币 → 推游标 → 扣道具共 5 步，
+    // 断电/docker 重启时要么全成、要么全回滚——不会「捣蛋清了但喷雾没扣」（白嫖）
+    // 或「币加了但游标没推进」（重复找回）。
+    if (latestTrouble.rows.length) {
       await db.execute({
-        sql: "UPDATE moko_owned SET mood = 3, status = 'resident' WHERE child_id = ?",
-        args: [childId],
+        sql: 'UPDATE troublemakers SET resolved = 1 WHERE child_id = ? AND resolved = 0 AND day = ?',
+        args: [childId, String(latestTrouble.rows[0].day)],
       });
-      await db.execute({
-        sql: 'UPDATE castle_state SET star_coins = star_coins + ?, last_stolen = 0 WHERE child_id = ?',
-        args: [returnCoins, childId],
-      });
-      await db.execute({
-        sql: 'UPDATE castle_state SET last_settled_day = ? WHERE child_id = ?',
-        args: [yesterday, childId],
-      });
-      await db.execute({
-        sql: 'UPDATE inventory SET qty = qty - 1 WHERE child_id = ? AND item_key = ?',
-        args: [childId, 'spray'],
-      });
-      await logGrowthEvent(
-        childId,
-        'repair',
-        '🧼',
-        '捉回捣蛋萌可，城堡恢复欢乐！',
-        '和乐美一起捉回捣蛋萌可，萌可们心情全满，找回 ' + returnCoins + ' 星星币'
-      );
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
     }
+    await db.execute({
+      sql: "UPDATE moko_owned SET mood = 3, status = 'resident' WHERE child_id = ?",
+      args: [childId],
+    });
+    await db.execute({
+      sql: 'UPDATE castle_state SET star_coins = star_coins + ?, last_stolen = 0 WHERE child_id = ?',
+      args: [returnCoins, childId],
+    });
+    await db.execute({
+      sql: 'UPDATE castle_state SET last_settled_day = ? WHERE child_id = ?',
+      args: [yesterday, childId],
+    });
+    await db.execute({
+      sql: 'UPDATE inventory SET qty = qty - 1 WHERE child_id = ? AND item_key = ?',
+      args: [childId, 'spray'],
+    });
+    await logGrowthEvent(
+      childId,
+      'repair',
+      '🧼',
+      '捉回捣蛋萌可，城堡恢复欢乐！',
+      '和乐美一起捉回捣蛋萌可，萌可们心情全满，找回 ' + returnCoins + ' 星星币'
+    );
     return {
       ok: true,
       message: '太棒了！和乐美一起捉回捣蛋萌可，找回 ' + returnCoins + ' 星星币～',
@@ -175,49 +168,44 @@ export async function applyTimeGlass(
   if (missing.length === 0) {
     return { ok: false, message: formatBackfillDayLabel(day) + ' 三科都已经打卡过了，不用补～' };
   }
-  return withWriteLock(async () => {
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      // 原子扣减：UPDATE ... AND qty > 0 保证并发下只扣一次（qty=0 时第二个请求 rowsAffected=0）。
-      const dec = await db.execute({
-        sql: 'UPDATE inventory SET qty = qty - 1 WHERE child_id = ? AND item_key = ? AND qty > 0',
-        args: [childId, 'timeglass'],
-      });
-      if (Number(dec.rowsAffected ?? 0) === 0) {
-        throw new Error('__timeglass_depleted');
-      }
-      const restored = await restoreDay(childId, day, missing);
-      if (!restored.ok || restored.restored.length === 0) {
-        // confirm 都没成功：整个事务回滚（沙漏自动回来），不需要补偿 UPDATE
-        throw new Error('__timeglass_noop');
-      }
-      await db.execute('COMMIT');
-      const extraMsg = restored.coinsReturned > 0 ? '，还找回了被藏起来的星星币！' : '！';
-      // 用「09月26日」而不是原始 ISO「2026-09-26」：家长端批准后的文案已是中文日期，
-      // 同一件事在两处显示不同格式会让人以为是不同的日子。
-      return {
-        ok: true,
-        message:
-          '⏳ 时光沙漏生效！' +
-          formatBackfillDayLabel(day) +
-          ' 的 ' +
-          restored.restored.join('、') +
-          ' 补打卡成功，连续天数已恢复' +
-          extraMsg,
-      };
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      if (e instanceof Error && e.message === '__timeglass_depleted') {
-        return { ok: false, message: '没有时光沙漏，请爸爸妈妈在家长端送给你吧～' };
-      }
-      if (e instanceof Error && e.message === '__timeglass_noop') {
-        return {
-          ok: false,
-          message: formatBackfillDayLabel(day) + ' 三科都已经打卡过了，不用补～',
-        };
-      }
-      throw e;
+  return withWriteTransaction(async () => {
+    // 原子扣减：UPDATE ... AND qty > 0 保证并发下只扣一次（qty=0 时第二个请求 rowsAffected=0）。
+    const dec = await db.execute({
+      sql: 'UPDATE inventory SET qty = qty - 1 WHERE child_id = ? AND item_key = ? AND qty > 0',
+      args: [childId, 'timeglass'],
+    });
+    if (Number(dec.rowsAffected ?? 0) === 0) {
+      throw new Error('__timeglass_depleted');
     }
+    const restored = await restoreDay(childId, day, missing);
+    if (!restored.ok || restored.restored.length === 0) {
+      // confirm 都没成功：抛错让整个事务回滚（沙漏自动回来），不需要补偿 UPDATE
+      throw new Error('__timeglass_noop');
+    }
+    const extraMsg = restored.coinsReturned > 0 ? '，还找回了被藏起来的星星币！' : '！';
+    // 用「09月26日」而不是原始 ISO「2026-09-26」：家长端批准后的文案已是中文日期，
+    // 同一件事在两处显示不同格式会让人以为是不同的日子。
+    return {
+      ok: true,
+      message:
+        '⏳ 时光沙漏生效！' +
+        formatBackfillDayLabel(day) +
+        ' 的 ' +
+        restored.restored.join('、') +
+        ' 补打卡成功，连续天数已恢复' +
+        extraMsg,
+    };
+  }).catch((e) => {
+    if (e instanceof Error && e.message === '__timeglass_depleted') {
+      return { ok: false, message: '没有时光沙漏，请爸爸妈妈在家长端送给你吧～' };
+    }
+    if (e instanceof Error && e.message === '__timeglass_noop') {
+      return {
+        ok: false,
+        message: formatBackfillDayLabel(day) + ' 三科都已经打卡过了，不用补～',
+      };
+    }
+    throw e;
   });
 }
 
@@ -319,7 +307,7 @@ export async function restoreDay(
   // 一次查回窗口内的「三科全勤日」，而不是逐日 COUNT(*)。
   //
   // 原实现是 `while (true)` 逐日查、**没有上限**，而它的调用方是家长审批
-  // （approve-timeglass 的 withWriteLock + BEGIN IMMEDIATE 内）。孩子的打卡记录
+  // （approve-timeglass 的事务内）。孩子的打卡记录
   // 越长，这一次审批就持锁越久——整段时间里全站所有写操作都在排队，包括孩子端
   // 的提交。40 天打卡 = 40 次往返 + 40 次持锁。
   // 现在：最多回看 MAX_RESTORE_LOOKBACK 天，且只发一条查询，结果在内存里走。
@@ -375,7 +363,7 @@ export async function restoreDay(
 }
 
 export async function harvest(childId: number) {
-  return withWriteLock(async () => {
+  return withWriteTransaction(async () => {
     const db = getDb();
     await ensureCastle(childId);
     const today = dateStr();
@@ -387,35 +375,28 @@ export async function harvest(childId: number) {
     ).rows;
     if (!friends.length) return { ok: true, gained: 0, message: '今天还没有可收获的星星币～' };
     const gained = friends.length * STAR_PER_FRIEND;
-    // ⚠️ 加币与逐只标记 last_harvest_day 是两步写：只靠 withWriteLock 挡不住崩溃。
-    // 断电在两步之间 → 币已加、萌可未标记 → 重启后同批萌可**可重复收币**。
+    // ⚠️ 加币与逐只标记 last_harvest_day 是两步写：断电在两步之间 → 币已加、
+    // 萌可未标记 → 重启后同批萌可**可重复收币**。放进同一事务后要么全成、要么全回滚。
     // 单条 IN(...) 合并逐只 UPDATE，既是事务需求也把 N 次写合成 1 次。
     const ids = friends.map((r) => Number(r.id));
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      await db.execute({
-        sql: 'UPDATE castle_state SET star_coins = star_coins + ? WHERE child_id = ?',
-        args: [gained, childId],
-      });
-      await db.execute({
-        sql:
-          'UPDATE moko_owned SET last_harvest_day = ? WHERE child_id = ? AND id IN (' +
-          ids.map(() => '?').join(', ') +
-          ')',
-        args: [today, childId, ...ids],
-      });
-      await logGrowthEvent(
-        childId,
-        'harvest',
-        '⭐',
-        '收获星星币',
-        '萌可朋友们产出了 ' + gained + ' 星星币'
-      );
-      await db.execute('COMMIT');
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
+    await db.execute({
+      sql: 'UPDATE castle_state SET star_coins = star_coins + ? WHERE child_id = ?',
+      args: [gained, childId],
+    });
+    await db.execute({
+      sql:
+        'UPDATE moko_owned SET last_harvest_day = ? WHERE child_id = ? AND id IN (' +
+        ids.map(() => '?').join(', ') +
+        ')',
+      args: [today, childId, ...ids],
+    });
+    await logGrowthEvent(
+      childId,
+      'harvest',
+      '⭐',
+      '收获星星币',
+      '萌可朋友们产出了 ' + gained + ' 星星币'
+    );
     return { ok: true, gained, message: '收获 ' + gained + ' 星星币！' };
   });
 }

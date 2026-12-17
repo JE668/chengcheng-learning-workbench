@@ -10,9 +10,9 @@
  * 路由只保留鉴权、入参校验、星级计算与文案。
  *
  * 事务：daily-practice/reset 与 algorithm-progress 需要「扣减+重置」「三段写」原子，
- * 由调用方 withWriteLock + BEGIN IMMEDIATE 包裹；本模块只提供语句。
+ * 由调用方 runPracticeTransaction（withWriteTransactionOutcome）包裹；本模块只提供语句。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransactionOutcome } from '@/lib/db';
 
 /* ----------------------------- 每日一练重置 ----------------------------- */
 
@@ -317,22 +317,11 @@ export interface PracticeTxOutcome<T> {
   value: T;
 }
 
-/** 在「写锁 + BEGIN IMMEDIATE … COMMIT/ROLLBACK」边界内执行一组练习写操作。 */
+/** 在「写锁 + libsql 显式事务（COMMIT/ROLLBACK）」边界内执行一组练习写操作。 */
 export async function runPracticeTransaction<T>(
   fn: () => Promise<PracticeTxOutcome<T>>
 ): Promise<T> {
-  return withWriteLock(async () => {
-    const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const outcome = await fn();
-      await db.execute(outcome.commit ? 'COMMIT' : 'ROLLBACK');
-      return outcome.value;
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
-  });
+  return withWriteTransactionOutcome(fn);
 }
 
 /**

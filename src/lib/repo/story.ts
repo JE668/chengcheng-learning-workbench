@@ -11,11 +11,11 @@
  * 收敛到这里后口径只写一次，路由只保留身份校验、参数校验、错误码与返回值整形。
  *
  * 事务：捕捉一次要写 story_progress / capture_tickets / moko_owned / completions
- * 四张表，必须原子。本地单连接同步驱动下用手写 BEGIN IMMEDIATE + 进程内互斥锁
- * 串行化（为什么不用 transaction()：它会新开连接，见 db-core 的 withWriteLock 说明）。
+ * 四张表，必须原子。统一走 withWriteTransactionOutcome（进程内写锁 + libsql 显式事务，
+ * 事务内的 getDb().execute 经 AsyncLocalStorage 自动路由到同一事务连接，见 db-core）。
  * 事务边界由 runStoryCaptureTransaction 统一持有，路由只声明「这一段要不要提交」。
  */
-import { getDb, withWriteLock } from '@/lib/db';
+import { getDb, withWriteTransactionOutcome } from '@/lib/db';
 
 /* ----------------------------- 已读 / 已答对 ----------------------------- */
 
@@ -165,22 +165,11 @@ export interface StoryTxOutcome<T> {
 }
 
 /**
- * 在「写锁 + BEGIN IMMEDIATE … COMMIT/ROLLBACK」边界内执行一组捕捉写操作。
+ * 在「写锁 + libsql 显式事务（COMMIT/ROLLBACK）」边界内执行一组捕捉写操作。
  * 回调内部只能做事务内的事（含 logGrowthEvent）；异常一律 ROLLBACK 后原样抛出。
  */
 export async function runStoryCaptureTransaction<T>(
   fn: () => Promise<StoryTxOutcome<T>>
 ): Promise<T> {
-  return withWriteLock(async () => {
-    const db = getDb();
-    await db.execute('BEGIN IMMEDIATE');
-    try {
-      const outcome = await fn();
-      await db.execute(outcome.commit ? 'COMMIT' : 'ROLLBACK');
-      return outcome.value;
-    } catch (e) {
-      await db.execute('ROLLBACK');
-      throw e;
-    }
-  });
+  return withWriteTransactionOutcome(fn);
 }
