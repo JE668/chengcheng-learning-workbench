@@ -32,15 +32,18 @@ allowBuilds:
 # moderate，构建期工具链的传递依赖，不进运行时）。
 overrides:
   postcss-selector-parser: ^7.1.6
-  postcss: 8.5.26
+  postcss: 8.5.35
   dot-prop: 5.3.0
   # glob >=14.0.2：GHSA-3g3m-2fjr-6pw4（@sentry/nextjs>@sentry/bundler-plugins>glob）。
   # 不要退回 10.x —— 那正是 2026-11-07 那次静默回退的起点。
   # 2026-12-16 再抬到 ^14.0.6：GHSA-c6wh-w8c3-cv3g / GHSA-qxr8-q827-836c（ignore 模式绕过，moderate）。
   glob: ^14.0.6
-  # vite >=6.4.6：GHSA-587h-7wmj-h5pm（launch-editor）与 GHSA-p4f5-76q4-ffq7（dev server 暴露可 RCE，critical）。
+  # vite >=8.4.4：GHSA-587h-7wmj-h5pm（launch-editor）与 GHSA-p4f5-76q4-ffq7（dev server 暴露可 RCE，critical）。
   # 与 package.json devDependencies 对齐。
-  vite: ^6.4.6
+  vite: ^8.4.4
+  # vite 8 依赖 rolldown ~1.5.0，1.5.1（2026-12-16T12:51Z 发布）未满 24h 被 CI 的
+  # minimumReleaseAge 策略拒绝；先钉 1.5.0（2026-12-10 发布），满 24h 后可删。
+  rolldown: 1.5.0
   js-yaml: 4.3.2
   fast-uri: ^3.1.9
   undici: ^7.30.1

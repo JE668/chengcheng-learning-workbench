@@ -1,6 +1,6 @@
 import path from 'node:path';
 import bundleAnalyzer from '@next/bundle-analyzer';
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -123,10 +123,10 @@ const sentryWebpackPluginOptions = {
   reactComponentAnnotation: {
     enabled: true,
   },
-  // Hide source maps from generated client bundles
-  hideSourceMaps: true,
-  // Disable logger
-  disableLogger: true,
+  // 删除客户端产物里的 source map（Sentry 11：原 hideSourceMaps）
+  sourcemaps: { delete: true },
+  // 移除 SDK 调试日志（Sentry 11：原 disableLogger）
+  treeshake: { removeDebugLogging: true },
 };
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
