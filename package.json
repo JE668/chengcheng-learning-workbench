@@ -34,11 +34,11 @@
     "e2e:seed:offline": "node scripts/e2e-seed-offline.mjs"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.137",
+    "@ai-sdk/openai": "4.0.136",
     "@libsql/client": "^0.14.0",
     "@radix-ui/react-slot": "^1.5.3",
     "@sentry/nextjs": "^10.78.0",
-    "ai": "^7.1.9",
+    "ai": "7.1.7",
     "bcryptjs": "^2.4.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -72,7 +72,7 @@
     "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "autoprefixer": "^10.7.1",
+    "autoprefixer": "10.5.4",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.5.2",

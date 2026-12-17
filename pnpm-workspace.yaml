@@ -77,3 +77,12 @@ overrides:
   # 按大版本分别覆盖：6.x ← @babel/core、eslint-plugin-import 等；7.x ← @typescript-eslint 等。构建期。
   semver@6: ^6.3.2
   semver@7: ^7.8.6
+  # @vitest/coverage-v8@5.1.2 的传递依赖 @vitest/istanbul-lib-coverage / -report 会解析到 2.2.0
+  # （2026-12-16T13:45Z 发布），未满 24h 被 CI 的 minimumReleaseAge 策略拒绝
+  # （ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION，CI run 49954957762）。先钉在 2.1.2（2026-12-11 发布），
+  # 等 2.2.0 满 24h 后可删掉这两条 override。
+  '@vitest/istanbul-lib-coverage': 2.1.2
+  '@vitest/istanbul-lib-report': 2.1.2
+  # electron-to-chromium：browserslist@4.29.6 的 ^1.5.486 解析到 1.5.510（2026-12-16T23:02Z 发布），
+  # 未满 24h 被 CI 的 minimumReleaseAge 策略拒绝。钉在 1.5.507（2026-12-14 发布，纯浏览器数据包，满足 ^1.5.486）。
+  electron-to-chromium: 1.5.507
