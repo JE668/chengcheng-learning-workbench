@@ -976,6 +976,40 @@ export const MIGRATIONS: Migration[] = [
       await db.execute({ sql: 'DROP TABLE IF EXISTS mistake_quest_runs', args: [] });
     },
   },
+  {
+    version: 31,
+    name: 'study_quiz_runs',
+    description:
+      '学习模块闯关服务端判分：开局把本轮题目（含答案）落库，作答逐题由服务端判定，答满由服务端算星并写 module_progress',
+    up: async (db) => {
+      await db.execute({
+        sql: `CREATE TABLE IF NOT EXISTS study_quiz_runs (
+          run_id TEXT PRIMARY KEY,
+          child_id INTEGER NOT NULL,
+          subject TEXT NOT NULL,
+          module_key TEXT NOT NULL,
+          variant TEXT NOT NULL DEFAULT '',
+          seed INTEGER NOT NULL,
+          questions TEXT NOT NULL,
+          actions TEXT NOT NULL DEFAULT '[]',
+          status TEXT NOT NULL DEFAULT 'active',
+          stars INTEGER NOT NULL DEFAULT 0,
+          accuracy INTEGER NOT NULL DEFAULT 0,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          settled_at DATETIME
+        )`,
+        args: [],
+      });
+      await db.execute({
+        sql: 'CREATE INDEX IF NOT EXISTS idx_study_quiz_runs_child ON study_quiz_runs (child_id, created_at)',
+        args: [],
+      });
+    },
+    down: async (db) => {
+      await db.execute({ sql: 'DROP INDEX IF EXISTS idx_study_quiz_runs_child', args: [] });
+      await db.execute({ sql: 'DROP TABLE IF EXISTS study_quiz_runs', args: [] });
+    },
+  },
 ];
 
 export async function ensureMigrationTable(db: Client): Promise<void> {

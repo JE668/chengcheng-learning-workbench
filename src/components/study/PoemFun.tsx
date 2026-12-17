@@ -230,6 +230,7 @@ export function PoemFunModule() {
           textColor="text-violet-900"
           autoSpeak="zh"
           moduleKey="poem-fun"
+          variant="picture"
           roundSize={6}
         />
       )}
@@ -242,6 +243,7 @@ export function PoemFunModule() {
           textColor="text-violet-900"
           autoSpeak="zh"
           moduleKey="poem-fun"
+          variant="feihua"
           roundSize={8}
         />
       )}

@@ -3,8 +3,8 @@
  * EnglishListen 与 EyeCareModule 的内嵌内容护栏。
  *
  * ## 为什么用「源码扫描」而不是导出数组
- * 这两个组件的题目数据直接内嵌在文件里（不是 study-data 的题库），
- * 但格式很规整，用正则解析即可 —— 比重构导出更省事，也不用改组件。
+ * 听音/首音题库已抽到 src/lib/study-data/english-listen.ts（服务端判分题库共用同一份数据），
+ * 这里直接导入校验；TPR 与眼保健操仍内嵌在组件里，用源码正则扫描。
  *
  * ## 守什么
  * 首音辨析题（GROUPS）的形式是 [单词, emoji, 音]，
@@ -14,19 +14,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { INITIAL_GROUPS, LISTEN_PICS } from '@/lib/study-data/english-listen';
 
 const src = (f: string) => readFileSync(join(process.cwd(), 'src/components/study', f), 'utf8');
 
-describe('首音辨析题（EnglishListen GROUPS）', () => {
+describe('首音辨析题（english-listen INITIAL_GROUPS）', () => {
   it('⚠️ 每条的音必须真的是该单词的首音', () => {
-    const text = src('EnglishListen.tsx');
-    const start = text.indexOf('const GROUPS');
-    const end = text.indexOf('function buildInitialSound');
-    expect(start, '找不到 GROUPS').toBeGreaterThan(-1);
-    const block = text.slice(start, end === -1 ? start + 6000 : end);
-    const re = /\['([a-z ]+)',\s*'([^']*)',\s*'([a-z]+)'\]/g;
-    const rows = [...block.matchAll(re)].map((m) => ({ word: m[1], sound: m[3] }));
-    expect(rows.length, '没能解析出题目，正则可能失效').toBeGreaterThan(20);
+    const rows = INITIAL_GROUPS.flat().map(([word, , sound]) => ({ word, sound }));
+    expect(rows.length, '题库条数过少').toBeGreaterThan(20);
     const bad = rows
       .filter((r) => !r.word.startsWith(r.sound))
       .map((r) => r.word + ' 的音写成了 /' + r.sound + '/');
@@ -34,30 +29,14 @@ describe('首音辨析题（EnglishListen GROUPS）', () => {
   });
 
   it('每组的三个词首音各不相同（否则组内会撞车）', () => {
-    const text = src('EnglishListen.tsx');
-    const start = text.indexOf('const GROUPS');
-    const end = text.indexOf('function buildInitialSound');
-    const block = text.slice(start, end === -1 ? start + 6000 : end);
-    // 以 ] 分组合并：粗粒度按连续三行分组
-    const lines = block.split('\n').filter((l) => /\['[a-z ]+',\s*'[^']*',\s*'[a-z]+'\]/.test(l));
-    const bad: string[] = [];
-    for (let i = 0; i + 2 < lines.length + 1; i += 3) {
-      const trio = lines
-        .slice(i, i + 3)
-        .map((l) => (/\['([a-z ]+)',\s*'[^']*',\s*'([a-z]+)'\]/.exec(l) ?? [])[2]);
-      if (trio.length === 3 && new Set(trio).size !== 3) bad.push(JSON.stringify(trio));
-    }
+    const bad = INITIAL_GROUPS.filter((g) => new Set(g.map((x) => x[2])).size !== g.length);
     expect(bad.slice(0, 3)).toEqual([]);
   });
 });
 
-describe('听音选图（EnglishListen PICS）与 TPR 指令', () => {
+describe('听音选图（LISTEN_PICS）与 TPR 指令', () => {
   it('PICS：每条都要有 word 与 emoji，且单词不重复', () => {
-    const text = src('EnglishListen.tsx');
-    const start = text.indexOf('const PICS');
-    const end = text.indexOf('function buildListenPic');
-    const block = text.slice(start, end === -1 ? start + 3000 : end);
-    const rows = [...block.matchAll(/\{ word: '([^']+)', emoji: '([^']+)' \}/g)].map((m) => m[1]);
+    const rows = LISTEN_PICS.map((p) => p.word);
     expect(rows.length).toBeGreaterThan(20);
     expect(
       new Set(rows).size,

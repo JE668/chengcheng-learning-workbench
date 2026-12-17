@@ -103,13 +103,76 @@ describe('选项顺序稳定性 · 点击后不跳位', () => {
     });
   });
 
-  it('StudyQuiz 题库项引用稳定：连续两次渲染产出的题库内容一致', async () => {
+  it('StudyQuiz 服务端判分：选项来自 /run，判定前后同一题选项顺序不变', async () => {
     const { EnListenPicModule } = await import('@/components/study/EnglishListen');
-    // 挂载一次拿到题库内容；重新挂载应得到同一批内容（build 用 useMemo 后
-    // 组件生命周期内不再变化；这里验证的是「重渲染不会换一批题」）
-    const { container, rerender } = render(<EnListenPicModule />);
-    const snapshot = container.innerHTML;
-    rerender(<EnListenPicModule />);
-    expect(container.innerHTML, '重渲染更换了整批题目').toBe(snapshot);
+    const json = (payload: unknown) =>
+      ({ ok: true, status: 200, json: async () => payload }) as unknown as Response;
+    let resolveAnswer: ((r: Response) => void) | null = null;
+    const answerPromise = new Promise<Response>((resolve) => {
+      resolveAnswer = resolve;
+    });
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/api/module-progress/run')) {
+        return Promise.resolve(
+          json({
+            ok: true,
+            runId: 'run-opt-1',
+            seed: 11,
+            moduleKey: 'en-listen-pic',
+            variant: 'default',
+            roundSize: 8,
+            items: [
+              {
+                prompt: { t: 'text', text: '🔊 听到什么，选对应的图片' },
+                speakEn: 'cat',
+                options: ['🐱', '🐶', '🐟', '🐮'],
+                kind: '听音选图',
+              },
+            ],
+          })
+        );
+      }
+      if (url.includes('/api/module-progress/answer')) {
+        expect(JSON.parse(String(init?.body ?? '{}'))).toMatchObject({
+          runId: 'run-opt-1',
+          index: 0,
+          option: '🐱',
+        });
+        return answerPromise;
+      }
+      return Promise.reject(new Error('unexpected fetch ' + url));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const { container, getByText } = render(<EnListenPicModule />);
+      await waitFor(() => expect(optionTexts(container).length).toBe(4));
+      const before = optionTexts(container);
+      expect(before, '首屏选项应来自服务端对局').toEqual(['🐱', '🐶', '🐟', '🐮']);
+      fireEvent.click(container.querySelectorAll('.grid button')[0]);
+      // 判定未回来：中性等待态，选项顺序不变
+      await waitFor(() => expect(getByText(/正在判定/)).toBeTruthy());
+      expect(optionTexts(container), '等待判定时选项发生了重排').toEqual(before);
+      resolveAnswer!(
+        json({
+          ok: true,
+          recorded: true,
+          correct: false,
+          answer: '🐶',
+          right: 0,
+          attempts: 1,
+          answered: 0,
+          currentIndex: 0,
+          done: false,
+          stars: 0,
+          accuracy: 0,
+          progress: null,
+        })
+      );
+      await waitFor(() => expect(container.textContent).not.toContain('正在判定'));
+      expect(optionTexts(container), '答题判定后选项发生了重排').toEqual(before);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

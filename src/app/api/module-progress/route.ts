@@ -7,6 +7,7 @@ import {
   upsertModuleProgress,
 } from '@/lib/progress-store';
 import { STUDY_MODULES } from '@/lib/study-modules';
+import { allowsLegacySelfReport } from '@/lib/study-quiz-meta';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -52,6 +53,14 @@ export async function POST(req: Request) {
   const modules = STUDY_MODULES[subject as keyof typeof STUDY_MODULES];
   if (!Array.isArray(modules) || !modules.some((m) => m.key === moduleKey)) {
     return NextResponse.json({ error: '未知的学习模块' }, { status: 400 });
+  }
+
+  // 已有服务端判分的模块不再接受客户端自报星级（否则绕过闯关直接写 3 星）。
+  if (!allowsLegacySelfReport(moduleKey)) {
+    return NextResponse.json(
+      { error: '该模块的星级由服务端判分，请通过答题闯关获得' },
+      { status: 403 }
+    );
   }
 
   const starsNum = Number(body.stars ?? 0);

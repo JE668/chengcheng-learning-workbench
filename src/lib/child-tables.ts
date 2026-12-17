@@ -53,6 +53,8 @@ export const CHILD_TABLES = [
   'game_runs',
   // —— v30 错题闯关题目快照（含答案，只留服务端）。 ——
   'mistake_quest_runs',
+  // —— v31 学习模块闯关服务端判分台账（含答案快照，只留服务端）。 ——
+  'study_quiz_runs',
 ] as const;
 
 export type ChildTable = (typeof CHILD_TABLES)[number];

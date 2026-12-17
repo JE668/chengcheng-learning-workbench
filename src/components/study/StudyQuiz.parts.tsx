@@ -72,7 +72,12 @@ export function QuizOptions({
         const isPicked = opt === picked;
         let cls = `bg-white ${textColor} border-2 border-moko-blue/30`;
         if (picked) {
-          if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
+          if (!answer) {
+            // 服务端判分：答案还没回来 → 中性「等待判定」态，不提前泄露对错
+            cls = isPicked
+              ? 'bg-moko-blue/10 text-sky-700 border-2 border-moko-blue animate-pulse'
+              : `bg-white ${textColor} border-2 border-moko-blue/30 opacity-50`;
+          } else if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
           else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
           else cls = `bg-white ${textColor} border-2 border-moko-blue/30 opacity-50`;
         }
