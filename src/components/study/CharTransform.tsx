@@ -1,11 +1,18 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 
 import { CHAR_TRANSFORMS } from '@/lib/study-data/yiketie';
 
 import { speakZh, praise } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useStreakStars, type StarTier } from '@/lib/use-streak-stars';
+
+const CHAR_TRANSFORM_TIERS: readonly StarTier[] = [
+  [1, 1],
+  [4, 2],
+  [CHAR_TRANSFORMS.length, 3],
+];
 
 export function CharTransformModule() {
   const { record } = useModuleProgress('chinese', 'char-transform');
@@ -13,17 +20,9 @@ export function CharTransformModule() {
   const t = CHAR_TRANSFORMS[idx];
   const [showHint, setShowHint] = useState(false);
   const [seenGroups, setSeenGroups] = useState<Set<number>>(new Set());
-  const prevSeen = useRef(0);
 
-  // 每看过一组（展开 hint）就记星：2 组 1 星、4 组 2 星、全部 3 星
-  useEffect(() => {
-    if (seenGroups.size === prevSeen.current) return;
-    prevSeen.current = seenGroups.size;
-    if (seenGroups.size > 0) {
-      const stars = seenGroups.size >= CHAR_TRANSFORMS.length ? 3 : seenGroups.size >= 4 ? 2 : 1;
-      record(stars);
-    }
-  }, [seenGroups.size]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 每看过一组（展开 hint）就记星：看过 1 组 1 星、4 组 2 星、全部 3 星
+  useStreakStars(seenGroups.size, record, CHAR_TRANSFORM_TIERS, 'highest');
 
   function nextGroup(dir: number) {
     setIdx((i) => (i + dir + CHAR_TRANSFORMS.length) % CHAR_TRANSFORMS.length);

@@ -38,8 +38,9 @@ overrides:
   # 不要退回 10.x —— 那正是 2026-11-07 那次静默回退的起点。
   # 2026-12-16 再抬到 ^14.0.6：GHSA-c6wh-w8c3-cv3g / GHSA-qxr8-q827-836c（ignore 模式绕过，moderate）。
   glob: ^14.0.6
-  # vite >=6.4.5：GHSA-587h-7wmj-h5pm（launch-editor）。与 package.json devDependencies 对齐。
-  vite: ^6.4.5
+  # vite >=6.4.6：GHSA-587h-7wmj-h5pm（launch-editor）与 GHSA-p4f5-76q4-ffq7（dev server 暴露可 RCE，critical）。
+  # 与 package.json devDependencies 对齐。
+  vite: ^6.4.6
   js-yaml: 4.3.2
   fast-uri: ^3.1.9
   undici: ^7.30.1

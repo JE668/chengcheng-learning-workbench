@@ -15,6 +15,7 @@ import {
   getUsersForBackup,
   rollbackWriteTransaction,
 } from '@/lib/repo/infra';
+import { serverLog } from '@/lib/server-log';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -322,7 +323,7 @@ export async function POST(req: NextRequest) {
       // 事务外的外键保护自始至终都是开着的。
       await rollbackWriteTransaction().catch(() => {});
       // 细节只写日志：原先把原始异常回传客户端，会泄露表名/驱动信息
-      console.error('[backup] 导入失败:', e instanceof Error ? e.message : e);
+      serverLog.error('api.backup.import_failed', { route: '/api/backup', method: 'POST', err: e });
       return NextResponse.json({ error: '恢复失败，请稍后重试或查看容器日志' }, { status: 500 });
     }
   });

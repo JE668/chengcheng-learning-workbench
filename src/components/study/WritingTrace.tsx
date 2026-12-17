@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 
 import { WRITING_TIPS } from '@/lib/study-data/writing';
 
 import { speakZh, praise } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useStreakStars } from '@/lib/use-streak-stars';
 
 export function WritingTraceModule() {
   const { record } = useModuleProgress('chinese', 'writing-trace');
@@ -13,15 +14,8 @@ export function WritingTraceModule() {
   const [step, setStep] = useState(0);
   const [streak, setStreak] = useState(0);
   const item = WRITING_TIPS[idx];
-  const prevStreak = useRef(0);
 
-  useEffect(() => {
-    if (streak === prevStreak.current) return;
-    prevStreak.current = streak;
-    if (streak >= 3) record(1);
-    if (streak >= 6) record(2);
-    if (streak >= 10) record(3);
-  }, [streak]); // eslint-disable-line react-hooks/exhaustive-deps
+  useStreakStars(streak, record);
 
   function playChar() {
     speakZh(item.char);

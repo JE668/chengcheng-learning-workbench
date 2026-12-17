@@ -1,26 +1,26 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 
 import { PINYIN_GROUPS, PINYIN_HAN, PINYIN_TIPS } from '@/lib/study-data/pinyin';
 
 import { speakZh, praise } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useStreakStars, type StarTier } from '@/lib/use-streak-stars';
+
+const PINYIN_TIPS_STREAK_TIERS: readonly StarTier[] = [
+  [3, 1],
+  [6, 2],
+  [9, 3],
+];
 
 export function PinyinTipsModule() {
   const { record } = useModuleProgress('chinese', 'pinyin-tips');
   const [idx, setIdx] = useState(0);
   const [streak, setStreak] = useState(0);
   const tip = PINYIN_TIPS[idx];
-  const prevStreak = useRef(0);
 
-  useEffect(() => {
-    if (streak === prevStreak.current) return;
-    prevStreak.current = streak;
-    if (streak >= 3) record(1);
-    if (streak >= 6) record(2);
-    if (streak >= 9) record(3);
-  }, [streak]); // eslint-disable-line react-hooks/exhaustive-deps
+  useStreakStars(streak, record, PINYIN_TIPS_STREAK_TIERS);
 
   function playExample() {
     // Find an example character from PINYIN_HAN that matches the tip

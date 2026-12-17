@@ -22,6 +22,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { safeJson } from '@/lib/safe-json';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { VOICE_EDGE, ttsCache, TTS_CACHE_MAX, ttsCacheKey, synthesizeWithEdgeTTS } from './_lib';
+import { serverLog } from '@/lib/server-log';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (e) {
-    console.error('[TTS] edge-tts failed:', (e as Error).message);
+    serverLog.error('tts.synthesize_failed', { component: 'tts', err: e });
     return NextResponse.json(
       { error: 'TTS 合成失败，前端已自动降级到 Web Speech' },
       { status: 500 }

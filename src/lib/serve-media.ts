@@ -2,6 +2,7 @@ import { createReadStream, promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { parseByteRange, type ByteRange } from './media-range';
+import { serverLog } from './server-log';
 
 /** 登录软闸用的 cookie 名，须与 middleware.ts 的 COOKIE_NAME 保持一致。 */
 const COOKIE_NAME = 'session';
@@ -94,7 +95,7 @@ const defaultVerifySession = async (token: string): Promise<boolean> => {
   } catch (e) {
     // 校验本身失败时**不放行**（fail-closed）：宁可让孩子平板黑屏，
     // 也不能因为一次 DB 抖动就把全部课本/视频敞开。
-    console.error('[serve-media] 会话校验失败，按未登录处理:', e instanceof Error ? e.message : e);
+    serverLog.error('serve_media.session_check_failed', { component: 'serve-media', err: e });
     return false;
   }
 };
@@ -147,10 +148,7 @@ export async function serveMedia(
     try {
       sessionValid = await verifySession(session);
     } catch (e) {
-      console.error(
-        '[serve-media] 会话校验异常，按未登录处理:',
-        e instanceof Error ? e.message : e
-      );
+      serverLog.error('serve_media.session_check_threw', { component: 'serve-media', err: e });
       sessionValid = false;
     }
   }

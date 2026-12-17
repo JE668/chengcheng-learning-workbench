@@ -1,4 +1,5 @@
 import webPush from 'web-push';
+import { serverLog } from './server-log';
 
 /**
  * Web Push 配置。
@@ -20,16 +21,10 @@ if (isPushConfigured) {
   try {
     webPush.setVapidDetails(subject, publicKey, privateKey);
   } catch (error) {
-    console.error(
-      '[push] VAPID 配置无效，Web Push 已禁用:',
-      error instanceof Error ? error.message : error
-    );
+    serverLog.error('push.vapid_invalid', { component: 'push', err: error });
   }
 } else {
-  console.warn(
-    '[push] 未配置 VAPID 密钥（VAPID_PRIVATE_KEY / VAPID_PUBLIC_KEY），Web Push 已禁用。' +
-      '生成方式：npx web-push generate-vapid-keys'
-  );
+  serverLog.warn('push.vapid_missing', { component: 'push' });
 }
 
 export function getVapidPublicKey(): string {
@@ -78,9 +73,9 @@ export async function sendPushNotification(
     const err = error as { statusCode?: number; message?: string };
     if (err.statusCode === 410 || err.statusCode === 404) {
       // 订阅已失效，需要从数据库中删除
-      console.warn('Push subscription expired or invalid:', err.message);
+      serverLog.warn('push.subscription_gone', { component: 'push', statusCode: err.statusCode });
     } else {
-      console.error('Failed to send push notification:', error);
+      serverLog.error('push.send_failed', { component: 'push', err: error });
     }
     return false;
   }
@@ -134,10 +129,7 @@ export async function notifyChildSubscribers(
     if (!subscriptions.length) return { success: 0, failed: 0 };
     return await sendPushToMultiple(subscriptions, payload);
   } catch (error) {
-    console.error(
-      '[push] notifyChildSubscribers 失败:',
-      error instanceof Error ? error.message : error
-    );
+    serverLog.error('push.notify_failed', { component: 'push', err: error });
     return { success: 0, failed: 0 };
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { deletePushSubscription } from '@/lib/repo/infra';
+import { serverLog } from '@/lib/server-log';
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error('Push unsubscribe error:', error);
+    serverLog.error('api.push.unsubscribe_failed', { route: '/api/push/unsubscribe', err: error });
     return NextResponse.json({ error: '取消订阅失败' }, { status: 500 });
   }
 }

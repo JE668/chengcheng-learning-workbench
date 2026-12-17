@@ -3,6 +3,7 @@ import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { isPushConfigured } from '@/lib/push-notifications';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { getPushSubscriptionsForChild } from '@/lib/repo/infra';
+import { serverLog } from '@/lib/server-log';
 
 // 这是「让服务器主动向订阅地址发请求」的动作，必须限流，避免被当作探测工具刷。
 const TEST_PUSH_LIMIT = { windowSeconds: 60, maxRequests: 3 };
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest) {
       total: subscriptions.length,
     });
   } catch (error) {
-    console.error('Test push error:', error);
+    serverLog.error('api.push.test_failed', { route: '/api/push/test', err: error });
     return NextResponse.json({ error: '发送测试推送失败' }, { status: 500 });
   }
 }

@@ -9,6 +9,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { serverLog } from '@/lib/server-log';
 
 export const VOICE_EDGE: Record<string, string> = {
   zh: 'zh-CN-XiaoxiaoNeural',
@@ -64,7 +65,7 @@ export function getTtsProcess() {
   // ⚠️ 必须监听 'error'：python3 缺失等 spawn 异步错误在无监听器时会升级为
   // uncaughtException——直接终结整个 Node 进程。监听后让在途请求失败降级。
   proc.on('error', (err: NodeJS.ErrnoException) => {
-    console.error('[TTS] 无法启动 edge-tts 进程（python3 不可用?）:', err.message);
+    serverLog.error('tts.spawn_failed', { component: 'tts', bin: 'edge-tts', err });
     if (ttsProcess === proc) ttsProcess = null;
     if (ttsIdleTimer) {
       clearTimeout(ttsIdleTimer);

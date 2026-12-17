@@ -10,6 +10,7 @@ import * as Sentry from '@sentry/nextjs';
 import WebVitalsReporter from '@/components/WebVitalsReporter';
 import { ClientErrorReporter } from '@/lib/client-error-reporter';
 import { PageTransition } from '@/components/PageTransition';
+import { serverLog } from '@/lib/server-log';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // 初始化 Promise，否则全新库冷启动时会各自触发建表并互相争锁。
     await ensureDbReady();
   } catch (error) {
-    console.error('Database initialization failed:', error);
+    serverLog.error('db.init_failed', { err: error });
     // Serialize error for Client Component (must be plain object, no functions)
     const serializedError = {
       name: error instanceof Error ? error.name : 'Error',

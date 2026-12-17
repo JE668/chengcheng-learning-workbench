@@ -7,6 +7,7 @@ import {
   getQuizPassedChapterIds,
   getCaptureTicketBalance,
 } from '@/lib/repo/story';
+import { serverLog } from '@/lib/server-log';
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -36,7 +37,7 @@ export async function GET() {
       tickets,
     });
   } catch (e) {
-    console.error('[/api/story/progress]', e);
+    serverLog.error('api.story.progress_failed', { route: '/api/story/progress', err: e });
     return NextResponse.json({ error: '数据库读取失败，请稍后重试' }, { status: 500 });
   }
 }

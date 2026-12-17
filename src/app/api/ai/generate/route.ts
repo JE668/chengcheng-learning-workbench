@@ -5,6 +5,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { z } from 'zod';
 import { rateLimit } from '@/lib/rate-limit';
 import { safeJson } from '@/lib/safe-json';
+import { serverLog } from '@/lib/server-log';
 
 export async function POST(req: Request) {
   try {
@@ -125,10 +126,7 @@ export async function POST(req: Request) {
   } catch (error) {
     // 2026-11-10 第三轮审查：细节只写日志、不回传客户端——上游 error.message
     // 可能携带 NVIDIA 端点/配额/模型名等内部信息（与 daily-practice、backup 的既定写法对齐）。
-    console.error(
-      'AI generate error:',
-      error instanceof Error ? error.stack || error.message : error
-    );
+    serverLog.error('api.ai.generate_failed', { route: '/api/ai/generate', err: error });
     return NextResponse.json({ error: 'AI 生成失败，请稍后再试' }, { status: 500 });
   }
 }

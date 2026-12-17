@@ -3,6 +3,7 @@ import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { getVapidPublicKey, isPushConfigured } from '@/lib/push-notifications';
 import { isSafePushEndpoint } from '@/lib/push-endpoint';
 import { createOrUpdatePushSubscription, getPushSubscriptionsForChild } from '@/lib/repo/infra';
+import { serverLog } from '@/lib/server-log';
 
 export async function GET() {
   try {
@@ -13,7 +14,11 @@ export async function GET() {
       publicKey,
     });
   } catch (error) {
-    console.error('Failed to get VAPID public key:', error);
+    serverLog.error('api.push.vapid_key_failed', {
+      route: '/api/push/subscribe',
+      method: 'GET',
+      err: error,
+    });
     return NextResponse.json({ error: 'Failed to get VAPID public key' }, { status: 500 });
   }
 }
@@ -84,7 +89,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error('Push subscription error:', error);
+    serverLog.error('api.push.subscribe_failed', {
+      route: '/api/push/subscribe',
+      method: 'POST',
+      err: error,
+    });
     return NextResponse.json({ error: '订阅失败' }, { status: 500 });
   }
 }
@@ -117,7 +126,7 @@ async function sendWelcomeNotification(childId: number) {
         })
       );
     } catch (error) {
-      console.error('Failed to send welcome notification:', error);
+      serverLog.error('api.push.welcome_push_failed', { route: '/api/push/subscribe', err: error });
     }
   }, 1000);
 }

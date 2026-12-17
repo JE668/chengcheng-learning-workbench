@@ -9,6 +9,7 @@ import {
   getPasswordHash,
   runFamilyTransaction,
 } from '@/lib/repo/family';
+import { serverLog } from '@/lib/server-log';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -66,7 +67,10 @@ export async function POST(req: NextRequest) {
             } catch (e) {
               const m = e instanceof Error ? e.message : String(e);
               if (!/no such table/i.test(m)) throw e;
-              console.warn('[reset] 跳过不存在的表：' + t);
+              serverLog.warn('api.parent_reset.skip_missing_table', {
+                route: '/api/parent/reset',
+                table: t,
+              });
             }
           }
           await clearChildCertPref(id);
@@ -78,7 +82,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (e) {
     // 细节只写日志：原先把原始异常字符串回传客户端，会泄露内部表名/驱动信息
-    console.error('[reset] 还原出厂设置异常:', e instanceof Error ? e.message : e);
+    serverLog.error('api.parent_reset.failed', { route: '/api/parent/reset', err: e });
     return NextResponse.json({ error: '还原失败，请稍后重试或查看容器日志' }, { status: 500 });
   }
 }

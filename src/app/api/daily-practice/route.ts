@@ -3,6 +3,7 @@ import { getCurrentUser, resolveChildId } from '@/lib/auth';
 import { safeJson } from '@/lib/safe-json';
 import { getTodayPractice, submitPractice } from '@/lib/daily-practice';
 import { recordPracticeMastery } from '@/lib/mastery-store';
+import { serverLog } from '@/lib/server-log';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,11 @@ export async function GET() {
     // 「题目加载失败（HTTP 500）」，服务端堆栈混在 next dev 的通用错误里，
     // 很难定位（CI 上排查过一轮，最终是靠上传 dev.log 才看到真因）。
     // 细节只写日志、不回传客户端，避免泄露内部表名/驱动信息。
-    console.error('[api/daily-practice] GET 失败:', e instanceof Error ? e.stack || e.message : e);
+    serverLog.error('api.daily_practice.load_failed', {
+      route: '/api/daily-practice',
+      method: 'GET',
+      err: e,
+    });
     return NextResponse.json({ error: '练习加载失败，请稍后重试' }, { status: 500 });
   }
 }
@@ -44,7 +49,11 @@ export async function POST(req: Request) {
   try {
     await recordPracticeMastery(childId, body.answers.length, body.firstAnswers, body.responseMs);
   } catch (e) {
-    console.error('[api/daily-practice] 掌握度写入失败:', e instanceof Error ? e.message : e);
+    serverLog.error('api.daily_practice.mastery_write_failed', {
+      route: '/api/daily-practice',
+      method: 'POST',
+      err: e,
+    });
   }
   return NextResponse.json(res);
 }

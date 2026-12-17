@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 
 import { TEXTBOOK_TEXTS, TEXT_COMPREHENSION_QS } from '@/lib/study-data/texts';
 
 import { speakZh, praise } from '@/lib/speak';
 import { useModuleProgress } from '@/lib/module-progress';
+import { useStreakStars } from '@/lib/use-streak-stars';
 
 export function TextComprehensionModule() {
   const { record } = useModuleProgress('chinese', 'text-comprehension');
@@ -15,15 +16,8 @@ export function TextComprehensionModule() {
   const [showExplain, setShowExplain] = useState(false);
   const q = TEXT_COMPREHENSION_QS[idx];
   const text = TEXTBOOK_TEXTS.find((t) => t.title === q.textRef);
-  const prevStreak = useRef(0);
 
-  useEffect(() => {
-    if (streak === prevStreak.current) return;
-    prevStreak.current = streak;
-    if (streak >= 3) record(1);
-    if (streak >= 6) record(2);
-    if (streak >= 10) record(3);
-  }, [streak]); // eslint-disable-line react-hooks/exhaustive-deps
+  useStreakStars(streak, record);
 
   function readPoem() {
     if (text) {
