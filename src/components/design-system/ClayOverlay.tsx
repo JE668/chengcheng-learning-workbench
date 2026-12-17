@@ -27,7 +27,7 @@ export type ClayOverlayTone = 'dim' | 'blur' | 'dense' | 'night' | 'day' | 'clea
 
 const TONE: Record<ClayOverlayTone, string> = {
   dim: 'bg-black/40',
-  blur: 'bg-black/40 backdrop-blur-sm',
+  blur: 'bg-black/40 backdrop-blur-xs',
   dense: 'bg-black/50',
   night: 'bg-gradient-to-b from-[#1a1a2e]/92 to-[#2d2d44]/96',
   day: 'bg-gradient-to-b from-[#fff5f0]/97 to-[#ffe8dc]/97',

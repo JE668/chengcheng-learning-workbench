@@ -52,7 +52,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
   return (
     <ClayOverlay level={50} modal={false} className="overflow-hidden">
       {/* 遮罩 */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-500" />
 
       {/* 演出舞台 */}
       <div className="relative flex flex-col items-center px-6 text-center">

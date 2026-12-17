@@ -55,7 +55,7 @@ export const shadows = {
  */
 export const radius = {
   none: 'rounded-none',
-  sm: 'rounded-sm',
+  sm: 'rounded-xs', // Tailwind v4 把 v3 的 rounded-sm(2px) 改名为 rounded-xs
   md: 'rounded-md',
   lg: 'rounded-lg',
   xl: 'rounded-xl',

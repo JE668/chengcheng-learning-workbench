@@ -1,9 +1,33 @@
-/* 色板单源：--moko-* 与 --color-brand-* 由 tailwind.config.ts 生成，勿手改 */
+/* Tailwind CSS v4：入口改为 @import 'tailwindcss'，旧版 JS/TS 配置通过 @config 继续加载。
+   色板单源：--moko-* 与 --color-brand-* 由 tailwind.config.ts 生成，勿手改。 */
+@import 'tailwindcss';
 @import './moko-vars.generated.css';
+@config '../../tailwind.config.ts';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind v4 兼容层：恢复 v3 preflight 的默认值，避免升级悄悄改变全站观感。
+   - v3 的 * 边框默认色是 gray-200；v4 变成 currentColor（无显式颜色的 border 会变成深色线）。
+   - v3 的 button / [role=button] 默认 cursor: pointer；v4 跟随浏览器默认（箭头）。
+   - v3 的 placeholder 默认 gray-400；v4 是 currentColor 的 50% 混合。 */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [role='button'][aria-disabled='true'] {
+    cursor: default;
+  }
+  ::placeholder {
+    color: var(--color-gray-400, currentColor);
+  }
+}
 
 /* ============================================================================
    Design Tokens CSS Custom Properties

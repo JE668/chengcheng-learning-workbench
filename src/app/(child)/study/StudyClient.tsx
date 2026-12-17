@@ -141,10 +141,10 @@ export function StudyClient({ rec }: StudyClientProps) {
                 className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex-shrink-0 rounded-2xl border-[3px] border-white/70 shadow object-cover"
               />
               <div className="min-w-0 flex-1 sm:w-full">
-                <h2 className="text-xl sm:text-2xl font-black leading-tight drop-shadow-sm">
+                <h2 className="text-xl sm:text-2xl font-black leading-tight drop-shadow-xs">
                   {s.label}
                 </h2>
-                <p className="text-[13px] sm:text-sm leading-snug text-white/95 mt-1 drop-shadow-sm">
+                <p className="text-[13px] sm:text-sm leading-snug text-white/95 mt-1 drop-shadow-xs">
                   {s.sub}
                 </p>
               </div>
