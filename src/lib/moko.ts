@@ -557,6 +557,21 @@ export const games: {
     ],
   },
   {
+    id: 'sudoku-isle',
+    title: '数独小岛',
+    mokoKey: 'curiousping',
+    subject: '数学',
+    desc: 'Game-Anything 风格推理小游戏：海潮冲乱了一座 4×4 / 6×6 的岛，按「每行每列每宫不重复」把数字一格一格钉回去',
+    mission:
+      '这座岛的方格被海潮冲散了！每一行、每一列、每一宫都要凑齐 1–4（店长是 1–6），而且不能重复。先找只剩一个数字的行、列或宫，一格一格钉回去；放错一次就少一次潮汐。',
+    difficulty: '3 档推理',
+    levels: [
+      { name: '学徒', tag: '4×4 · 8 格提示' },
+      { name: '伙计', tag: '4×4 · 6 格提示' },
+      { name: '店长', tag: '6×6 · 18 格提示' },
+    ],
+  },
+  {
     id: 'word-bake',
     title: '单词烘焙房',
     mokoKey: 'singping',

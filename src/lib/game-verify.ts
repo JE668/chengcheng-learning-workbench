@@ -27,6 +27,7 @@ import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
+import * as Sudoku from '@/lib/game-rules/sudoku-isle';
 import * as Spot from '@/lib/game-rules/spot-difference';
 import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
@@ -590,6 +591,53 @@ function verifyClockShop(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifySudokuIsle(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = clampLevel(level, 3);
+  const cfg = Sudoku.SUDOKU_LEVELS[lv - 1];
+  const puzzle = Sudoku.buildSudokuPuzzle(seed, lv);
+  const blanks = new Set<number>();
+  for (const cell of puzzle.blanks) {
+    blanks.add(Sudoku.sudokuIndex(puzzle.size, cell.row, cell.col));
+  }
+  const t = newTally();
+  let mistakes = cfg.mistakes;
+  let missed = false;
+  const filled = new Set<number>();
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 4 || raw[0] !== 'cell') throw new InvalidAction();
+    if (filled.size >= puzzle.blanks.length) throw new InvalidAction();
+    if (mistakes <= 0) throw new InvalidAction();
+    const row = raw[1];
+    const col = raw[2];
+    const value = raw[3];
+    if (!Number.isInteger(row) || !Number.isInteger(col) || !Number.isInteger(value)) {
+      throw new InvalidAction();
+    }
+    if (row < 0 || row >= puzzle.size || col < 0 || col >= puzzle.size) throw new InvalidAction();
+    if (value < 1 || value > puzzle.size) throw new InvalidAction();
+    const idx = Sudoku.sudokuIndex(puzzle.size, row, col);
+    if (!blanks.has(idx) || filled.has(idx)) throw new InvalidAction();
+    const ok = puzzle.solution[idx] === value;
+    scoreAnswer(t, ok, Sudoku.SUDOKU_BASE_SCORE, Sudoku.SUDOKU_STREAK_BONUS);
+    if (!ok) {
+      mistakes -= 1;
+      missed = true;
+      continue;
+    }
+    filled.add(idx);
+  }
+  if (filled.size >= puzzle.blanks.length) {
+    if (!missed) t.score += Sudoku.SUDOKU_PERFECT_BONUS;
+    t.score += mistakes * Sudoku.SUDOKU_WIN_MISTAKE_BONUS;
+  }
+  return t;
+}
+
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -799,6 +847,7 @@ const VERIFIERS: Record<
   schulte: verifySchulte,
   'sound-memory': verifySoundMemory,
   'spot-difference': verifySpotDifference,
+  'sudoku-isle': verifySudokuIsle,
   'stroke-line': verifyStrokeLine,
   'tone-detective': verifyToneDetective,
   'word-bake': verifyWordBake,

@@ -30,6 +30,7 @@ import * as Tone from '@/lib/game-rules/tone-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
 import * as Bake from '@/lib/game-rules/word-bake';
+import * as Sudoku from '@/lib/game-rules/sudoku-isle';
 
 const SEED = 20261216;
 
@@ -51,7 +52,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('22 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('23 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -70,6 +71,7 @@ describe('game-verify 注册表', () => {
       'schulte',
       'sound-memory',
       'spot-difference',
+      'sudoku-isle',
       'stroke-line',
       'tone-detective',
       'word-bake',
@@ -1004,5 +1006,97 @@ describe('word-bake 重放', () => {
     for (let i = 0; i < cfg.burns; i += 1) wasted.push(['tile', wrongIdx]);
     expect(verifyGameRun('word-bake', SEED, lv, wasted, 0)?.correct).toBe(0);
     expect(verifyGameRun('word-bake', SEED, lv, [...wasted, ['tile', 0]], 0)).toBeNull();
+  });
+});
+
+describe('verifySudokuIsle 重放', () => {
+  const fullActions = (lv: number) => {
+    const p = Sudoku.buildSudokuPuzzle(SEED, lv);
+    const actions: unknown[] = p.blanks.map((c) => [
+      'cell',
+      c.row,
+      c.col,
+      p.solution[c.row * p.size + c.col],
+    ]);
+    return { p, actions };
+  };
+
+  it('三档全填对 → 连对分 + 完美奖励 + 剩余机会奖励，correct = total = 空格数', () => {
+    for (let lv = 1; lv <= 3; lv += 1) {
+      const cfg = Sudoku.SUDOKU_LEVELS[lv - 1];
+      const { p, actions } = fullActions(lv);
+      const r = verifyGameRun('sudoku-isle', SEED, lv, actions, 0);
+      expect(r).not.toBeNull();
+      const base = simScoreFlags(
+        actions.map(() => true),
+        Sudoku.SUDOKU_BASE_SCORE,
+        Sudoku.SUDOKU_STREAK_BONUS
+      );
+      expect(r!.score).toBe(
+        base + Sudoku.SUDOKU_PERFECT_BONUS + cfg.mistakes * Sudoku.SUDOKU_WIN_MISTAKE_BONUS
+      );
+      expect(r!.correct).toBe(p.blanks.length);
+      expect(r!.total).toBe(p.blanks.length);
+    }
+  });
+
+  it('先填错一次再填满 → 少一次机会奖励，也没有完美奖励', () => {
+    const lv = 1;
+    const cfg = Sudoku.SUDOKU_LEVELS[lv - 1];
+    const { p, actions } = fullActions(lv);
+    const first = p.blanks[0];
+    const idx = first.row * p.size + first.col;
+    const wrong = (p.solution[idx] % p.size) + 1;
+    const withMiss: unknown[] = [['cell', first.row, first.col, wrong], ...actions];
+    const r = verifyGameRun('sudoku-isle', SEED, lv, withMiss, 0);
+    expect(r).not.toBeNull();
+    const base = simScoreFlags(
+      withMiss.map((_, i) => i !== 0),
+      Sudoku.SUDOKU_BASE_SCORE,
+      Sudoku.SUDOKU_STREAK_BONUS
+    );
+    expect(r!.score).toBe(base + (cfg.mistakes - 1) * Sudoku.SUDOKU_WIN_MISTAKE_BONUS);
+    expect(r!.correct).toBe(p.blanks.length);
+    expect(r!.total).toBe(p.blanks.length + 1);
+  });
+
+  it('伪造流水一律判 null：提示格 / 重复填 / 越界 / 非整数 / 通关后再交 / 机会用光再交', () => {
+    const lv = 1;
+    const cfg = Sudoku.SUDOKU_LEVELS[lv - 1];
+    const { p, actions } = fullActions(lv);
+    let givenCell = { row: 0, col: 0 };
+    for (let r = 0; r < p.size; r += 1) {
+      for (let c = 0; c < p.size; c += 1) {
+        if (p.given[r * p.size + c] !== 0) {
+          givenCell = { row: r, col: c };
+          r = p.size;
+          break;
+        }
+      }
+    }
+    const g = givenCell;
+    expect(
+      verifyGameRun(
+        'sudoku-isle',
+        SEED,
+        lv,
+        [['cell', g.row, g.col, p.given[g.row * p.size + g.col]]],
+        0
+      )
+    ).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [actions[0], actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [['cell', 9, 0, 1]], 0)).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [['cell', 0.5, 0, 1]], 0)).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [['cell', 0, 0, 99]], 0)).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [['row', 0, 0]], 0)).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, ['cell'], 0)).toBeNull();
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    const first = p.blanks[0];
+    const idx = first.row * p.size + first.col;
+    const wrong = (p.solution[idx] % p.size) + 1;
+    const wasted: unknown[] = [];
+    for (let i = 0; i < cfg.mistakes; i += 1) wasted.push(['cell', first.row, first.col, wrong]);
+    expect(verifyGameRun('sudoku-isle', SEED, lv, wasted, 0)?.correct).toBe(0);
+    expect(verifyGameRun('sudoku-isle', SEED, lv, [...wasted, actions[0]], 0)).toBeNull();
   });
 });

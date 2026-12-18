@@ -135,15 +135,16 @@ describe('mokoCollection and mokoCollectionByName', () => {
 });
 
 describe('games', () => {
-  it('should have 22 games defined', () => {
+  it('should have 23 games defined', () => {
     // 2026-10-19 +oral-master（口算达人：60 秒限时口算挑战）
     // 2026-12-18 +parcel-sort（包裹分拣站：GA 风格线性查找 vs 先分类）
     // 2026-12-18 +hanzi-signshop（识字招牌铺：GA 风格偏旁拼字经营）
     // 2026-12-18 +money-shop（算术便利店：GA 风格找零经营）
     // 2026-12-18 +clock-shop（钟表维修铺：GA 风格拨针修钟）
     // 2026-12-18 +stroke-line（笔画装配线：GA 风格按笔顺装笔画）
+    // 2026-12-18 +sudoku-isle（数独小岛：GA 风格 logic-puzzle 唯一解推理）
     // 2026-12-18 +word-bake（单词烘焙房：GA 风格听音拼词烘焙）
-    expect(games.length).toBe(22);
+    expect(games.length).toBe(23);
   });
 
   it('each game should have required fields', () => {

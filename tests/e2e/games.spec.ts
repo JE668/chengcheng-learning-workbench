@@ -319,6 +319,35 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="match-tip"]')).toContainText('一挂就对');
   });
 
+  test('数独小岛 - 开局只留空格，放错数字少一次潮汐', async ({ page }) => {
+    // seed=999 的第一个空格是 (0,1)，答案是 4，放 1 必错
+    await page.goto('/games/sudoku-isle?seed=999');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="mistake-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="cell-progress"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('1–4');
+    expect(await page.locator('[data-testid^="cell-r"]').count()).toBe(16);
+    expect(await page.locator('[data-testid^="cell-r"][data-given="1"]').count()).toBe(8);
+    expect(await page.locator('[data-testid^="pad-"]').count()).toBe(4);
+
+    await page.locator('[data-testid="cell-r0c1"]').click();
+    await page.locator('[data-testid="pad-1"]').click();
+    await expect(page.locator('[data-testid="mistake-count"]')).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="cell-r0c1"]')).toHaveAttribute('data-value', '0');
+    await expect(page.locator('[data-testid="sudoku-tip"]')).toContainText('这一格不是');
+  });
+
+  test('数独小岛 - 放对数字就钉住这一格', async ({ page }) => {
+    await page.goto('/games/sudoku-isle?seed=999');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await page.locator('[data-testid="cell-r0c1"]').click();
+    await page.locator('[data-testid="pad-4"]').click();
+    await expect(page.locator('[data-testid="cell-r0c1"]')).toHaveAttribute('data-value', '4');
+    await expect(page.locator('[data-testid="cell-progress"]')).toHaveAttribute('data-count', '1');
+    await expect(page.locator('[data-testid="sudoku-tip"]')).toContainText('放对了');
+  });
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();
