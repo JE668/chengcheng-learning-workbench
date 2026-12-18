@@ -17,6 +17,7 @@ import * as Count from '@/lib/game-rules/count-challenge';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
+import * as Money from '@/lib/game-rules/money-shop';
 import * as Oral from '@/lib/game-rules/oral-master';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
@@ -34,7 +35,7 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 describe('game-verify 注册表', () => {
-  it('17 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('18 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -44,6 +45,7 @@ describe('game-verify 注册表', () => {
       'letter-adventure',
       'make-ten',
       'math-challenge',
+      'money-shop',
       'oral-master',
       'pinyin-eliminate',
       'pinyin-spell',
@@ -437,5 +439,84 @@ describe('hanzi-signshop 重放', () => {
       verifyGameRun('hanzi-signshop', SEED, 1, [['timeout', 'timeout'], ['only-one']], 0)
     ).toBeNull();
     expect(verifyGameRun('hanzi-signshop', SEED, 1, [[1, 2]], 0)).toBeNull();
+  });
+});
+
+describe('money-shop 重放', () => {
+  it('每单都按最优枚数找零：分数 = 连对递增 + 最优奖励 + 剩余好评奖励', () => {
+    const lv = 3;
+    const cfg = Money.MONEY_LEVELS[lv - 1];
+    const rounds = Money.buildMoneyRun(SEED, lv);
+    expect(rounds).toHaveLength(cfg.goal);
+    const actions = rounds.map((r) => Money.greedyCoins(r.change));
+    const res = verifyGameRun('money-shop', SEED, lv, actions, 0);
+    expect(res).toEqual({
+      ok: true,
+      score:
+        streakScore(cfg.goal, Money.MONEY_BASE_SCORE, Money.MONEY_BONUS_PER_STREAK) +
+        cfg.goal * Money.MONEY_OPTIMAL_BONUS +
+        cfg.hearts * Money.MONEY_WIN_HEART_BONUS,
+      correct: cfg.goal,
+      total: cfg.goal,
+    });
+  });
+
+  it('金额对但硬币枚数超标算失败：掉一颗好评，重试后仍能通关但没有好评奖励', () => {
+    const lv = 3;
+    const cfg = Money.MONEY_LEVELS[lv - 1];
+    const rounds = Money.buildMoneyRun(SEED, lv);
+    let worstIdx = 0;
+    rounds.forEach((r, i) => {
+      if (r.change > rounds[worstIdx].change) worstIdx = i;
+    });
+    const worst = rounds[worstIdx];
+    const tens = Array.from({ length: Math.floor(worst.change / 10) }, () => 10);
+    expect(tens.length).toBeGreaterThan(worst.optimal);
+    const actions: unknown[] = [];
+    rounds.forEach((r, i) => {
+      if (i === worstIdx) {
+        actions.push(tens);
+        actions.push(Money.greedyCoins(r.change));
+      } else {
+        actions.push(Money.greedyCoins(r.change));
+      }
+    });
+    const res = verifyGameRun('money-shop', SEED, lv, actions, 0);
+    expect(res?.ok).toBe(true);
+    expect(res?.correct).toBe(cfg.goal);
+    expect(res?.total).toBe(cfg.goal + 1);
+    expect(res?.score).toBeLessThan(
+      streakScore(cfg.goal, Money.MONEY_BASE_SCORE, Money.MONEY_BONUS_PER_STREAK) +
+        cfg.goal * Money.MONEY_OPTIMAL_BONUS +
+        cfg.hearts * Money.MONEY_WIN_HEART_BONUS
+    );
+  });
+
+  it('金额不对 / 非法面额 / 好评耗尽后再作答 / 通关后多交一步都判 null', () => {
+    const cfg = Money.MONEY_LEVELS[0];
+    const rounds = Money.buildMoneyRun(SEED, 1);
+    const first = rounds[0];
+    const short = Money.greedyCoins(first.change).slice(0, -1);
+    expect(verifyGameRun('money-shop', SEED, 1, [short], 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+    expect(verifyGameRun('money-shop', SEED, 1, [[200]], 0)).toBeNull();
+    expect(verifyGameRun('money-shop', SEED, 1, [[5]], 0)).toBeNull();
+    expect(verifyGameRun('money-shop', SEED, 1, [['100']], 0)).toBeNull();
+    const many = Array.from({ length: cfg.hearts }, () => [[200]]);
+    expect(verifyGameRun('money-shop', SEED, 1, many, 0)).toBeNull();
+    const dud = Array.from({ length: cfg.hearts }, () => short);
+    expect(verifyGameRun('money-shop', SEED, 1, dud, 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: cfg.hearts,
+    });
+    expect(verifyGameRun('money-shop', SEED, 1, [...dud, short], 0)).toBeNull();
+    const all = rounds.map((r) => Money.greedyCoins(r.change));
+    expect(verifyGameRun('money-shop', SEED, 1, [...all, all[0]], 0)).toBeNull();
   });
 });

@@ -527,6 +527,21 @@ export const games: {
     ],
   },
   {
+    id: 'money-shop',
+    title: '算术便利店',
+    mokoKey: 'diamondping',
+    subject: '数学',
+    desc: 'Game-Anything 风格经营小游戏：顾客递来纸币，从钱箱取 1 元 / 5 角 / 1 角 硬币凑出找零',
+    mission:
+      '街角的算术便利店今天归你收银！看小票算该找多少钱，从钱箱取硬币放进钱盘；找错了要掉一颗好评，好评掉光就打烊啦。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '3 单 · 4 颗好评 · 随便找' },
+      { name: '店员', tag: '4 单 · 4 颗好评 · 最多多一枚' },
+      { name: '店长', tag: '5 单 · 3 颗好评 · 必须最省硬币' },
+    ],
+  },
+  {
     id: 'pinyin-eliminate',
     title: '拼音消消乐',
     mokoKey: 'heartping',

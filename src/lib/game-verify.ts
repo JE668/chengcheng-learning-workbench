@@ -19,6 +19,7 @@ import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as MathGame from '@/lib/game-rules/math-challenge';
+import * as Money from '@/lib/game-rules/money-shop';
 import * as Oral from '@/lib/game-rules/oral-master';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
@@ -511,6 +512,38 @@ function verifyHanziSignshop(
   return t;
 }
 
+function verifyMoneyShop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = Money.normalizeMoneyLevel(level);
+  const cfg = Money.MONEY_LEVELS[lv - 1];
+  const rounds = Money.buildMoneyRun(seed, lv);
+  const t = newTally();
+  let next = 0;
+  let hearts = cfg.hearts;
+  for (const raw of actions) {
+    if (!Array.isArray(raw)) throw new InvalidAction();
+    if (next >= rounds.length || hearts <= 0) throw new InvalidAction();
+    const round = rounds[next];
+    let handed = 0;
+    for (const coin of raw) {
+      if (typeof coin !== 'number' || !Number.isFinite(coin)) throw new InvalidAction();
+      if (coin !== 100 && coin !== 50 && coin !== 10) throw new InvalidAction();
+      handed += coin;
+    }
+    const ok = handed === round.change && raw.length <= round.maxCoins;
+    scoreAnswer(t, ok, Money.MONEY_BASE_SCORE, Money.MONEY_BONUS_PER_STREAK);
+    if (ok) {
+      if (raw.length === round.optimal) t.score += Money.MONEY_OPTIMAL_BONUS;
+      next += 1;
+    } else {
+      hearts -= 1;
+    }
+  }
+  if (next >= rounds.length) {
+    t.score += hearts * Money.MONEY_WIN_HEART_BONUS;
+  }
+  return t;
+}
+
 const VERIFIERS: Record<
   string,
   (seed: number, level: number, actions: unknown[], elapsed: number) => Tally
@@ -523,6 +556,7 @@ const VERIFIERS: Record<
   'letter-adventure': verifyLetterAdventure,
   'make-ten': verifyMakeTen,
   'math-challenge': verifyMathChallenge,
+  'money-shop': verifyMoneyShop,
   'oral-master': verifyOralMaster,
   'pinyin-eliminate': verifyPinyinEliminate,
   'pinyin-spell': verifyPinyinSpell,
