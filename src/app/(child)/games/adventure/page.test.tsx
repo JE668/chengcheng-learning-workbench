@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { games } from '@/lib/moko';
+import { MAP_LAYERS } from '@/lib/adventure-map';
 import AdventurePage from './page';
 
 vi.mock('next/image', () => ({
@@ -19,6 +20,13 @@ function mockCastle(prosperity: number) {
   );
 }
 
+const idx = (id: string) => games.findIndex((g) => g.id === id);
+
+function markCleared(id: string, best = 42, plays = 2) {
+  localStorage.setItem('cc:gameDiff:v1:' + id, JSON.stringify({ level: 1, avg: 20, plays }));
+  localStorage.setItem('cc:gameDiff:v1:' + id + ':best', String(best));
+}
+
 beforeEach(() => {
   localStorage.clear();
   mockCastle(0);
@@ -30,36 +38,53 @@ afterEach(() => {
 });
 
 describe('萌可冒险地图', () => {
-  it('列出全部关卡，前 3 关可玩、第 4 关锁着', async () => {
+  it('按 5 个主题区列出全部关卡，没开门的那一层每关都锁着', async () => {
     render(<AdventurePage />);
-    await waitFor(() => expect(screen.getByTestId('level-21')).toBeTruthy());
-    expect(screen.getByTestId('level-0').dataset.locked).toBe('0');
-    expect(screen.getByTestId('level-2').dataset.locked).toBe('0');
-    expect(screen.getByTestId('level-3').dataset.locked).toBe('1');
-    expect(screen.getByTestId('level-3').textContent).toContain('需繁荣度 5');
+    await waitFor(() => expect(screen.getByTestId('layer-5')).toBeTruthy());
+    expect(screen.getByTestId('layer-1').dataset.unlocked).toBe('1');
+    expect(screen.getByTestId('layer-2').dataset.unlocked).toBe('0');
+    expect(screen.getByTestId('layer-2').textContent).toContain('还要再通关 3 关');
+    expect(screen.getByTestId('layer-1').textContent).toContain('0/5');
+    const first = MAP_LAYERS[0].gameIds;
+    expect(screen.getByTestId('level-' + idx(first[0])).dataset.locked).toBe('0');
+    expect(screen.getByTestId('level-' + idx(first[4])).dataset.locked).toBe('0');
+    expect(screen.getByTestId('level-' + idx(MAP_LAYERS[1].gameIds[0])).dataset.locked).toBe('1');
+    expect(screen.getByTestId('adventure-progress').textContent).toContain('已通关 0');
   });
 
-  it('通关记录变成最佳分与星星，进度和下一关跟着变', async () => {
-    const id = games[0].id;
-    localStorage.setItem('cc:gameDiff:v1:' + id, JSON.stringify({ level: 1, avg: 20, plays: 2 }));
-    localStorage.setItem('cc:gameDiff:v1:' + id + ':best', '42');
+  it('通关记录变成最佳分与星星，层进度和下一关跟着变', async () => {
+    const id = MAP_LAYERS[0].gameIds[0];
+    markCleared(id);
     render(<AdventurePage />);
     await waitFor(() =>
       expect(screen.getByTestId('adventure-progress').textContent).toContain('已通关 1')
     );
-    const first = screen.getByTestId('level-0');
-    expect(first.dataset.cleared).toBe('1');
-    expect(first.dataset.stars).toBe('1');
-    expect(first.textContent).toContain('最佳 42');
-    expect(screen.getByTestId('stars-0').textContent).toBe('★☆☆');
-    expect(screen.getByTestId('adventure-next').textContent).toContain('第 2 关');
+    const card = screen.getByTestId('level-' + idx(id));
+    expect(card.dataset.cleared).toBe('1');
+    expect(card.dataset.stars).toBe('1');
+    expect(card.textContent).toContain('42');
+    expect(screen.getByTestId('stars-' + idx(id)).textContent).toBe('★☆☆');
+    expect(screen.getByTestId('layer-1').textContent).toContain('1/5');
+    expect(screen.getByTestId('adventure-next').textContent).toContain('拼音码头');
   });
 
-  it('繁荣度上去了会多开几关，没开的显示还差多少', async () => {
-    mockCastle(15);
+  it('上一层通关够了、繁荣度也到了，下一层才开', async () => {
+    mockCastle(10);
+    MAP_LAYERS[0].gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1));
     render(<AdventurePage />);
-    await waitFor(() => expect(screen.getByTestId('level-5').dataset.locked).toBe('0'));
-    expect(screen.getByTestId('level-6').dataset.locked).toBe('1');
-    expect(screen.getByTestId('level-6').textContent).toContain('还差 5 繁荣度');
+    await waitFor(() => expect(screen.getByTestId('layer-2').dataset.unlocked).toBe('1'));
+    expect(screen.getByTestId('level-' + idx(MAP_LAYERS[1].gameIds[2])).dataset.locked).toBe('0');
+    expect(screen.getByTestId('layer-3').dataset.unlocked).toBe('0');
+    expect(screen.getByTestId('layer-3').textContent).toContain('还要再通关 3 关');
+  });
+
+  it('两层都通关够了，只剩繁荣度不够时提示还差多少', async () => {
+    mockCastle(10);
+    MAP_LAYERS.slice(0, 2).forEach((layer) =>
+      layer.gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1))
+    );
+    render(<AdventurePage />);
+    await waitFor(() => expect(screen.getByTestId('layer-3').dataset.unlocked).toBe('0'));
+    expect(screen.getByTestId('layer-3').textContent).toContain('繁荣度还差 15 点');
   });
 });

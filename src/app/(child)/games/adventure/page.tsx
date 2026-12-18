@@ -6,10 +6,13 @@ import Link from 'next/link';
 import { games, mokoChars } from '@/lib/moko';
 import { getGameStats } from '@/lib/game-difficulty';
 import {
+  MAP_LAYERS,
+  layerStatuses,
   levelStatuses,
   mapSummary,
   starMarks,
   type GameStat,
+  type LayerStatus,
   type LevelStatus,
 } from '@/lib/adventure-map';
 
@@ -23,34 +26,54 @@ function readStats(): Record<string, GameStat> {
   return out;
 }
 
+interface Snapshot {
+  levels: LevelStatus[];
+  layers: LayerStatus[];
+}
+
+/** 同一份繁荣度算两套视图：逐关状态与逐层状态，保证互相对得上。 */
+function snapshot(prosperity: number): Snapshot {
+  const stats = readStats();
+  return { levels: levelStatuses(stats, prosperity), layers: layerStatuses(stats, prosperity) };
+}
+
+const THEMES = [
+  'from-sky-500 to-cyan-500',
+  'from-emerald-500 to-teal-500',
+  'from-amber-500 to-orange-500',
+  'from-violet-600 to-fuchsia-500',
+  'from-rose-500 to-pink-500',
+];
+
 export default function AdventurePage() {
   const [prosperity, setProsperity] = useState(0);
-  const [levels, setLevels] = useState<LevelStatus[] | null>(null);
+  const [snap, setSnap] = useState<Snapshot | null>(null);
 
   useEffect(() => {
     let alive = true;
+    const apply = (p: number) => {
+      if (!alive) return;
+      setProsperity(p);
+      setSnap(snapshot(p));
+    };
     fetch('/api/castle/state')
       .then((r) => r.json())
-      .then((j) => {
-        if (!alive) return;
-        const p = Number(j?.prosperity) || 0;
-        setProsperity(p);
-        setLevels(levelStatuses(readStats(), p));
-      })
-      .catch(() => {
-        if (!alive) return;
-        setProsperity(0);
-        setLevels(levelStatuses(readStats(), 0));
-      });
+      .then((j) => apply(Number(j?.prosperity) || 0))
+      .catch(() => apply(0));
     return () => {
       alive = false;
     };
   }, []);
 
-  // 首帧与 SSR 保持一致（只有前 3 关可玩、全部未通关），读到真实数据后替换。
-  const rows = levels ?? levelStatuses({}, prosperity);
-  const summary = levels ? mapSummary(levels) : null;
-  const percent = summary ? Math.round((summary.cleared / summary.total) * 100) : 0;
+  // 首帧与 SSR 一致（繁荣度 0、全部未通关），读到真实数据后整体替换。
+  const base: Snapshot = snap ?? {
+    levels: levelStatuses({}, prosperity),
+    layers: layerStatuses({}, prosperity),
+  };
+  const summary = mapSummary(base.levels);
+  const percent = Math.round((summary.cleared / summary.total) * 100);
+  const nextRow = summary.nextId ? base.levels.find((r) => r.id === summary.nextId) : undefined;
+  const nextGame = summary.nextId ? games.find((g) => g.id === summary.nextId) : undefined;
 
   return (
     <div data-testid="adventure-map" className="max-w-3xl mx-auto pb-28">
@@ -61,7 +84,7 @@ export default function AdventurePage() {
       </div>
       <h1 className="page-title mb-2">🗺️ 萌可冒险地图</h1>
       <p className="text-gray-600 mb-4">
-        沿着萌可小路一路闯关！城堡越繁荣，解锁的关卡越多。当前繁荣度：
+        整座地图分成 {MAP_LAYERS.length} 个区，一层通关够了才开下一层。当前繁荣度：
         <span className="font-black text-rose-600"> {prosperity}</span>
       </p>
 
@@ -73,13 +96,13 @@ export default function AdventurePage() {
           <div>
             <div className="text-xs font-bold text-gray-500">闯关进度</div>
             <div className="text-2xl font-black text-violet-900">
-              已通关 <span className="text-moko-purple">{summary ? summary.cleared : 0}</span>
-              <span className="text-gray-400"> / {summary ? summary.total : games.length}</span>
+              已通关 <span className="text-moko-purple">{summary.cleared}</span>
+              <span className="text-gray-400"> / {summary.total}</span>
             </div>
           </div>
           <div className="text-right">
             <div className="text-xs font-bold text-gray-500">累计星星</div>
-            <div className="text-xl font-black text-amber-500">{summary ? summary.stars : 0}</div>
+            <div className="text-xl font-black text-amber-500">{summary.stars}</div>
           </div>
         </div>
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-gray-100">
@@ -89,125 +112,147 @@ export default function AdventurePage() {
           />
         </div>
         <div data-testid="adventure-next" className="mt-2 text-sm font-bold text-violet-900">
-          {summary && summary.nextIndex !== null
-            ? '🎯 下一关：第 ' + (summary.nextIndex + 1) + ' 关 · ' + games[summary.nextIndex].title
-            : summary
-              ? '🎉 能玩的关卡都满星啦，回城堡看看吧～'
-              : '🎯 正在读取你的闯关记录…'}
+          {nextGame && nextRow
+            ? '🎯 下一关：' + nextRow.layerTitle + ' · ' + nextGame.title
+            : summary.allCleared
+              ? '🎉 全部关卡都满星啦，回城堡看看吧～'
+              : '🎯 先把开着门的关卡玩一玩吧～'}
         </div>
       </div>
 
-      <div className="relative">
-        {/* 蜿蜒小路 */}
-        <div
-          className="absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 bg-dashed bg-moko-purple/20"
-          style={{ borderLeft: '3px dashed rgba(168,85,247,0.35)' }}
-        />
-        <div className="space-y-6">
-          {rows.map((row) => {
-            const g = games[row.index];
-            const side = row.index % 2 === 0 ? 'left' : 'right';
-            const isNext = summary?.nextIndex === row.index;
-            const unlocked = row.unlocked;
-            return (
-              <div
-                key={g.id}
-                className={'relative flex ' + (side === 'left' ? 'justify-start' : 'justify-end')}
-              >
+      {base.layers.map((layer, i) => {
+        const ids = MAP_LAYERS[i]?.gameIds ?? [];
+        const theme = layer.unlocked ? THEMES[i % THEMES.length] : 'from-gray-300 to-gray-400';
+        return (
+          <section
+            key={layer.id}
+            data-testid={'layer-' + layer.index}
+            data-unlocked={layer.unlocked ? '1' : '0'}
+            data-cleared={layer.cleared}
+            data-total={layer.total}
+            className="mb-5"
+          >
+            <div className={'rounded-3xl bg-gradient-to-r p-3.5 text-white shadow-lg ' + theme}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-black tracking-[0.2em] text-white/70">
+                    第 {layer.index} 区
+                  </div>
+                  <div className="text-lg font-black leading-tight">{layer.title}</div>
+                  <div className="text-[11px] text-white/80">{layer.subtitle}</div>
+                </div>
                 <div
-                  data-testid={'level-' + row.index}
-                  data-cleared={row.cleared ? '1' : '0'}
-                  data-stars={row.stars}
-                  data-locked={unlocked ? '0' : '1'}
-                  className={
-                    'w-[78%] sm:w-[60%] rounded-3xl p-4 shadow-xl border-2 transition ' +
-                    (unlocked
-                      ? 'bg-white border-moko-purple/30'
-                      : 'bg-gray-100 border-gray-200 opacity-80') +
-                    (isNext ? ' ring-4 ring-rose-300/70' : '')
-                  }
+                  data-testid={'layer-progress-' + layer.index}
+                  className="shrink-0 rounded-2xl bg-white/20 px-2.5 py-1 text-right"
                 >
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src={mokoChars[g.mokoKey]?.img || '/moko/lemei.webp'}
-                      alt={g.title}
-                      width={64}
-                      height={64}
-                      className={
-                        'w-16 h-16 rounded-2xl object-cover border-2 border-white shadow ' +
-                        (unlocked ? '' : 'grayscale')
-                      }
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="font-black text-violet-900 text-lg">
-                        第 {row.index + 1} 关 · {g.title}
+                  <div className="text-sm font-black leading-tight">
+                    {layer.cleared}/{layer.total}
+                  </div>
+                  <div className="text-[10px] font-bold leading-tight">★ {layer.stars}</div>
+                </div>
+              </div>
+              {!layer.unlocked && (
+                <div className="mt-2 rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-bold">
+                  {layer.blockedBy === 'cleared'
+                    ? '🔒 上一层还要再通关 ' + layer.clearedShortfall + ' 关才开门'
+                    : '🔒 城堡繁荣度还差 ' + layer.prosperityShortfall + ' 点'}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {ids.map((id) => {
+                const row = base.levels.find((r) => r.id === id);
+                const g = games.find((x) => x.id === id);
+                if (!row || !g) return null;
+                const isNext = summary.nextId === id;
+                return (
+                  <div
+                    key={id}
+                    data-testid={'level-' + row.index}
+                    data-cleared={row.cleared ? '1' : '0'}
+                    data-stars={row.stars}
+                    data-locked={row.unlocked ? '0' : '1'}
+                    className={
+                      'flex flex-col rounded-2xl border-2 bg-white p-2.5 shadow transition ' +
+                      (row.unlocked
+                        ? 'border-moko-purple/25'
+                        : 'border-gray-200 bg-gray-50 opacity-80') +
+                      (isNext ? ' ring-4 ring-rose-300/70' : '')
+                    }
+                  >
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src={mokoChars[g.mokoKey]?.img || '/moko/lemei.webp'}
+                        alt={g.title}
+                        width={44}
+                        height={44}
+                        className={
+                          'h-11 w-11 shrink-0 rounded-xl border-2 border-white object-cover shadow ' +
+                          (row.unlocked ? '' : 'grayscale')
+                        }
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-black text-violet-900">{g.title}</div>
+                        <div className="line-clamp-2 text-[10px] leading-tight text-gray-500">
+                          {g.desc}
+                        </div>
                       </div>
-                      <div className="text-xs text-gray-500">{g.desc}</div>
-                      <div className="text-[11px] text-gray-500 mt-1">{g.difficulty}</div>
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-1 text-[10px] font-bold">
+                      {row.cleared ? (
+                        <>
+                          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-700">
+                            🏅 {row.best}
+                          </span>
+                          <span
+                            data-testid={'stars-' + row.index}
+                            className="tracking-tight text-amber-500"
+                          >
+                            {starMarks(row.stars)}
+                          </span>
+                        </>
+                      ) : row.unlocked ? (
+                        <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-violet-700">
+                          ✨ 待通关
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-gray-200 px-1.5 py-0.5 text-gray-500">
+                          🔒 未解锁
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-2">
+                      {row.unlocked ? (
+                        <Link
+                          href={'/games/' + g.id}
+                          className={
+                            'block rounded-full py-1.5 text-center text-xs font-black text-white transition active:scale-95 ' +
+                            (isNext
+                              ? 'bg-gradient-to-r from-rose-500 to-moko-pink'
+                              : 'bg-gradient-to-r from-moko-purple to-moko-violet')
+                          }
+                        >
+                          {row.cleared ? '🔁 再玩' : isNext ? '🎯 继续' : '▶ 开始'}
+                        </Link>
+                      ) : (
+                        <div className="rounded-full bg-gray-200 py-1.5 text-center text-xs font-bold text-gray-500">
+                          🔒 需繁荣度 {row.need}
+                        </div>
+                      )}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
 
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                    {row.cleared ? (
-                      <>
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-700">
-                          🏅 最佳 {row.best}
-                        </span>
-                        <span
-                          data-testid={'stars-' + row.index}
-                          className="tracking-tight text-amber-500"
-                        >
-                          {starMarks(row.stars)}
-                        </span>
-                      </>
-                    ) : unlocked ? (
-                      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-violet-700">
-                        ✨ 待通关
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-gray-200 px-2 py-0.5 text-gray-500">
-                        🔒 还差 {row.shortfall} 繁荣度
-                      </span>
-                    )}
-                    {row.plays > 0 && <span className="text-gray-400">玩过 {row.plays} 局</span>}
-                  </div>
-
-                  <div className="mt-3">
-                    {unlocked ? (
-                      <Link
-                        href={'/games/' + g.id}
-                        className={
-                          'block text-center py-2 rounded-full text-white font-black text-sm active:scale-95 transition ' +
-                          (isNext
-                            ? 'bg-gradient-to-r from-rose-500 to-moko-pink'
-                            : 'bg-gradient-to-r from-moko-purple to-moko-violet')
-                        }
-                      >
-                        {row.cleared ? '🔁 再玩一次' : isNext ? '🎯 继续闯关' : '▶ 开始闯关'}
-                      </Link>
-                    ) : (
-                      <div className="text-center py-2 rounded-full bg-gray-200 text-gray-500 font-bold text-sm">
-                        🔒 需繁荣度 {row.need}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {/* 路标圆点 */}
-                <div
-                  className={
-                    'absolute top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full border-4 border-white shadow ' +
-                    (row.cleared ? 'bg-amber-400' : unlocked ? 'bg-moko-pink' : 'bg-gray-300')
-                  }
-                  style={{ [side === 'left' ? 'right' : 'left']: '-12px' }}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <p className="text-center text-xs text-gray-500 mt-8">
-        多完成今日三科打卡、多玩已解锁的游戏，城堡会更繁荣，解锁更多关卡～
+      <p className="mt-6 text-center text-xs text-gray-500">
+        多完成今日三科打卡、多玩已解锁的游戏，城堡会更繁荣，解锁更多区域～
       </p>
     </div>
   );

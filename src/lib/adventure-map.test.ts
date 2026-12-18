@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { games } from '@/lib/moko';
 import {
+  LAYER_UNLOCK_RATIO,
+  MAP_LAYERS,
+  layerIndexOf,
+  layerStatuses,
   levelStatuses,
   mapSummary,
   requiredProsperity,
@@ -10,53 +14,82 @@ import {
 } from '@/lib/adventure-map';
 
 const stat = (p: Partial<GameStat> = {}): GameStat => ({ best: 0, plays: 0, level: 1, ...p });
+const idx = (id: string) => games.findIndex((g) => g.id === id);
 
-describe('冒险地图纯逻辑', () => {
-  it('前 3 关常开，之后每关 +5 繁荣度', () => {
-    expect(requiredProsperity(0)).toBe(0);
-    expect(requiredProsperity(2)).toBe(0);
-    expect(requiredProsperity(3)).toBe(5);
-    expect(requiredProsperity(7)).toBe(25);
+describe('冒险地图分层', () => {
+  it('5 个主题区把 31 个游戏全部排进去，不重不漏', () => {
+    const flat = MAP_LAYERS.flatMap((l) => l.gameIds);
+    expect(MAP_LAYERS).toHaveLength(5);
+    expect(flat).toHaveLength(games.length);
+    expect(new Set(flat).size).toBe(flat.length);
+    expect([...flat].sort()).toEqual(games.map((g) => g.id).sort());
+    expect(flat.every((id) => layerIndexOf(id) >= 0)).toBe(true);
   });
 
-  it('星星按「通关 / 坚持 / 进阶」给', () => {
-    expect(starsFor(stat())).toBe(0);
-    expect(starsFor(stat({ best: 10, plays: 1 }))).toBe(1);
-    expect(starsFor(stat({ best: 10, plays: 3 }))).toBe(2);
-    expect(starsFor(stat({ best: 10, plays: 6, level: 1 }))).toBe(2);
-    expect(starsFor(stat({ best: 10, plays: 6, level: 2 }))).toBe(3);
+  it('第一层无前置，第二层要先通关上一层 60%', () => {
+    const layers = layerStatuses({}, 0);
+    expect(layers[0].unlocked).toBe(true);
+    expect(layers[0].blockedBy).toBe('none');
+    expect(layers[1].unlocked).toBe(false);
+    expect(layers[1].blockedBy).toBe('cleared');
+    expect(layers[1].clearedShortfall).toBe(Math.ceil(5 * LAYER_UNLOCK_RATIO));
   });
 
-  it('没有任何记录时：22 关都在，前 3 关可玩', () => {
-    const list = levelStatuses({}, 0);
-    expect(list).toHaveLength(games.length);
-    expect(list.slice(0, 3).every((l) => l.unlocked)).toBe(true);
-    expect(list[3].unlocked).toBe(false);
-    expect(list[3].shortfall).toBe(5);
-    expect(list.every((l) => !l.cleared && l.stars === 0)).toBe(true);
+  it('上一层通关够了还要看繁荣度', () => {
+    const ids = MAP_LAYERS[0].gameIds;
+    const stats: Record<string, GameStat> = {};
+    ids.slice(0, 3).forEach((id) => {
+      stats[id] = stat({ best: 20, plays: 1 });
+    });
+    const layers = layerStatuses(stats, 0);
+    expect(layers[0].cleared).toBe(3);
+    expect(layers[1].clearedShortfall).toBe(0);
+    expect(layers[1].blockedBy).toBe('prosperity');
+    expect(layers[1].prosperityShortfall).toBe(10);
+    expect(layers[1].unlocked).toBe(false);
   });
 
-  it('繁荣度按阶梯解锁并算出还差多少', () => {
-    const list = levelStatuses({}, 15);
-    expect(list.slice(0, 6).every((l) => l.unlocked)).toBe(true);
-    expect(list[6].unlocked).toBe(false);
-    expect(list[6].shortfall).toBe(5);
-    expect(list[21].shortfall).toBe(80);
+  it('层开了，层内关卡全部可玩，没开的层每关都锁着', () => {
+    const ids = MAP_LAYERS[0].gameIds;
+    const stats: Record<string, GameStat> = {};
+    ids.slice(0, 3).forEach((id) => {
+      stats[id] = stat({ best: 20, plays: 1 });
+    });
+    const list = levelStatuses(stats, 10);
+    const words = MAP_LAYERS[1].gameIds.map((id) => list.find((l) => l.id === id)!);
+    expect(words.every((l) => l.unlocked && l.layerTitle === '字词集市')).toBe(true);
+    const numbers = MAP_LAYERS[2].gameIds.map((id) => list.find((l) => l.id === id)!);
+    expect(numbers.every((l) => !l.unlocked)).toBe(true);
+    expect(numbers.every((l) => l.shortfall === 15 && l.need === 25)).toBe(true);
   });
 
-  it('通关状态与最佳分来自每局统计', () => {
-    const id = games[0].id;
-    const list = levelStatuses({ [id]: stat({ best: 42, plays: 2 }) }, 0);
-    expect(list[0].cleared).toBe(true);
-    expect(list[0].best).toBe(42);
-    expect(list[0].stars).toBe(1);
+  it('层进度按通关数与星星累加', () => {
+    const ids = MAP_LAYERS[0].gameIds;
+    const stats: Record<string, GameStat> = {
+      [ids[0]]: stat({ best: 30, plays: 6, level: 2 }),
+      [ids[1]]: stat({ best: 30, plays: 3 }),
+      [ids[2]]: stat({ best: 30, plays: 1 }),
+    };
+    const layer = layerStatuses(stats, 0)[0];
+    expect(layer.cleared).toBe(3);
+    expect(layer.total).toBe(5);
+    expect(layer.stars).toBe(3 + 2 + 1);
   });
 
-  it('下一个目标优先「已解锁但没通关」的关', () => {
-    const ids = games.slice(0, 3).map((g) => g.id);
+  it('单关门槛跟着所在层走', () => {
+    expect(requiredProsperity(idx('pinyin-eliminate'))).toBe(0);
+    expect(requiredProsperity(idx('character-match'))).toBe(10);
+    expect(requiredProsperity(idx('math-challenge'))).toBe(25);
+    expect(requiredProsperity(idx('sudoku-isle'))).toBe(45);
+    expect(requiredProsperity(idx('castle-defense'))).toBe(70);
+  });
+
+  it('下一个目标优先「已解锁但没通关」，并给出 id', () => {
+    const ids = MAP_LAYERS[0].gameIds;
     const stats = { [ids[0]]: stat({ best: 30, plays: 6, level: 2 }) };
     const summary = mapSummary(levelStatuses(stats, 0));
-    expect(summary.nextIndex).toBe(1);
+    expect(MAP_LAYERS[0].gameIds).toContain(summary.nextId);
+    expect(summary.nextId).not.toBe(ids[0]);
     expect(summary.cleared).toBe(1);
     expect(summary.stars).toBe(3);
     expect(summary.allCleared).toBe(false);
@@ -70,15 +103,21 @@ describe('冒险地图纯逻辑', () => {
     const summary = mapSummary(levelStatuses(stats, 999));
     expect(summary.allCleared).toBe(true);
     expect(summary.nextIndex).toBe(5);
+    expect(summary.nextId).toBe(games[5].id);
 
     const full: Record<string, GameStat> = {};
     games.forEach((g) => {
       full[g.id] = stat({ best: 10, plays: 6, level: 2 });
     });
-    expect(mapSummary(levelStatuses(full, 999)).nextIndex).toBeNull();
+    expect(mapSummary(levelStatuses(full, 999)).nextId).toBeNull();
   });
 
-  it('星级用实心/空心星展示', () => {
+  it('星星按「通关 / 坚持 / 进阶」给，用实心空心星展示', () => {
+    expect(starsFor(stat())).toBe(0);
+    expect(starsFor(stat({ best: 10, plays: 1 }))).toBe(1);
+    expect(starsFor(stat({ best: 10, plays: 3 }))).toBe(2);
+    expect(starsFor(stat({ best: 10, plays: 6, level: 1 }))).toBe(2);
+    expect(starsFor(stat({ best: 10, plays: 6, level: 2 }))).toBe(3);
     expect(starMarks(0)).toBe('☆☆☆');
     expect(starMarks(2)).toBe('★★☆');
     expect(starMarks(3)).toBe('★★★');

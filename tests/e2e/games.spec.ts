@@ -565,16 +565,20 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('case-count')).toHaveAttribute('data-count', '1');
   });
 
-  test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
+  test('萌可冒险地图 - 按主题区列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();
+    await expect(page.getByTestId('layer-5')).toBeVisible();
     await expect(page.getByTestId('level-21')).toBeVisible();
-    await expect(page.getByTestId('level-0')).toHaveAttribute('data-locked', '0');
-    await expect(page.getByTestId('level-3')).toHaveAttribute('data-locked', '1');
+    await expect(page.getByTestId('layer-1')).toHaveAttribute('data-unlocked', '1');
+    await expect(page.getByTestId('layer-2')).toHaveAttribute('data-unlocked', '0');
+    await expect(page.getByTestId('level-15')).toHaveAttribute('data-locked', '0');
+    await expect(page.getByTestId('level-0')).toHaveAttribute('data-locked', '1');
+    await expect(page.getByTestId('layer-2')).toContainText('还要再通关');
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关');
-    await expect(page.getByTestId('adventure-next')).toContainText('第 1 关');
+    await expect(page.getByTestId('adventure-next')).toContainText('拼音码头');
 
-    await page.getByTestId('level-0').getByRole('link').click();
+    await page.getByTestId('level-15').getByRole('link').click();
     await expect(page).toHaveURL(/\/games\/[a-z-]+$/);
   });
 });
