@@ -23,6 +23,15 @@ test.describe('家长管理流程', () => {
     await expect(page.locator('h1')).toContainText('爸爸妈妈看板');
     await expect(page.locator('text=今日学情')).toBeVisible();
     await expect(page.locator('text=本周积分趋势')).toBeVisible();
+
+    // 游戏乐园战绩卡（§44）：库里有没有 settled 对局取决于 e2e 共用库的历史，
+    // 所以不断言具体数字，只断言「榜单或空态必居其一」—— 卡片整个消失才算回归。
+    const report = page.locator('[data-testid="game-report"]');
+    await expect(report).toBeVisible();
+    await expect(report).toContainText('游戏乐园战绩');
+    await expect(
+      report.locator('[data-testid="report-row-0"], [data-testid="report-empty"]')
+    ).toBeVisible();
   });
 
   test('发布任务', async ({ page }) => {

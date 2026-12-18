@@ -10,10 +10,13 @@ import {
   getPendingTimeGlassRequests,
 } from '@/lib/repo/dashboard';
 import { getPointsByDay } from '@/lib/repo/record';
+import { getGameRunFacts } from '@/lib/repo/game-runs';
+import { buildGameReport, GAME_REPORT_WINDOW_DAYS, type GameReport } from '@/lib/game-report';
 import { getTodayPractice } from '@/lib/daily-practice';
-import { dateStr } from '@/lib/date';
+import { addDays, dateStr } from '@/lib/date';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import TimeGlassApproveList from '@/components/parent/TimeGlassApproveList';
+import GameReportCard from '@/components/parent/GameReportCard';
 import { ClayCard, type ClayCardTheme } from '@/components/design-system';
 
 export default async function DashboardPage() {
@@ -134,6 +137,22 @@ export default async function DashboardPage() {
     /* 忽略 */
   }
 
+  // 游戏乐园战绩（服务端台账 game_runs，已结算对局）：聚合规则全在 game-report 纯函数里，
+  // 这里只负责取数与「今天/本周起点」。取数失败只是这张卡不显示，不影响看板其它部分。
+  let gameReport: GameReport | null = null;
+  try {
+    if (cId) {
+      const facts = await getGameRunFacts(cId, GAME_REPORT_WINDOW_DAYS);
+      const todayStr = dateStr();
+      gameReport = buildGameReport(facts, {
+        today: todayStr,
+        weekStart: addDays(todayStr, -6),
+      });
+    }
+  } catch {
+    /* 忽略 */
+  }
+
   /**
    * 首屏 4 张统计卡。
    *
@@ -249,6 +268,8 @@ export default async function DashboardPage() {
       )}
 
       {/* 今日学情摘要 */}
+      {gameReport && <GameReportCard report={gameReport} />}
+
       {cId &&
         (() => {
           const subjects = [

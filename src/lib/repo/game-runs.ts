@@ -81,3 +81,43 @@ export async function updateGameRunActions(id: string, actions: unknown[]): Prom
   });
   return Number(res.rowsAffected ?? 0) > 0;
 }
+/**
+ * 家长端战绩用的已结算对局事实集（最近 days 天，按开始时间倒序）。
+ *
+ * 只取聚合需要的 5 个字段：家长看板不需要 actions 流水（可能是几十 KB 的 JSON），
+ * 也不需要 seed / gained。窗口用本地日比较由上层（game-report 纯函数）负责，
+ * 这里 SQL 只按 started_at 粗筛，多取一天不影响结果（上层按 day 再判）。
+ */
+export interface GameRunFactRow {
+  gameId: string;
+  level: number;
+  score: number;
+  day: string;
+  startedAt: string;
+}
+
+export async function getGameRunFacts(
+  childId: number,
+  days: number,
+  limit = 500
+): Promise<GameRunFactRow[]> {
+  const span = Math.max(1, Math.trunc(days));
+  const cap = Math.max(1, Math.min(2000, Math.trunc(limit)));
+  const res = await getDb().execute({
+    sql: `SELECT game_id, level, score,
+            DATE(started_at, 'localtime') AS day, started_at
+          FROM game_runs
+          WHERE child_id = ? AND status = 'settled'
+            AND started_at >= datetime('now', ?)
+          ORDER BY started_at DESC
+          LIMIT ?`,
+    args: [childId, `-${span} days`, cap],
+  });
+  return res.rows.map((r) => ({
+    gameId: String(r.game_id),
+    level: Number(r.level ?? 1),
+    score: Number(r.score ?? 0),
+    day: String(r.day ?? ''),
+    startedAt: String(r.started_at ?? ''),
+  }));
+}

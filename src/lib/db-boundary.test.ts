@@ -48,7 +48,9 @@ describe('数据层边界（RSC 不直查库）', () => {
 
   it('repo 层文件都真正导出函数（防止空壳）', () => {
     const repoDir = join(process.cwd(), 'src', 'lib', 'repo');
-    const files = readdirSync(repoDir).filter((f) => f.endsWith('.ts'));
+    // 排除 *.test.ts：同一目录下的仓储层单测本身不导出函数，
+    // 它们是「使用方」而不是「空壳」，不该被这条护栏扫到。
+    const files = readdirSync(repoDir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
     // 六个域模块：tasks / story / castle / practice / family / infra
     expect(files.length).toBeGreaterThanOrEqual(6);
     for (const f of files) {
