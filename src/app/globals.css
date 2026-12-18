@@ -1209,3 +1209,13 @@ body {
     transition: none !important;
   }
 }
+
+/* 节拍算数：每一拍的进度条从满到空 */
+@keyframes beatSweep {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

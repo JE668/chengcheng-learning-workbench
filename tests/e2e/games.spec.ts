@@ -565,6 +565,46 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('case-count')).toHaveAttribute('data-count', '1');
   });
 
+  test('节拍算数 - 敲对个位就前进一拍', async ({ page }) => {
+    await page.goto('/games/beat-math?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="miss-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="beat-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="beat"]')).toContainText('= ?');
+    expect(await page.locator('[data-done]').count()).toBe(8);
+    expect(await page.locator('[data-digit]').count()).toBe(10);
+
+    const text = await page.locator('[data-testid="beat"]').innerText();
+    const m = text.match(/(\d+)\s*([+−])\s*(\d+)\s*=\s*\?/);
+    expect(m).not.toBeNull();
+    const left = Number(m![1]);
+    const right = Number(m![3]);
+    const answer = m![2] === '+' ? left + right : left - right;
+    const digit = ((answer % 10) + 10) % 10;
+
+    await page.locator('[data-testid="key-' + digit + '"]').click();
+    await expect(page.locator('[data-testid="beat-tip"]')).toContainText('正好一拍');
+    await expect(page.locator('[data-testid="beat-count"]')).toHaveAttribute('data-count', '1');
+  });
+
+  test('节拍算数 - 敲偏个位就少一次机会', async ({ page }) => {
+    await page.goto('/games/beat-math?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const text = await page.locator('[data-testid="beat"]').innerText();
+    const m = text.match(/(\d+)\s*([+−])\s*(\d+)\s*=\s*\?/);
+    expect(m).not.toBeNull();
+    const left = Number(m![1]);
+    const right = Number(m![3]);
+    const answer = m![2] === '+' ? left + right : left - right;
+    const wrong = ((((answer % 10) + 10) % 10) + 1) % 10;
+
+    await page.locator('[data-testid="key-' + wrong + '"]').click();
+    await expect(page.locator('[data-testid="miss-count"]')).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="beat-tip"]')).toContainText('敲偏');
+  });
+
   test('萌可冒险地图 - 按主题区列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();
@@ -572,13 +612,15 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('level-21')).toBeVisible();
     await expect(page.getByTestId('layer-1')).toHaveAttribute('data-unlocked', '1');
     await expect(page.getByTestId('layer-2')).toHaveAttribute('data-unlocked', '0');
-    await expect(page.getByTestId('level-15')).toHaveAttribute('data-locked', '0');
-    await expect(page.getByTestId('level-0')).toHaveAttribute('data-locked', '1');
+    // 第一区开着门，卡牌可点；第二区还锁着，卡牌灰掉
+    const openCard = page.getByTestId('layer-1').locator('[data-locked="0"]').first();
+    await expect(openCard).toBeVisible();
+    await expect(page.getByTestId('layer-2').locator('[data-locked="1"]').first()).toBeVisible();
     await expect(page.getByTestId('layer-2')).toContainText('还要再通关');
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关');
     await expect(page.getByTestId('adventure-next')).toContainText('拼音码头');
 
-    await page.getByTestId('level-15').getByRole('link').click();
+    await openCard.getByRole('link').click();
     await expect(page).toHaveURL(/\/games\/[a-z-]+$/);
   });
 });

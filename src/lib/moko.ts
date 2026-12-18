@@ -662,6 +662,21 @@ export const games: {
     ],
   },
   {
+    id: 'beat-math',
+    title: '节拍算数',
+    mokoKey: 'cometping',
+    subject: '数学',
+    desc: 'Game-Anything 风格节拍小游戏：跟着拍子一道一道口算，敲出答案的个位，踩空一拍就少一次机会',
+    mission:
+      '夜场鼓手今晚只留一支曲子：每一拍落下来就是一道口算，算出答案再敲出它的个位。敲偏或者发呆踩空都少一次机会，机会用完鼓就停了。',
+    difficulty: '3 档节拍',
+    levels: [
+      { name: '学徒', tag: '8 拍 · 3 次踩空 · 20 以内' },
+      { name: '伙计', tag: '10 拍 · 3 次踩空 · 100 以内与乘法表' },
+      { name: '店长', tag: '12 拍 · 2 次踩空 · 两位数乘除' },
+    ],
+  },
+  {
     id: 'castle-defense',
     title: '口算守城',
     mokoKey: 'courageping',

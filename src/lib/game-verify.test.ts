@@ -20,6 +20,14 @@ import {
   buildDecimalRun,
   decConfig,
 } from '@/lib/game-rules/decimal-chain';
+import {
+  BEAT_BASE_SCORE,
+  BEAT_PERFECT_BONUS,
+  BEAT_STREAK_BONUS,
+  BEAT_WIN_MISS_BONUS,
+  beatConfig,
+  buildBeatRun,
+} from '@/lib/game-rules/beat-math';
 import * as Story from '@/lib/game-rules/story-fork';
 import {
   DEFENSE_BASE_SCORE,
@@ -97,9 +105,10 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('31 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('32 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
+      'beat-math',
       'castle-defense',
       'character-match',
       'clock-shop',
@@ -1762,5 +1771,77 @@ describe('verifyEquationDetective 重放', () => {
     const spent = Array.from({ length: cfg.misses }, () => ['step', wrongPick]);
     expect(verifyGameRun('equation-detective', SEED, lv, spent, 60)?.total).toBe(cfg.misses);
     expect(verifyGameRun('equation-detective', SEED, lv, [...spent, ['step', 0]], 60)).toBeNull();
+  });
+});
+
+describe('verifyBeatMath 重放', () => {
+  it('三档一拍一次敲对，分数等于客户端口径', () => {
+    for (const lv of [1, 2, 3]) {
+      const run = buildBeatRun(SEED, lv);
+      const cfg = beatConfig(lv);
+      const actions = run.map((r) => ['tap', r.digit]);
+      const got = verifyGameRun('beat-math', SEED, lv, actions, 30)!;
+      expect(got.total).toBe(cfg.goal);
+      expect(got.correct).toBe(cfg.goal);
+      expect(got.score).toBe(
+        simScoreFlags(
+          actions.map(() => true),
+          BEAT_BASE_SCORE,
+          BEAT_STREAK_BONUS
+        ) +
+          cfg.goal * BEAT_PERFECT_BONUS +
+          cfg.misses * BEAT_WIN_MISS_BONUS
+      );
+    }
+  });
+
+  it('敲错一拍与踩空一拍都少一次机会，也不给干净一拍奖励', () => {
+    const run = buildBeatRun(SEED, 2);
+    const cfg = beatConfig(2);
+    const wrong = (run[0].digit + 1) % 10;
+    const actions: unknown[][] = [['tap', wrong]];
+    run.slice(1).forEach((r) => actions.push(['tap', r.digit]));
+    const flags = [false, ...run.slice(1).map(() => true)];
+    const got = verifyGameRun('beat-math', SEED, 2, actions, 30)!;
+    expect(got.total).toBe(cfg.goal);
+    expect(got.correct).toBe(cfg.goal - 1);
+    expect(got.score).toBe(
+      simScoreFlags(flags, BEAT_BASE_SCORE, BEAT_STREAK_BONUS) +
+        (cfg.goal - 1) * BEAT_PERFECT_BONUS +
+        (cfg.misses - 1) * BEAT_WIN_MISS_BONUS
+    );
+
+    const skipped: unknown[][] = [['skip']];
+    run.slice(1).forEach((r) => skipped.push(['tap', r.digit]));
+    const skippedGot = verifyGameRun('beat-math', SEED, 2, skipped, 30)!;
+    expect(skippedGot.total).toBe(cfg.goal);
+    expect(skippedGot.score).toBe(
+      simScoreFlags([false, ...run.slice(1).map(() => true)], BEAT_BASE_SCORE, BEAT_STREAK_BONUS) +
+        (cfg.goal - 1) * BEAT_PERFECT_BONUS +
+        (cfg.misses - 1) * BEAT_WIN_MISS_BONUS
+    );
+  });
+
+  it('伪造流水一律判 null', () => {
+    const run = buildBeatRun(SEED, 1);
+    const cfg = beatConfig(1);
+    const good = run.map((r) => ['tap', r.digit]);
+    const forged: unknown[][] = [
+      [...good, ['tap', 0]],
+      [['tap', 10]],
+      [['tap', -1]],
+      [['tap', 1.5]],
+      [['tap', '1']],
+      [['tap']],
+      [['skip', 0]],
+      [['jump']],
+      ['tap', 1] as unknown as unknown[],
+    ];
+    for (const actions of forged) {
+      expect(verifyGameRun('beat-math', SEED, 1, actions, 30)).toBeNull();
+    }
+    const spent = Array.from({ length: cfg.misses }, () => ['skip']);
+    expect(verifyGameRun('beat-math', SEED, 1, spent, 30)?.total).toBe(cfg.misses);
+    expect(verifyGameRun('beat-math', SEED, 1, [...spent, ['skip']], 30)).toBeNull();
   });
 });

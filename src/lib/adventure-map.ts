@@ -159,6 +159,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'compare-balance',
       'money-shop',
       'clock-shop',
+      'beat-math',
       'angle-magic',
     ],
   },

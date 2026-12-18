@@ -12,6 +12,7 @@
  */
 import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import * as Angle from '@/lib/game-rules/angle-magic';
+import * as Beat from '@/lib/game-rules/beat-math';
 import * as Character from '@/lib/game-rules/character-match';
 import * as Defense from '@/lib/game-rules/castle-defense';
 import * as Clock from '@/lib/game-rules/clock-shop';
@@ -1022,6 +1023,47 @@ function verifyIdiomDuel(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifyBeatMath(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const rounds = Beat.buildBeatRun(seed, level);
+  const cfg = Beat.beatConfig(level);
+  const t = newTally();
+  let idx = 0;
+  let misses = cfg.misses;
+
+  for (const raw of actions) {
+    if (idx >= rounds.length || misses <= 0) throw new InvalidAction('这一局已经结束了');
+    if (!Array.isArray(raw)) throw new InvalidAction('动作格式不对');
+    const round = rounds[idx];
+
+    // 客户端计时器走完一拍会发 skip：算一次踩空，然后照常进下一拍。
+    if (raw[0] === 'skip') {
+      if (raw.length !== 1) throw new InvalidAction('踩空动作格式不对');
+      scoreAnswer(t, false, Beat.BEAT_BASE_SCORE, Beat.BEAT_STREAK_BONUS);
+      misses -= 1;
+      idx += 1;
+      continue;
+    }
+
+    if (raw[0] !== 'tap' || raw.length !== 2) throw new InvalidAction('不认识的动作');
+    const digit = raw[1];
+    if (!Number.isInteger(digit) || (digit as number) < 0 || (digit as number) > 9)
+      throw new InvalidAction('敲的数字不对');
+
+    const ok = digit === round.digit;
+    scoreAnswer(t, ok, Beat.BEAT_BASE_SCORE, Beat.BEAT_STREAK_BONUS);
+    if (ok) {
+      // 一拍一次敲对才有「干净一拍」奖励。
+      t.score += Beat.BEAT_PERFECT_BONUS;
+    } else {
+      misses -= 1;
+    }
+    idx += 1;
+  }
+
+  if (idx >= rounds.length) t.score += misses * Beat.BEAT_WIN_MISS_BONUS;
+  return t;
+}
+
 function verifyCastleDefense(
   seed: number,
   level: number,
@@ -1243,6 +1285,7 @@ const VERIFIERS: Record<
   (seed: number, level: number, actions: unknown[], elapsed: number) => Tally
 > = {
   'angle-magic': verifyAngleMagic,
+  'beat-math': verifyBeatMath,
   'castle-defense': verifyCastleDefense,
   'character-match': verifyCharacterMatch,
   'clock-shop': verifyClockShop,
