@@ -38,6 +38,18 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
   return n * base + (bonusPerStreak * n * (n - 1)) / 2;
 }
 
+/** 按 useGaRun 的口径重算一串「对 / 错」的分：中途错一次会清零连击。 */
+function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
+  let streak = 0;
+  let score = 0;
+  for (const ok of seq) {
+    const r = judgeAnswer({ ok: ok ? 'correct' : 'wrong', streak, base, bonusPerStreak });
+    streak = r.streak;
+    score += r.scoreDelta;
+  }
+  return score;
+}
+
 describe('game-verify 注册表', () => {
   it('22 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
@@ -160,16 +172,43 @@ describe('letter-adventure 重放', () => {
 });
 
 describe('tone-detective / pinyin-spell / word-chain 重放', () => {
-  it('tone-detective：按种子题序交声调', () => {
-    const rng = makeRng(SEED);
-    const actions: number[] = [];
-    for (let i = 0; i < 6; i++) actions.push(Tone.pickItem(rng, 1).tone);
+  it('tone-detective：听音放炉子，一次就对 +6，通关按剩余烤糊次数加分', () => {
+    const cfg = Tone.TONE_BAKE_LEVELS[0];
+    const rounds = Tone.buildToneBakeRun(SEED, 1);
+    const actions = rounds.map((r) => ['oven', r.word.tone]);
     expect(verifyGameRun('tone-detective', SEED, 1, actions, 0)).toEqual({
       ok: true,
-      score: streakScore(6),
-      correct: 6,
-      total: 6,
+      score:
+        streakScore(rounds.length, Tone.TONE_BASE_SCORE, Tone.TONE_STREAK_BONUS) +
+        rounds.length * Tone.TONE_PERFECT_BONUS +
+        cfg.burns * Tone.TONE_WIN_BURN_BONUS,
+      correct: rounds.length,
+      total: rounds.length,
     });
+    // 第一炉放错一次：这一炉重来，精准奖励丢掉，烤糊次数也少一个
+    const wrongTone = (rounds[0].word.tone % 4) + 1;
+    expect(verifyGameRun('tone-detective', SEED, 1, [['oven', wrongTone], ...actions], 0)).toEqual({
+      ok: true,
+      score:
+        simScoreFlags(
+          [false, ...rounds.map(() => true)],
+          Tone.TONE_BASE_SCORE,
+          Tone.TONE_STREAK_BONUS
+        ) +
+        (rounds.length - 1) * Tone.TONE_PERFECT_BONUS +
+        (cfg.burns - 1) * Tone.TONE_WIN_BURN_BONUS,
+      correct: rounds.length,
+      total: rounds.length + 1,
+    });
+    // 伪造：声调超出 1..4 / 事件形状不对 / 通关后再交一步 / 烤糊次数用光后还交
+    expect(verifyGameRun('tone-detective', SEED, 1, [['oven', 5]], 0)).toBeNull();
+    expect(verifyGameRun('tone-detective', SEED, 1, [rounds[0].word.tone], 0)).toBeNull();
+    expect(verifyGameRun('tone-detective', SEED, 1, [...actions, ['oven', 1]], 0)).toBeNull();
+    // 一直往第一炉放同一个错调号：burns 次之后烤糊用光，再交一步就非法
+    const burned = Array.from({ length: cfg.burns }, () => ['oven', wrongTone]);
+    expect(
+      verifyGameRun('tone-detective', SEED, 1, [...burned, ['oven', wrongTone]], 0)
+    ).toBeNull();
   });
 
   it('pinyin-spell：交带调韵母', () => {
@@ -244,27 +283,43 @@ describe('spot-difference / pinyin-eliminate / word-match 重放', () => {
     expect(verifyGameRun('pinyin-eliminate', SEED, 1, [0, 999], 0)).toBeNull();
   });
 
-  it('word-match：en↔zh 成对；错配记一次错', () => {
-    const { pairs, deck } = WordMatch.makeDeck(makeRng(SEED), WordMatch.COUNT[1]);
-    const enIdx = (en: string) => deck.findIndex((c) => c.kind === 'en' && c.text === en);
-    const zhIdx = (zh: string) => deck.findIndex((c) => c.kind === 'zh' && c.text === zh);
-    const actions: number[] = [];
-    for (const p of pairs) actions.push(enIdx(p.en), zhIdx(p.zh));
+  it('word-match：听音取词牌，挂对才换单；挂错重挂且丢精准奖励', () => {
+    const cfg = WordMatch.MATCH_LEVELS[0];
+    const rounds = WordMatch.buildMatchRun(SEED, 1);
+    const actions = rounds.map((r) => ['card', r.answer]);
     expect(verifyGameRun('word-match', SEED, 1, actions, 0)).toEqual({
       ok: true,
-      score: streakScore(WordMatch.COUNT[1]),
-      correct: WordMatch.COUNT[1],
-      total: WordMatch.COUNT[1],
+      score:
+        streakScore(rounds.length, WordMatch.MATCH_BASE_SCORE, WordMatch.MATCH_STREAK_BONUS) +
+        rounds.length * WordMatch.MATCH_PERFECT_BONUS +
+        cfg.misses * WordMatch.MATCH_WIN_MISS_BONUS,
+      correct: rounds.length,
+      total: rounds.length,
     });
-    // 错配：两张不同对 → 0 分 1 题
-    expect(
-      verifyGameRun('word-match', SEED, 1, [enIdx(pairs[0].en), zhIdx(pairs[1].zh)], 0)
-    ).toEqual({
+    const wrongCard = (rounds[0].answer + 1) % rounds[0].cards.length;
+    expect(verifyGameRun('word-match', SEED, 1, [['card', wrongCard], ...actions], 0)).toEqual({
       ok: true,
-      score: 0,
-      correct: 0,
-      total: 1,
+      score:
+        simScoreFlags(
+          [false, ...rounds.map(() => true)],
+          WordMatch.MATCH_BASE_SCORE,
+          WordMatch.MATCH_STREAK_BONUS
+        ) +
+        (rounds.length - 1) * WordMatch.MATCH_PERFECT_BONUS +
+        (cfg.misses - 1) * WordMatch.MATCH_WIN_MISS_BONUS,
+      correct: rounds.length,
+      total: rounds.length + 1,
     });
+    // 伪造：牌下标越界 / 事件形状不对 / 通关后再挂一块 / 掉牌次数用光后还挂
+    expect(verifyGameRun('word-match', SEED, 1, [['card', 99]], 0)).toBeNull();
+    expect(verifyGameRun('word-match', SEED, 1, [['tile', 0]], 0)).toBeNull();
+    expect(verifyGameRun('word-match', SEED, 1, [...actions, ['card', 0]], 0)).toBeNull();
+    const dropped = rounds
+      .slice(0, cfg.misses)
+      .map((r) => ['card', (r.answer + 1) % r.cards.length]);
+    expect(
+      verifyGameRun('word-match', SEED, 1, [...dropped, ['card', rounds[0].answer]], 0)
+    ).toBeNull();
   });
 });
 

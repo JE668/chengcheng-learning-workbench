@@ -159,13 +159,30 @@ function verifyToneDetective(
   _elapsed: number
 ): Tally {
   const lv = clampLevel(level, 3);
-  if (actions.length > 200) throw new InvalidAction();
-  const rng = makeRng(seed);
+  const cfg = Tone.TONE_BAKE_LEVELS[lv - 1];
+  const rounds = Tone.buildToneBakeRun(seed, lv);
+  if (actions.length > Tone.MAX_TONE_ACTIONS) throw new InvalidAction();
   const t = newTally();
+  let idx = 0;
+  let burns = cfg.burns;
+  let missed = false;
   for (const raw of actions) {
-    const item = Tone.pickItem(rng, lv);
-    scoreAnswer(t, finiteNum(raw) === item.tone);
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'oven') throw new InvalidAction();
+    const tone = finiteNum(raw[1]);
+    if (!Number.isInteger(tone) || tone < 1 || tone > 4) throw new InvalidAction();
+    if (idx >= rounds.length || burns <= 0) throw new InvalidAction();
+    const ok = tone === rounds[idx].word.tone;
+    scoreAnswer(t, ok, Tone.TONE_BASE_SCORE, Tone.TONE_STREAK_BONUS);
+    if (ok) {
+      if (!missed) t.score += Tone.TONE_PERFECT_BONUS;
+      idx += 1;
+      missed = false;
+    } else {
+      burns -= 1;
+      missed = true;
+    }
   }
+  if (idx >= rounds.length) t.score += burns * Tone.TONE_WIN_BURN_BONUS;
   return t;
 }
 
@@ -232,40 +249,32 @@ function verifyPinyinEliminate(
 
 function verifyWordMatch(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = clampLevel(level, 3);
-  const deals = WordMatch.makeDeck(makeRng(seed), WordMatch.COUNT[lv]);
-  const pairs = deals.pairs;
-  const cards = deals.deck.map((c) => ({ ...c }));
+  const cfg = WordMatch.MATCH_LEVELS[lv - 1];
+  const rounds = WordMatch.buildMatchRun(seed, lv);
+  if (actions.length > WordMatch.MAX_MATCH_ACTIONS) throw new InvalidAction();
   const t = newTally();
-  const flipped: number[] = [];
-  let matched = 0;
+  let idx = 0;
+  let misses = cfg.misses;
+  let missed = false;
   for (const raw of actions) {
-    if (matched === cards.length) throw new InvalidAction();
-    const idx = finiteNum(raw);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= cards.length) throw new InvalidAction();
-    const card = cards[idx];
-    if (card.matched || card.flipped || flipped.length >= 2) throw new InvalidAction();
-    card.flipped = true;
-    flipped.push(idx);
-    if (flipped.length === 2) {
-      const [x, y] = flipped;
-      const cx = cards[x];
-      const cy = cards[y];
-      const ok = pairs.some(
-        (p) =>
-          (cx.kind === 'en' && cx.text === p.en && cy.kind === 'zh' && cy.text === p.zh) ||
-          (cy.kind === 'en' && cy.text === p.en && cx.kind === 'zh' && cx.text === p.zh)
-      );
-      scoreAnswer(t, ok);
-      cards[x].flipped = false;
-      cards[y].flipped = false;
-      if (ok) {
-        cards[x].matched = true;
-        cards[y].matched = true;
-        matched += 2;
-      }
-      flipped.length = 0;
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'card') throw new InvalidAction();
+    const card = finiteNum(raw[1]);
+    if (!Number.isInteger(card)) throw new InvalidAction();
+    if (idx >= rounds.length || misses <= 0) throw new InvalidAction();
+    const round = rounds[idx];
+    if (card < 0 || card >= round.cards.length) throw new InvalidAction();
+    const ok = card === round.answer;
+    scoreAnswer(t, ok, WordMatch.MATCH_BASE_SCORE, WordMatch.MATCH_STREAK_BONUS);
+    if (ok) {
+      if (!missed) t.score += WordMatch.MATCH_PERFECT_BONUS;
+      idx += 1;
+      missed = false;
+    } else {
+      misses -= 1;
+      missed = true;
     }
   }
+  if (idx >= rounds.length) t.score += misses * WordMatch.MATCH_WIN_MISS_BONUS;
   return t;
 }
 

@@ -1,118 +1,410 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeRng } from '@/lib/ga-engine';
-import { useCountdown, useGaRun } from '@/lib/ga-hook';
-import { GaHud } from './GaHud';
-import { speakPinyin } from '@/lib/speak';
-import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { useUpdateEffect } from '@/lib/use-mount-effect';
-
-import { TONES, Item, pickItem, LEVEL_TIME, BATTERY } from '@/lib/game-rules/tone-detective';
+/**
+ * 声调烤炉（tone-detective）
+ *
+ * 烘焙坊的第二条线：孩子是面包师，听一个字，判断它是第几声，
+ * 把面团放进对应火候的烤炉——一声平着念、二声往上扬、三声先降再升、
+ * 四声一路往下。每个炉子按钮上都画着五度标记法的声调曲线，答案看得见。
+ *
+ * 服务端权威：开局领种子 → 每放一个炉子 recordGameAction(['oven', 声调]) →
+ * 结束时服务端按同一种子重放 game-rules/tone-detective 判分（见 verifyToneDetective）。
+ * 刻意不使用萌可元素：这是街角面包房，不是萌可乐园。
+ */
+import { useRef, useState } from 'react';
+import { sfxClick, sfxCorrect, sfxStar, sfxWrong } from '@/lib/sfx';
+import { useGaRun } from '@/lib/ga-hook';
+import { useMountEffect } from '@/lib/use-mount-effect';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
+import { timeSeed } from '@/lib/ga-engine';
+import { speakPinyin } from '@/lib/speak';
+import {
+  TONE_BASE_SCORE,
+  TONE_BAKE_LEVELS,
+  TONE_PERFECT_BONUS,
+  TONE_STREAK_BONUS,
+  TONE_WIN_BURN_BONUS,
+  TONES,
+  buildToneBakeRun,
+  normalizeToneLevel,
+  type ToneBakeRound,
+} from '@/lib/game-rules/tone-detective';
 
-// 声调侦探：听一个音节，选出第几声。GA 化：确定性种子 + 电量 + 连击 + 复盘。
-export default function ToneDetective({
-  onFinish,
-  level = 1,
-}: {
+interface Props {
   onFinish: (score: number) => void;
   level?: number;
-}) {
-  const lv = Math.min(3, Math.max(1, level));
-  const baseSeed = lv * 3301 + 5;
-  const rngRef = useRef(makeRng(baseSeed));
-  // 首帧确定性（SSR 一致性）：固定种子挑题，挂载后换种子。
-  const [item, setItem] = useState<Item>(() => pickItem(makeRng(baseSeed), lv));
-  const [done, setDone] = useState(false);
-  const [feedback, setFeedback] = useState<{ ok: boolean } | null>(null);
-  const ga = useGaRun({ gameId: 'tone-detective', onFinish, maxBattery: BATTERY });
+}
 
-  useEffect(() => {
-    rngRef.current = makeRng(getGameSeed('tone-detective') ?? Date.now() >>> 0);
-    setItem(pickItem(rngRef.current, lv));
-  }, [lv]);
+/** 首帧占位种子：SSR 与客户端首帧必须一致，挂载后再换成真种子 */
+const PREVIEW_SEED = 20261220;
 
-  const finish = useCallback(() => {
-    if (ga.isFinished()) return;
-    setDone(true);
-    ga.finish();
-  }, [ga]);
+type Phase = 'bake' | 'won' | 'lost';
 
-  const { time } = useCountdown(LEVEL_TIME[lv - 1], !done, finish);
+/** 点单的顾客（固定顺序轮换，保证首帧确定） */
+const CUSTOMERS = ['👩‍🍳', '🧒', '👴', '👩', '🐻'];
 
-  useUpdateEffect(() => {
-    if (!done && ga.battery <= 0) finish();
-  }, [ga.battery, done, finish]);
+/** 四个炉子上的声调曲线（五度标记法，横 26 纵 18 的坐标系） */
+const CONTOURS: Record<number, string> = {
+  1: 'M2 9 L26 9',
+  2: 'M2 15 L26 3',
+  3: 'M2 7 Q7 20 26 4',
+  4: 'M2 3 L26 15',
+};
 
-  // 每题自动朗读一次目标音节（借同音汉字发音，声调天然正确）。
-  useEffect(() => {
-    speakPinyin(item.syl, item.tone, item.han);
-  }, [item]);
+export default function ToneDetective({ onFinish, level }: Props) {
+  const lv = normalizeToneLevel(level);
+  const cfg = TONE_BAKE_LEVELS[lv - 1];
+  const run = useGaRun({
+    gameId: 'tone-detective',
+    maxBattery: cfg.burns,
+    regen: 0,
+    base: TONE_BASE_SCORE,
+    bonusPerStreak: TONE_STREAK_BONUS,
+    onFinish,
+  });
 
-  function choose(t: number) {
-    if (done || feedback) return;
-    recordGameAction(t);
-    const ok = t === item.tone;
-    setFeedback({ ok });
-    try {
-      if (ok) sfxCorrect();
-      else sfxWrong();
-      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
-    } catch {}
-    ga.answer(ok);
-    setTimeout(
-      () => {
-        setFeedback(null);
-        setItem(pickItem(rngRef.current, lv));
-      },
-      ok ? 700 : 1100
-    );
+  const [rounds, setRounds] = useState<ToneBakeRound[]>(() => buildToneBakeRun(PREVIEW_SEED, lv));
+  const [idx, setIdx] = useState(0);
+  const [burns, setBurns] = useState(cfg.burns);
+  const [phase, setPhase] = useState<Phase>('bake');
+  const [feedback, setFeedback] = useState<{ ok: boolean; tone: number } | null>(null);
+  const [shake, setShake] = useState<number | null>(null);
+  const [tip, setTip] = useState('先点 🔊 听一听，再判断这是第几声。');
+  const [pop, setPop] = useState<{ key: number; text: string } | null>(null);
+
+  const phaseRef = useRef<Phase>('bake');
+  const roundsRef = useRef<ToneBakeRound[]>(rounds);
+  const idxRef = useRef(0);
+  const burnsRef = useRef(cfg.burns);
+  const perfectRef = useRef(true);
+  const popKeyRef = useRef(0);
+  const finishedRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+
+  const round = rounds[Math.min(idx, rounds.length - 1)];
+
+  function goPhase(next: Phase) {
+    phaseRef.current = next;
+    setPhase(next);
   }
 
+  function later(fn: () => void, ms: number) {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((x) => x !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+  }
+
+  function vibrate() {
+    try {
+      navigator.vibrate?.([40, 40, 40]);
+    } catch {
+      /* 部分浏览器不支持震动，忽略 */
+    }
+  }
+
+  function bump(text: string) {
+    popKeyRef.current += 1;
+    setPop({ key: popKeyRef.current, text });
+  }
+
+  function speakWord() {
+    const w = roundsRef.current[idxRef.current]?.word;
+    if (!w) return;
+    try {
+      speakPinyin(w.syl, w.tone, w.han);
+    } catch {
+      /* 没有语音环境就只靠曲线提示，不影响作答 */
+    }
+  }
+
+  function resetGame(seed: number) {
+    const next = buildToneBakeRun(seed, lv);
+    roundsRef.current = next;
+    setRounds(next);
+    idxRef.current = 0;
+    burnsRef.current = cfg.burns;
+    perfectRef.current = true;
+    setIdx(0);
+    setBurns(cfg.burns);
+    setFeedback(null);
+    setShake(null);
+    setPop(null);
+    setTip('先点 🔊 听一听，再判断这是第几声。');
+    goPhase('bake');
+  }
+
+  useMountEffect(() => {
+    finishedRef.current = false;
+    const seed = getGameSeed('tone-detective') ?? timeSeed();
+    resetGame(seed);
+    run.reset();
+    return () => {
+      for (const id of timersRef.current) window.clearTimeout(id);
+      timersRef.current = [];
+    };
+  });
+
+  function finishRun() {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    run.finish();
+  }
+
+  function advance() {
+    setFeedback(null);
+    perfectRef.current = true;
+    idxRef.current += 1;
+    setIdx(idxRef.current);
+    setShake(null);
+    setTip('新一炉面团来啦，先点 🔊 听一听。');
+  }
+
+  function pick(tone: number) {
+    if (phaseRef.current !== 'bake' || feedback) return;
+    const current = roundsRef.current[idxRef.current];
+    if (!current) return;
+    recordGameAction(['oven', tone]);
+    const ok = tone === current.word.tone;
+    if (ok) {
+      const gained = run.answer(true);
+      sfxCorrect();
+      bump('+' + gained);
+      setFeedback({ ok: true, tone });
+      setTip(
+        '出炉！' +
+          current.word.marked +
+          '（' +
+          current.word.han +
+          '）就是第' +
+          current.word.tone +
+          '声。'
+      );
+      if (perfectRef.current) {
+        run.bonus(TONE_PERFECT_BONUS);
+        bump('+' + gained + ' +' + TONE_PERFECT_BONUS);
+        setTip(
+          '一次就放对！+' +
+            TONE_PERFECT_BONUS +
+            '，出炉——' +
+            current.word.marked +
+            '（' +
+            current.word.han +
+            '）是第' +
+            current.word.tone +
+            '声。'
+        );
+      }
+      const last = idxRef.current + 1 >= roundsRef.current.length;
+      later(() => {
+        if (last) {
+          goPhase('won');
+          sfxStar();
+          later(() => {
+            run.bonus(burnsRef.current * TONE_WIN_BURN_BONUS);
+            finishRun();
+          }, 700);
+        } else {
+          advance();
+        }
+      }, 760);
+      return;
+    }
+    run.answer(false);
+    sfxWrong();
+    vibrate();
+    perfectRef.current = false;
+    burnsRef.current = Math.max(0, burnsRef.current - 1);
+    setBurns(burnsRef.current);
+    setShake(tone);
+    setFeedback({ ok: false, tone });
+    later(() => setShake(null), 460);
+    const answerLine =
+      '烤糊一次。这个字是 ' +
+      current.word.marked +
+      '（' +
+      current.word.han +
+      '），第' +
+      current.word.tone +
+      '声。';
+    setTip('放错炉子了，' + answerLine);
+    if (burnsRef.current <= 0) {
+      later(() => {
+        goPhase('lost');
+        later(finishRun, 700);
+      }, 1000);
+      return;
+    }
+    later(() => {
+      setFeedback(null);
+      setTip('再听一遍 ' + current.word.syl + '，慢慢判断。');
+    }, 1200);
+  }
+
+  const customer = CUSTOMERS[idx % CUSTOMERS.length];
+
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
-      <GaHud
-        battery={ga.battery}
-        maxBattery={ga.maxBattery}
-        score={ga.score}
-        streak={ga.streak}
-        time={time}
+    <div
+      data-testid="tone-detective"
+      className="relative select-none overflow-hidden rounded-[1.6rem] bg-[#241708] text-amber-50"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,#7d4416_0%,#4d2a0e_50%,#241708_100%)]"
       />
-      <p className="text-lg text-gray-600 mb-2">👂 听一听，选一选这是第几声</p>
-      <button
-        onClick={() => speakPinyin(item.syl, item.tone, item.han)}
-        className="mx-auto mb-3 w-20 h-20 rounded-full bg-pink-600 text-white text-4xl shadow hover:scale-105 transition flex items-center justify-center"
-        aria-label="再听一次"
-      >
-        🔊
-      </button>
-      <div className="text-xl text-gray-500 mb-4">音节：{item.syl}</div>
-      <div className="grid grid-cols-2 gap-3 mb-3">
-        {TONES.map((x) => (
+      <div className="relative p-2.5 pb-[calc(5.75rem_+_env(safe-area-inset-bottom))] sm:p-3 md:pb-3">
+        <div
+          data-testid="ga-hud"
+          className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-black/30 px-3 py-1.5 ring-1 ring-white/10"
+        >
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-black text-amber-100 ring-1 ring-amber-200/25">
+              {cfg.title}
+            </span>
+            <span
+              data-testid="burn-count"
+              data-count={burns}
+              className="flex items-center gap-0.5 text-[11px] font-black text-amber-100/90"
+            >
+              {Array.from({ length: cfg.burns }, (_, i) => (
+                <span key={i} className={i < burns ? '' : 'opacity-25 grayscale'}>
+                  🔥
+                </span>
+              ))}
+              <span className="ml-1 tabular-nums">
+                {burns}/{cfg.burns}
+              </span>
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-[11px] font-bold text-amber-100/80">
+            {run.streak >= 2 ? <span data-testid="streak">🔥 连对 {run.streak}</span> : null}
+            <span data-testid="bread-count" data-count={idx} className="tabular-nums">
+              {Math.min(idx + 1, rounds.length)}/{rounds.length}
+            </span>
+            <span
+              data-testid="bake-score"
+              className="relative flex items-center gap-1 rounded-full bg-amber-300/15 px-2.5 py-1 text-sm font-black text-amber-100"
+            >
+              <span aria-hidden>🪙</span>
+              <span className="tabular-nums">{run.score}</span>
+              {pop ? (
+                <span
+                  key={pop.key}
+                  className="pointer-events-none absolute -top-4 right-0 animate-[fadeUp_0.8s_ease-out_both] text-xs font-black text-amber-200"
+                >
+                  {pop.text}
+                </span>
+              ) : null}
+            </span>
+          </div>
+        </div>
+
+        <div
+          data-testid="order"
+          className="mb-2 flex items-center gap-3 rounded-2xl bg-[#fff4dc] px-3 py-2 text-[#4a2a12] shadow-[0_4px_0_rgba(0,0,0,0.25)]"
+        >
+          <span aria-hidden className="text-4xl leading-none">
+            {customer}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#a2622a]">
+              order
+            </p>
+            <p className="text-[12.5px] font-bold leading-snug">{round.orderLine}</p>
+          </div>
           <button
-            key={x.t}
-            onClick={() => choose(x.t)}
-            disabled={!!feedback}
-            className={`py-5 rounded-2xl text-4xl font-black shadow transition ${
-              feedback && x.t === item.tone
-                ? 'bg-emerald-600 text-white'
-                : feedback && !feedback.ok && x.t !== item.tone
-                  ? 'bg-gray-200 text-gray-600'
-                  : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
-            }`}
+            type="button"
+            data-testid="hear-btn"
+            onClick={() => {
+              sfxClick();
+              speakWord();
+            }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f6c56b] text-lg shadow-[0_3px_0_#b07a34] transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a2622a]"
+            aria-label="再听一遍这个字"
           >
-            {x.mark}
-            <div className="text-sm font-normal mt-1">{x.label}</div>
+            🔊
           </button>
-        ))}
-      </div>
-      {feedback && (
-        <p className={`text-lg font-bold ${feedback.ok ? 'text-green-600' : 'text-red-500'}`}>
-          {feedback.ok
-            ? '✅ 答对啦，电量回了一点'
-            : `再听一遍～正确答案：${item.marked}（${item.han}）`}
+        </div>
+
+        <div data-testid="oven-grid" className="grid grid-cols-2 gap-1.5">
+          {TONES.map((meta) => {
+            const wrong = feedback !== null && !feedback.ok && feedback.tone === meta.t;
+            const right = feedback !== null && feedback.ok && feedback.tone === meta.t;
+            return (
+              <button
+                key={meta.t}
+                type="button"
+                data-testid={'oven-' + meta.t}
+                data-tone={meta.t}
+                disabled={feedback !== null || phase !== 'bake'}
+                onClick={() => pick(meta.t)}
+                className={
+                  'rounded-2xl px-2 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ' +
+                  (right
+                    ? 'bg-emerald-600/90 text-white shadow-[0_3px_0_#065f46]'
+                    : wrong
+                      ? 'bg-red-600/80 text-white shadow-[0_3px_0_#7f1d1d]'
+                      : 'bg-black/35 text-amber-100 ring-1 ring-white/10 hover:-translate-y-0.5 active:translate-y-0.5') +
+                  (shake === meta.t
+                    ? ' animate-[mokoShake_0.4s_ease-in-out] ring-2 ring-red-400'
+                    : '')
+                }
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-2xl font-black leading-none">{meta.mark}</span>
+                  <svg aria-hidden viewBox="0 0 28 18" className="h-4 w-7">
+                    <path
+                      d={CONTOURS[meta.t]}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className={right ? 'text-white' : wrong ? 'text-white' : 'text-amber-300'}
+                    />
+                  </svg>
+                </div>
+                <div className="mt-0.5 text-[10px] font-black">{meta.label}</div>
+                <div className="text-[10px] leading-tight text-amber-100/60">{meta.hint}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        <p
+          data-testid="tone-tip"
+          className="mt-2 rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-bold leading-snug text-amber-100/80 ring-1 ring-white/5"
+        >
+          {tip}
         </p>
+      </div>
+
+      {phase === 'bake' ? null : (
+        <div
+          data-testid="tone-result"
+          role="status"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-black/65 p-5 backdrop-blur-sm animate-[fadeUp_0.3s_ease-out_both]"
+        >
+          <div className="w-full max-w-xs rounded-3xl bg-[#fff6e4] p-5 text-center text-[#4a2a12] shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
+            <div aria-hidden className="text-4xl">
+              {phase === 'won' ? '🎉' : '🔥'}
+            </div>
+            <h2 className="mt-1 text-xl font-black">
+              {phase === 'won' ? '今天的炉子全出完了！' : '炉子糊味太重了'}
+            </h2>
+            <p className="mt-1 text-sm font-bold text-[#8a5a2d]">
+              {phase === 'won'
+                ? '烤了 ' + rounds.length + ' 个面包，还剩 ' + burns + ' 次机会。'
+                : '烤糊 ' + cfg.burns + ' 次，先把「' + round.word.marked + '」记住。'}
+            </p>
+            <p className="mt-3 text-2xl font-black tabular-nums">{run.score} 分</p>
+            <p className="mt-1 text-xs font-bold text-[#a2622a]">
+              {phase === 'won'
+                ? '剩余机会奖励 +' + burns * TONE_WIN_BURN_BONUS
+                : '听一听声调曲线，再来一次。'}
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -290,6 +290,35 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="balance-tip"]')).toContainText('放太多');
   });
 
+  test('声调烤炉 - 摆出四个烤炉，放错炉子就烤糊一次', async ({ page }) => {
+    // seed=2026 的第一炉是 gǒu（第三声）：点第一声的炉子一定是错的
+    await page.goto('/games/tone-detective?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="burn-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="bread-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 炉');
+    expect(await page.locator('[data-tone]').count()).toBe(4);
+
+    await page.locator('[data-testid="oven-1"]').click();
+    await expect(page.locator('[data-testid="burn-count"]')).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="tone-tip"]')).toContainText('烤糊');
+  });
+
+  test('听音取词牌 - 挂对词牌就上订单夹', async ({ page }) => {
+    // seed=1234 的第一单是 milk，答案是第二块牌（牛奶）
+    await page.goto('/games/word-match?seed=1234');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="miss-count"]')).toHaveAttribute('data-count', '4');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 单');
+    await expect(page.locator('[data-testid="hang"]')).toContainText('还空着');
+
+    await page.locator('[data-testid="card-1"]').click();
+    await expect(page.locator('[data-testid="hang"]')).toContainText('牛奶');
+    await expect(page.locator('[data-testid="match-tip"]')).toContainText('一挂就对');
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();
