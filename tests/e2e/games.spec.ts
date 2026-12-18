@@ -471,6 +471,32 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="wall-count"]')).toHaveAttribute('data-count', '4');
   });
 
+  test('成语对牌 - 缺一个字的成语摆上牌桌', async ({ page }) => {
+    // seed=2026 第一局「雪中送炭」，题面 雪 中 ○ 炭，牌是 送/补/色/点
+    await page.goto('/games/idiom-duel?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="quill-count"]')).toHaveAttribute('data-count', '4');
+    await expect(page.locator('[data-testid="duel-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 局');
+    await expect(page.locator('[data-testid="prompt"]')).toContainText('?');
+    expect(await page.locator('[data-char]').count()).toBe(4);
+  });
+
+  test('成语对牌 - 压错折一支笔墨，压对就换下一局', async ({ page }) => {
+    await page.goto('/games/idiom-duel?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    // 1 号牌是「补」，补不成「雪中送炭」
+    await page.locator('[data-testid="card-1"]').click();
+    await expect(page.locator('[data-testid="quill-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="duel-tip"]')).toContainText('压不上');
+
+    await page.locator('[data-testid="card-0"]').click();
+    await expect(page.locator('[data-testid="duel-tip"]')).toContainText('压对了');
+    await expect(page.locator('[data-testid="duel-count"]')).toHaveAttribute('data-count', '1');
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();

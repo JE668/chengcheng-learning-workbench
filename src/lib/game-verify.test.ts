@@ -33,6 +33,14 @@ import {
   buildChainRun,
   chainConfig,
 } from '@/lib/game-rules/production-chain';
+import {
+  IDIOM_BASE_SCORE,
+  IDIOM_PERFECT_BONUS,
+  IDIOM_STREAK_BONUS,
+  IDIOM_WIN_QUILL_BONUS,
+  buildIdiomRun,
+  idiomConfig,
+} from '@/lib/game-rules/idiom-duel';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
@@ -71,7 +79,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('27 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('28 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'castle-defense',
@@ -81,6 +89,7 @@ describe('game-verify 注册表', () => {
       'count-challenge',
       'courtroom-reaction',
       'hanzi-signshop',
+      'idiom-duel',
       'letter-adventure',
       'make-ten',
       'math-challenge',
@@ -1466,5 +1475,69 @@ describe('verifyCastleDefense 重放', () => {
       wrongPick(waves[i].question),
     ]);
     expect(verifyGameRun('castle-defense', SEED, lv, [...misses, ['shot', 0]], 0)).toBeNull();
+  });
+});
+describe('verifyIdiomDuel 重放', () => {
+  const SEED = 2026;
+
+  it('三档每局一次压对：连对分 + 每局完美 + 剩余笔墨奖励', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const rounds = buildIdiomRun(SEED, lv);
+      const cfg = idiomConfig(lv);
+      const actions = rounds.map((r) => ['card', r.answer]);
+      const got = verifyGameRun('idiom-duel', SEED, lv, actions, 0);
+      expect(got).not.toBeNull();
+      expect(got!.score).toBe(
+        simScoreFlags(
+          rounds.map(() => true),
+          IDIOM_BASE_SCORE,
+          IDIOM_STREAK_BONUS
+        ) +
+          rounds.length * IDIOM_PERFECT_BONUS +
+          cfg.quills * IDIOM_WIN_QUILL_BONUS
+      );
+      expect(got!.correct).toBe(rounds.length);
+      expect(got!.total).toBe(rounds.length);
+    }
+  });
+
+  it('第一局压错再压对：那一局没有完美奖励，笔墨少一支', () => {
+    const lv = 1;
+    const rounds = buildIdiomRun(SEED, lv);
+    const cfg = idiomConfig(lv);
+    // 第一局先压错一次再压对：连击被清零，答对共 rounds.length 次
+    const flags = [false, ...rounds.map(() => true)];
+    const wrong = (rounds[0].answer + 1) % rounds[0].cards.length;
+    const actions: unknown[] = [
+      ['card', wrong],
+      ['card', rounds[0].answer],
+    ];
+    for (const r of rounds.slice(1)) actions.push(['card', r.answer]);
+    const got = verifyGameRun('idiom-duel', SEED, lv, actions, 0);
+    expect(got).not.toBeNull();
+    expect(got!.score).toBe(
+      simScoreFlags(flags, IDIOM_BASE_SCORE, IDIOM_STREAK_BONUS) +
+        (rounds.length - 1) * IDIOM_PERFECT_BONUS +
+        (cfg.quills - 1) * IDIOM_WIN_QUILL_BONUS
+    );
+    expect(got!.total).toBe(rounds.length + 1);
+  });
+
+  it('伪造流水一律判 null：越界牌、错事件名、通关后再压、笔墨用光再压', () => {
+    const lv = 1;
+    const rounds = buildIdiomRun(SEED, lv);
+    const cfg = idiomConfig(lv);
+    const size = rounds[0].cards.length;
+    const full = rounds.map((r) => ['card', r.answer]);
+    expect(verifyGameRun('idiom-duel', SEED, lv, [...full, ['card', 0]], 0)).toBeNull();
+    expect(verifyGameRun('idiom-duel', SEED, lv, [['card', size]], 0)).toBeNull();
+    expect(verifyGameRun('idiom-duel', SEED, lv, [['card', -1]], 0)).toBeNull();
+    expect(verifyGameRun('idiom-duel', SEED, lv, [['card', 0.5]], 0)).toBeNull();
+    expect(verifyGameRun('idiom-duel', SEED, lv, [['card', '0']], 0)).toBeNull();
+    expect(verifyGameRun('idiom-duel', SEED, lv, [['card']], 0)).toBeNull();
+    expect(verifyGameRun('idiom-duel', SEED, lv, [['tile', 0]], 0)).toBeNull();
+    const wrong = (rounds[0].answer + 1) % size;
+    const spent = Array.from({ length: cfg.quills }, () => ['card', wrong]);
+    expect(verifyGameRun('idiom-duel', SEED, lv, [...spent, ['card', 0]], 0)).toBeNull();
   });
 });

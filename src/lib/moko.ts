@@ -602,6 +602,21 @@ export const games: {
     ],
   },
   {
+    id: 'idiom-duel',
+    title: '成语对牌',
+    mokoKey: 'wisejingping',
+    subject: '语文',
+    desc: 'Game-Anything 风格对牌小游戏：对手甩出缺一个字的成语，挑出能补全的那张牌压上去',
+    mission:
+      '深夜茶楼里，对手一张一张甩出缺了一个字的成语：从手里挑出能补全的那张压上去，这一局才算赢。压错就折一支笔墨，笔墨折光了这桌牌就打不下去。',
+    difficulty: '3 档对局',
+    levels: [
+      { name: '学徒', tag: '8 局 · 4 支笔墨 · 4 张牌' },
+      { name: '伙计', tag: '10 局 · 4 支笔墨 · 5 张牌' },
+      { name: '掌柜', tag: '12 局 · 3 支笔墨 · 6 张牌' },
+    ],
+  },
+  {
     id: 'castle-defense',
     title: '口算守城',
     mokoKey: 'courageping',

@@ -19,6 +19,7 @@ import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Court from '@/lib/game-rules/courtroom-reaction';
 import * as Count from '@/lib/game-rules/count-challenge';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
+import * as Idiom from '@/lib/game-rules/idiom-duel';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as MathGame from '@/lib/game-rules/math-challenge';
@@ -852,6 +853,35 @@ function verifyProductionChain(
   if (idx >= rounds.length) t.score += misses * Chain.CHAIN_WIN_MISS_BONUS;
   return t;
 }
+function verifyIdiomDuel(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const rounds = Idiom.buildIdiomRun(seed, level);
+  const t = newTally();
+  let idx = 0;
+  let quills = Idiom.idiomConfig(level).quills;
+  let missed = false;
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'card') throw new InvalidAction();
+    if (idx >= rounds.length || quills <= 0) throw new InvalidAction();
+    const pick = raw[1];
+    const size = rounds[idx].cards.length;
+    if (!Number.isInteger(pick) || (pick as number) < 0 || (pick as number) >= size) {
+      throw new InvalidAction();
+    }
+    const ok = rounds[idx].answer === pick;
+    scoreAnswer(t, ok, Idiom.IDIOM_BASE_SCORE, Idiom.IDIOM_STREAK_BONUS);
+    if (!ok) {
+      quills -= 1;
+      missed = true;
+      continue;
+    }
+    if (!missed) t.score += Idiom.IDIOM_PERFECT_BONUS;
+    idx += 1;
+    missed = false;
+  }
+  if (idx >= rounds.length) t.score += quills * Idiom.IDIOM_WIN_QUILL_BONUS;
+  return t;
+}
+
 function verifyCastleDefense(
   seed: number,
   level: number,
@@ -1080,6 +1110,7 @@ const VERIFIERS: Record<
   'count-challenge': verifyCountChallenge,
   'courtroom-reaction': verifyCourtroomReaction,
   'hanzi-signshop': verifyHanziSignshop,
+  'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,
   'make-ten': verifyMakeTen,
   'math-challenge': verifyMathChallenge,
