@@ -16,6 +16,15 @@ import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
 import * as Court from '@/lib/game-rules/courtroom-reaction';
+import {
+  CHAIN_BASE_SCORE,
+  CHAIN_BUCKET_CAP,
+  CHAIN_PERFECT_BONUS,
+  CHAIN_STREAK_BONUS,
+  CHAIN_WIN_MISS_BONUS,
+  buildChainRun,
+  chainConfig,
+} from '@/lib/game-rules/production-chain';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
@@ -54,7 +63,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('25 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('26 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -71,6 +80,7 @@ describe('game-verify 注册表', () => {
       'parcel-sort',
       'pinyin-eliminate',
       'pinyin-spell',
+      'production-chain',
       'schulte',
       'sound-memory',
       'spot-difference',
@@ -1304,5 +1314,83 @@ describe('verifyCourtroomReaction 重放', () => {
         30
       )
     ).toBeNull();
+  });
+});
+
+describe('verifyProductionChain 重放', () => {
+  const chain = (seed: number, lv: number) => {
+    const rounds = buildChainRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) {
+      for (let place = 3; place >= 0; place -= 1) {
+        for (let i = 0; i < round.digits[place]; i += 1) actions.push(['feed', place]);
+      }
+    }
+    return { rounds, actions };
+  };
+
+  it('三档按位送满：连对分 + 每单无差错奖励 + 剩余工头提醒奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const { rounds, actions } = chain(SEED, lv);
+      const cfg = chainConfig(lv);
+      const flags = rounds.map(() => true);
+      const got = verifyGameRun('production-chain', SEED, lv, actions, 60);
+      expect(got).not.toBeNull();
+      expect(got!.correct).toBe(rounds.length);
+      expect(got!.total).toBe(rounds.length);
+      expect(got!.score).toBe(
+        simScoreFlags(flags, CHAIN_BASE_SCORE, CHAIN_STREAK_BONUS) +
+          rounds.length * CHAIN_PERFECT_BONUS +
+          cfg.misses * CHAIN_WIN_MISS_BONUS
+      );
+    }
+  });
+
+  it('桶装满了还往里送算卡带：扣一次提醒，这一单不再给无差错奖励', () => {
+    const lv = 3;
+    const rounds = buildChainRun(SEED, lv);
+    const cfg = chainConfig(lv);
+    const first = rounds[0];
+    expect(first.target).toBeGreaterThan(900);
+    const prefix: unknown[] = [];
+    for (let i = 0; i < CHAIN_BUCKET_CAP; i += 1) prefix.push(['feed', 2]);
+    const got = verifyGameRun('production-chain', SEED, lv, [...prefix, ['feed', 2]], 60);
+    expect(got).not.toBeNull();
+    expect(got!.correct).toBe(0);
+    expect(got!.total).toBe(1);
+    expect(got!.score).toBe(0);
+    expect(cfg.misses).toBeGreaterThan(0);
+  });
+
+  it('送过头算溢缸：低档点一次千位带就超了', () => {
+    const lv = 1;
+    const cfg = chainConfig(lv);
+    const got = verifyGameRun('production-chain', SEED, lv, [['feed', 3]], 60);
+    expect(got!.correct).toBe(0);
+    expect(got!.total).toBe(1);
+    expect(got!.score).toBe(0);
+    const spent = new Array(cfg.misses).fill(['feed', 3]);
+    expect(verifyGameRun('production-chain', SEED, lv, spent, 60)?.total).toBe(cfg.misses);
+    expect(verifyGameRun('production-chain', SEED, lv, [...spent, ['feed', 3]], 60)).toBeNull();
+  });
+
+  it('伪造流水全判无效', () => {
+    const lv = 1;
+    const { actions } = chain(SEED, lv);
+    const cases: unknown[][] = [
+      [['feed']],
+      [['feed', '1']],
+      [['feed', 1.5]],
+      [['feed', 4]],
+      [['feed', -1]],
+      [['feed', 0, 0]],
+      [['tile', 0]],
+      [['0', 0]],
+      [...actions, ['feed', 0]],
+      [...new Array(10).fill(['feed', 3]), ...actions],
+    ];
+    for (const seq of cases) {
+      expect(verifyGameRun('production-chain', SEED, lv, seq as unknown[], 60)).toBeNull();
+    }
   });
 });

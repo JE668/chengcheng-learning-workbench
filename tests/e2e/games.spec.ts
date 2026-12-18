@@ -415,6 +415,36 @@ test.describe('小游戏 - 街机机制', () => {
     );
   });
 
+  test('十进制装桶厂 - 位值点错就溢缸', async ({ page }) => {
+    // seed=2026 第一单要 52 桶（十位 5、个位 2），点千位带必超
+    await page.goto('/games/production-chain?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="miss-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="order-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('52');
+    await expect(page.locator('[data-testid="load"]')).toHaveAttribute('data-target', '52');
+    expect(await page.locator('[data-testid^="bucket-"]').count()).toBe(4);
+    expect(await page.locator('[data-testid^="belt-"]').count()).toBe(4);
+
+    await page.locator('[data-testid="belt-3"]').click();
+    await expect(page.locator('[data-testid="miss-count"]')).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="chain-tip"]')).toContainText('溢缸');
+    await expect(page.locator('[data-testid="load"]')).toHaveAttribute('data-loaded', '0');
+  });
+
+  test('十进制装桶厂 - 按位送满就换下一单', async ({ page }) => {
+    await page.goto('/games/production-chain?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    for (let i = 0; i < 5; i += 1) await page.locator('[data-testid="belt-1"]').click();
+    await expect(page.locator('[data-testid="load"]')).toHaveAttribute('data-loaded', '50');
+    await page.locator('[data-testid="belt-0"]').click();
+    await page.locator('[data-testid="belt-0"]').click();
+    await expect(page.locator('[data-testid="chain-tip"]')).toContainText('正好');
+    await expect(page.locator('[data-testid="order-count"]')).toHaveAttribute('data-count', '1');
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();

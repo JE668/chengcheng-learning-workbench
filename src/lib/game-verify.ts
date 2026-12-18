@@ -26,6 +26,7 @@ import * as Oral from '@/lib/game-rules/oral-master';
 import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
+import * as Chain from '@/lib/game-rules/production-chain';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Sudoku from '@/lib/game-rules/sudoku-isle';
@@ -788,6 +789,68 @@ function verifyCourtroomReaction(
   }
   return t;
 }
+function verifyProductionChain(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Chain.normalizeChainLevel(level);
+  const cfg = Chain.chainConfig(lv);
+  const rounds = Chain.buildChainRun(seed, lv);
+  const t = newTally();
+  if (actions.length > Chain.MAX_CHAIN_ACTIONS) throw new InvalidAction();
+
+  let misses = cfg.misses;
+  let idx = 0;
+  let sum = 0;
+  let clean = true;
+  const filled = [0, 0, 0, 0];
+
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'feed') throw new InvalidAction();
+    const place = raw[1];
+    if (typeof place !== 'number' || !Number.isInteger(place) || place < 0 || place > 3) {
+      throw new InvalidAction();
+    }
+    if (idx >= rounds.length || misses <= 0) throw new InvalidAction();
+
+    const round = rounds[idx];
+    const value = Chain.chainValue(place);
+
+    if (filled[place] >= Chain.CHAIN_BUCKET_CAP) {
+      // 桶已经装满 9 个还往这条带上送：卡带，扣一次工头提醒，桶里的货不动
+      misses -= 1;
+      clean = false;
+      scoreAnswer(t, false, Chain.CHAIN_BASE_SCORE, Chain.CHAIN_STREAK_BONUS);
+      continue;
+    }
+    if (sum + value > round.target) {
+      // 这一趟送下去就超过订单数了：溢缸，扣一次工头提醒
+      misses -= 1;
+      clean = false;
+      scoreAnswer(t, false, Chain.CHAIN_BASE_SCORE, Chain.CHAIN_STREAK_BONUS);
+      continue;
+    }
+
+    filled[place] += 1;
+    sum += value;
+    if (sum === round.target) {
+      scoreAnswer(t, true, Chain.CHAIN_BASE_SCORE, Chain.CHAIN_STREAK_BONUS);
+      if (clean) t.score += Chain.CHAIN_PERFECT_BONUS;
+      idx += 1;
+      sum = 0;
+      clean = true;
+      filled[0] = 0;
+      filled[1] = 0;
+      filled[2] = 0;
+      filled[3] = 0;
+    }
+  }
+
+  if (idx >= rounds.length) t.score += misses * Chain.CHAIN_WIN_MISS_BONUS;
+  return t;
+}
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -995,6 +1058,7 @@ const VERIFIERS: Record<
   'parcel-sort': verifyParcelSort,
   'pinyin-eliminate': verifyPinyinEliminate,
   'pinyin-spell': verifyPinyinSpell,
+  'production-chain': verifyProductionChain,
   schulte: verifySchulte,
   'sound-memory': verifySoundMemory,
   'spot-difference': verifySpotDifference,

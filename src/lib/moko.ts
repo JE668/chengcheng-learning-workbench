@@ -572,6 +572,21 @@ export const games: {
     ],
   },
   {
+    id: 'production-chain',
+    title: '十进制装桶厂',
+    mokoKey: 'cometping',
+    subject: '数学',
+    desc: 'Game-Anything 风格工厂小游戏：用个/十/百/千四条传送带，把订单数正好装进桶里',
+    mission:
+      '今天上班：每张订单都要一定数量的货，只有位值对得上的传送带才送对分量。桶最多装 9 个，送多了会溢缸、桶满了会卡带，都会少一次工头提醒。',
+    difficulty: '3 档调度',
+    levels: [
+      { name: '学徒', tag: '2 位小订单 · 8 单' },
+      { name: '伙计', tag: '3 位订单 · 10 单' },
+      { name: '店长', tag: '4 位订单 · 12 单' },
+    ],
+  },
+  {
     id: 'courtroom-reaction',
     title: '病句法庭',
     mokoKey: 'wisejingping',
