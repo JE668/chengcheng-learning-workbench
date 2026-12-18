@@ -29,6 +29,7 @@ import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
+import * as Bake from '@/lib/game-rules/word-bake';
 
 const SEED = 20261216;
 
@@ -38,7 +39,7 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 describe('game-verify 注册表', () => {
-  it('21 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('22 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -59,6 +60,7 @@ describe('game-verify 注册表', () => {
       'spot-difference',
       'stroke-line',
       'tone-detective',
+      'word-bake',
       'word-chain',
       'word-match',
     ];
@@ -790,5 +792,128 @@ describe('parcel-sort 重放', () => {
     for (let i = 0; i < tape; i += 1) wasted.push(['brute', wrong]);
     expect(verifyGameRun('parcel-sort', SEED, lv, wasted, 0)?.correct).toBe(0);
     expect(verifyGameRun('parcel-sort', SEED, lv, [...wasted, ...actions], 0)).toBeNull();
+  });
+});
+
+describe('word-bake 重放', () => {
+  function simScoreBake(seq: { ok: boolean }[], bonus = Bake.BAKE_STREAK_BONUS) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Bake.BAKE_BASE_SCORE,
+        bonusPerStreak: bonus,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 完美流水：每个单词按字母顺序取卡，取过的卡不重复用。 */
+  function perfectBake(seed: number, lv: number) {
+    const rounds = Bake.buildBakeRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      const taken = new Set<number>();
+      for (const ch of round.word.word.split('')) {
+        const idx = round.tray.findIndex((c, i) => c === ch && !taken.has(i));
+        taken.add(idx);
+        actions.push(['tile', idx]);
+        seq.push({ ok: true });
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('每块字母一次放对 = 逐题分 + 每块蛋糕完美分 + 剩余机会奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Bake.BAKE_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectBake(SEED, lv);
+      const r = verifyGameRun('word-bake', SEED, lv, actions, 0);
+      const expected =
+        simScoreBake(seq) +
+        rounds.length * Bake.BAKE_PERFECT_BONUS +
+        cfg.burns * Bake.BAKE_WIN_BURN_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('放错一块字母只是掉一次机会，补上之后这块蛋糕没有完美分', () => {
+    const lv = 2;
+    const cfg = Bake.BAKE_LEVELS[lv - 1];
+    const rounds = Bake.buildBakeRun(SEED, lv);
+    const first = rounds[0];
+    const letters = first.word.word.split('');
+    const wrongIdx = first.tray.findIndex((c) => c !== letters[0]);
+    const good = perfectBake(SEED, lv);
+    const patched = [['tile', wrongIdx], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('word-bake', SEED, lv, patched, 0);
+    const expected =
+      simScoreBake(seq) +
+      (rounds.length - 1) * Bake.BAKE_PERFECT_BONUS +
+      (cfg.burns - 1) * Bake.BAKE_WIN_BURN_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(good.seq.length);
+  });
+
+  it('非法流水一律 null：同一块卡用两次 / 越界 / 非整数 / 未知事件 / 通关后多交', () => {
+    const lv = 3;
+    const { actions } = perfectBake(SEED, lv);
+    expect(verifyGameRun('word-bake', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('word-bake', SEED, lv, [['tile', 99]], 0)).toBeNull();
+    expect(verifyGameRun('word-bake', SEED, lv, [['tile', -1]], 0)).toBeNull();
+    expect(verifyGameRun('word-bake', SEED, lv, [['tile', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('word-bake', SEED, lv, [['tile', '1']], 0)).toBeNull();
+    expect(verifyGameRun('word-bake', SEED, lv, [['lick', 1]], 0)).toBeNull();
+    expect(verifyGameRun('word-bake', SEED, lv, ['tile'], 0)).toBeNull();
+
+    // 同一块字母卡不能取两次：找一块重复字母的蛋糕，先放好前缀，再连取两次同一张卡
+    let dupActions: unknown[] | null = null;
+    for (let s = 1; s <= 300 && !dupActions; s += 1) {
+      for (const round of Bake.buildBakeRun(s, 3)) {
+        const letters = round.word.word.split('');
+        const at = letters.findIndex((c, i) => letters.indexOf(c) !== i);
+        if (at < 1) continue;
+        const taken = new Set<number>();
+        const prefix: unknown[] = [];
+        let ok = true;
+        for (let i = 0; i < at; i += 1) {
+          const idx = round.tray.findIndex((c, k) => c === letters[i] && !taken.has(k));
+          if (idx < 0) {
+            ok = false;
+            break;
+          }
+          taken.add(idx);
+          prefix.push(['tile', idx]);
+        }
+        if (!ok) continue;
+        const idx = round.tray.findIndex((c, k) => c === letters[at] && !taken.has(k));
+        dupActions = [...prefix, ['tile', idx], ['tile', idx]];
+        break;
+      }
+    }
+    expect(dupActions).not.toBeNull();
+    expect(verifyGameRun('word-bake', 1, 3, dupActions!, 0)).toBeNull();
+  });
+
+  it('烤糊次数用完后再交一步 → null', () => {
+    const lv = 1;
+    const cfg = Bake.BAKE_LEVELS[lv - 1];
+    const round = Bake.buildBakeRun(SEED, lv)[0];
+    const letters = round.word.word.split('');
+    const wrongIdx = round.tray.findIndex((c) => c !== letters[0]);
+    const wasted: unknown[] = [];
+    for (let i = 0; i < cfg.burns; i += 1) wasted.push(['tile', wrongIdx]);
+    expect(verifyGameRun('word-bake', SEED, lv, wasted, 0)?.correct).toBe(0);
+    expect(verifyGameRun('word-bake', SEED, lv, [...wasted, ['tile', 0]], 0)).toBeNull();
   });
 });

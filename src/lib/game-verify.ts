@@ -32,6 +32,7 @@ import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
+import * as Bake from '@/lib/game-rules/word-bake';
 
 interface Tally {
   streak: number;
@@ -549,6 +550,46 @@ function verifyClockShop(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = Bake.normalizeBakeLevel(level);
+  const cfg = Bake.BAKE_LEVELS[lv - 1];
+  const rounds = Bake.buildBakeRun(seed, lv);
+  const t = newTally();
+  let burns = cfg.burns;
+  let roundIdx = 0;
+  let pos = 0;
+  let perfect = true;
+  const used = new Set<number>();
+  for (const raw of actions) {
+    // 事件只有一种：['tile', 字母架下标] —— 从字母架取一块卡按顺序排进烤盘
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'tile') throw new InvalidAction();
+    if (burns <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.tray.length || used.has(idx)) throw new InvalidAction();
+    const letters = round.word.word.split('');
+    const ok = round.tray[idx] === letters[pos];
+    scoreAnswer(t, ok, Bake.BAKE_BASE_SCORE, Bake.BAKE_STREAK_BONUS);
+    if (!ok) {
+      // 放错字母：这块卡放回字母架，烤糊一次，整块蛋糕要重排
+      burns -= 1;
+      perfect = false;
+      continue;
+    }
+    used.add(idx);
+    pos += 1;
+    if (pos < letters.length) continue;
+    if (perfect) t.score += Bake.BAKE_PERFECT_BONUS;
+    roundIdx += 1;
+    pos = 0;
+    perfect = true;
+    used.clear();
+  }
+  if (roundIdx >= rounds.length) t.score += burns * Bake.BAKE_WIN_BURN_BONUS;
+  return t;
+}
+
 function verifyParcelSort(
   seed: number,
   level: number,
@@ -720,6 +761,7 @@ const VERIFIERS: Record<
   'spot-difference': verifySpotDifference,
   'stroke-line': verifyStrokeLine,
   'tone-detective': verifyToneDetective,
+  'word-bake': verifyWordBake,
   'word-chain': verifyWordChain,
   'word-match': verifyWordMatch,
 };

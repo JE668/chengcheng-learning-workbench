@@ -557,6 +557,21 @@ export const games: {
     ],
   },
   {
+    id: 'word-bake',
+    title: '单词烘焙房',
+    mokoKey: 'singping',
+    subject: '英语',
+    desc: 'Game-Anything 风格烘焙小游戏：听一听顾客点的单词，从字母架上取字母卡排进烤盘，排满才送进烤箱',
+    mission:
+      '街角烘焙房今天交给你！顾客要一块写着某个单词的蛋糕：先点喇叭听清楚，再从字母架上把字母按顺序取下来排进烤盘。放错一块就烤糊一次，烤糊用完就收摊。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '3 个单词 · 3 次烤糊 · 6 块字母卡' },
+      { name: '伙计', tag: '4 个单词 · 3 次烤糊 · 8 块字母卡' },
+      { name: '店长', tag: '5 个单词 · 2 次烤糊 · 10 块字母卡' },
+    ],
+  },
+  {
     id: 'parcel-sort',
     title: '包裹分拣站',
     mokoKey: 'cometping',

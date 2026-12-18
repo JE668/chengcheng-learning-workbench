@@ -227,4 +227,30 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="tape"]')).toHaveAttribute('data-count', '3');
     await expect(page.locator('[data-testid="parcel-tip"]')).toContainText('白贴');
   });
+
+  test('单词烘焙房 - 摆好字母架与空烤盘，烤箱按钮不能点', async ({ page }) => {
+    await page.goto('/games/word-bake?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="burn-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="word-count"]')).toHaveAttribute('data-count', '0');
+    expect(await page.locator('[data-testid^="slot-"]').count()).toBeGreaterThanOrEqual(3);
+    expect(await page.locator('[data-testid^="tile-"]').count()).toBe(6);
+    await expect(page.locator('[data-testid="bake-btn"]')).toBeDisabled();
+    await expect(page.locator('[data-testid="order"]')).toContainText('蛋糕');
+  });
+
+  test('单词烘焙房 - 字母放错就烤糊一次', async ({ page }) => {
+    // seed=700 的第一单是 map，字母架第一块是 p：点它一定是错的
+    await page.goto('/games/word-bake?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const burns = page.locator('[data-testid="burn-count"]');
+    await expect(burns).toHaveAttribute('data-count', '3');
+    await page.locator('[data-testid="tile-0"]').click();
+
+    await expect(burns).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="slot-0"]')).toHaveAttribute('data-filled', '0');
+    await expect(page.locator('[data-testid="bake-tip"]')).toContainText('烤糊');
+  });
 });

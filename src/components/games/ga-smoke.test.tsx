@@ -49,6 +49,7 @@ import HanziSignshop from './HanziSignshop';
 import MoneyShop from './MoneyShop';
 import ClockShop from './ClockShop';
 import ParcelSort from './ParcelSort';
+import WordBake from './WordBake';
 import StrokeLine from './StrokeLine';
 
 type Game = {
@@ -62,6 +63,7 @@ const GAMES: Game[] = [
   { name: 'ClockShop', Comp: ClockShop },
   { name: 'StrokeLine', Comp: StrokeLine },
   { name: 'ParcelSort', Comp: ParcelSort },
+  { name: 'WordBake', Comp: WordBake },
   { name: 'MakeTen', Comp: MakeTen },
   { name: 'CountChallenge', Comp: CountChallenge },
   { name: 'WordMatch', Comp: WordMatch },
