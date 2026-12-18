@@ -13,6 +13,7 @@
 import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
+import * as Defense from '@/lib/game-rules/castle-defense';
 import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Court from '@/lib/game-rules/courtroom-reaction';
@@ -851,6 +852,34 @@ function verifyProductionChain(
   if (idx >= rounds.length) t.score += misses * Chain.CHAIN_WIN_MISS_BONUS;
   return t;
 }
+function verifyCastleDefense(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const waves = Defense.buildDefenseRun(seed, level);
+  const t = newTally();
+  let idx = 0;
+  let walls = Defense.defenseConfig(level).walls;
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'shot') throw new InvalidAction();
+    if (idx >= waves.length || walls <= 0) throw new InvalidAction();
+    const pick = raw[1];
+    if (!Number.isInteger(pick) || (pick as number) < 0 || (pick as number) > 3)
+      throw new InvalidAction();
+    const ok = waves[idx].question.answerIndex === pick;
+    scoreAnswer(t, ok, Defense.DEFENSE_BASE_SCORE, Defense.DEFENSE_STREAK_BONUS);
+    if (!ok) walls -= 1;
+    idx += 1;
+  }
+  if (idx >= waves.length) {
+    if (t.correct === t.total) t.score += Defense.DEFENSE_PERFECT_BONUS;
+    t.score += walls * Defense.DEFENSE_WIN_WALL_BONUS;
+  }
+  return t;
+}
+
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -1044,6 +1073,7 @@ const VERIFIERS: Record<
   (seed: number, level: number, actions: unknown[], elapsed: number) => Tally
 > = {
   'angle-magic': verifyAngleMagic,
+  'castle-defense': verifyCastleDefense,
   'character-match': verifyCharacterMatch,
   'clock-shop': verifyClockShop,
   'compare-balance': verifyCompareBalance,

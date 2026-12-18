@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-// GA 化 23 个游戏的冒烟测试：能挂载、首帧确定性、不抛错、暴露 GaHud 或自有标题。
+// GA 化 24 个游戏的冒烟测试：能挂载、首帧确定性、不抛错、暴露 GaHud 或自有标题。
 // 目的不是测玩法细节（各游戏另有确定性用例），而是防止改动共享 ga-hook 时静默炸掉某个游戏。
 
 vi.mock('next/image', () => ({
@@ -53,6 +53,7 @@ import WordBake from './WordBake';
 import StrokeLine from './StrokeLine';
 import SudokuIsle from './SudokuIsle';
 import TypoDetective from './TypoDetective';
+import CastleDefense from './CastleDefense';
 import CourtroomReaction from './CourtroomReaction';
 import ProductionChain from './ProductionChain';
 
@@ -70,6 +71,7 @@ const GAMES: Game[] = [
   { name: 'WordBake', Comp: WordBake },
   { name: 'SudokuIsle', Comp: SudokuIsle },
   { name: 'TypoDetective', Comp: TypoDetective },
+  { name: 'CastleDefense', Comp: CastleDefense },
   { name: 'CourtroomReaction', Comp: CourtroomReaction },
   { name: 'ProductionChain', Comp: ProductionChain },
   { name: 'MakeTen', Comp: MakeTen },

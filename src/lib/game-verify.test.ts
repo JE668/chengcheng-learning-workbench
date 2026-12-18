@@ -11,6 +11,14 @@ import { describe, expect, it } from 'vitest';
 import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import { hasGameVerifier, verifyGameRun, VERIFIABLE_GAME_IDS } from '@/lib/game-verify';
 import * as Angle from '@/lib/game-rules/angle-magic';
+import {
+  DEFENSE_BASE_SCORE,
+  DEFENSE_PERFECT_BONUS,
+  DEFENSE_STREAK_BONUS,
+  DEFENSE_WIN_WALL_BONUS,
+  buildDefenseRun,
+  defenseConfig,
+} from '@/lib/game-rules/castle-defense';
 import * as Character from '@/lib/game-rules/character-match';
 import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
@@ -63,9 +71,10 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('26 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('27 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
+      'castle-defense',
       'character-match',
       'clock-shop',
       'compare-balance',
@@ -1392,5 +1401,70 @@ describe('verifyProductionChain 重放', () => {
     for (const seq of cases) {
       expect(verifyGameRun('production-chain', SEED, lv, seq as unknown[], 60)).toBeNull();
     }
+  });
+});
+describe('verifyCastleDefense 重放', () => {
+  const SEED = 2026;
+
+  /** 每题挑一个错的炮位。 */
+  function wrongPick(q: { answerIndex: number }): number {
+    return (q.answerIndex + 1) % 4;
+  }
+
+  it('三档每波都答对：分等于客户端口径 + 完美奖励 + 城墙奖励', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const waves = buildDefenseRun(SEED, lv);
+      const actions = waves.map((w) => ['shot', w.question.answerIndex]);
+      const got = verifyGameRun('castle-defense', SEED, lv, actions, 0);
+      const cfg = defenseConfig(lv);
+      expect(got).not.toBeNull();
+      expect(got!.score).toBe(
+        simScoreFlags(
+          waves.map(() => true),
+          DEFENSE_BASE_SCORE,
+          DEFENSE_STREAK_BONUS
+        ) +
+          DEFENSE_PERFECT_BONUS +
+          cfg.walls * DEFENSE_WIN_WALL_BONUS
+      );
+      expect(got!.correct).toBe(waves.length);
+      expect(got!.total).toBe(waves.length);
+    }
+  });
+
+  it('第一波答错破一段城墙：没有完美奖励，城墙奖励少一段', () => {
+    const lv = 2;
+    const waves = buildDefenseRun(SEED, lv);
+    const cfg = defenseConfig(lv);
+    const flags = waves.map(() => true);
+    flags[0] = false;
+    const actions: unknown[] = [['shot', wrongPick(waves[0].question)]];
+    for (const w of waves.slice(1)) actions.push(['shot', w.question.answerIndex]);
+    const got = verifyGameRun('castle-defense', SEED, lv, actions, 0);
+    expect(got).not.toBeNull();
+    expect(got!.score).toBe(
+      simScoreFlags(flags, DEFENSE_BASE_SCORE, DEFENSE_STREAK_BONUS) +
+        (cfg.walls - 1) * DEFENSE_WIN_WALL_BONUS
+    );
+    expect(got!.total).toBe(waves.length);
+  });
+
+  it('伪造流水一律判 null：越界炮位、错事件名、通关后再交、城墙破完再交', () => {
+    const lv = 1;
+    const waves = buildDefenseRun(SEED, lv);
+    const cfg = defenseConfig(lv);
+    const full = waves.map((w) => ['shot', w.question.answerIndex]);
+    expect(verifyGameRun('castle-defense', SEED, lv, [...full, ['shot', 0]], 0)).toBeNull();
+    expect(verifyGameRun('castle-defense', SEED, lv, [['shot', 99]], 0)).toBeNull();
+    expect(verifyGameRun('castle-defense', SEED, lv, [['shot', -1]], 0)).toBeNull();
+    expect(verifyGameRun('castle-defense', SEED, lv, [['shot', 0.5]], 0)).toBeNull();
+    expect(verifyGameRun('castle-defense', SEED, lv, [['shot']], 0)).toBeNull();
+    expect(verifyGameRun('castle-defense', SEED, lv, [['tile', 0]], 0)).toBeNull();
+    expect(verifyGameRun('castle-defense', SEED, lv, [['shot', '0']], 0)).toBeNull();
+    const misses = Array.from({ length: cfg.walls }, (_, i) => [
+      'shot',
+      wrongPick(waves[i].question),
+    ]);
+    expect(verifyGameRun('castle-defense', SEED, lv, [...misses, ['shot', 0]], 0)).toBeNull();
   });
 });

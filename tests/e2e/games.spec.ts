@@ -445,6 +445,32 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="order-count"]')).toHaveAttribute('data-count', '1');
   });
 
+  test('口算守城 - 算错就破一段城墙', async ({ page }) => {
+    // seed=2026 第一波 4 + 11 = ?，0 号炮位是 13，必错
+    await page.goto('/games/castle-defense?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="wall-count"]')).toHaveAttribute('data-count', '4');
+    await expect(page.locator('[data-testid="wave-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 波');
+    await expect(page.locator('[data-testid="question"]')).toContainText('=');
+    expect(await page.locator('[data-value]').count()).toBe(4);
+
+    await page.locator('[data-testid="turret-0"]').click();
+    await expect(page.locator('[data-testid="wall-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="defense-tip"]')).toContainText('撞破');
+  });
+
+  test('口算守城 - 算对就把怪物轰回去', async ({ page }) => {
+    await page.goto('/games/castle-defense?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await page.locator('[data-testid="turret-2"]').click();
+    await expect(page.locator('[data-testid="defense-tip"]')).toContainText('轰回去');
+    await expect(page.locator('[data-testid="wave-count"]')).toHaveAttribute('data-count', '1');
+    await expect(page.locator('[data-testid="wall-count"]')).toHaveAttribute('data-count', '4');
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();

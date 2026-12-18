@@ -602,6 +602,21 @@ export const games: {
     ],
   },
   {
+    id: 'castle-defense',
+    title: '口算守城',
+    mokoKey: 'courageping',
+    subject: '数学',
+    desc: 'Game-Anything 风格守城小游戏：怪物一波波冲向城门，算对题面、点对炮位才能把它轰回去',
+    mission:
+      '夜里城墙只剩几段，怪物一波一波往城门走：每一波身上挂着一道口算题，算出来点对的炮位就能把它轰回去。算错一次就撞破一段城墙，城墙全破就守不住了。',
+    difficulty: '3 档守城',
+    levels: [
+      { name: '学徒', tag: '8 波 · 4 段城墙 · 20 以内加减' },
+      { name: '伙计', tag: '10 波 · 3 段城墙 · 100 以内加减与乘法表' },
+      { name: '店长', tag: '12 波 · 3 段城墙 · 两位数乘一位' },
+    ],
+  },
+  {
     id: 'typo-detective',
     title: '错别字侦探',
     mokoKey: 'wisejingping',
