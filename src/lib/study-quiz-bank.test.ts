@@ -19,11 +19,11 @@ import {
 const KEYS = Object.keys(SERVER_QUIZ_MODULES);
 
 describe('SERVER_QUIZ_MODULES 清单', () => {
-  it('18 个学习模块全部走服务端判分，旧自报星级仅对 poem-fun（LineOrder 残留）开放', () => {
+  it('18 个学习模块全部走服务端判分，不再有任何模块允许客户端自报星级', () => {
     expect(KEYS.length).toBe(18);
     for (const k of KEYS) {
       expect(isServerScoredQuizModule(k)).toBe(true);
-      expect(allowsLegacySelfReport(k)).toBe(k === 'poem-fun');
+      expect(allowsLegacySelfReport(k)).toBe(false);
     }
     expect(allowsLegacySelfReport('pinyin')).toBe(true);
     expect(isServerScoredQuizModule('pinyin')).toBe(false);
@@ -35,6 +35,8 @@ describe('SERVER_QUIZ_MODULES 清单', () => {
   it('variant 规范化与轮长', () => {
     expect(normalizeQuizVariant('poem-fun', undefined)).toBe('picture');
     expect(normalizeQuizVariant('poem-fun', 'feihua')).toBe('feihua');
+    expect(normalizeQuizVariant('poem-fun', 'order')).toBe('order');
+    expect(resolveQuizRoundSize('poem-fun', 'order')).toBe(6);
     expect(normalizeQuizVariant('poem-fun', 'bogus')).toBe('picture');
     expect(normalizeQuizVariant('mult-table', undefined)).toBe('default');
     expect(resolveQuizRoundSize('poem-fun', 'picture')).toBe(6);
@@ -124,6 +126,7 @@ describe('buildQuizRun 出题', () => {
         'ordinal',
         'phonics',
         'pinyinBlend',
+        'poemOrder',
         'poemPicture',
         'proverb',
         'quantifier',

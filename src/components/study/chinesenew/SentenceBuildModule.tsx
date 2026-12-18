@@ -68,7 +68,10 @@ export function SentenceBuildModule() {
       speakZh(s.answer);
       praise();
       correctRef.current += 1;
-      record(Math.min(3, Math.ceil(correctRef.current / 2)));
+      record(Math.min(3, Math.ceil(correctRef.current / 2)), {
+        correct: correctRef.current,
+        total: 6,
+      });
       setTimeout(() => {
         setResult('idle');
         setSelected([]);

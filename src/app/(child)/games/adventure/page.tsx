@@ -6,6 +6,15 @@ import Link from 'next/link';
 import { games, mokoChars } from '@/lib/moko';
 import { getGameStats } from '@/lib/game-difficulty';
 import {
+  claimLayerReward,
+  layerRewardStatuses,
+  readClaimedRewards,
+  rewardSummary,
+  type LayerRewardStatus,
+} from '@/lib/adventure-rewards';
+import { sfxStar } from '@/lib/sfx';
+import { speakZh } from '@/lib/speak';
+import {
   MAP_LAYERS,
   layerStatuses,
   levelStatuses,
@@ -37,6 +46,45 @@ function snapshot(prosperity: number): Snapshot {
   return { levels: levelStatuses(stats, prosperity), layers: layerStatuses(stats, prosperity) };
 }
 
+/** 层横幅下面那一条奖励：没达标显示还差几关，达标给按钮，领过打勾。 */
+function LayerRewardBar({
+  reward,
+  onClaim,
+}: {
+  reward?: LayerRewardStatus;
+  onClaim: (rw: LayerRewardStatus) => void;
+}) {
+  if (!reward) return null;
+  return (
+    <div
+      data-testid={'layer-reward-' + reward.index}
+      data-claimed={reward.claimed ? '1' : '0'}
+      data-claimable={reward.claimable ? '1' : '0'}
+      className="mt-2 flex items-center gap-2 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/80 px-2.5 py-1.5"
+    >
+      <span className="text-lg leading-none">{reward.emoji}</span>
+      <span className="min-w-0 flex-1 text-[11px] font-bold leading-tight text-amber-800">
+        {reward.claimed
+          ? '已领取「' + reward.title + '」'
+          : reward.claimable
+            ? '「' + reward.title + '」可以领了！'
+            : reward.unlocked
+              ? '再通关 ' + reward.remaining + ' 关领「' + reward.title + '」'
+              : '本区开门后可领「' + reward.title + '」'}
+      </span>
+      {reward.claimable && (
+        <button
+          type="button"
+          onClick={() => onClaim(reward)}
+          className="shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-[11px] font-black text-white shadow active:scale-95"
+        >
+          🎁 领取
+        </button>
+      )}
+    </div>
+  );
+}
+
 const THEMES = [
   'from-sky-500 to-cyan-500',
   'from-emerald-500 to-teal-500',
@@ -48,6 +96,8 @@ const THEMES = [
 export default function AdventurePage() {
   const [prosperity, setProsperity] = useState(0);
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [claimed, setClaimed] = useState<string[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -55,6 +105,7 @@ export default function AdventurePage() {
       if (!alive) return;
       setProsperity(p);
       setSnap(snapshot(p));
+      setClaimed(readClaimedRewards());
     };
     fetch('/api/castle/state')
       .then((r) => r.json())
@@ -70,10 +121,21 @@ export default function AdventurePage() {
     levels: levelStatuses({}, prosperity),
     layers: layerStatuses({}, prosperity),
   };
+  const rewards = layerRewardStatuses(base.layers, claimed);
+  const rewardBox = rewardSummary(rewards);
   const summary = mapSummary(base.levels);
   const percent = Math.round((summary.cleared / summary.total) * 100);
   const nextRow = summary.nextId ? base.levels.find((r) => r.id === summary.nextId) : undefined;
   const nextGame = summary.nextId ? games.find((g) => g.id === summary.nextId) : undefined;
+
+  /** 领一枚层奖励：写本地留痕 + 音效 + 一句话播报，重复领取直接忽略。 */
+  function onClaim(rw: LayerRewardStatus) {
+    if (!claimLayerReward(rw.id)) return;
+    setClaimed((prev) => (prev.includes(rw.id) ? prev : [...prev, rw.id]));
+    setToast(rw.emoji + ' ' + rw.line);
+    sfxStar();
+    speakZh(rw.line);
+  }
 
   return (
     <div data-testid="adventure-map" className="max-w-3xl mx-auto pb-28">
@@ -111,6 +173,20 @@ export default function AdventurePage() {
             style={{ width: percent + '%' }}
           />
         </div>
+        <div className="mt-2 text-xs font-bold text-amber-700">
+          🎁 层奖励：已领 {rewardBox.claimed}/{rewardBox.total}
+          {rewardBox.claimable > 0 ? ' · 有 ' + rewardBox.claimable + ' 枚可以领！' : ''}
+        </div>
+        {toast && (
+          <div
+            data-testid="reward-toast"
+            role="status"
+            className="mt-2 rounded-2xl border-2 border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800"
+          >
+            {toast}
+          </div>
+        )}
+
         <div data-testid="adventure-next" className="mt-2 text-sm font-bold text-violet-900">
           {nextGame && nextRow
             ? '🎯 下一关：' + nextRow.layerTitle + ' · ' + nextGame.title
@@ -159,6 +235,8 @@ export default function AdventurePage() {
                 </div>
               )}
             </div>
+
+            <LayerRewardBar reward={rewards[i]} onClaim={onClaim} />
 
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {ids.map((id) => {

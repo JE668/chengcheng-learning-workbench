@@ -49,7 +49,7 @@ export function NurseryRhymeModule() {
     if (opt === rhyme.answer) {
       praise();
       setRightCount((c) => c + 1);
-      record(Math.min(3, 1 + rightCount));
+      record(Math.min(3, 1 + rightCount), { correct: rightCount + 1, total: 3 });
     } else {
       speakZh('再想一想哦，唱唱萌可相信你！', 0.85);
       logM({

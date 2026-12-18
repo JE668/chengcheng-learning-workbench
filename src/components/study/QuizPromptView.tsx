@@ -164,6 +164,25 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
           哪句诗里有「<b className="text-rose-600">{spec.kw}</b>」字？
         </span>
       );
+    case 'poemOrder':
+      return (
+        <div className="space-y-2">
+          <div className="text-xs text-violet-900 font-bold">
+            《{spec.title}》· {spec.author}
+          </div>
+          <div className="space-y-1">
+            {spec.placed.map((line, i) => (
+              <div
+                key={i}
+                className="text-base bg-moko-purple/5 rounded-xl px-3 py-1.5 text-gray-700"
+              >
+                {line}
+              </div>
+            ))}
+          </div>
+          <div className="font-black text-violet-900">下一句是哪一句？</div>
+        </div>
+      );
     case 'pinyinBlend':
       return (
         <span>

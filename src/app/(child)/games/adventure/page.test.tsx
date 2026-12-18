@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { games } from '@/lib/moko';
 import { MAP_LAYERS } from '@/lib/adventure-map';
 import AdventurePage from './page';
@@ -11,6 +11,21 @@ vi.mock('next/image', () => ({
     // eslint-disable-next-line @next/next/no-img-element
     <img {...props} alt={(props.alt as string | undefined) ?? ''} />
   ),
+}));
+
+vi.mock('@/lib/sfx', () => ({
+  sfxCorrect: vi.fn(),
+  sfxWrong: vi.fn(),
+  sfxComplete: vi.fn(),
+  sfxClick: vi.fn(),
+  sfxStar: vi.fn(),
+  sfxBadge: vi.fn(),
+}));
+
+vi.mock('@/lib/speak', () => ({
+  speakZh: vi.fn(),
+  speakEn: vi.fn(),
+  speakPinyin: vi.fn(),
 }));
 
 function mockCastle(prosperity: number) {
@@ -86,5 +101,31 @@ describe('萌可冒险地图', () => {
     render(<AdventurePage />);
     await waitFor(() => expect(screen.getByTestId('layer-3').dataset.unlocked).toBe('0'));
     expect(screen.getByTestId('layer-3').textContent).toContain('繁荣度还差 15 点');
+  });
+
+  it('五个区各挂一条层奖励，一关没过时都还不能领', async () => {
+    render(<AdventurePage />);
+    await waitFor(() => expect(screen.getByTestId('layer-reward-1')).toBeTruthy());
+    expect(screen.getAllByTestId(/^layer-reward-/).length).toBe(5);
+    expect(screen.getByTestId('layer-reward-1').dataset.claimable).toBe('0');
+    expect(screen.getByTestId('layer-reward-1').dataset.claimed).toBe('0');
+    expect(screen.getByTestId('layer-reward-1').textContent).toContain('再通关 3 关');
+    expect(screen.getByTestId('layer-reward-3').textContent).toContain('开门后');
+    expect(screen.getByTestId('adventure-progress').textContent).toContain('层奖励：已领 0/5');
+    expect(screen.queryByTestId('reward-toast')).toBeNull();
+  });
+
+  it('通关到六成就能领奖励，领完写本地留痕并出现播报', async () => {
+    MAP_LAYERS[0].gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1));
+    render(<AdventurePage />);
+    await waitFor(() => expect(screen.getByTestId('layer-reward-1').dataset.claimable).toBe('1'));
+    const bar = screen.getByTestId('layer-reward-1');
+    expect(bar.textContent).toContain('可以领了');
+    fireEvent.click(within(bar).getByRole('button'));
+    await waitFor(() => expect(screen.getByTestId('layer-reward-1').dataset.claimed).toBe('1'));
+    expect(screen.getByTestId('reward-toast').textContent).toContain('拼音勋章');
+    expect(localStorage.getItem('cc:layerReward:v1:pinyin')).toBe('1');
+    expect(screen.getByTestId('adventure-progress').textContent).toContain('层奖励：已领 1/5');
+    expect(within(screen.getByTestId('layer-reward-1')).queryByRole('button')).toBeNull();
   });
 });

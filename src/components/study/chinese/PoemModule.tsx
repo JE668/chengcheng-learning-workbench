@@ -40,7 +40,7 @@ function PoemCard({ item }: { item: PoemItem }) {
     const ratio = target.length > 0 ? hit / target.length : 0;
     const score = ratio >= 0.8 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.4 ? 1 : 0;
     setReciteScore(score);
-    if (score > 0) recordPoemStars(score);
+    if (score > 0) recordPoemStars(score, { correct: hit, total: target.length });
   }
 
   const stars =

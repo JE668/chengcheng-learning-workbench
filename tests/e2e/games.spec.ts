@@ -618,6 +618,10 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('layer-2').locator('[data-locked="1"]').first()).toBeVisible();
     await expect(page.getByTestId('layer-2')).toContainText('还要再通关');
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关');
+    await expect(page.getByTestId('layer-reward-1')).toHaveAttribute('data-claimable', '0');
+    await expect(page.getByTestId('layer-reward-1')).toContainText('再通关');
+    await expect(page.getByTestId('layer-reward-3')).toContainText('开门后');
+    await expect(page.getByTestId('adventure-progress')).toContainText('层奖励：已领 0/5');
     await expect(page.getByTestId('adventure-next')).toContainText('拼音码头');
 
     await openCard.getByRole('link').click();

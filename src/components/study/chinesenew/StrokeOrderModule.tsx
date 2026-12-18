@@ -128,7 +128,8 @@ export function StrokeOrderModule() {
     if (learned.includes(char)) return;
     const next = [...learned, char];
     setLearned(next);
-    record(Math.min(3, Math.ceil(next.length / 7)));
+    // 每 7 个字一星：服务端用 correct/total 留痕，星级仍按历史最佳钳制
+    record(Math.min(3, Math.ceil(next.length / 7)), { correct: next.length, total: 21 });
   }
   function pickChapter(c: number) {
     setChapter(c);

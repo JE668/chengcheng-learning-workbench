@@ -59,7 +59,8 @@ export function SafetyModule() {
     setTimeout(() => {
       if (pos + 1 >= order.length) {
         setDone(true);
-        record(Math.min(3, Math.ceil((rightCount + (v === item.isSafe ? 1 : 0)) / 4)));
+        const rightTotal = rightCount + (v === item.isSafe ? 1 : 0);
+        record(Math.min(3, Math.ceil(rightTotal / 4)), { correct: rightTotal, total: 12 });
       } else {
         setPicked(null);
         setPos(pos + 1);

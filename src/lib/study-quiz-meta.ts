@@ -30,7 +30,7 @@ export const SERVER_QUIZ_MODULES: Record<string, ServerQuizModule> = {
     subject: 'chinese',
     subjectLabel: '语文',
     roundSize: 6,
-    variants: { picture: { roundSize: 6 }, feihua: { roundSize: 8 } },
+    variants: { picture: { roundSize: 6 }, feihua: { roundSize: 8 }, order: { roundSize: 6 } },
   },
   // 数学
   'word-problem': { subject: 'math', subjectLabel: '数学', roundSize: 8 },
@@ -46,8 +46,13 @@ export const SERVER_QUIZ_MODULES: Record<string, ServerQuizModule> = {
   'en-initial': { subject: 'english', subjectLabel: '英语', roundSize: 8 },
 };
 
-/** 旧版 POST /api/module-progress 仍允许自报星级的模块（古诗乐园 LineOrder 尚未迁移）。 */
-export const LEGACY_SELF_REPORT_QUIZ_MODULES: readonly string[] = ['poem-fun'];
+/**
+ * 旧版 POST /api/module-progress 仍允许自报星级的模块。
+ * 2026-12-18：古诗乐园「诗句排序」也迁到服务端判分（poem-fun 的 order 变体），
+ * 至此 18 个闯关模块全部由服务端算星，这份白名单留空 —— 保留常量是为了
+ * 端点与测试的语义稳定，将来真有例外再往里加。
+ */
+export const LEGACY_SELF_REPORT_QUIZ_MODULES: readonly string[] = [];
 
 export function isServerScoredQuizModule(moduleKey: string | null | undefined): boolean {
   return !!moduleKey && Object.prototype.hasOwnProperty.call(SERVER_QUIZ_MODULES, moduleKey);
@@ -93,6 +98,7 @@ export type QuizPromptSpec =
   | { t: 'quantifier'; emoji: string; item: string }
   | { t: 'riddle'; riddle: string; hint: string }
   | { t: 'poemPicture'; hint: string }
+  | { t: 'poemOrder'; title: string; author: string; placed: string[] }
   | { t: 'feihua'; kw: string }
   | { t: 'pinyinBlend'; sheng: string; yun: string }
   | { t: 'reading'; passage: string; emoji: string; question: string };

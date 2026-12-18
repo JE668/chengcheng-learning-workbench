@@ -114,7 +114,7 @@ export default function PinyinModule() {
     prevDone.current = doneGroups.size;
     if (doneGroups.size > 0) {
       const stars = doneGroups.size >= PINYIN_GROUPS.length ? 3 : doneGroups.size >= 4 ? 2 : 1;
-      record(stars);
+      record(stars, { correct: doneGroups.size, total: PINYIN_GROUPS.length });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneGroups.size]);

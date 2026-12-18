@@ -52,7 +52,10 @@ export function FingerReadModule() {
             setActive(-1);
             setPlaying(false);
             readCount.current += 1;
-            record(Math.min(3, Math.ceil(readCount.current / 3)));
+            record(Math.min(3, Math.ceil(readCount.current / 3)), {
+              correct: readCount.current,
+              total: 9,
+            });
           }, step);
           timers.current.push(end);
         }

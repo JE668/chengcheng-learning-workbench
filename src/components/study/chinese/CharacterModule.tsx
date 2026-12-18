@@ -129,7 +129,8 @@ export function CharacterModule() {
   useEffect(() => {
     if (doneCats.size === prevDone.current) return;
     prevDone.current = doneCats.size;
-    if (doneCats.size > 0) record(starsForCats(doneCats.size));
+    if (doneCats.size > 0)
+      record(starsForCats(doneCats.size), { correct: doneCats.size, total: 10 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneCats.size]);
 

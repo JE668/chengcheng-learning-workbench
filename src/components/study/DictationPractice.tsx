@@ -121,7 +121,7 @@ export default function DictationPractice() {
     if (phase !== 'done') return;
     const acc = items.length ? Math.round((score / items.length) * 100) : 0;
     const s = acc >= 90 ? 3 : acc >= 70 ? 2 : acc >= 50 ? 1 : 0;
-    if (s > 0) recordDictation(s);
+    if (s > 0) recordDictation(s, { correct: score, total: items.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 

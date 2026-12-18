@@ -14,6 +14,9 @@
  *   useState<PoemItem>(() => POEMS[Math.floor(Math.random() * POEMS.length)])
  *
  * 已改为首帧取 POEMS[0]，挂载后再随机换一首。
+ *
+ * 2026-12-18：LineOrder 整体迁到服务端判分（poem-fun 的 order 变体，改用 StudyQuiz），
+ * 这段历史保留下来当反例：首帧随机会让服务端与客户端首帧选到不同的诗。
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

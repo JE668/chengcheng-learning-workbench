@@ -196,6 +196,25 @@ function buildPoemFun(variant: string, rng: Rng): BankQuizQuestion[] {
     }
     return out;
   }
+  if (variant === 'order') {
+    // 「诗句排序」改成一句一句接龙：题面给出已经排好的前 i 句，选项是剩下的句子，
+    // 答案就是紧接着的下一句 —— 单选协议不用改，判定与算星仍然全在服务端。
+    const out: BankQuizQuestion[] = [];
+    for (const p of POEMS) {
+      for (let i = 1; i < p.lines.length; i++) {
+        const rest = p.lines.slice(i);
+        if (rest.length < 2) continue;
+        out.push({
+          prompt: { t: 'poemOrder', title: p.title, author: p.author, placed: p.lines.slice(0, i) },
+          speak: '《' + p.title + '》接下来是哪一句',
+          options: rng.shuffle(rest),
+          answer: p.lines[i],
+          kind: '诗句排序',
+        });
+      }
+    }
+    return out;
+  }
   return POEM_PICTURE_Q.map((q) => ({
     prompt: { t: 'poemPicture', hint: q.hint },
     speak: q.hint,

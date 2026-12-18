@@ -2,6 +2,11 @@
 
 import { useCallback, useState, useRef } from 'react';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
+import {
+  clampMilestoneStars,
+  normalizeMilestoneStars,
+  type MilestoneEvidence,
+} from '@/lib/milestone';
 
 /** 每个模块的「关卡进度」：累积最佳星数（0~3）、已玩轮数、最近游玩时间 */
 export interface ModuleProgress {
@@ -29,6 +34,8 @@ export function useModuleProgress(subject: string, moduleKey: string) {
   const [data, setData] = useState<ModuleProgress>(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const reqId = useRef(0);
+  /** 历史最佳星（钳制基准）：GET 回来的与本地乐观更新都写这里 */
+  const bestRef = useRef(0);
 
   useUpdateEffect(() => {
     let active = true;
@@ -40,6 +47,7 @@ export function useModuleProgress(subject: string, moduleKey: string) {
       .then((r) => r.json())
       .then((row: Partial<ModuleProgress>) => {
         if (!active || id !== reqId.current) return;
+        bestRef.current = Math.max(0, Math.min(3, row.best ?? row.stars ?? 0));
         setData({
           stars: row.stars ?? 0,
           best: row.best ?? row.stars ?? 0,
@@ -57,12 +65,16 @@ export function useModuleProgress(subject: string, moduleKey: string) {
   }, [subject, moduleKey]);
 
   const record = useCallback(
-    (stars: number) => {
-      const s = Math.max(0, Math.min(3, Math.round(stars)));
+    (stars: number, evidence?: MilestoneEvidence) => {
+      const requested = normalizeMilestoneStars(stars) ?? 0;
+      // 与服务端同一套钳制（src/lib/milestone.ts）：乐观更新也走 clamp，
+      // 否则会出现「先亮 3 星、服务端钳成 2 星后又掉回去」的闪烁。
+      const applied = clampMilestoneStars(requested, bestRef.current);
+      bestRef.current = Math.max(bestRef.current, applied);
       // 乐观更新：服务器取历史最佳，先本地展示本次成绩，避免等待网络。
       setData((prev) => ({
-        stars: Math.max(prev.stars, s),
-        best: Math.max(prev.best, s),
+        stars: Math.max(prev.stars, applied),
+        best: Math.max(prev.best, applied),
         rounds: prev.rounds + 1,
         lastPlayed: Date.now(),
       }));
@@ -70,10 +82,12 @@ export function useModuleProgress(subject: string, moduleKey: string) {
       // 网络慢时连续 record() 两次，两个响应会乱序到达，
       // **后到的旧响应会覆盖乐观更新**，导致星数显示回退。
       const id = ++reqId.current;
-      fetch('/api/module-progress', {
+      // 非闯关模块的里程碑上报：服务端按 clampMilestoneStars 钳制后再落库，
+      // 客户端给的星数只是「请求」，最多能到「历史最佳 + 1」。
+      fetch('/api/module-progress/milestone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject, moduleKey, stars: s }),
+        body: JSON.stringify({ subject, moduleKey, stars: requested, ...(evidence ?? {}) }),
       })
         .then((r) => r.json())
         .then((row: Partial<ModuleProgress>) => {

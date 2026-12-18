@@ -22,7 +22,10 @@ export function SchoolPrepModule() {
     const correctCount = SCHOOL_ITEMS.filter(
       (it) => choice[it.name] === (it.bring ? 'bag' : 'home')
     ).length;
-    record(Math.round((correctCount / SCHOOL_ITEMS.length) * 3));
+    record(Math.round((correctCount / SCHOOL_ITEMS.length) * 3), {
+      correct: correctCount,
+      total: SCHOOL_ITEMS.length,
+    });
     const ok = correctCount === SCHOOL_ITEMS.length;
     if (ok) praise();
     else speakZh('再看看，哪些是上学要带的呀？');

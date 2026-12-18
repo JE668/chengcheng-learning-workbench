@@ -147,7 +147,7 @@ export function WordModule() {
     prevDone.current = doneTopics.size;
     if (doneTopics.size > 0) {
       const stars = doneTopics.size >= topics.length ? 3 : doneTopics.size >= 8 ? 2 : 1;
-      record(stars);
+      record(stars, { correct: doneTopics.size, total: topics.length });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneTopics.size]);

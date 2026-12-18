@@ -25,9 +25,10 @@ export function RazVocabModule() {
   useEffect(() => {
     if (streak === prevStreak.current) return;
     prevStreak.current = streak;
-    if (streak >= 3) record(1);
-    if (streak >= 6) record(2);
-    if (streak >= 10) record(3);
+    // 连对次数作为证据：服务端按 clampMilestoneStars 只允许逐级涨星
+    if (streak >= 3) record(1, { correct: streak, total: 10 });
+    if (streak >= 6) record(2, { correct: streak, total: 10 });
+    if (streak >= 10) record(3, { correct: streak, total: 10 });
   }, [streak, record]);
 
   useEffect(() => {

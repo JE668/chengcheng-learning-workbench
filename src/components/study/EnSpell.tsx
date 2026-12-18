@@ -93,7 +93,7 @@ export function EnSpellModule() {
       if (n >= 8) {
         // 用 ref 累计值（含本题），而非过期闭包 correct
         const stars = correctRef.current >= 7 ? 3 : correctRef.current >= 5 ? 2 : 1;
-        record(stars);
+        record(stars, { correct: correctRef.current, total: 8 });
         setRoundDone(true);
       } else {
         setPicked(null);

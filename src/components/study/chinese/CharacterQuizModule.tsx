@@ -146,7 +146,7 @@ export function CharacterQuizModule() {
     if (newAnswered >= 8 && newAnswered % 8 === 0) {
       const acc = newCorrect / newAnswered;
       const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
-      record(stars);
+      record(stars, { correct: newCorrect, total: newAnswered });
     }
     let nl = level;
     if (ok) {

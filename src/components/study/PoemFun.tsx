@@ -1,13 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { POEMS, POEM_PICTURE_Q, type PoemItem } from '@/lib/study-data/poems';
+import { POEMS, POEM_PICTURE_Q } from '@/lib/study-data/poems';
 
 import { StudyQuiz, type QuizItem } from './StudyQuiz';
-import { useModuleProgress } from '@/lib/module-progress';
-import { speakZh, praise } from '@/lib/speak';
-import { useMountEffect } from '@/lib/use-mount-effect';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -61,128 +58,6 @@ function buildFeihuaItems(): QuizItem[] {
   return items;
 }
 
-/* ---------- 诗句排序 ---------- */
-function LineOrder() {
-  const { record } = useModuleProgress('chinese', 'poem-fun');
-  const correctRef = useRef(0);
-  // ⚠️ 首帧必须**确定**：这个组件会被 SSR，若初始化器里就 Math.random()，
-  // 服务端 HTML 与客户端首帧会选中不同的诗，React 会报 hydration 不匹配并丢弃子树重渲染。
-  // 按项目既有约定：首帧取固定值，挂载后再随机换一首。
-  const [poem, setPoem] = useState<PoemItem>(() => POEMS[0]);
-  const [selected, setSelected] = useState<number[]>([]);
-  const [result, setResult] = useState<'idle' | 'right' | 'wrong'>('idle');
-  const scrambled = useMemo(() => shuffle(poem.lines.map((_, i) => i)), [poem]);
-
-  // 挂载后换一首随机的（此时已不参与 SSR，不会造成 hydration 不一致）
-  useMountEffect(() => {
-    setPoem(POEMS[Math.floor(Math.random() * POEMS.length)]);
-  });
-
-  function tapLine(origIdx: number) {
-    if (result !== 'idle') return;
-    if (selected.includes(origIdx)) return;
-    setSelected((s) => [...s, origIdx]);
-  }
-  function tapSelected(pos: number) {
-    if (result !== 'idle') return;
-    setSelected((s) => s.filter((_, i) => i !== pos));
-  }
-  function check() {
-    const made = selected.map((i) => poem.lines[i]).join('');
-    const target = poem.lines.join('');
-    const ok = made === target;
-    setResult(ok ? 'right' : 'wrong');
-    if (ok) {
-      // 先读诗，读完再夸——避免两条语音叠加
-      if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
-      speakZh(target, 0.6);
-      // 延迟 2.5 秒再夸（等诗读完），不再和读诗叠加
-      setTimeout(() => praise(), 2500);
-      correctRef.current += 1;
-      record(Math.min(3, Math.ceil(correctRef.current / 2)));
-      setTimeout(() => {
-        if (typeof window !== 'undefined' && window.speechSynthesis)
-          window.speechSynthesis.cancel();
-        setResult('idle');
-        setSelected([]);
-        setPoem(POEMS[Math.floor(Math.random() * POEMS.length)]);
-      }, 3500);
-    } else {
-      speakZh('再排一排，看看顺序对不对～');
-      setTimeout(() => {
-        setResult('idle');
-        setSelected([]);
-      }, 2000);
-    }
-  }
-
-  return (
-    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
-      <p className="text-gray-600 mb-1">🔢 把诗句按正确的顺序点出来，连成一首完整的诗！</p>
-      <p className="text-xs text-violet-900 font-bold mb-3">
-        《{poem.title}》· {poem.author}
-      </p>
-      <div className="min-h-[64px] rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/40 p-3 flex flex-col gap-1 justify-center">
-        {selected.length === 0 ? (
-          <span className="text-gray-500 text-sm text-center">点下面的诗句，排到这里～</span>
-        ) : (
-          selected.map((origIdx, pos) => (
-            <button
-              key={pos}
-              onClick={() => tapSelected(pos)}
-              className="text-left px-3 py-1.5 rounded-xl bg-rose-600 text-white font-medium shadow active:scale-95 transition"
-            >
-              {poem.lines[origIdx]}
-            </button>
-          ))
-        )}
-      </div>
-      <div className="grid gap-2 mt-4">
-        {scrambled.map((origIdx) => {
-          const used = selected.includes(origIdx);
-          return (
-            <button
-              key={origIdx}
-              disabled={used || result !== 'idle'}
-              onClick={() => tapLine(origIdx)}
-              className={`py-2.5 rounded-xl font-medium shadow active:scale-95 transition ${
-                used
-                  ? 'bg-gray-100 text-gray-500'
-                  : 'bg-white text-violet-900 border-2 border-moko-violet'
-              }`}
-            >
-              {poem.lines[origIdx]}
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex justify-center mt-4 gap-3">
-        <button
-          onClick={() => setSelected([])}
-          disabled={result !== 'idle'}
-          className="px-4 py-2 rounded-full bg-gray-100 text-gray-600 font-bold text-sm active:scale-95 transition"
-        >
-          🧼 重排
-        </button>
-        <button
-          onClick={check}
-          disabled={selected.length === 0 || result !== 'idle'}
-          className="px-6 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
-        >
-          ✅ 检查
-        </button>
-      </div>
-      {result !== 'idle' && (
-        <p
-          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-green-600' : 'text-red-500'}`}
-        >
-          {result === 'right' ? '🎉 排对啦，真会读诗！' : '💡 顺序还不对，再试试～'}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /* ---------- 父组件：三个标签页 ---------- */
 type Tab = 'picture' | 'order' | 'feihua';
 const TABS: { key: Tab; label: string; emoji: string }[] = [
@@ -234,7 +109,21 @@ export function PoemFunModule() {
           roundSize={6}
         />
       )}
-      {tab === 'order' && <LineOrder />}
+      {/* 诗句排序：题面给出已排好的前几句，孩子从剩下的句子里点下一句。
+          出题、对错、算星全部由服务端 /api/module-progress/{run,answer} 决定，
+          客户端不再自报星级（原 LineOrder 的 record() 已移除）。 */}
+      {tab === 'order' && (
+        <StudyQuiz
+          items={[]}
+          subject="语文"
+          color="bg-moko-purple"
+          textColor="text-violet-900"
+          autoSpeak="zh"
+          moduleKey="poem-fun"
+          variant="order"
+          roundSize={6}
+        />
+      )}
       {tab === 'feihua' && (
         <StudyQuiz
           items={feihuaItems}

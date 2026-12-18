@@ -48,7 +48,7 @@ interface Props {
   subjectKey?: string;
   /** 每多少题算一轮并结算星数（默认 8） */
   roundSize?: number;
-  /** 变体（poem-fun: picture / feihua）；服务端按变体出题与定轮长 */
+  /** 变体（poem-fun: picture / order / feihua）；服务端按变体出题与定轮长 */
   variant?: string;
 }
 
@@ -258,7 +258,8 @@ export function StudyQuiz({
     // 星获取门槛调低：做够一轮就至少 1 星（参与奖，保护一年级孩子积极性）；
     // 正确率 ≥70% 给 2 星，≥90% 给 3 星。
     const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
-    if (moduleKey) hookProgress.record(stars);
+    if (moduleKey)
+      hookProgress.record(stars, { correct: rightRef.current, total: attemptsRef.current });
     // 乐观更新显示用星数
     setDisplayStars((prev) => Math.max(prev, stars));
     setRoundAcc(Math.round(acc * 100));

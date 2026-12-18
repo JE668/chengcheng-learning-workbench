@@ -48,7 +48,7 @@ export function EnSongModule() {
       newSung.add(idx);
       setSungSongs(newSung);
       const stars = newSung.size >= EN_SONGS.length ? 3 : newSung.size >= 4 ? 2 : 1;
-      record(stars);
+      record(stars, { correct: newSung.size, total: EN_SONGS.length });
     }, delay);
   }
 

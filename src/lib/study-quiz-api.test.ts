@@ -438,16 +438,20 @@ describe('POST /api/module-progress · 旧自报通道护栏', () => {
     expect(row).toBeNull();
   });
 
-  it('未服务端化的模块（poem-fun 的 LineOrder、pinyin）仍可自报', async () => {
-    let res = await legacyPOST(
+  it('古诗乐园「诗句排序」迁到服务端判分后，poem-fun 也不再接受自报（403）', async () => {
+    const res = await legacyPOST(
       jsonRequest('http://localhost/api/module-progress', {
         subject: 'chinese',
         moduleKey: 'poem-fun',
         stars: 2,
       })
     );
-    expect(res.status).toBe(200);
-    res = await legacyPOST(
+    expect(res.status).toBe(403);
+    expect(await moduleProgressRow(CHILD_ID, 'chinese', 'poem-fun')).toBeNull();
+  });
+
+  it('没有服务端判分的学习模块（pinyin）仍可自报', async () => {
+    const res = await legacyPOST(
       jsonRequest('http://localhost/api/module-progress', {
         subject: 'chinese',
         moduleKey: 'pinyin',
@@ -455,7 +459,7 @@ describe('POST /api/module-progress · 旧自报通道护栏', () => {
       })
     );
     expect(res.status).toBe(200);
-    const mp = await moduleProgressRow(CHILD_ID, 'chinese', 'poem-fun');
-    expect(Number(mp.stars)).toBe(2);
+    const mp = await moduleProgressRow(CHILD_ID, 'chinese', 'pinyin');
+    expect(Number(mp?.stars)).toBe(1);
   });
 });

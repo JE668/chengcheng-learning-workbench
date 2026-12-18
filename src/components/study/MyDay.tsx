@@ -56,7 +56,7 @@ export function MyDayModule() {
       if (next.length === MY_DAY.length) {
         setDone(true);
         praise();
-        record(3);
+        record(3, { correct: MY_DAY.length, total: MY_DAY.length });
       }
     } else {
       setWrong(origIdx);

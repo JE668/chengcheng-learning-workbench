@@ -264,3 +264,88 @@ test.describe('Sentry 错误上报验证', () => {
     await expect(page.locator('h1')).toContainText('连词成句');
   });
 });
+
+test.describe('古诗乐园 · 诗句排序（服务端判分）', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/home/);
+  });
+
+  test('切到「诗句排序」由服务端出题，作答走 /api/module-progress/answer', async ({ page }) => {
+    // 开局的响应里 variant 必须是 order —— 证明确实是服务端按 order 变体出的排序题，
+    // 而不是旧版客户端自己排诗句、自己上报星级。
+    // 注意：进页面时默认变体也会先开一局，所以要挑「请求体里带 order」的那一次响应
+    const runResp = page.waitForResponse((r) => {
+      if (!r.url().includes('/api/module-progress/run') || r.request().method() !== 'POST')
+        return false;
+      return (r.request().postData() ?? '').includes('"order"');
+    });
+    await page.goto('/study/chinese/poem-fun');
+    await page.getByRole('button', { name: /诗句排序/ }).click();
+    const run = await runResp;
+    expect(run.status()).toBe(200);
+    expect((await run.json()).variant).toBe('order');
+
+    // 题面是「已排好的前几句 + 下一句是哪一句？」，选项是剩下的句子
+    await expect(page.getByText('下一句是哪一句？')).toBeVisible({ timeout: 15000 });
+    const options = page.locator('button:not([disabled])').filter({ hasText: /。|，/ });
+    await expect(options.first()).toBeVisible({ timeout: 15000 });
+
+    // 作答必须由服务端判定（客户端只上报所选选项）
+    const answerResp = page.waitForResponse(
+      (r) => r.url().includes('/api/module-progress/answer') && r.request().method() === 'POST'
+    );
+    await options.first().click();
+    expect((await answerResp).status()).toBe(200);
+  });
+});
+test.describe('里程碑上报 · 服务端钳制', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/home/);
+  });
+
+  test('闯关模块拒绝自报星级，普通模块只按最佳 +1 爬坡', async ({ page }) => {
+    // ① 已由服务端判分的闯关模块：客户端自报星级一律 403
+    const quiz = await page.request.post('/api/module-progress/milestone', {
+      data: { subject: 'chinese', moduleKey: 'proverbs', stars: 3 },
+    });
+    expect(quiz.status()).toBe(403);
+
+    // ② 普通模块：报低不会倒退，返回值一定是 0~3 的整数
+    const report = await page.request.post('/api/module-progress/milestone', {
+      data: { subject: 'chinese', moduleKey: 'strokes-order', stars: 0, correct: 0, total: 21 },
+    });
+    expect(report.status()).toBe(200);
+    const body = (await report.json()) as { stars: number };
+    expect([0, 1, 2, 3]).toContain(body.stars);
+
+    // ③ 进度证据不自洽（correct > total）：400，且不会写库
+    const bad = await page.request.post('/api/module-progress/milestone', {
+      data: { subject: 'chinese', moduleKey: 'strokes-order', stars: 3, correct: 99, total: 21 },
+    });
+    expect(bad.status()).toBe(400);
+  });
+});
