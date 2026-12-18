@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import { hasGameVerifier, verifyGameRun, VERIFIABLE_GAME_IDS } from '@/lib/game-verify';
 import * as Angle from '@/lib/game-rules/angle-magic';
+import * as Story from '@/lib/game-rules/story-fork';
 import {
   DEFENSE_BASE_SCORE,
   DEFENSE_PERFECT_BONUS,
@@ -79,7 +80,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('28 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('29 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'castle-defense',
@@ -102,6 +103,7 @@ describe('game-verify 注册表', () => {
       'schulte',
       'sound-memory',
       'spot-difference',
+      'story-fork',
       'sudoku-isle',
       'stroke-line',
       'tone-detective',
@@ -1539,5 +1541,68 @@ describe('verifyIdiomDuel 重放', () => {
     const wrong = (rounds[0].answer + 1) % size;
     const spent = Array.from({ length: cfg.quills }, () => ['card', wrong]);
     expect(verifyGameRun('idiom-duel', SEED, lv, [...spent, ['card', 0]], 0)).toBeNull();
+  });
+});
+describe('verifyStoryFork 重放', () => {
+  const SEED = 2026;
+
+  it('三档每处一次选对：连对分 + 每处 +8 + 剩余回看奖励', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const rounds = Story.buildStoryRun(SEED, lv);
+      const cfg = Story.storyConfig(lv);
+      const actions = rounds.map((r) => ['choice', r.answer]);
+      const got = verifyGameRun('story-fork', SEED, lv, actions, 0);
+      expect(got).not.toBeNull();
+      expect(got!.score).toBe(
+        simScoreFlags(
+          rounds.map(() => true),
+          Story.STORY_BASE_SCORE,
+          Story.STORY_STREAK_BONUS
+        ) +
+          rounds.length * Story.STORY_PERFECT_BONUS +
+          cfg.looks * Story.STORY_WIN_LOOK_BONUS
+      );
+      expect(got!.correct).toBe(rounds.length);
+      expect(got!.total).toBe(rounds.length);
+    }
+  });
+
+  it('第一处选错再选对：那一处没有 +8，回看少一次', () => {
+    const lv = 2;
+    const rounds = Story.buildStoryRun(SEED, lv);
+    const cfg = Story.storyConfig(lv);
+    const flags = [false, ...rounds.map(() => true)];
+    const wrong = (rounds[0].answer + 1) % rounds[0].choices.length;
+    const actions: unknown[] = [
+      ['choice', wrong],
+      ['choice', rounds[0].answer],
+    ];
+    for (const r of rounds.slice(1)) actions.push(['choice', r.answer]);
+    const got = verifyGameRun('story-fork', SEED, lv, actions, 0);
+    expect(got).not.toBeNull();
+    expect(got!.score).toBe(
+      simScoreFlags(flags, Story.STORY_BASE_SCORE, Story.STORY_STREAK_BONUS) +
+        (rounds.length - 1) * Story.STORY_PERFECT_BONUS +
+        (cfg.looks - 1) * Story.STORY_WIN_LOOK_BONUS
+    );
+    expect(got!.total).toBe(rounds.length + 1);
+  });
+
+  it('伪造流水一律判 null：越界、错事件名、通关后再选、回看用完还选', () => {
+    const lv = 1;
+    const rounds = Story.buildStoryRun(SEED, lv);
+    const cfg = Story.storyConfig(lv);
+    const size = rounds[0].choices.length;
+    const full = rounds.map((r) => ['choice', r.answer]);
+    expect(verifyGameRun('story-fork', SEED, lv, [...full, ['choice', 0]], 0)).toBeNull();
+    expect(verifyGameRun('story-fork', SEED, lv, [['choice', size]], 0)).toBeNull();
+    expect(verifyGameRun('story-fork', SEED, lv, [['choice', -1]], 0)).toBeNull();
+    expect(verifyGameRun('story-fork', SEED, lv, [['choice', 0.5]], 0)).toBeNull();
+    expect(verifyGameRun('story-fork', SEED, lv, [['choice', '0']], 0)).toBeNull();
+    expect(verifyGameRun('story-fork', SEED, lv, [['choice']], 0)).toBeNull();
+    expect(verifyGameRun('story-fork', SEED, lv, [['card', 0]], 0)).toBeNull();
+    const wrong = (rounds[0].answer + 1) % size;
+    const spent = Array.from({ length: cfg.looks }, () => ['choice', wrong]);
+    expect(verifyGameRun('story-fork', SEED, lv, [...spent, ['choice', 0]], 0)).toBeNull();
   });
 });

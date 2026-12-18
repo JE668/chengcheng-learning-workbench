@@ -497,6 +497,32 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="duel-count"]')).toHaveAttribute('data-count', '1');
   });
 
+  test('故事岔路 - 摆出场景、两个说法与三次回看', async ({ page }) => {
+    // seed=2026 第一处：先看哪里（问小猫 / 看断口）
+    await page.goto('/games/story-fork?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="look-count"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="step-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="scene"]')).toContainText('铜铃');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 处');
+    expect(await page.locator('[data-ok]').count()).toBe(2);
+  });
+
+  test('故事岔路 - 选偏折一次回看，选对了故事往下走', async ({ page }) => {
+    await page.goto('/games/story-fork?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    // 0 号说法是「先去问店里的小猫」，必错
+    await page.locator('[data-testid="choice-0"]').click();
+    await expect(page.locator('[data-testid="look-count"]')).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="fork-tip"]')).toContainText('走偏');
+    await expect(page.locator('[data-testid="step-count"]')).toHaveAttribute('data-count', '0');
+
+    await page.locator('[data-testid="choice-1"]').click();
+    await expect(page.locator('[data-testid="fork-tip"]')).toContainText('站得住');
+    await expect(page.locator('[data-testid="step-count"]')).toHaveAttribute('data-count', '1');
+  });
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();

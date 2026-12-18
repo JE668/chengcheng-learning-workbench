@@ -31,6 +31,7 @@ import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Chain from '@/lib/game-rules/production-chain';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
+import * as Story from '@/lib/game-rules/story-fork';
 import * as Sudoku from '@/lib/game-rules/sudoku-isle';
 import * as Spot from '@/lib/game-rules/spot-difference';
 import * as Stroke from '@/lib/game-rules/stroke-line';
@@ -596,6 +597,35 @@ function verifyClockShop(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifyStoryFork(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const rounds = Story.buildStoryRun(seed, level);
+  const t = newTally();
+  let idx = 0;
+  let looks = Story.storyConfig(level).looks;
+  let missed = false;
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'choice') throw new InvalidAction();
+    if (idx >= rounds.length || looks <= 0) throw new InvalidAction();
+    const pick = raw[1];
+    const size = rounds[idx].choices.length;
+    if (!Number.isInteger(pick) || (pick as number) < 0 || (pick as number) >= size) {
+      throw new InvalidAction();
+    }
+    const ok = rounds[idx].answer === pick;
+    scoreAnswer(t, ok, Story.STORY_BASE_SCORE, Story.STORY_STREAK_BONUS);
+    if (!ok) {
+      looks -= 1;
+      missed = true;
+      continue;
+    }
+    if (!missed) t.score += Story.STORY_PERFECT_BONUS;
+    idx += 1;
+    missed = false;
+  }
+  if (idx >= rounds.length) t.score += looks * Story.STORY_WIN_LOOK_BONUS;
+  return t;
+}
+
 function verifySudokuIsle(
   seed: number,
   level: number,
@@ -1123,6 +1153,7 @@ const VERIFIERS: Record<
   schulte: verifySchulte,
   'sound-memory': verifySoundMemory,
   'spot-difference': verifySpotDifference,
+  'story-fork': verifyStoryFork,
   'sudoku-isle': verifySudokuIsle,
   'stroke-line': verifyStrokeLine,
   'tone-detective': verifyToneDetective,

@@ -602,6 +602,21 @@ export const games: {
     ],
   },
   {
+    id: 'story-fork',
+    title: '故事岔路',
+    mokoKey: 'curiousping',
+    subject: '语文',
+    desc: 'Game-Anything 风格分支故事小游戏：跟着小侦探走一条巷子，每一步都要选出最靠得住的做法',
+    mission:
+      '巷口修伞铺的铜铃不见了：读一段场景，几个说法里只有一个靠得住，选对了故事才往下走。选偏了就折一次回看，回看用完，故事就停在那里。',
+    difficulty: '3 档探案',
+    levels: [
+      { name: '学徒', tag: '10 处线索 · 3 次回看 · 2 个说法' },
+      { name: '伙计', tag: '10 处线索 · 3 次回看 · 3 个说法' },
+      { name: '掌柜', tag: '10 处线索 · 2 次回看 · 3 个说法' },
+    ],
+  },
+  {
     id: 'idiom-duel',
     title: '成语对牌',
     mokoKey: 'wisejingping',
