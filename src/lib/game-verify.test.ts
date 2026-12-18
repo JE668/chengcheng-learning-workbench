@@ -8,7 +8,7 @@
  *  ② 伪造流水（越界、重复翻牌、凑和不足、多交一步…）必须被判 null，不入账。
  */
 import { describe, expect, it } from 'vitest';
-import { makeRng } from '@/lib/ga-engine';
+import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import { hasGameVerifier, verifyGameRun, VERIFIABLE_GAME_IDS } from '@/lib/game-verify';
 import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
@@ -20,6 +20,7 @@ import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as Money from '@/lib/game-rules/money-shop';
 import * as Oral from '@/lib/game-rules/oral-master';
+import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
@@ -37,7 +38,7 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 describe('game-verify 注册表', () => {
-  it('20 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('21 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -50,6 +51,7 @@ describe('game-verify 注册表', () => {
       'math-challenge',
       'money-shop',
       'oral-master',
+      'parcel-sort',
       'pinyin-eliminate',
       'pinyin-spell',
       'schulte',
@@ -665,5 +667,128 @@ describe('stroke-line 重放', () => {
     const all = rounds.flatMap((r) => r.word.strokes);
     expect(verifyGameRun('stroke-line', SEED, lv, all, 0)?.ok).toBe(true);
     expect(verifyGameRun('stroke-line', SEED, lv, [...all, all[0]], 0)).toBeNull();
+  });
+});
+
+/** 逐题模拟 useGaRun：连击跨段累加，每段基础分不同，答错清零。 */
+function simScore(seq: { base: number; ok: boolean }[], bonus: number): number {
+  let streak = 0;
+  let score = 0;
+  for (const step of seq) {
+    const r = judgeAnswer({
+      ok: step.ok ? 'correct' : 'wrong',
+      streak,
+      base: step.base,
+      bonusPerStreak: bonus,
+    });
+    streak = r.streak;
+    score += r.scoreDelta;
+  }
+  return score;
+}
+
+function perfectParcelActions(seed: number, lv: number) {
+  const batch = Parcel.buildParcelBatch(seed, lv);
+  const brute = batch.order.map((bin) => ['brute', batch.parcels.find((p) => p.bin === bin)!.id]);
+  const sort: unknown[] = [];
+  const ship: unknown[] = [];
+  Parcel.BINS.forEach((bin, idx) => {
+    if (batch.counts[bin.id] <= 0) return;
+    for (const p of batch.parcels.filter((x) => x.bin === bin.id)) sort.push(['sort', p.id, idx]);
+    ship.push(['ship', idx]);
+  });
+  return { batch, actions: [...brute, ...sort, ...ship], brute, sort, ship };
+}
+
+describe('parcel-sort 重放', () => {
+  it('两段全对：分数 = 分段连击分 + 无错奖励 + 剩余胶带', () => {
+    const lv = 1;
+    const { batch, actions, brute, sort } = perfectParcelActions(SEED, lv);
+    const tape = Parcel.PARCEL_LEVELS[lv - 1].tape;
+    const r = verifyGameRun('parcel-sort', SEED, lv, actions, 0);
+    const seq = [
+      ...brute.map(() => ({ base: Parcel.PARCEL_BRUTE_SCORE, ok: true })),
+      ...sort.map(() => ({ base: Parcel.PARCEL_SORT_SCORE, ok: true })),
+    ];
+    const expected =
+      simScore(seq, Parcel.PARCEL_STREAK_BONUS) +
+      Parcel.PARCEL_CLEAN_BONUS +
+      tape * Parcel.PARCEL_WIN_TAPE_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.ok).toBe(true);
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(batch.parcels.length * 2);
+    expect(r!.total).toBe(batch.parcels.length * 2);
+  });
+
+  it('第一段猜错一次：扣一卷胶带且连击归零', () => {
+    const lv = 1;
+    const { batch, actions, brute, sort } = perfectParcelActions(SEED, lv);
+    const tape = Parcel.PARCEL_LEVELS[lv - 1].tape;
+    const first = brute[0][1] as string;
+    const wrong = batch.parcels.find((p) => p.id !== first && p.bin !== batch.order[0])!.id;
+    const patched = [['brute', wrong], ...actions];
+    const r = verifyGameRun('parcel-sort', SEED, lv, patched, 0);
+    const seq = [
+      { base: Parcel.PARCEL_BRUTE_SCORE, ok: false },
+      ...brute.map(() => ({ base: Parcel.PARCEL_BRUTE_SCORE, ok: true })),
+      ...sort.map(() => ({ base: Parcel.PARCEL_SORT_SCORE, ok: true })),
+    ];
+    const expected =
+      simScore(seq, Parcel.PARCEL_STREAK_BONUS) +
+      Parcel.PARCEL_CLEAN_BONUS +
+      (tape - 1) * Parcel.PARCEL_WIN_TAPE_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(batch.parcels.length * 2);
+    expect(r!.total).toBe(batch.parcels.length * 2 + 1);
+  });
+
+  it('分类段放错桶：不给无错奖励，胶带少一卷', () => {
+    const lv = 1;
+    const { actions, brute, sort } = perfectParcelActions(SEED, lv);
+    const tape = Parcel.PARCEL_LEVELS[lv - 1].tape;
+    const firstSort = sort[0] as [string, string, number];
+    const wrongBin = (firstSort[2] + 1) % Parcel.BINS.length;
+    const patched = [
+      ...brute,
+      ['sort', firstSort[1], wrongBin],
+      ...sort,
+      ...actions.slice(brute.length + sort.length),
+    ];
+    const r = verifyGameRun('parcel-sort', SEED, lv, patched, 0);
+    // 放错只是白贴一卷胶带，那件包裹还能再归位 → 仍能送完，只是没有无错奖励
+    const seq = [
+      ...brute.map(() => ({ base: Parcel.PARCEL_BRUTE_SCORE, ok: true })),
+      { base: Parcel.PARCEL_SORT_SCORE, ok: false },
+      ...sort.map(() => ({ base: Parcel.PARCEL_SORT_SCORE, ok: true })),
+    ];
+    const expected =
+      simScore(seq, Parcel.PARCEL_STREAK_BONUS) + (tape - 1) * Parcel.PARCEL_WIN_TAPE_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+  });
+
+  it('非法流水一律 null：先分类 / 桶没满就送 / 重复归位 / 未知事件 / 通关后多交', () => {
+    const lv = 1;
+    const { actions, brute, sort, ship } = perfectParcelActions(SEED, lv);
+    expect(verifyGameRun('parcel-sort', SEED, lv, [sort[0]], 0)).toBeNull();
+    expect(verifyGameRun('parcel-sort', SEED, lv, [...brute, ship[0]], 0)).toBeNull();
+    expect(verifyGameRun('parcel-sort', SEED, lv, [...brute, sort[0], sort[0]], 0)).toBeNull();
+    expect(verifyGameRun('parcel-sort', SEED, lv, [...brute, ['jump', 1]], 0)).toBeNull();
+    expect(verifyGameRun('parcel-sort', SEED, lv, [...actions, brute[0]], 0)).toBeNull();
+    expect(verifyGameRun('parcel-sort', SEED, lv, [['brute', 42]], 0)).toBeNull();
+  });
+
+  it('胶带掉光后再交一步 → null', () => {
+    const lv = 1;
+    const { batch, actions, brute } = perfectParcelActions(SEED, lv);
+    const tape = Parcel.PARCEL_LEVELS[lv - 1].tape;
+    const first = brute[0][1] as string;
+    const wrong = batch.parcels.find((p) => p.id !== first && p.bin !== batch.order[0])!.id;
+    const wasted: unknown[] = [];
+    for (let i = 0; i < tape; i += 1) wasted.push(['brute', wrong]);
+    expect(verifyGameRun('parcel-sort', SEED, lv, wasted, 0)?.correct).toBe(0);
+    expect(verifyGameRun('parcel-sort', SEED, lv, [...wasted, ...actions], 0)).toBeNull();
   });
 });

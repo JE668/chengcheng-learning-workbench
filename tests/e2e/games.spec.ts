@@ -194,4 +194,37 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="stroke-tip"]')).toContainText('不该用');
     await expect(page.locator('[data-testid="remaining"]')).toHaveText('2');
   });
+  test('包裹分拣站 - 扫到对的分区才装上车', async ({ page }) => {
+    await page.goto('/games/parcel-sort?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const target = page.locator('[data-testid="target-bin"]');
+    const belt = page.locator('[data-testid="belt-parcel"]');
+    await expect(target).toHaveAttribute('data-bin', /food|book|toy/);
+    for (let i = 0; i < 12; i += 1) {
+      if ((await target.getAttribute('data-bin')) === (await belt.getAttribute('data-bin'))) break;
+      await page.locator('[data-testid="next-btn"]').click();
+    }
+    expect(await target.getAttribute('data-bin')).toBe(await belt.getAttribute('data-bin'));
+    await page.locator('[data-testid="accept-btn"]').click();
+
+    await expect(page.locator('[data-testid="parcel-score"]')).toContainText('12');
+    await expect(page.locator('[data-testid="tape"]')).toHaveAttribute('data-count', '4');
+  });
+
+  test('包裹分拣站 - 分区不对白贴一卷胶带', async ({ page }) => {
+    await page.goto('/games/parcel-sort?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const target = page.locator('[data-testid="target-bin"]');
+    const belt = page.locator('[data-testid="belt-parcel"]');
+    for (let i = 0; i < 12; i += 1) {
+      if ((await target.getAttribute('data-bin')) !== (await belt.getAttribute('data-bin'))) break;
+      await page.locator('[data-testid="next-btn"]').click();
+    }
+    await page.locator('[data-testid="accept-btn"]').click();
+
+    await expect(page.locator('[data-testid="tape"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="parcel-tip"]')).toContainText('白贴');
+  });
 });

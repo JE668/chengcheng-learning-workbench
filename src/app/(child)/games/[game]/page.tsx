@@ -35,6 +35,7 @@ const gameMap: Record<string, ComponentType<GameProps>> = {
   'hanzi-signshop': lazyGame(() => import('@/components/games/HanziSignshop')),
   'money-shop': lazyGame(() => import('@/components/games/MoneyShop')),
   'clock-shop': lazyGame(() => import('@/components/games/ClockShop')),
+  'parcel-sort': lazyGame(() => import('@/components/games/ParcelSort')),
   'stroke-line': lazyGame(() => import('@/components/games/StrokeLine')),
   'pinyin-eliminate': lazyGame(() => import('@/components/games/PinyinEliminate')),
   'character-match': lazyGame(() => import('@/components/games/CharacterMatch')),

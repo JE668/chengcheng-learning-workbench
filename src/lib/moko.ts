@@ -557,6 +557,21 @@ export const games: {
     ],
   },
   {
+    id: 'parcel-sort',
+    title: '包裹分拣站',
+    mokoKey: 'cometping',
+    subject: '专注',
+    desc: 'Game-Anything 风格物流小游戏：先一件件扫传送带，再改成先分类一次发车，两段步数摆在一起看',
+    mission:
+      '分拣站今天归你管！第一段用「一个个找」逐件扫描传送带，第二段改成「先分类」：把包裹分进吃的、读的、玩的三个货箱，装满就发车。胶带贴错就少一卷，用完就收摊。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '6 件包裹 · 4 卷胶带' },
+      { name: '伙计', tag: '8 件包裹 · 4 卷胶带' },
+      { name: '站长', tag: '10 件包裹 · 3 卷胶带' },
+    ],
+  },
+  {
     id: 'stroke-line',
     title: '笔画装配线',
     mokoKey: 'curiousping',

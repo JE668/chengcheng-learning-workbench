@@ -22,6 +22,7 @@ import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as MathGame from '@/lib/game-rules/math-challenge';
 import * as Money from '@/lib/game-rules/money-shop';
 import * as Oral from '@/lib/game-rules/oral-master';
+import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Schulte from '@/lib/game-rules/schulte';
@@ -548,6 +549,84 @@ function verifyClockShop(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifyParcelSort(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Parcel.normalizeParcelLevel(level);
+  const cfg = Parcel.PARCEL_LEVELS[lv - 1];
+  const batch = Parcel.buildParcelBatch(seed, lv);
+  const t = newTally();
+  let tape = cfg.tape;
+  let bruteIdx = 0;
+  let clean = true;
+  const sorted: Record<string, number> = { food: 0, book: 0, toy: 0 };
+  const placed = new Set<string>();
+  const shipped = new Set<string>();
+  for (const raw of actions) {
+    // 事件三种：['brute', parcelId] / ['sort', parcelId, binIndex] / ['ship', binIndex]
+    if (!Array.isArray(raw)) throw new InvalidAction();
+    if (tape <= 0) throw new InvalidAction();
+    const kind = raw[0];
+    if (kind === 'brute') {
+      if (bruteIdx >= batch.parcels.length) throw new InvalidAction();
+      const id = raw[1];
+      if (typeof id !== 'string') throw new InvalidAction();
+      const parcel = batch.parcels.find((p) => p.id === id);
+      if (!parcel) throw new InvalidAction();
+      const ok = parcel.bin === batch.order[bruteIdx];
+      scoreAnswer(t, ok, Parcel.PARCEL_BRUTE_SCORE, Parcel.PARCEL_STREAK_BONUS);
+      if (ok) bruteIdx += 1;
+      else tape -= 1;
+      continue;
+    }
+    if (kind === 'sort') {
+      // 第一段没走完不许进分类段
+      if (bruteIdx < batch.parcels.length) throw new InvalidAction();
+      const id = raw[1];
+      const binIdx = raw[2];
+      if (typeof id !== 'string' || typeof binIdx !== 'number' || !Number.isInteger(binIdx)) {
+        throw new InvalidAction();
+      }
+      const bin = Parcel.BINS[binIdx];
+      if (!bin) throw new InvalidAction();
+      const parcel = batch.parcels.find((p) => p.id === id);
+      if (!parcel) throw new InvalidAction();
+      if (placed.has(id) || sorted[bin.id] >= batch.counts[bin.id]) throw new InvalidAction();
+      const ok = parcel.bin === bin.id;
+      scoreAnswer(t, ok, Parcel.PARCEL_SORT_SCORE, Parcel.PARCEL_STREAK_BONUS);
+      if (ok) {
+        sorted[bin.id] += 1;
+        placed.add(id);
+      } else {
+        tape -= 1;
+        clean = false;
+      }
+      continue;
+    }
+    if (kind === 'ship') {
+      const binIdx = raw[1];
+      if (typeof binIdx !== 'number' || !Number.isInteger(binIdx)) throw new InvalidAction();
+      const bin = Parcel.BINS[binIdx];
+      if (!bin || shipped.has(bin.id)) throw new InvalidAction();
+      if (sorted[bin.id] < batch.counts[bin.id]) throw new InvalidAction();
+      shipped.add(bin.id);
+      continue;
+    }
+    throw new InvalidAction();
+  }
+  const usedBins = Parcel.BINS.filter((b) => batch.counts[b.id] > 0);
+  const allSorted = usedBins.every((b) => sorted[b.id] >= batch.counts[b.id]);
+  const allShipped = usedBins.every((b) => shipped.has(b.id));
+  if (allSorted && allShipped) {
+    if (clean) t.score += Parcel.PARCEL_CLEAN_BONUS;
+    t.score += tape * Parcel.PARCEL_WIN_TAPE_BONUS;
+  }
+  return t;
+}
+
 function verifyStrokeLine(
   seed: number,
   level: number,
@@ -633,6 +712,7 @@ const VERIFIERS: Record<
   'math-challenge': verifyMathChallenge,
   'money-shop': verifyMoneyShop,
   'oral-master': verifyOralMaster,
+  'parcel-sort': verifyParcelSort,
   'pinyin-eliminate': verifyPinyinEliminate,
   'pinyin-spell': verifyPinyinSpell,
   schulte: verifySchulte,
