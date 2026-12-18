@@ -8,12 +8,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchServerGameStats,
   invalidateGameStatsCache,
+  loadMergedBondXp,
   loadMergedGameStats,
+  loadMergedRecentScores,
   mergeGameStats,
+  normalizeServerProgress,
   normalizeServerStats,
   readLocalGameStats,
 } from '@/lib/game-stats-client';
 import { getGameBest, getGameLevel, recordGameResult } from '@/lib/game-difficulty';
+import { pushRecentResult } from '@/lib/ga-engine';
+import { getMokoBond, setMokoBondXp } from '@/lib/moko-bond';
 import { games } from '@/lib/moko';
 
 const GAME = games[0].id;
@@ -141,5 +146,75 @@ describe('loadMergedGameStats', () => {
     const all = readLocalGameStats();
     expect(Object.keys(all).sort()).toEqual(games.map((g) => g.id).sort());
     expect(all[GAME]).toEqual({ best: 0, plays: 0, level: 1 });
+  });
+});
+describe('normalizeServerProgress', () => {
+  it('三份记忆一起归一：stats / recent / bond', () => {
+    const out = normalizeServerProgress({
+      stats: { [GAME]: { best: 30, plays: 4, level: 2 } },
+      recent: { [GAME]: [1, 2, 3] },
+      bond: { courageping: { xp: 130, plays: 2 } },
+    });
+    expect(out.stats[GAME]).toEqual({ best: 30, plays: 4, level: 2 });
+    expect(out.recent[GAME]).toEqual([1, 2, 3]);
+    expect(out.bond.courageping).toEqual({ xp: 130, plays: 2 });
+  });
+
+  it('缺字段 / 垃圾响应退化成三张空表，不抛错', () => {
+    expect(normalizeServerProgress(null)).toEqual({ stats: {}, recent: {}, bond: {} });
+    expect(normalizeServerProgress({ stats: 'x', recent: 5, bond: [] })).toEqual({
+      stats: {},
+      recent: {},
+      bond: {},
+    });
+  });
+});
+
+describe('loadMergedRecentScores', () => {
+  it('本机只有 1 次、台账有 5 次 → 用台账（换设备后复盘条不空）', async () => {
+    pushRecentResult(GAME, 7);
+    stubFetch(() =>
+      Promise.resolve(jsonResponse({ stats: {}, recent: { [GAME]: [1, 2, 3, 4, 7] } }))
+    );
+    expect(await loadMergedRecentScores(GAME)).toEqual([1, 2, 3, 4, 7]);
+  });
+
+  it('台账更少时用本机（刚打完那一局还没被拉取看到）', async () => {
+    pushRecentResult(GAME, 11);
+    pushRecentResult(GAME, 12);
+    pushRecentResult(GAME, 13);
+    stubFetch(() => Promise.resolve(jsonResponse({ recent: { [GAME]: [11, 12] } })));
+    expect(await loadMergedRecentScores(GAME)).toEqual([11, 12, 13]);
+  });
+
+  it('接口挂了 → 本机列表原样返回', async () => {
+    pushRecentResult(GAME, 5);
+    stubFetch(() => Promise.reject(new Error('offline')));
+    expect(await loadMergedRecentScores(GAME)).toEqual([5]);
+  });
+});
+
+describe('loadMergedBondXp', () => {
+  it('本机 0、台账 130 → 返回 130 并写回 localStorage', async () => {
+    stubFetch(() =>
+      Promise.resolve(jsonResponse({ bond: { courageping: { xp: 130, plays: 2 } } }))
+    );
+    expect(await loadMergedBondXp('courageping')).toBe(130);
+    expect(getMokoBond('courageping').xp).toBe(130);
+  });
+
+  it('本机更高时绝不写低（台账还没看到这一局）', async () => {
+    setMokoBondXp('courageping', 400);
+    stubFetch(() =>
+      Promise.resolve(jsonResponse({ bond: { courageping: { xp: 130, plays: 2 } } }))
+    );
+    expect(await loadMergedBondXp('courageping')).toBe(400);
+    expect(getMokoBond('courageping').xp).toBe(400);
+  });
+
+  it('接口挂了 → 本机默契值', async () => {
+    setMokoBondXp('singping', 60);
+    stubFetch(() => Promise.reject(new Error('offline')));
+    expect(await loadMergedBondXp('singping')).toBe(60);
   });
 });

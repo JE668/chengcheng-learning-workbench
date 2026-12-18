@@ -11,6 +11,7 @@ import {
   subscribeGaPulse,
   type GaPulse,
 } from '@/lib/ga-pulse';
+import { loadMergedBondXp } from '@/lib/game-stats-client';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
@@ -39,6 +40,12 @@ export default function MokoCoach({ gameId, mokoKey }: { gameId: string; mokoKey
   // 首帧不读 localStorage（否则 SSR 与客户端首帧不一致），挂载后再补上默契值。
   useMountEffect(() => {
     setXp(getMokoBond(mokoKey).xp);
+    // 换设备 / 清缓存后默契值从台账补回来（只增不减，读不到就沿用本机）。
+    void loadMergedBondXp(mokoKey)
+      .then((v) => {
+        if (v > 0) setXp(v);
+      })
+      .catch(() => {});
   });
 
   useEffect(() => {

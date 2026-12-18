@@ -141,6 +141,19 @@ export function addMokoBond(mokoKey: string, gained: number): MokoBondUpdate {
   return { before, after, gained: add, leveledUp: after.level > before.level };
 }
 
+/**
+ * 用服务端台账补默契值（换设备 / 清缓存后等级不归零）。
+ *
+ * 只增不减：服务端看得更远，但本机刚打完、台账还没被下一次拉取看到的那一局
+ * 也可能更高，所以这里不接受「变小」。返回写回后的累计值（未提升时返回原值）。
+ */
+export function setMokoBondXp(mokoKey: string, xp: number): number {
+  const rec = getMokoBond(mokoKey);
+  const target = Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0;
+  if (target <= rec.xp) return rec.xp;
+  writeMokoBond(mokoKey, { xp: target, plays: rec.plays });
+  return target;
+}
 export type MokoMood = 'idle' | 'correct' | 'wrong' | 'combo' | 'low' | 'bless';
 
 const CHEERS: Record<Exclude<MokoMood, 'idle'>, readonly string[]> = {

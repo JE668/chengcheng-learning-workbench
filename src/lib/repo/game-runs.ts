@@ -132,6 +132,63 @@ export async function getGameStats(childId: number): Promise<Record<string, Game
   return out;
 }
 
+/**
+ * 每个游戏最近 perGame 局的得分（旧→新）—— 结算页「最近五次成绩」的服务端底账。
+ *
+ * 这一项原先只写 localStorage，换设备后复盘条是空的。台账里本来就有每一局，
+ * 用窗口函数取每组的最后 N 条即可，不需要额外存储。
+ */
+export async function getRecentScores(
+  childId: number,
+  perGame = 5
+): Promise<Record<string, number[]>> {
+  const cap = Math.max(1, Math.min(10, Math.trunc(perGame)));
+  const res = await getDb().execute({
+    sql: `SELECT game_id, score FROM (
+            SELECT game_id, score,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY game_id ORDER BY started_at DESC, settled_at DESC
+                   ) AS rn
+            FROM game_runs
+            WHERE child_id = ? AND status = 'settled'
+          ) WHERE rn <= ?
+          ORDER BY game_id, rn DESC`,
+    args: [childId, cap],
+  });
+  const out: Record<string, number[]> = {};
+  for (const r of res.rows) {
+    const id = String(r.game_id);
+    const score = Number(r.score ?? 0);
+    const list = out[id] ?? [];
+    list.push(Number.isFinite(score) ? Math.round(score) : 0);
+    out[id] = list;
+  }
+  return out;
+}
+
+/** 台账按游戏聚合的默契基数：每局 10 + min(300, 得分)，与 bondXpForScore 同口径。 */
+export interface GameBondTotal {
+  gameId: string;
+  xp: number;
+  plays: number;
+}
+
+export async function getBondTotals(childId: number): Promise<GameBondTotal[]> {
+  const res = await getDb().execute({
+    sql: `SELECT game_id, COUNT(*) AS plays,
+            SUM(10 + MIN(300, MAX(0, CAST(ROUND(score) AS INTEGER)))) AS xp
+          FROM game_runs
+          WHERE child_id = ? AND status = 'settled'
+          GROUP BY game_id`,
+    args: [childId],
+  });
+  return res.rows.map((r) => ({
+    gameId: String(r.game_id),
+    xp: Math.max(0, Number(r.xp ?? 0) || 0),
+    plays: Math.max(0, Number(r.plays ?? 0) || 0),
+  }));
+}
+
 export async function getGameRunFacts(
   childId: number,
   days: number,

@@ -8,7 +8,12 @@ import { addMokoBond, bondStatus, bondXpForScore, getMokoBond } from '@/lib/moko
 import MokoCoach from '@/components/games/MokoCoach';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
 import { getGameLevel, setGameLevel, recordGameResult, getGameBest } from '@/lib/game-difficulty';
-import { invalidateGameStatsCache, loadMergedGameStats } from '@/lib/game-stats-client';
+import {
+  invalidateGameStatsCache,
+  loadMergedBondXp,
+  loadMergedGameStats,
+  loadMergedRecentScores,
+} from '@/lib/game-stats-client';
 import { getRecentResults, seedFromUrl } from '@/lib/ga-engine';
 import { beginGameRun, endGameRun, getActiveGameRun, getGameActions } from '@/lib/game-run-client';
 import { playTts } from '@/lib/speak';
@@ -124,6 +129,14 @@ export default function GameShell({
       .catch(() => {
         // 统计层拿不到数据只是没有跨设备纪录，不能影响开局。
       });
+    // 💞 默契值同样从台账补：换设备后不该从 Lv.1「初识伙伴」重来。
+    void loadMergedBondXp(mokoKey)
+      .then((xp) => {
+        if (xp > 0) setBondXp(xp);
+      })
+      .catch(() => {
+        // 默契值读不到就沿用本机的，不影响玩法。
+      });
   }, [gameId, mokoKey]);
 
   async function handleFinish(finalScore: number) {
@@ -137,8 +150,10 @@ export default function GameShell({
     setLevel(recordGameResult(gameId, finalScore, maxLevels));
     // 这一局的 settled 记录刚写进台账：作废统计缓存，冒险地图下次打开重拉。
     invalidateGameStatsCache();
-    // 🎮 刷新「最近五次成绩」复盘条（游戏组件已通过 pushRecentResult 落库）
-    setRecent(getRecentResults(gameId));
+    // 🎮 刷新「最近五次成绩」复盘条：本机刚落库的那一次 + 台账里的历史（换设备也不空）
+    void loadMergedRecentScores(gameId)
+      .then(setRecent)
+      .catch(() => setRecent(getRecentResults(gameId)));
     // 💞 和镇守萌可的默契：每局都会成长，升级时在台词里告诉孩子。
     const bondUpdate = addMokoBond(mokoKey, bondXpForScore(finalScore));
     setBondGain({

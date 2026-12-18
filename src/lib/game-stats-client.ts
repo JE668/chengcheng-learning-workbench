@@ -10,17 +10,39 @@
  *
  * 逐字段 max 而不是「服务端优先」：同一台设备上刚打完的那一局可能还没被下一次
  * 拉取看到，取 max 才不会出现星星闪一下变少。
+ *
+ * 同一份接口现在也带 recent（最近五次成绩）与 bond（默契值），
+ * 两者都是「本机 ⊕ 台账」的只增不减合并，见 loadMergedRecentScores / loadMergedBondXp。
  */
 import type { GameStat } from '@/lib/adventure-map';
 import { games } from '@/lib/moko';
 import { getGameStats, setGameLevel } from '@/lib/game-difficulty';
+import { getRecentResults } from '@/lib/ga-engine';
+import { getMokoBond, setMokoBondXp } from '@/lib/moko-bond';
+import {
+  mergeRecentScores,
+  normalizeBondXp,
+  normalizeRecentScores,
+  type BondRecord,
+} from '@/lib/game-progress';
 
 export const GAME_STATS_ENDPOINT = '/api/games/stats';
 
 const KNOWN_IDS = new Set(games.map((g) => g.id));
 
-let cache: Record<string, GameStat> | null = null;
-let inflight: Promise<Record<string, GameStat>> | null = null;
+/** 接口的完整形状：三份记忆一起回来（一次请求，三个消费者各取所需）。 */
+export interface GameProgressPayload {
+  stats: Record<string, GameStat>;
+  recent: Record<string, number[]>;
+  bond: Record<string, BondRecord>;
+}
+
+function emptyPayload(): GameProgressPayload {
+  return { stats: {}, recent: {}, bond: {} };
+}
+
+let cache: GameProgressPayload | null = null;
+let inflight: Promise<GameProgressPayload> | null = null;
 
 /** 读一遍每个游戏的本地统计（档位 / 局数 / 最佳分），只在客户端调用。 */
 export function readLocalGameStats(): Record<string, GameStat> {
@@ -56,6 +78,17 @@ export function normalizeServerStats(raw: unknown): Record<string, GameStat> {
   return out;
 }
 
+/** 整份接口响应的形状校验（stats + recent + bond）。 */
+export function normalizeServerProgress(raw: unknown): GameProgressPayload {
+  if (!raw || typeof raw !== 'object') return emptyPayload();
+  const o = raw as Record<string, unknown>;
+  return {
+    stats: normalizeServerStats(o.stats),
+    recent: normalizeRecentScores(o.recent),
+    bond: normalizeBondXp(o.bond),
+  };
+}
+
 /** 多份统计按 id 取并集，逐字段取较大值。 */
 export function mergeGameStats(...sources: Record<string, GameStat>[]): Record<string, GameStat> {
   const out: Record<string, GameStat> = {};
@@ -74,8 +107,8 @@ export function mergeGameStats(...sources: Record<string, GameStat>[]): Record<s
   return out;
 }
 
-/** 拉一次服务端统计（同一页面生命周期内复用结果；并发调用共享同一个 Promise）。 */
-export function fetchServerGameStats(): Promise<Record<string, GameStat>> {
+/** 拉一次服务端进度（同一页面生命周期内复用结果；并发调用共享同一个 Promise）。 */
+export function fetchServerProgress(): Promise<GameProgressPayload> {
   if (cache) return Promise.resolve(cache);
   if (inflight) return inflight;
   let req: Promise<Response> | undefined;
@@ -83,20 +116,25 @@ export function fetchServerGameStats(): Promise<Record<string, GameStat>> {
     req = fetch(GAME_STATS_ENDPOINT);
   } catch {
     // 没有 fetch 的环境（服务端渲染的极简运行时）就当没有服务端底账，页面继续用本地数据。
-    return Promise.resolve({});
+    return Promise.resolve(emptyPayload());
   }
   // Promise.resolve：有的测试/中间层把 fetch 替身写成同步返回 undefined，
   // 直接 .then 会在页面里抛 UnhandledRejection，等于把统计层变成隐患。
   inflight = Promise.resolve(req)
     .then((r) => (r && r.ok ? r.json() : null))
-    .then((j: { stats?: unknown } | null) => normalizeServerStats(j?.stats))
-    .catch(() => ({}) as Record<string, GameStat>)
-    .then((stats) => {
-      cache = stats;
+    .then((j: unknown) => normalizeServerProgress(j))
+    .catch(() => emptyPayload())
+    .then((payload) => {
+      cache = payload;
       inflight = null;
-      return stats;
+      return payload;
     });
   return inflight;
+}
+
+/** 只要统计部分（冒险地图 / 结算页的历史最高分）。 */
+export function fetchServerGameStats(): Promise<Record<string, GameStat>> {
+  return fetchServerProgress().then((p) => p.stats);
 }
 
 /** 一局打完 / 换孩子后作废缓存，下次读取重新拉服务端。 */
@@ -118,4 +156,19 @@ export async function loadMergedGameStats(): Promise<Record<string, GameStat>> {
     if (mine && s.level > mine.level) setGameLevel(id, s.level);
   }
   return mergeGameStats(local, server);
+}
+
+/** 结算页「最近五次成绩」：本机列表 ⊕ 台账最近 5 局（旧→新）。 */
+export async function loadMergedRecentScores(gameId: string): Promise<number[]> {
+  const local = getRecentResults(gameId);
+  const server = await fetchServerProgress().catch(() => emptyPayload());
+  return mergeRecentScores(local, server.recent[gameId] ?? []);
+}
+
+/** 与镇守萌可的默契值：本机 ⊕ 台账（按 mokoKey 跨游戏累计），更高的那个写回 localStorage。 */
+export async function loadMergedBondXp(mokoKey: string): Promise<number> {
+  const local = getMokoBond(mokoKey).xp;
+  const server = await fetchServerProgress().catch(() => emptyPayload());
+  const merged = Math.max(local, server.bond[mokoKey]?.xp ?? 0);
+  return merged > local ? setMokoBondXp(mokoKey, merged) : local;
 }

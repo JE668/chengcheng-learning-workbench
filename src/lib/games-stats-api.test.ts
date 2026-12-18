@@ -55,9 +55,12 @@ async function seedRun(input: {
   level: number;
   score: number;
   status?: 'active' | 'settled';
+  /** SQLite datetime 表达式，如 "-2 hours" */
+  ago?: string;
 }) {
   await getDb().execute({
-    sql: 'INSERT INTO game_runs (id, child_id, game_id, level, seed, status, score) VALUES (?, ?, ?, ?, 7, ?, ?)',
+    sql: `INSERT INTO game_runs (id, child_id, game_id, level, seed, status, score, started_at, settled_at)
+          VALUES (?, ?, ?, ?, 7, ?, ?, datetime('now', ?), datetime('now'))`,
     args: [
       input.id,
       input.childId,
@@ -65,6 +68,7 @@ async function seedRun(input: {
       input.level,
       input.status ?? 'settled',
       input.score,
+      input.ago ?? '-1 hours',
     ],
   });
 }
@@ -142,5 +146,33 @@ describe('GET /api/games/stats', () => {
     await seedRun({ id: 'm1', childId: CHILD_ID, gameId: 'math-challenge', level: 1, score: 4 });
     const { data } = await callGet();
     expect(data.stats['math-challenge']).toEqual({ best: 4, plays: 1, level: 1 });
+  });
+  it('同时返回最近五次成绩与默契值（都由台账派生）', async () => {
+    hoisted.user = { id: CHILD_ID, username: 'stats-child', role: 'child', displayName: '统计娃' };
+    await seedRun({
+      id: 'r1',
+      childId: CHILD_ID,
+      gameId: 'math-challenge',
+      level: 1,
+      score: 10,
+      ago: '-3 hours',
+    });
+    await seedRun({
+      id: 'r2',
+      childId: CHILD_ID,
+      gameId: 'math-challenge',
+      level: 1,
+      score: 30,
+      ago: '-1 hours',
+    });
+    await seedRun({ id: 'r3', childId: CHILD_ID, gameId: 'word-bake', level: 1, score: 5 });
+    const { status, data } = await callGet();
+    expect(status).toBe(200);
+    // 旧→新
+    expect(data.recent['math-challenge']).toEqual([10, 30]);
+    expect(data.recent['word-bake']).toEqual([5]);
+    // courageping 守 math-challenge：20 + 40 = 60；singping 守 word-bake：10 + 5 = 15
+    expect(data.bond.courageping).toEqual({ xp: 60, plays: 2 });
+    expect(data.bond.singping).toEqual({ xp: 15, plays: 1 });
   });
 });

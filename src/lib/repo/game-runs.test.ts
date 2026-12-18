@@ -9,7 +9,7 @@
  */
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getDb, ensureSchema } from '@/lib/db';
-import { getGameRunFacts } from './game-runs';
+import { getBondTotals, getGameRunFacts, getRecentScores } from './game-runs';
 
 const CHILD = 9301;
 const OTHER = 9302;
@@ -89,5 +89,68 @@ describe('getGameRunFacts', () => {
 
     const none = await getGameRunFacts(999999, 30);
     expect(none).toEqual([]);
+  });
+});
+describe('getRecentScores', () => {
+  beforeAll(async () => {
+    await ensureSchema();
+    await getDb().execute({
+      sql: "INSERT OR IGNORE INTO users (id, username, password_hash, role, display_name) VALUES (?, 'recent-child', '', 'child', '复盘娃')",
+      args: [CHILD],
+    });
+  });
+
+  beforeEach(async () => {
+    await getDb().execute({ sql: 'DELETE FROM game_runs', args: [] });
+  });
+
+  it('每个游戏取最近 N 局，旧→新，未结算与别的娃不算', async () => {
+    for (let i = 1; i <= 7; i++) {
+      await seedRun({ id: `m${i}`, score: i, ago: `-${i} hours` });
+    }
+    await seedRun({ id: 'w1', gameId: 'word-bake', score: 42, ago: '-2 hours' });
+    await seedRun({ id: 'a1', status: 'active', score: 99 });
+    await seedRun({ id: 'o1', childId: OTHER, score: 88 });
+
+    const out = await getRecentScores(CHILD, 5);
+    expect(out['angle-magic']).toEqual([5, 4, 3, 2, 1]);
+    expect(out['word-bake']).toEqual([42]);
+  });
+
+  it('perGame 被钳制在 1..10，没有记录时返回空对象', async () => {
+    for (let i = 1; i <= 12; i++) {
+      await seedRun({ id: `m${i}`, score: i, ago: `-${i} hours` });
+    }
+    const all = await getRecentScores(CHILD, 99);
+    expect(all['angle-magic']).toHaveLength(10);
+    expect(all['angle-magic'][9]).toBe(1);
+    expect(await getRecentScores(999999)).toEqual({});
+  });
+});
+
+describe('getBondTotals', () => {
+  beforeAll(async () => {
+    await ensureSchema();
+  });
+
+  beforeEach(async () => {
+    await getDb().execute({ sql: 'DELETE FROM game_runs', args: [] });
+  });
+
+  it('按游戏累计「每局 10 + min(300, 得分)」，与 bondXpForScore 同口径', async () => {
+    await seedRun({ id: 'b1', gameId: 'math-challenge', score: 10 });
+    await seedRun({ id: 'b2', gameId: 'math-challenge', score: 300 });
+    await seedRun({ id: 'b3', gameId: 'math-challenge', score: 400 });
+    await seedRun({ id: 'b4', gameId: 'word-bake', score: 0 });
+
+    const rows = await getBondTotals(CHILD);
+    const byGame = Object.fromEntries(rows.map((r) => [r.gameId, r]));
+    expect(byGame['math-challenge']).toEqual({ gameId: 'math-challenge', xp: 640, plays: 3 });
+    expect(byGame['word-bake']).toEqual({ gameId: 'word-bake', xp: 10, plays: 1 });
+  });
+
+  it('未结算的局不计入默契', async () => {
+    await seedRun({ id: 'a1', gameId: 'math-challenge', status: 'active', score: 200 });
+    expect(await getBondTotals(CHILD)).toEqual([]);
   });
 });

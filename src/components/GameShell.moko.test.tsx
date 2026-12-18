@@ -102,4 +102,42 @@ describe('GameShell × 萌可同行', () => {
     await waitFor(() => expect(screen.queryByTestId('moko-bond-result')).toBeNull());
     await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
   });
+  it('换设备后默契等级从台账补回来（本机 0、台账 600 → Lv.4）', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        String(url).includes('/api/games/stats')
+          ? {
+              ok: true,
+              json: async () => ({ bond: { courageping: { xp: 600, plays: 6 } } }),
+            }
+          : { ok: true, json: async () => ({ message: '获得 120 积分！' }) }
+      )
+    );
+    renderShell();
+    await waitFor(() => expect(screen.getByText(/默契 Lv\.4 · 魔法挚友/)).toBeTruthy());
+    expect(getMokoBond('courageping').xp).toBe(600);
+  });
+
+  it('换设备后结算页的最近五次成绩来自台账', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        String(url).includes('/api/games/stats')
+          ? {
+              ok: true,
+              json: async () => ({ recent: { 'math-challenge': [10, 20, 30] } }),
+            }
+          : { ok: true, json: async () => ({ message: '获得 120 积分！' }) }
+      )
+    );
+    renderShell();
+    fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    fireEvent.click(screen.getByText('交卷'));
+    await waitFor(() => expect(screen.getByText(/最近五次/)).toBeTruthy());
+    for (const s of ['10', '20', '30']) {
+      expect(screen.getAllByText(s).length).toBeGreaterThan(0);
+    }
+  });
 });

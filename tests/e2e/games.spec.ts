@@ -654,4 +654,18 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(card).toContainText('88');
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关 1');
   });
+  test('小游戏 - 换设备后默契等级从台账补回来', async ({ page }) => {
+    // 台账里记着这只萌可已经攒了 600 默契（Lv.4 魔法挚友），本机什么都没有。
+    await page.route('**/api/games/stats', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ bond: { courageping: { xp: 600, plays: 6 } } }),
+      });
+    });
+    await page.goto('/games/math-challenge');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await expect(page.getByText(/默契 Lv\.4 · 魔法挚友/)).toBeVisible();
+  });
 });
