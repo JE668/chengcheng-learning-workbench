@@ -37,6 +37,8 @@ vi.mock('@/lib/game-difficulty', () => ({
   getGameLevel: vi.fn(() => 1),
   setGameLevel: vi.fn(),
   getGameBest: vi.fn(() => 0),
+  // 统计层（game-stats-client）会读 getGameStats：替身缺这一项会抛在页面 effect 里。
+  getGameStats: vi.fn(() => ({ best: 0, plays: 0, level: 1, avg: 0 })),
   recordGameResult: vi.fn(() => 1),
 }));
 

@@ -95,6 +95,42 @@ export interface GameRunFactRow {
   day: string;
   startedAt: string;
 }
+/**
+ * 跨设备进度的真相来源：每个游戏一生的局数 / 最高分 / 最高档位。
+ *
+ * 客户端 localStorage 只当缓存用（首帧、离线），真账在这里 ——
+ * 换浏览器、换手机、清缓存后，冒险地图的星星与解锁不应该全灭。
+ * 聚合口径与 game-report（家长看板）同表同条件（settled 且本娃），
+ * 保证「孩子看到的星」和「家长看到的星」出自同一份数据。
+ */
+export interface GameStatSummary {
+  best: number;
+  plays: number;
+  level: number;
+}
+
+export async function getGameStats(childId: number): Promise<Record<string, GameStatSummary>> {
+  const res = await getDb().execute({
+    sql: `SELECT game_id, COUNT(*) AS plays, MAX(score) AS best, MAX(level) AS lv
+          FROM game_runs
+          WHERE child_id = ? AND status = 'settled'
+          GROUP BY game_id`,
+    args: [childId],
+  });
+  const out: Record<string, GameStatSummary> = {};
+  for (const r of res.rows) {
+    const id = String(r.game_id);
+    const plays = Number(r.plays ?? 0);
+    const best = Number(r.best ?? 0);
+    const level = Number(r.lv ?? 1);
+    out[id] = {
+      best: Number.isFinite(best) && best > 0 ? best : 0,
+      plays: Number.isFinite(plays) && plays > 0 ? plays : 0,
+      level: Number.isFinite(level) && level >= 1 ? level : 1,
+    };
+  }
+  return out;
+}
 
 export async function getGameRunFacts(
   childId: number,

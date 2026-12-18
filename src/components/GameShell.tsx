@@ -8,6 +8,7 @@ import { addMokoBond, bondStatus, bondXpForScore, getMokoBond } from '@/lib/moko
 import MokoCoach from '@/components/games/MokoCoach';
 import { sfxComplete, sfxClick } from '@/lib/sfx';
 import { getGameLevel, setGameLevel, recordGameResult, getGameBest } from '@/lib/game-difficulty';
+import { invalidateGameStatsCache, loadMergedGameStats } from '@/lib/game-stats-client';
 import { getRecentResults, seedFromUrl } from '@/lib/ga-engine';
 import { beginGameRun, endGameRun, getActiveGameRun, getGameActions } from '@/lib/game-run-client';
 import { playTts } from '@/lib/speak';
@@ -53,6 +54,11 @@ export default function GameShell({
   const [level, setLevel] = useState(1);
   /** 🎮 GA 风格：结算页展示最近五次成绩（last-five-results），null=无记录 */
   const [recent, setRecent] = useState<number[] | null>(null);
+  /**
+   * 服务端台账里的历史最高分（跨设备）：localStorage 只覆盖本机，
+   * 换台设备进来时这里才是真纪录；0 = 还没读到 / 服务端没有记录。
+   */
+  const [serverBest, setServerBest] = useState(0);
   /** 💞 和镇守萌可的默契值（localStorage；首帧 0，挂载后补真实值避免水合不一致） */
   const [bondXp, setBondXp] = useState(0);
   /** 本局结算时加的默契（用于结算页的「默契 +N / 升级」） */
@@ -106,6 +112,18 @@ export default function GameShell({
   useUpdateEffect(() => {
     setLevel(getGameLevel(gameId));
     setBondXp(getMokoBond(mokoKey).xp);
+    // 换设备 / 清缓存后档位与最高分从台账补回来。
+    // 只增不减（Math.max）：本机刚打完、还没被这次拉取看到的那一局不会被抹掉。
+    void loadMergedGameStats()
+      .then((stats) => {
+        const s = stats[gameId];
+        if (!s) return;
+        setServerBest(s.best);
+        setLevel((prev) => Math.max(prev, s.level));
+      })
+      .catch(() => {
+        // 统计层拿不到数据只是没有跨设备纪录，不能影响开局。
+      });
   }, [gameId, mokoKey]);
 
   async function handleFinish(finalScore: number) {
@@ -117,6 +135,8 @@ export default function GameShell({
     setStarted(false);
     // 依据本次成绩调整下一局的难度档位（发挥好升档、退步降档）。
     setLevel(recordGameResult(gameId, finalScore, maxLevels));
+    // 这一局的 settled 记录刚写进台账：作废统计缓存，冒险地图下次打开重拉。
+    invalidateGameStatsCache();
     // 🎮 刷新「最近五次成绩」复盘条（游戏组件已通过 pushRecentResult 落库）
     setRecent(getRecentResults(gameId));
     // 💞 和镇守萌可的默契：每局都会成长，升级时在台词里告诉孩子。
@@ -129,7 +149,7 @@ export default function GameShell({
     setBondXp(bondUpdate.after.xp);
     // 🧸 镇守萌可收官台词：按成绩给三档情绪（破纪录/不错/再接再厉）。
     // 结算页文案与语音同源；这里不 await，结算卡先出来、语音随后到。
-    const best = getGameBest(gameId);
+    const best = Math.max(getGameBest(gameId), serverBest);
     const mood =
       finalScore > 0 && finalScore >= best ? 'record' : finalScore > 0 ? 'good' : 'tryagain';
     const m = mokoChars[mokoKey] || mokoChars.lemei;
@@ -417,7 +437,7 @@ export default function GameShell({
               </p>
             )}
             <p className="mb-2 text-sm text-gray-500">
-              🏆 历史最高分：{Math.max(getGameBest(gameId), score)} 分
+              🏆 历史最高分：{Math.max(getGameBest(gameId), serverBest, score)} 分
             </p>
             {/* 🎮 最近五次成绩：每次挑战的留痕，孩子能看到自己的轨迹 */}
             {recent && recent.length > 0 && (
@@ -427,7 +447,7 @@ export default function GameShell({
                   <span
                     key={i}
                     className={`rounded-full px-3 py-1 text-xs font-black ${
-                      s >= Math.max(getGameBest(gameId), score)
+                      s >= Math.max(getGameBest(gameId), serverBest, score)
                         ? 'bg-moko-yellow/30 text-amber-700'
                         : 'bg-gray-100 text-gray-500'
                     }`}

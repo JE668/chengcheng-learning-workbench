@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { games, mokoChars } from '@/lib/moko';
-import { getGameStats } from '@/lib/game-difficulty';
+import { loadMergedGameStats } from '@/lib/game-stats-client';
 import {
   claimLayerReward,
   layerRewardStatuses,
@@ -25,24 +25,16 @@ import {
   type LevelStatus,
 } from '@/lib/adventure-map';
 
-/** 读一遍每个游戏的本地统计（档位 / 局数 / 最佳分），只在小客户端调用。 */
-function readStats(): Record<string, GameStat> {
-  const out: Record<string, GameStat> = {};
-  for (const g of games) {
-    const s = getGameStats(g.id);
-    out[g.id] = { best: s.best, plays: s.plays, level: s.level };
-  }
-  return out;
-}
-
 interface Snapshot {
   levels: LevelStatus[];
   layers: LayerStatus[];
 }
 
-/** 同一份繁荣度算两套视图：逐关状态与逐层状态，保证互相对得上。 */
-function snapshot(prosperity: number): Snapshot {
-  const stats = readStats();
+/**
+ * 同一份繁荣度算两套视图：逐关状态与逐层状态，保证互相对得上。
+ * stats 由调用方给：首帧本地缓存，读到服务端后传「本地 ⊕ 服务端」的结果。
+ */
+function snapshot(stats: Record<string, GameStat>, prosperity: number): Snapshot {
   return { levels: levelStatuses(stats, prosperity), layers: layerStatuses(stats, prosperity) };
 }
 
@@ -101,16 +93,23 @@ export default function AdventurePage() {
 
   useEffect(() => {
     let alive = true;
-    const apply = (p: number) => {
+    // 繁荣度与游戏统计各走一条来源：前者是城堡状态，后者是 game_runs 台账。
+    // 统计取「本地 ⊕ 服务端」——本地保证首帧和断网可用，服务端保证换设备不丢星星。
+    (async () => {
+      let prosperity = 0;
+      try {
+        const r = await fetch('/api/castle/state');
+        const j = await r.json();
+        prosperity = Number(j?.prosperity) || 0;
+      } catch {
+        prosperity = 0;
+      }
+      const stats = await loadMergedGameStats();
       if (!alive) return;
-      setProsperity(p);
-      setSnap(snapshot(p));
+      setProsperity(prosperity);
+      setSnap(snapshot(stats, prosperity));
       setClaimed(readClaimedRewards());
-    };
-    fetch('/api/castle/state')
-      .then((r) => r.json())
-      .then((j) => apply(Number(j?.prosperity) || 0))
-      .catch(() => apply(0));
+    })();
     return () => {
       alive = false;
     };

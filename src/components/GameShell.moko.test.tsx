@@ -20,11 +20,13 @@ vi.mock('@/lib/game-difficulty', () => ({
   getGameLevel: vi.fn(() => 1),
   setGameLevel: vi.fn(),
   getGameBest: vi.fn(() => 0),
+  getGameStats: vi.fn(() => ({ best: 0, plays: 0, level: 1, avg: 0 })),
   recordGameResult: vi.fn(() => 1),
 }));
 
 import GameShell from '@/components/GameShell';
 import { getMokoBond } from '@/lib/moko-bond';
+import { invalidateGameStatsCache } from '@/lib/game-stats-client';
 
 const LEVELS = [{ name: '入门', tag: '10 以内' }];
 
@@ -38,6 +40,7 @@ function renderShell() {
 
 beforeEach(() => {
   localStorage.clear();
+  invalidateGameStatsCache();
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({ json: async () => ({ message: '获得 120 积分！' }) }))
@@ -50,6 +53,30 @@ afterEach(() => {
 });
 
 describe('GameShell × 萌可同行', () => {
+  it('本机没有纪录、服务端有更高分时，结算页显示台账里的最高分', async () => {
+    // 换设备场景：本机 localStorage 空白，服务端记得这孩子最高 300 分。
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        String(url).includes('/api/games/stats')
+          ? {
+              ok: true,
+              json: async () => ({
+                stats: { 'math-challenge': { best: 300, plays: 9, level: 3 } },
+              }),
+            }
+          : { ok: true, json: async () => ({ message: '获得 120 积分！' }) }
+      )
+    );
+    renderShell();
+    await waitFor(() => expect(screen.getByRole('button', { name: /开始游戏/ })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    fireEvent.click(screen.getByText('交卷'));
+    await waitFor(() => expect(screen.getByTestId('moko-bond-result')).toBeTruthy());
+    expect(screen.getByText(/历史最高分：300 分/)).toBeTruthy();
+  });
+
   it('开局前展示萌可委托剧情与默契等级', () => {
     renderShell();
     expect(screen.getByText(/萌可委托/)).toBeTruthy();

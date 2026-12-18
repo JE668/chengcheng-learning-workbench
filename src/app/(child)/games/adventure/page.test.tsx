@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { games } from '@/lib/moko';
 import { MAP_LAYERS } from '@/lib/adventure-map';
+import { invalidateGameStatsCache } from '@/lib/game-stats-client';
 import AdventurePage from './page';
 
 vi.mock('next/image', () => ({
@@ -28,10 +29,18 @@ vi.mock('@/lib/speak', () => ({
   speakPinyin: vi.fn(),
 }));
 
-function mockCastle(prosperity: number) {
+/** 城堡状态 + 游戏统计两条接口一起打桩（页面会并发/顺序取两份数据）。 */
+function mockCastle(prosperity: number, stats: Record<string, unknown> = {}) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ prosperity }) }))
+    vi.fn((url: string) =>
+      Promise.resolve({
+        // 统计接口会先看 r.ok，缺了它整份数据会被当成「接口挂了」静默丢弃。
+        ok: true,
+        json: () =>
+          Promise.resolve(String(url).includes('/api/games/stats') ? { stats } : { prosperity }),
+      })
+    )
   );
 }
 
@@ -44,6 +53,8 @@ function markCleared(id: string, best = 42, plays = 2) {
 
 beforeEach(() => {
   localStorage.clear();
+  // 统计层有模块级缓存：不清掉会让下一个用例拿到上一个用例的服务端结果。
+  invalidateGameStatsCache();
   mockCastle(0);
 });
 
@@ -81,6 +92,28 @@ describe('萌可冒险地图', () => {
     expect(screen.getByTestId('stars-' + idx(id)).textContent).toBe('★☆☆');
     expect(screen.getByTestId('layer-1').textContent).toContain('1/5');
     expect(screen.getByTestId('adventure-next').textContent).toContain('拼音码头');
+  });
+
+  it('换设备 / 清缓存后，星星从服务端台账补回来', async () => {
+    const id = MAP_LAYERS[0].gameIds[0];
+    // 本地一片空白（模拟新手机），只有服务端记得这孩子玩过 7 局、最高第 2 档。
+    mockCastle(0, { [id]: { best: 50, plays: 7, level: 2 } });
+    render(<AdventurePage />);
+    await waitFor(() => expect(screen.getByTestId('stars-' + idx(id)).textContent).toBe('★★★'));
+    const card = screen.getByTestId('level-' + idx(id));
+    expect(card.dataset.cleared).toBe('1');
+    expect(card.textContent).toContain('50');
+    expect(screen.getByTestId('adventure-progress').textContent).toContain('已通关 1');
+  });
+
+  it('服务端记录比本地少时，两边取大的（星星不倒退）', async () => {
+    const id = MAP_LAYERS[0].gameIds[0];
+    markCleared(id, 42, 2);
+    mockCastle(0, { [id]: { best: 10, plays: 1, level: 1 } });
+    render(<AdventurePage />);
+    // 本地 2 局 / 42 分 → 1 星；若被服务端的 1 局 / 10 分覆盖，最高分会掉到 10。
+    await waitFor(() => expect(screen.getByTestId('stars-' + idx(id)).textContent).toBe('★☆☆'));
+    expect(screen.getByTestId('level-' + idx(id)).textContent).toContain('42');
   });
 
   it('上一层通关够了、繁荣度也到了，下一层才开', async () => {
