@@ -542,6 +542,21 @@ export const games: {
     ],
   },
   {
+    id: 'clock-shop',
+    title: '钟表维修铺',
+    mokoKey: 'keyping',
+    subject: '数学',
+    desc: 'Game-Anything 风格经营小游戏：顾客报出时间，把时针分针拨到位再交活儿',
+    mission:
+      '街角的钟表铺今天归你掌灯！听顾客报时间，按住表盘上的指针拨到位置上，两根都对才能交活儿；拨错了要少一次修好的机会，修好机会用完就打烊啦。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '3 块钟 · 4 颗修好 · 整点与半点' },
+      { name: '伙计', tag: '4 块钟 · 4 颗修好 · 加一刻三刻' },
+      { name: '店长', tag: '5 块钟 · 3 颗修好 · 五分钟一格' },
+    ],
+  },
+  {
     id: 'pinyin-eliminate',
     title: '拼音消消乐',
     mokoKey: 'heartping',

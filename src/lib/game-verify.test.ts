@@ -12,6 +12,7 @@ import { makeRng } from '@/lib/ga-engine';
 import { hasGameVerifier, verifyGameRun, VERIFIABLE_GAME_IDS } from '@/lib/game-verify';
 import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
+import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
@@ -35,10 +36,11 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 describe('game-verify 注册表', () => {
-  it('18 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('19 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
+      'clock-shop',
       'compare-balance',
       'count-challenge',
       'hanzi-signshop',
@@ -518,5 +520,80 @@ describe('money-shop 重放', () => {
     expect(verifyGameRun('money-shop', SEED, 1, [...dud, short], 0)).toBeNull();
     const all = rounds.map((r) => Money.greedyCoins(r.change));
     expect(verifyGameRun('money-shop', SEED, 1, [...all, all[0]], 0)).toBeNull();
+  });
+});
+
+describe('clock-shop 重放', () => {
+  it('每块钟都一次拨对：分数 = 连对递增 + 一次就对奖励 + 剩余修好奖励', () => {
+    const lv = 3;
+    const cfg = Clock.CLOCK_LEVELS[lv - 1];
+    const rounds = Clock.buildClockRun(SEED, lv);
+    expect(rounds).toHaveLength(cfg.goal);
+    const actions = rounds.map((r) => [r.expectedHourDeg, r.expectedMinuteDeg]);
+    const res = verifyGameRun('clock-shop', SEED, lv, actions, 0);
+    expect(res).toEqual({
+      ok: true,
+      score:
+        streakScore(cfg.goal, Clock.CLOCK_BASE_SCORE, Clock.CLOCK_BONUS_PER_STREAK) +
+        cfg.goal * Clock.CLOCK_CLEAN_BONUS +
+        cfg.hearts * Clock.CLOCK_WIN_HEART_BONUS,
+      correct: cfg.goal,
+      total: cfg.goal,
+    });
+  });
+
+  it('角度落在容差内就算对；超出容差掉一颗修好，重拨后仍能通关但少一次就对奖励', () => {
+    const lv = 2;
+    const cfg = Clock.CLOCK_LEVELS[lv - 1];
+    const rounds = Clock.buildClockRun(SEED, lv);
+    const first = rounds[0];
+    const within = [first.expectedHourDeg + 3, first.expectedMinuteDeg - 3];
+    const actions: unknown[] = [within];
+    rounds.slice(1).forEach((r) => actions.push([r.expectedHourDeg, r.expectedMinuteDeg]));
+    const res = verifyGameRun('clock-shop', SEED, lv, actions, 0);
+    expect(res?.ok).toBe(true);
+    expect(res?.correct).toBe(cfg.goal);
+    expect(res?.total).toBe(cfg.goal);
+
+    const off = [first.expectedHourDeg + first.tolerance + 5, first.expectedMinuteDeg];
+    const retry: unknown[] = [off, [first.expectedHourDeg, first.expectedMinuteDeg]];
+    rounds.slice(1).forEach((r) => retry.push([r.expectedHourDeg, r.expectedMinuteDeg]));
+    const res2 = verifyGameRun('clock-shop', SEED, lv, retry, 0);
+    expect(res2?.ok).toBe(true);
+    expect(res2?.correct).toBe(cfg.goal);
+    expect(res2?.total).toBe(cfg.goal + 1);
+    expect(res2?.score).toBeLessThan(res?.score ?? 0);
+  });
+
+  it('两针互换 / 少交一根 / 非数字 / 修好耗尽后再拨 / 通关后多交一步都判 null 或失败', () => {
+    const rounds = Clock.buildClockRun(SEED, 3);
+    const idx = rounds.findIndex(
+      (r) => Clock.angleGap(r.expectedHourDeg, r.expectedMinuteDeg) > 60
+    );
+    const r0 = rounds[idx >= 0 ? idx : 0];
+    expect(
+      verifyGameRun('clock-shop', SEED, 3, [[r0.expectedMinuteDeg, r0.expectedHourDeg]], 0)
+    ).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+    expect(verifyGameRun('clock-shop', SEED, 3, [[r0.expectedHourDeg]], 0)).toBeNull();
+    expect(verifyGameRun('clock-shop', SEED, 3, [['90', '180']], 0)).toBeNull();
+    const good = rounds.map((r) => [r.expectedHourDeg, r.expectedMinuteDeg]);
+    expect(verifyGameRun('clock-shop', SEED, 3, [...good, good[0]], 0)).toBeNull();
+
+    const cfg = Clock.CLOCK_LEVELS[0];
+    const lv1 = Clock.buildClockRun(SEED, 1);
+    const wrong = [lv1[0].expectedHourDeg + 40, lv1[0].expectedMinuteDeg + 40];
+    const dud = Array.from({ length: cfg.hearts }, () => wrong);
+    expect(verifyGameRun('clock-shop', SEED, 1, dud, 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: cfg.hearts,
+    });
+    expect(verifyGameRun('clock-shop', SEED, 1, [...dud, wrong], 0)).toBeNull();
   });
 });

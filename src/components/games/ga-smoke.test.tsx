@@ -46,6 +46,8 @@ import SpotDifference from './SpotDifference';
 import SoundMemory from './SoundMemory';
 import OralMaster from './OralMaster';
 import HanziSignshop from './HanziSignshop';
+import MoneyShop from './MoneyShop';
+import ClockShop from './ClockShop';
 
 type Game = {
   name: string;
@@ -54,6 +56,8 @@ type Game = {
 
 const GAMES: Game[] = [
   { name: 'HanziSignshop', Comp: HanziSignshop },
+  { name: 'MoneyShop', Comp: MoneyShop },
+  { name: 'ClockShop', Comp: ClockShop },
   { name: 'MakeTen', Comp: MakeTen },
   { name: 'CountChallenge', Comp: CountChallenge },
   { name: 'WordMatch', Comp: WordMatch },

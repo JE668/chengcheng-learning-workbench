@@ -135,11 +135,12 @@ describe('mokoCollection and mokoCollectionByName', () => {
 });
 
 describe('games', () => {
-  it('should have 18 games defined', () => {
+  it('should have 19 games defined', () => {
     // 2026-10-19 +oral-master（口算达人：60 秒限时口算挑战）
     // 2026-12-18 +hanzi-signshop（识字招牌铺：GA 风格偏旁拼字经营）
     // 2026-12-18 +money-shop（算术便利店：GA 风格找零经营）
-    expect(games.length).toBe(18);
+    // 2026-12-18 +clock-shop（钟表维修铺：GA 风格拨针修钟）
+    expect(games.length).toBe(19);
   });
 
   it('each game should have required fields', () => {

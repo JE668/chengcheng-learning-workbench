@@ -76,4 +76,92 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="lanterns"]')).toHaveAttribute('data-count', '3');
     await expect(page.locator('[data-testid="signboard-count"]')).toHaveText('0');
   });
+
+  test('算术便利店 - 钱箱取硬币凑找零，收下后进下一单', async ({ page }) => {
+    await page.goto('/games/money-shop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="money-shop"]')).toBeVisible();
+    // 种子 777 的第一单：曲奇 3 元 2 角，付 5 元，该找 1 元 8 角
+    await expect(page.locator('[data-testid="change-amount"]')).toHaveText('1 元 8 角');
+    await expect(page.locator('[data-testid="order-count"]')).toHaveText('0');
+    await expect(page.locator('[data-testid="change-btn"]')).toBeDisabled();
+
+    await page.locator('[data-testid="coin-100"]').click();
+    await page.locator('[data-testid="coin-50"]').click();
+    for (let i = 0; i < 3; i++) await page.locator('[data-testid="coin-10"]').click();
+    await expect(page.locator('[data-testid="purse-total"]')).toHaveText('1 元 8 角');
+    await expect(page.locator('[data-testid="purse-count"]')).toHaveText('5');
+
+    await page.locator('[data-testid="change-btn"]').click();
+    await expect(page.locator('[data-testid="order-count"]')).toHaveText('1');
+    await expect(page.locator('[data-testid="hearts"]')).toHaveAttribute('data-count', '4');
+  });
+
+  test('算术便利店 - 找少掉一颗好评', async ({ page }) => {
+    await page.goto('/games/money-shop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await page.locator('[data-testid="coin-100"]').click();
+    await page.locator('[data-testid="change-btn"]').click();
+
+    await expect(page.locator('[data-testid="hearts"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="money-tip"]')).toContainText('还差');
+  });
+
+  test('钟表维修铺 - 拨针到报修时刻，交活儿修好一块', async ({ page }) => {
+    await page.goto('/games/clock-shop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const dial = page.locator('[data-testid="dial"]');
+    await expect(dial).toBeVisible();
+    const hour = Number(await dial.getAttribute('data-hour'));
+    const minute = Number(await dial.getAttribute('data-minute'));
+    await expect(page.locator('[data-testid="order-count"]')).toHaveText('0/3 单');
+    await expect(page.locator('[data-testid="readout"]')).toHaveText('12:00');
+
+    for (let i = 0; i < minute / 5; i++) await page.locator('[data-testid="minute-plus"]').click();
+    for (let i = 0; i < hour % 12; i++) await page.locator('[data-testid="hour-plus"]').click();
+    await page.locator('[data-testid="deliver-btn"]').click();
+
+    await expect(page.locator('[data-testid="order-count"]')).toHaveText('1/3 单');
+    await expect(page.locator('[data-testid="hearts"]')).toHaveAttribute('data-count', '4');
+  });
+
+  test('钟表维修铺 - 拖动长针能拨分针', async ({ page }) => {
+    await page.goto('/games/clock-shop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const dial = page.locator('[data-testid="dial"]');
+    await dial.scrollIntoViewIfNeeded();
+    const handle = page.locator('[data-testid="minute-handle"]');
+    const grip = await handle.boundingBox();
+    const box = await dial.boundingBox();
+    if (!grip || !box) throw new Error('表盘没有渲染出来');
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const r = box.width * 0.308;
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cx + r, cy, { steps: 10 });
+    await page.mouse.up();
+
+    const deg = Number(await page.locator('[data-testid="minute-hand"]').getAttribute('data-deg'));
+    expect(deg).toBeGreaterThan(70);
+    expect(deg).toBeLessThan(110);
+  });
+
+  test('钟表维修铺 - 没拨对就交活儿会少一次修好', async ({ page }) => {
+    await page.goto('/games/clock-shop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const dial = page.locator('[data-testid="dial"]');
+    const hour = Number(await dial.getAttribute('data-hour'));
+    const minute = Number(await dial.getAttribute('data-minute'));
+    if (hour === 12 && minute === 0) await page.locator('[data-testid="hour-plus"]').click();
+    await page.locator('[data-testid="deliver-btn"]').click();
+
+    await expect(page.locator('[data-testid="hearts"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="clock-tip"]')).toContainText(/分针|时针/);
+  });
 });

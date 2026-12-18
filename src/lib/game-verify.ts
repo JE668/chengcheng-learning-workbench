@@ -13,6 +13,7 @@
 import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
+import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
@@ -512,6 +513,40 @@ function verifyHanziSignshop(
   return t;
 }
 
+function verifyClockShop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = Clock.normalizeClockLevel(level);
+  const cfg = Clock.CLOCK_LEVELS[lv - 1];
+  const rounds = Clock.buildClockRun(seed, lv);
+  const t = newTally();
+  let next = 0;
+  let hearts = cfg.hearts;
+  let attemptsOnRound = 0;
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2) throw new InvalidAction();
+    if (next >= rounds.length || hearts <= 0) throw new InvalidAction();
+    const round = rounds[next];
+    if (typeof raw[0] !== 'number' || typeof raw[1] !== 'number') throw new InvalidAction();
+    const hourDeg = finiteNum(raw[0]);
+    const minuteDeg = finiteNum(raw[1]);
+    attemptsOnRound += 1;
+    const ok =
+      Clock.angleGap(hourDeg, round.expectedHourDeg) <= round.tolerance &&
+      Clock.angleGap(minuteDeg, round.expectedMinuteDeg) <= round.tolerance;
+    scoreAnswer(t, ok, Clock.CLOCK_BASE_SCORE, Clock.CLOCK_BONUS_PER_STREAK);
+    if (ok) {
+      if (attemptsOnRound === 1) t.score += Clock.CLOCK_CLEAN_BONUS;
+      next += 1;
+      attemptsOnRound = 0;
+    } else {
+      hearts -= 1;
+    }
+  }
+  if (next >= rounds.length) {
+    t.score += hearts * Clock.CLOCK_WIN_HEART_BONUS;
+  }
+  return t;
+}
+
 function verifyMoneyShop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Money.normalizeMoneyLevel(level);
   const cfg = Money.MONEY_LEVELS[lv - 1];
@@ -550,6 +585,7 @@ const VERIFIERS: Record<
 > = {
   'angle-magic': verifyAngleMagic,
   'character-match': verifyCharacterMatch,
+  'clock-shop': verifyClockShop,
   'compare-balance': verifyCompareBalance,
   'count-challenge': verifyCountChallenge,
   'hanzi-signshop': verifyHanziSignshop,
