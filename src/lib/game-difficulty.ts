@@ -64,6 +64,17 @@ export function getGameBest(gameId: string): number {
   }
 }
 
+/** 读取某游戏的完整统计（档位 / 均值 / 局数 / 最佳），供冒险地图展示星星用。 */
+export function getGameStats(gameId: string): {
+  level: number;
+  avg: number;
+  plays: number;
+  best: number;
+} {
+  const rec = readRec(gameId);
+  return { level: rec.level, avg: rec.avg, plays: rec.plays, best: getGameBest(gameId) };
+}
+
 /**
  * 一局结束后根据成绩调整难度，返回下次开局的建议档位：
  * - 已有历史且本次成绩 ≥ 历史均值 → 升一档；
