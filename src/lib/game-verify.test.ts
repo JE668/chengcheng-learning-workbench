@@ -305,17 +305,51 @@ describe('sound-memory / schulte / compare-balance / character-match 重放', ()
     expect(drained!.total).toBeLessThan(20);
   });
 
-  it('compare-balance：12 轮全对 + 剩余时间奖励（base=12，无连击奖励）', () => {
-    const rng = makeRng(SEED);
-    const actions: string[] = [];
-    for (let i = 0; i < Compare.TOTAL; i++) actions.push(Compare.makeRound(rng, 1).answer);
-    expect(verifyGameRun('compare-balance', SEED, 1, actions, 10)).toEqual({
+  it('compare-balance：每秤都补平 → 精准奖励 + 剩余机会奖励', () => {
+    const cfg = Compare.BALANCE_LEVELS[0];
+    const rounds = Compare.buildBalanceRun(SEED, 1);
+    const actions: unknown[] = [];
+    for (const r of rounds) {
+      const side = r.heavier === 'left' ? 'right' : 'left';
+      for (let i = 0; i < r.deficit; i++) actions.push(['gem', side]);
+    }
+    expect(verifyGameRun('compare-balance', SEED, 1, actions, 0)).toEqual({
       ok: true,
-      score: streakScore(12, 12, 0) + (Compare.TIME[1] - 10),
-      correct: 12,
-      total: 12,
+      score:
+        streakScore(cfg.goal, Compare.BAL_BASE_SCORE, Compare.BAL_STREAK_BONUS) +
+        cfg.goal * Compare.BAL_PERFECT_BONUS +
+        cfg.hearts * Compare.BAL_WIN_HEART_BONUS,
+      correct: cfg.goal,
+      total: cfg.goal,
     });
-    expect(verifyGameRun('compare-balance', SEED, 1, ['?'], 0)).toBeNull();
+    expect(verifyGameRun('compare-balance', SEED, 1, [['gem', 'up']], 0)).toBeNull();
+    expect(verifyGameRun('compare-balance', SEED, 1, ['gem'], 0)).toBeNull();
+    expect(verifyGameRun('compare-balance', SEED, 1, [...actions, ['gem', 'left']], 0)).toBeNull();
+  });
+
+  it('compare-balance：放多了这一秤作废，机会耗尽后再交判 null', () => {
+    const cfg = Compare.BALANCE_LEVELS[0];
+    const rounds = Compare.buildBalanceRun(SEED, 1);
+    const first: unknown[] = [];
+    for (let i = 0; i < rounds[0].cap; i++) first.push(['gem', rounds[0].heavier]);
+    expect(verifyGameRun('compare-balance', SEED, 1, first, 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: 1,
+    });
+
+    const drain: unknown[] = [];
+    for (let r = 0; r < cfg.hearts; r++) {
+      for (let i = 0; i < rounds[r].cap; i++) drain.push(['gem', rounds[r].heavier]);
+    }
+    expect(verifyGameRun('compare-balance', SEED, 1, drain, 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: cfg.hearts,
+    });
+    expect(verifyGameRun('compare-balance', SEED, 1, [...drain, ['gem', 'left']], 0)).toBeNull();
   });
 
   it('character-match：按对翻牌，6 对全配 + 剩余时间 ×2', () => {

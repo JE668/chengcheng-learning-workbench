@@ -368,18 +368,49 @@ function verifyCompareBalance(
   seed: number,
   level: number,
   actions: unknown[],
-  elapsed: number
+  _elapsed: number
 ): Tally {
   const lv = clampLevel(level, 3);
-  if (actions.length > Compare.TOTAL) throw new InvalidAction();
-  const rng = makeRng(seed);
+  const cfg = Compare.balanceConfig(lv);
+  const rounds = Compare.buildBalanceRun(seed, lv);
   const t = newTally();
+  let idx = 0;
+  let left = rounds.length ? rounds[0].left : 0;
+  let right = rounds.length ? rounds[0].right : 0;
+  let used = 0;
+  let hearts = cfg.hearts;
   for (const raw of actions) {
-    if (raw !== '>' && raw !== '<' && raw !== '=') throw new InvalidAction();
-    const round = Compare.makeRound(rng, lv);
-    scoreAnswer(t, raw === round.answer, 12, 0);
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'gem') throw new InvalidAction();
+    const side = raw[1];
+    if (side !== 'left' && side !== 'right') throw new InvalidAction();
+    if (idx >= rounds.length || hearts <= 0) throw new InvalidAction();
+    const round = rounds[idx];
+    if (side === 'left') left += 1;
+    else right += 1;
+    used += 1;
+    if (left === right) {
+      // 两边一样重：这一秤成交；一颗都没多放才算「精准一秤」。
+      scoreAnswer(t, true, Compare.BAL_BASE_SCORE, Compare.BAL_STREAK_BONUS);
+      if (used === round.deficit) t.score += Compare.BAL_PERFECT_BONUS;
+      idx += 1;
+      used = 0;
+      if (idx < rounds.length) {
+        left = rounds[idx].left;
+        right = rounds[idx].right;
+      }
+    } else if (used >= round.cap) {
+      // 放太多了：这一秤作废并扣一次机会。
+      scoreAnswer(t, false, Compare.BAL_BASE_SCORE, Compare.BAL_STREAK_BONUS);
+      hearts -= 1;
+      idx += 1;
+      used = 0;
+      if (idx < rounds.length) {
+        left = rounds[idx].left;
+        right = rounds[idx].right;
+      }
+    }
   }
-  if (actions.length === Compare.TOTAL) t.score += remainingTime(Compare.TIME[lv], elapsed);
+  if (idx >= rounds.length) t.score += hearts * Compare.BAL_WIN_HEART_BONUS;
   return t;
 }
 

@@ -253,4 +253,40 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="slot-0"]')).toHaveAttribute('data-filled', '0');
     await expect(page.locator('[data-testid="bake-tip"]')).toContainText('烤糊');
   });
+
+  test('大小比较天平 - 两盘不等重才开局，补平较轻一盘就成交', async ({ page }) => {
+    await page.goto('/games/compare-balance?seed=7');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const leftBox = page.locator('[data-testid="gem-left-count"]');
+    const rightBox = page.locator('[data-testid="gem-right-count"]');
+    const left = Number(await leftBox.getAttribute('data-count'));
+    const right = Number(await rightBox.getAttribute('data-count'));
+    expect(left).not.toBe(right);
+    await expect(page.locator('[data-testid="pool-count"]')).toHaveAttribute('data-count', '8');
+
+    const lighter = left < right ? 'left' : 'right';
+    for (let i = 0; i < Math.abs(left - right); i++) {
+      await page.locator('[data-testid="drop-' + lighter + '"]').click();
+    }
+    await expect(page.locator('[data-testid="balance-tip"]')).toContainText('成交');
+  });
+
+  test('大小比较天平 - 往重的一盘硬放会作废这一秤', async ({ page }) => {
+    await page.goto('/games/compare-balance?seed=7');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const left = Number(
+      await page.locator('[data-testid="gem-left-count"]').getAttribute('data-count')
+    );
+    const right = Number(
+      await page.locator('[data-testid="gem-right-count"]').getAttribute('data-count')
+    );
+    const heavier = left > right ? 'left' : 'right';
+    const cap = Math.abs(left - right) + 2;
+    for (let i = 0; i < cap; i++) {
+      await page.locator('[data-testid="drop-' + heavier + '"]').click();
+    }
+    await expect(page.locator('[data-testid="balance-tip"]')).toContainText('放太多');
+  });
 });

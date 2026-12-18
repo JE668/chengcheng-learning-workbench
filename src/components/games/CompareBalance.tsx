@@ -1,39 +1,54 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { feedbackKey, makeRng } from '@/lib/ga-engine';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { sfxStar, sfxWrong } from '@/lib/sfx';
+import { feedbackKey } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import GaHud from '@/components/games/GaHud';
 import { useMountEffect } from '@/lib/use-mount-effect';
-
-// ---------------------------------------------------------------------------
-// 大小比较天平 · GA 升级版（参考 HKUDS/Game-Anything 的规则设计）
-//
-//  1. 真天平：两侧宝石堆成塔，天平梁按差值实时倾斜（CSS transform），
-//     孩子「看见」谁重——比较从抽象符号变成看得见的重量。
-//  2. 确定性出题：种子随机（?seed= 复现同一局）。
-//  3. 即时反馈：答对天平弹跳 + 音效；答错天平摇头 + 震动。
-//  4. 一局留痕：RunStats 复盘摘要。
-// ---------------------------------------------------------------------------
-
-import { Round, makeRound, tiltDeg, TOTAL, TIME } from '@/lib/game-rules/compare-balance';
+import {
+  BAL_BASE_SCORE,
+  BAL_PERFECT_BONUS,
+  BAL_STREAK_BONUS,
+  BAL_WIN_HEART_BONUS,
+  balanceConfig,
+  buildBalanceRun,
+  normalizeBalanceLevel,
+  tiltDeg,
+} from '@/lib/game-rules/compare-balance';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
-export { makeRound, tiltDeg } from '@/lib/game-rules/compare-balance';
+// ---------------------------------------------------------------------------
+// 大小比较天平 · GA 经营版（参考 HKUDS/Game-Anything）
+//
+//  旧版：看两堆宝石 → 点 > < = ，本质还是选择题。
+//  新版：孩子自己往秤上放宝石，把两边**称得一样重**这一秤才成交。
+//   · 天平按真实差值倾斜（差 1 颗只歪一点点），方向即答案；
+//   · 宝石放多了这一秤就作废，扣一次机会（风险机制）；
+//   · 一颗都没多放 = 「精准一秤」+8，鼓励先算再放；
+//   · 收摊时每剩一次机会 +10；
+//   · 同种子复现同一局（?seed=），规则纯函数化，服务端可重放校验。
+//
+//  状态分两层：rounds 由种子纯函数推出；pan 只存「相对本秤多放了几颗」，
+//  换秤 / 换种子时归零即可，避免在 effect 里整块重置（也会触发 SSR 不一致）。
+// ---------------------------------------------------------------------------
 
-/** 宝石堆：把数字拆成「十位塔 + 个位珠」的可视化（最多 10 颗珠）。 */
-function GemStack({ n, color }: { n: number; color: string }) {
-  const tens = Math.floor(n / 10);
-  const ones = n % 10;
+/** 首帧占位种子：保证 SSR 与首帧完全确定，挂载后才换成 URL 里的真种子。 */
+const PREVIEW_SEED = 20261219;
+const ZERO = { left: 0, right: 0, used: 0 };
+
+export { balanceConfig, buildBalanceRun, tiltDeg } from '@/lib/game-rules/compare-balance';
+
+/** 宝石塔：一颗一颗摆，孩子能直接数出来。 */
+function Gems({ n, color }: { n: number; color: string }) {
   return (
-    <div className="flex flex-col items-center gap-1">
-      <div className="flex flex-wrap justify-center gap-1 max-w-[120px]">
-        {Array.from({ length: ones }).map((_, i) => (
-          <span key={i} className={`w-5 h-5 rounded-full ${color} shadow`} />
-        ))}
-      </div>
-      {tens > 0 && <div className="text-xs font-black text-gray-500">+{tens} 个十</div>}
+    <div className="flex flex-wrap justify-center gap-1 max-w-[110px] min-h-[26px]">
+      {Array.from({ length: n }).map((_, i) => (
+        <span
+          key={i}
+          className={'w-4 h-4 rounded-full ' + color + ' shadow-[0_1px_0_rgba(0,0,0,0.35)]'}
+        />
+      ))}
     </div>
   );
 }
@@ -45,162 +60,273 @@ export default function CompareBalance({
   onFinish: (score: number) => void;
   level?: number;
 }) {
-  const lv = Math.min(3, Math.max(1, level));
-
-  const [seed, setSeed] = useState<number | null>(null);
-  useMountEffect(() => {
-    setSeed(getGameSeed('compare-balance') ?? (Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
-  });
+  const lv = normalizeBalanceLevel(level);
+  const cfg = balanceConfig(lv);
 
   const run = useGaRun({
     gameId: 'compare-balance',
-    maxBattery: 10,
-    regen: 0.7,
-    base: 12,
-    bonusPerStreak: 0,
+    maxBattery: cfg.hearts,
+    regen: 1,
+    base: BAL_BASE_SCORE,
+    bonusPerStreak: BAL_STREAK_BONUS,
     onFinish,
   });
-  const { reset: resetRun, finish: finishRun } = run;
-  const rngRef = useRef<ReturnType<typeof makeRng> | null>(null);
-  const finishedRef = useRef(false);
+  const { reset: resetRun, finish: finishRun, bonus: bonusRun } = run;
 
-  const [round, setRound] = useState<Round | null>(null);
+  const [seed, setSeed] = useState(PREVIEW_SEED);
   const [idx, setIdx] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [time, setTime] = useState(TIME[lv]);
-  const [done, setDone] = useState(false);
-  const [feedback, setFeedback] = useState<{ ok: boolean; key: number } | null>(null);
+  const [adds, setAdds] = useState(ZERO);
+  const [phase, setPhase] = useState<'shop' | 'won' | 'lost'>('shop');
+  const [leveling, setLeveling] = useState(false);
+  const [tip, setTip] = useState<string | null>(null);
+  const [pop, setPop] = useState<{ text: string; key: number } | null>(null);
+  const [shake, setShake] = useState(0);
 
-  useEffect(() => {
-    if (seed == null) return;
-    rngRef.current = makeRng(seed);
-    resetRun();
-    setRound(makeRound(rngRef.current, lv));
+  const finishedRef = useRef(false);
+  const timers = useRef<number[]>([]);
+  const later = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timers.current.push(id);
+  }, []);
+
+  const rounds = useMemo(() => buildBalanceRun(seed >>> 0 || 1, lv), [seed, lv]);
+
+  // 挂载后换成 URL 里的真种子，并把这一局的一切归零（SSR 首帧仍然确定）
+  useMountEffect(() => {
+    const s = getGameSeed('compare-balance');
+    if (s != null) setSeed(s);
     setIdx(0);
-    setCorrect(0);
-    setTime(TIME[lv]);
-    setDone(false);
-    setFeedback(null);
+    setAdds(ZERO);
+    setPhase('shop');
+    setLeveling(false);
+    setTip(null);
+    setPop(null);
     finishedRef.current = false;
-  }, [seed, lv, resetRun]);
+    resetRun();
+    return () => {
+      for (const id of timers.current) window.clearTimeout(id);
+    };
+  });
 
-  // 得分 = 每答对一题 +12（useGaRun 内累计）+ 剩余时间每秒 +1（同旧口径）。
-  const finish = useCallback(() => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    setDone(true);
-    finishRun(Math.max(0, time));
-  }, [finishRun, time]);
+  const round = rounds[Math.min(idx, rounds.length - 1)];
+  const left = round.left + adds.left;
+  const right = round.right + adds.right;
+  const used = adds.used;
+  const tilt = tiltDeg(left, right);
+  const poolLeft = Math.max(0, cfg.pool - used);
+  const locked = phase !== 'shop' || leveling || poolLeft <= 0;
 
-  useEffect(() => {
-    if (done || seed == null) return;
-    const id = setInterval(() => setTime((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [done, seed]);
+  function nextRound() {
+    const next = idx + 1;
+    setIdx(next);
+    setAdds(ZERO);
+    setLeveling(false);
+  }
 
-  useEffect(() => {
-    if (time === 0 && !done && seed != null) finish();
-  }, [time, done, finish, seed]);
+  function drop(side: 'left' | 'right') {
+    if (locked) return;
+    const nextLeft = left + (side === 'left' ? 1 : 0);
+    const nextRight = right + (side === 'right' ? 1 : 0);
+    const usedNext = used + 1;
+    recordGameAction(['gem', side]);
+    setAdds({
+      left: adds.left + (side === 'left' ? 1 : 0),
+      right: adds.right + (side === 'right' ? 1 : 0),
+      used: usedNext,
+    });
+    setTip(null);
 
-  function pick(sym: '>' | '<' | '=') {
-    if (done || !round) return;
-    recordGameAction(sym);
-    const ok = sym === round.answer;
-    const batteryBefore = run.battery;
-    run.answer(ok);
-    const nextCorrect = ok ? correct + 1 : correct;
-    setCorrect(nextCorrect);
-    setFeedback({ ok, key: feedbackKey() });
-    try {
-      if (ok) sfxCorrect();
-      else sfxWrong();
-      navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
-    } catch {}
-    if (idx + 1 >= TOTAL) {
-      finish();
-    } else if (!ok && batteryBefore <= 1) {
-      // 电量耗尽：本局提前结算（和「数字传送带」同一口径）
-      finish();
-    } else {
-      setIdx(idx + 1);
-      const rng = rngRef.current;
-      if (rng) setRound(makeRound(rng, lv));
+    if (nextLeft === nextRight) {
+      // 成交：两边一样重
+      const gain = run.answer(true);
+      const perfect = usedNext === round.deficit;
+      if (perfect) bonusRun(BAL_PERFECT_BONUS);
+      setPop({ text: '+' + (gain + (perfect ? BAL_PERFECT_BONUS : 0)), key: feedbackKey() });
+      setTip(perfect ? '精准一秤！一颗都没多放 +8，成交' : '两边一样重，成交！');
+      setLeveling(true);
+      try {
+        sfxStar();
+        navigator.vibrate?.(20);
+      } catch {}
+      const last = idx + 1 >= rounds.length;
+      later(() => {
+        if (!last) {
+          nextRound();
+          return;
+        }
+        setPhase('won');
+        const bonus = Math.max(0, run.battery) * BAL_WIN_HEART_BONUS;
+        later(() => {
+          bonusRun(bonus);
+          if (finishedRef.current) return;
+          finishedRef.current = true;
+          finishRun();
+        }, 700);
+      }, 620);
+      return;
+    }
+
+    if (usedNext >= round.cap) {
+      // 放多了：这一秤作废
+      run.answer(false);
+      setShake((k) => k + 1);
+      setTip('放太多啦！这一秤作废，机会 -1');
+      try {
+        sfxWrong();
+        navigator.vibrate?.([40, 40, 40]);
+      } catch {}
+      setLeveling(true);
+      const drained = run.battery <= 1;
+      later(() => {
+        if (!drained) {
+          nextRound();
+          return;
+        }
+        setPhase('lost');
+        later(() => {
+          if (finishedRef.current) return;
+          finishedRef.current = true;
+          finishRun();
+        }, 700);
+      }, 760);
     }
   }
 
-  if (!round) {
-    return (
-      <div className="bg-white rounded-3xl shadow-xl p-10 text-center text-gray-500 font-bold">
-        正在准备题目…
-      </div>
-    );
-  }
-
-  const tilt = tiltDeg(round.a, round.b);
-  const shaking = feedback && !feedback.ok;
+  const dropCls =
+    'mt-1 w-full rounded-xl py-1.5 text-xs font-black transition active:scale-95 disabled:opacity-40 ';
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <div
+      data-testid="compare-balance"
+      className="rounded-3xl p-2.5 pb-[calc(5.75rem_+_env(safe-area-inset-bottom))] text-white shadow-xl sm:p-3 md:pb-3"
+      style={{
+        background: 'radial-gradient(120% 100% at 50% 0%, #3b2360 0%, #241638 55%, #170e26 100%)',
+      }}
+    >
       <GaHud
         battery={run.battery}
-        maxBattery={run.maxBattery}
+        maxBattery={cfg.hearts}
         score={run.score}
         streak={run.streak}
-        time={time}
-        extra={`${idx + 1}/${TOTAL} 对 ${correct}`}
+        tone="dark"
+        extra={rounds.length + ' 秤 · 第 ' + Math.min(idx + 1, rounds.length) + ' 秤'}
       />
 
-      {/* 天平：支柱 + 可倾斜的横梁 + 两端宝石 */}
-      <div
-        className={`relative mx-auto w-full max-w-md mb-6 ${shaking ? 'animate-[mokoShake_0.4s_ease-in-out]' : ''}`}
-        key={feedback?.key ?? 'balance'}
-      >
-        <div className="flex items-end justify-center gap-2" style={{ minHeight: 150 }}>
-          {/* 左盘 */}
-          <div
-            className="flex flex-col items-center"
-            style={{ transform: `translateY(${-tilt * 1.2}px)`, transition: 'transform 0.4s ease' }}
-          >
-            <GemStack n={round.a} color="bg-pink-500" />
-            <div className="w-24 h-3 rounded-full bg-pink-300 shadow mt-1" />
-          </div>
-          {/* 支柱与横梁 */}
-          <div className="relative flex flex-col items-center" style={{ width: 120 }}>
-            <div className="text-2xl mb-1">⚖️</div>
-            <div
-              className="w-28 h-2.5 rounded-full bg-gradient-to-r from-moko-purple to-moko-violet shadow"
-              style={{ transform: `rotate(${tilt}deg)`, transition: 'transform 0.4s ease' }}
-            />
-            <div className="w-3 h-16 bg-gray-300 rounded-b" />
-          </div>
-          {/* 右盘 */}
-          <div
-            className="flex flex-col items-center"
-            style={{ transform: `translateY(${tilt * 1.2}px)`, transition: 'transform 0.4s ease' }}
-          >
-            <GemStack n={round.b} color="bg-sky-600" />
-            <div className="w-24 h-3 rounded-full bg-sky-300 shadow mt-1" />
-          </div>
-        </div>
-        <div className="flex items-center justify-center gap-6 mt-2 text-4xl md:text-5xl font-black text-violet-900">
-          <span>{round.a}</span>
-          <span className="text-gray-400">?</span>
-          <span>{round.b}</span>
+      {/* 顾客点单 */}
+      <div className="mb-2 rounded-2xl bg-[#fff6e2] p-2.5 text-[#3a2a12] shadow-md">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl">{round.customer}</span>
+          <p data-testid="order" className="flex-1 text-[13px] font-bold leading-snug">
+            {round.orderLine}
+          </p>
         </div>
       </div>
 
-      <div className="flex justify-center gap-4">
-        {round.choices.map((c) => (
-          <button
-            key={c}
-            onClick={() => pick(c)}
-            className="w-24 h-24 text-4xl font-black rounded-2xl bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow hover:scale-110 active:scale-95 transition"
+      {/* 天平 */}
+      <div
+        key={shake}
+        className={
+          'rounded-3xl bg-black/25 p-2.5 ' +
+          (shake > 0 ? 'animate-[mokoShake_0.4s_ease-in-out]' : '')
+        }
+      >
+        <div className="flex items-center justify-center gap-2">
+          <div
+            className="flex-1 rounded-2xl bg-white/10 p-2 text-center transition-transform duration-500"
+            style={{ transform: 'translateY(' + -tilt * 1.1 + 'px)' }}
           >
-            {c}
-          </button>
-        ))}
+            <div className="text-[11px] font-bold text-white/60">左盘</div>
+            <div className="flex justify-center py-1">
+              <Gems n={left} color="bg-fuchsia-400" />
+            </div>
+            <div
+              data-testid="gem-left-count"
+              data-count={left}
+              className="text-lg font-black text-fuchsia-200"
+            >
+              {left} 颗
+            </div>
+            <button
+              data-testid="drop-left"
+              onClick={() => drop('left')}
+              disabled={locked}
+              className={dropCls + 'bg-fuchsia-500/90 text-white'}
+            >
+              ＋ 放这里
+            </button>
+          </div>
+
+          <div className="flex flex-col items-center">
+            <div
+              data-testid="beam"
+              data-tilt={tilt}
+              className="relative h-2.5 w-20 rounded-full bg-gradient-to-r from-amber-200 to-amber-400 shadow transition-transform duration-500"
+              style={{ transform: 'rotate(' + tilt + 'deg)' }}
+            />
+            <div className="h-12 w-2.5 rounded-b bg-amber-700/70" />
+          </div>
+
+          <div
+            className="flex-1 rounded-2xl bg-white/10 p-2 text-center transition-transform duration-500"
+            style={{ transform: 'translateY(' + tilt * 1.1 + 'px)' }}
+          >
+            <div className="text-[11px] font-bold text-white/60">右盘</div>
+            <div className="flex justify-center py-1">
+              <Gems n={right} color="bg-cyan-300" />
+            </div>
+            <div
+              data-testid="gem-right-count"
+              data-count={right}
+              className="text-lg font-black text-cyan-200"
+            >
+              {right} 颗
+            </div>
+            <button
+              data-testid="drop-right"
+              onClick={() => drop('right')}
+              disabled={locked}
+              className={dropCls + 'bg-cyan-500/90 text-white'}
+            >
+              ＋ 放这里
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between rounded-xl bg-white/10 px-2.5 py-1 text-[11px] font-bold">
+          <span className="text-white/70">宝石池</span>
+          <span data-testid="pool-count" data-count={poolLeft} className="text-amber-200">
+            {poolLeft} 颗
+          </span>
+        </div>
       </div>
-      <p className="text-xs text-gray-400 mt-3">看宝石堆哪边高，就选哪边大～</p>
+
+      <p className="mt-2 text-center text-[12px] font-bold text-white/60">
+        哪边低就往哪边补一颗，两边一样重就成交～
+      </p>
+
+      {tip && (
+        <p
+          data-testid="balance-tip"
+          className="mt-1.5 rounded-xl bg-white/10 px-2 py-1 text-center text-[12px] font-black text-amber-200"
+        >
+          {tip}
+        </p>
+      )}
+
+      {pop && (
+        <p key={pop.key} className="mt-1 text-center text-sm font-black text-emerald-300">
+          {pop.text}
+        </p>
+      )}
+
+      {phase !== 'shop' && (
+        <div data-testid="balance-result" className="mt-2 rounded-2xl bg-white/12 p-3 text-center">
+          <div className="text-xl font-black">
+            {phase === 'won' ? '⚖️ 收摊啦！' : '💤 机会用完，明天再来'}
+          </div>
+          <div className="mt-1 text-xs font-bold text-white/70">本局 {run.score} 分</div>
+        </div>
+      )}
     </div>
   );
 }
