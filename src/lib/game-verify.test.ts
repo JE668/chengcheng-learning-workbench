@@ -27,6 +27,7 @@ import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Spot from '@/lib/game-rules/spot-difference';
 import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
+import * as Typo from '@/lib/game-rules/typo-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
 import * as Bake from '@/lib/game-rules/word-bake';
@@ -52,7 +53,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('23 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('24 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -74,6 +75,7 @@ describe('game-verify 注册表', () => {
       'sudoku-isle',
       'stroke-line',
       'tone-detective',
+      'typo-detective',
       'word-bake',
       'word-chain',
       'word-match',
@@ -1098,5 +1100,88 @@ describe('verifySudokuIsle 重放', () => {
     for (let i = 0; i < cfg.mistakes; i += 1) wasted.push(['cell', first.row, first.col, wrong]);
     expect(verifyGameRun('sudoku-isle', SEED, lv, wasted, 0)?.correct).toBe(0);
     expect(verifyGameRun('sudoku-isle', SEED, lv, [...wasted, actions[0]], 0)).toBeNull();
+  });
+});
+
+describe('verifyTypoDetective 重放', () => {
+  /** 每案「先圈对错字、再挑对正确字」，得到一条全对的流水。 */
+  function perfectTypo(seed: number, lv: number) {
+    const rounds = Typo.buildTypoRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) {
+      actions.push(['spot', round.wrongIndex], ['fix', round.answerIndex]);
+    }
+    return { rounds, actions };
+  }
+
+  it('三档每案都圈对又挑对：分数 = 连对分 + 完美奖励 + 剩余放大镜奖励', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const { rounds, actions } = perfectTypo(4242, lv);
+      const cfg = Typo.typoLevelConfig(lv);
+      const t = verifyGameRun('typo-detective', 4242, lv, actions, 0)!;
+      expect(t.correct).toBe(rounds.length * 2);
+      expect(t.total).toBe(rounds.length * 2);
+      const expected =
+        simScoreFlags(
+          actions.map(() => true),
+          Typo.TYPO_BASE_SCORE,
+          Typo.TYPO_STREAK_BONUS
+        ) +
+        rounds.length * Typo.TYPO_PERFECT_BONUS +
+        cfg.magnifiers * Typo.TYPO_WIN_MAG_BONUS;
+      expect(t.score).toBe(expected);
+    }
+  });
+
+  it('第一案圈错一个字：少一次放大镜、那一案没有完美奖励', () => {
+    const { rounds, actions } = perfectTypo(777, 2);
+    const cfg = Typo.typoLevelConfig(2);
+    const first = rounds[0];
+    const wrongSpot = (first.wrongIndex + 1) % first.chars.length;
+    const mixed = [['spot', wrongSpot], ...actions];
+    const t = verifyGameRun('typo-detective', 777, 2, mixed, 0)!;
+    const flags = [false, ...actions.map(() => true)];
+    const expected =
+      simScoreFlags(flags, Typo.TYPO_BASE_SCORE, Typo.TYPO_STREAK_BONUS) +
+      (rounds.length - 1) * Typo.TYPO_PERFECT_BONUS +
+      (cfg.magnifiers - 1) * Typo.TYPO_WIN_MAG_BONUS;
+    expect(t.score).toBe(expected);
+    expect(t.correct).toBe(rounds.length * 2);
+    expect(t.total).toBe(mixed.length);
+  });
+
+  it('伪造流水一律判无效', () => {
+    const { rounds, actions } = perfectTypo(2026, 1);
+    const cfg = Typo.typoLevelConfig(1);
+    const first = rounds[0];
+    const wrongSpot = (first.wrongIndex + 1) % first.chars.length;
+    const cases: unknown[][] = [
+      [['fix', 0]],
+      [
+        ['spot', first.wrongIndex],
+        ['spot', first.wrongIndex],
+      ],
+      [['spot', 999]],
+      [['spot', -1]],
+      [['spot', 0.5]],
+      [['spot', '0']],
+      [['mark', 0]],
+      [['spot']],
+      [
+        ['spot', first.wrongIndex],
+        ['fix', 99],
+      ],
+      [...actions, ['spot', first.wrongIndex]],
+    ];
+    for (const seq of cases) {
+      expect(verifyGameRun('typo-detective', 2026, 1, seq, 0)).toBeNull();
+    }
+
+    const wasted: unknown[] = [];
+    for (let i = 0; i < cfg.magnifiers; i += 1) wasted.push(['spot', wrongSpot]);
+    expect(verifyGameRun('typo-detective', 2026, 1, wasted, 0)?.correct).toBe(0);
+    expect(
+      verifyGameRun('typo-detective', 2026, 1, [...wasted, ['spot', wrongSpot]], 0)
+    ).toBeNull();
   });
 });

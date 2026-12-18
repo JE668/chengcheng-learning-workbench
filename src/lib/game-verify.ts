@@ -31,6 +31,7 @@ import * as Sudoku from '@/lib/game-rules/sudoku-isle';
 import * as Spot from '@/lib/game-rules/spot-difference';
 import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
+import * as Typo from '@/lib/game-rules/typo-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
 import * as Bake from '@/lib/game-rules/word-bake';
@@ -638,6 +639,61 @@ function verifySudokuIsle(
   return t;
 }
 
+function verifyTypoDetective(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const cfg = Typo.typoLevelConfig(level);
+  const rounds = Typo.buildTypoRun(seed, level);
+  const t = newTally();
+  let idx = 0;
+  // 每一案两个阶段：先在句子里圈出错字（spot），再从候选字里挑出正确的（fix）。
+  let phase: 'spot' | 'fix' = 'spot';
+  let magnifiers = cfg.magnifiers;
+  let missed = false;
+
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2) throw new InvalidAction('typo: malformed action');
+    const kind = raw[0];
+    const at = raw[1];
+    if (kind !== 'spot' && kind !== 'fix') throw new InvalidAction('typo: unknown action');
+    if (!Number.isInteger(at)) throw new InvalidAction('typo: index must be an integer');
+    const pos = at as number;
+    if (idx >= rounds.length || magnifiers <= 0) throw new InvalidAction('typo: run already over');
+    const round = rounds[idx];
+    if (kind === 'spot') {
+      if (phase !== 'spot') throw new InvalidAction('typo: already spotting');
+      if (pos < 0 || pos >= round.chars.length) throw new InvalidAction('typo: out of sentence');
+      if (pos === round.wrongIndex) {
+        scoreAnswer(t, true, Typo.TYPO_BASE_SCORE, Typo.TYPO_STREAK_BONUS);
+        phase = 'fix';
+      } else {
+        scoreAnswer(t, false, Typo.TYPO_BASE_SCORE, Typo.TYPO_STREAK_BONUS);
+        magnifiers -= 1;
+        missed = true;
+      }
+      continue;
+    }
+    if (phase !== 'fix') throw new InvalidAction('typo: not spotting yet');
+    if (pos < 0 || pos >= round.options.length) throw new InvalidAction('typo: out of options');
+    if (pos === round.answerIndex) {
+      scoreAnswer(t, true, Typo.TYPO_BASE_SCORE, Typo.TYPO_STREAK_BONUS);
+      if (!missed) t.score += Typo.TYPO_PERFECT_BONUS;
+      idx += 1;
+      phase = 'spot';
+      missed = false;
+    } else {
+      scoreAnswer(t, false, Typo.TYPO_BASE_SCORE, Typo.TYPO_STREAK_BONUS);
+      magnifiers -= 1;
+      missed = true;
+    }
+  }
+
+  if (idx >= rounds.length) t.score += magnifiers * Typo.TYPO_WIN_MAG_BONUS;
+  return t;
+}
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -850,6 +906,7 @@ const VERIFIERS: Record<
   'sudoku-isle': verifySudokuIsle,
   'stroke-line': verifyStrokeLine,
   'tone-detective': verifyToneDetective,
+  'typo-detective': verifyTypoDetective,
   'word-bake': verifyWordBake,
   'word-chain': verifyWordChain,
   'word-match': verifyWordMatch,

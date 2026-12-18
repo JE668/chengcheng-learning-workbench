@@ -572,6 +572,21 @@ export const games: {
     ],
   },
   {
+    id: 'typo-detective',
+    title: '错别字侦探',
+    mokoKey: 'wisejingping',
+    subject: '语文',
+    desc: 'Game-Anything 风格查案小游戏：先在作业里圈出错别字，再从四块候选字牌里挑出正确写法结案',
+    mission:
+      '侦探社今天接了案子：每一份作业里都藏着一个错别字。先用放大镜在句子里把它圈出来，再从候选字牌里挑出正确的写法；圈错或挑错就少一次放大镜，机会用完案子就断了。',
+    difficulty: '3 档查案',
+    levels: [
+      { name: '学徒', tag: '6 案 · 4 次放大镜' },
+      { name: '伙计', tag: '8 案 · 4 次放大镜' },
+      { name: '店长', tag: '10 案 · 3 次放大镜' },
+    ],
+  },
+  {
     id: 'word-bake',
     title: '单词烘焙房',
     mokoKey: 'singping',

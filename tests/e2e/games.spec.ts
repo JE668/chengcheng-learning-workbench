@@ -348,6 +348,42 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="cell-progress"]')).toHaveAttribute('data-count', '1');
     await expect(page.locator('[data-testid="sudoku-tip"]')).toContainText('放对了');
   });
+  test('错别字侦探 - 圈出错字再挑对正确写法', async ({ page }) => {
+    // seed=2026 第一案是「大阳出来了，天气真暖。」：错字在第 0 位，正确写法是候选里的第 2 块（太）
+    await page.goto('/games/typo-detective?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="magnifier-count"]')).toHaveAttribute(
+      'data-count',
+      '4'
+    );
+    await expect(page.locator('[data-testid="case-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 案');
+    await expect(page.locator('[data-testid="fix-panel"]')).toContainText('先在句子里圈出错字');
+
+    await page.locator('[data-testid="char-0"]').click();
+    await expect(page.locator('[data-testid="char-0"]')).toHaveAttribute('data-state', 'spotted');
+    await expect(page.locator('[data-testid="typo-tip"]')).toContainText('圈对啦');
+    expect(await page.locator('[data-char]').count()).toBe(4);
+
+    await page.locator('[data-testid="fix-1"]').click();
+    await expect(page.locator('[data-testid="char-0"]')).toHaveAttribute('data-state', 'fixed');
+    await expect(page.locator('[data-testid="char-0"]')).toHaveText('太');
+  });
+
+  test('错别字侦探 - 圈错字就少一次放大镜', async ({ page }) => {
+    await page.goto('/games/typo-detective?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    // 第 1 位是「阳」，没写错
+    await page.locator('[data-testid="char-1"]').click();
+    await expect(page.locator('[data-testid="magnifier-count"]')).toHaveAttribute(
+      'data-count',
+      '3'
+    );
+    await expect(page.locator('[data-testid="char-1"]')).toHaveAttribute('data-state', 'plain');
+    await expect(page.locator('[data-testid="typo-tip"]')).toContainText('没写错');
+  });
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();
