@@ -627,4 +627,31 @@ test.describe('小游戏 - 街机机制', () => {
     await openCard.getByRole('link').click();
     await expect(page).toHaveURL(/\/games\/[a-z-]+$/);
   });
+
+  test('萌可冒险地图 - 换设备清缓存后，星星从服务端台账补回来', async ({ page }) => {
+    // 台账接口用 route 拦下来给一份「这台设备没见过」的记录：
+    // 走的是页面真实的取数 → 合并 → 渲染链路，只是数据源换成固定值。
+    await page.route('**/api/games/stats', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          stats: { 'pinyin-eliminate': { best: 88, plays: 7, level: 2 } },
+        }),
+      });
+    });
+    await page.goto('/games/adventure');
+    // 模拟新手机：本机 localStorage 一片空白。
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // testid 的编号是 games 数组下标（不是层内序号）：pinyin-eliminate 在第 16 位。
+    const card = page.getByTestId('level-16');
+    await expect(card).toHaveAttribute('data-cleared', '1');
+    // 7 局 + 第 2 档 = 三星；本地没有任何记录，这三颗星只能来自服务端。
+    await expect(card).toHaveAttribute('data-stars', '3');
+    await expect(page.getByTestId('stars-16')).toHaveText('★★★');
+    await expect(card).toContainText('88');
+    await expect(page.getByTestId('adventure-progress')).toContainText('已通关 1');
+  });
 });
