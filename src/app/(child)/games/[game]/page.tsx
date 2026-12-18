@@ -32,6 +32,7 @@ function lazyGame(
 
 // 注意：每个 loader 必须是「无参箭头 + 静态 import()」，webpack 才能为每个游戏切出独立 chunk。
 const gameMap: Record<string, ComponentType<GameProps>> = {
+  'hanzi-signshop': lazyGame(() => import('@/components/games/HanziSignshop')),
   'pinyin-eliminate': lazyGame(() => import('@/components/games/PinyinEliminate')),
   'character-match': lazyGame(() => import('@/components/games/CharacterMatch')),
   'math-challenge': lazyGame(() => import('@/components/games/MathChallenge')),

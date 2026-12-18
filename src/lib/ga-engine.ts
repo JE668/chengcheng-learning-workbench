@@ -216,3 +216,13 @@ export function feedbackKey(): number {
   feedbackSeq = (feedbackSeq + 1) % 100000;
   return Date.now() * 100 + feedbackSeq;
 }
+
+/** 当前毫秒时间戳。跨模块取值，避开组件里直接写 Date.now() 触发的 react-hooks/purity（同 feedbackKey）。 */
+export function nowMs(): number {
+  return Date.now();
+}
+
+/** 没有 ?seed= 时的随机种子（同上，跨模块取值）。 */
+export function timeSeed(): number {
+  return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+}

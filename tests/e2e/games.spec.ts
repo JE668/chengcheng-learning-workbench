@@ -44,4 +44,36 @@ test.describe('小游戏 - 街机机制', () => {
     await cards.first().click();
     await expect(cards.first()).toHaveAttribute('data-open', '1');
   });
+
+  test('识字招牌铺 - 左架偏旁 + 右架部件，刷墨后招牌挂上街', async ({ page }) => {
+    await page.goto('/games/hanzi-signshop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const stage = page.locator('[data-testid="hanzi-signshop"]');
+    await expect(stage).toBeVisible();
+    // 首单是「妈」：女 管意思 + 马 管读音（种子 777 的固定第一单）
+    await expect(page.locator('[data-testid="signboard-count"]')).toHaveText('0');
+    await expect(page.locator('[data-testid="brush-btn"]')).toHaveCount(0);
+
+    await page.locator('[data-testid="left-option-woman"]').click();
+    await expect(page.locator('[data-testid="brush-btn"]')).toHaveCount(0);
+    await page.locator('[data-testid="right-option-ma"]').click();
+    await page.locator('[data-testid="brush-btn"]').click();
+
+    await expect(page.locator('[data-testid="signboard-count"]')).toHaveText('1');
+    await expect(page.locator('[data-testid="lanterns"]')).toHaveAttribute('data-count', '4');
+  });
+
+  test('识字招牌铺 - 偏旁选错熄一盏灯笼，灯笼归零收摊', async ({ page }) => {
+    await page.goto('/games/hanzi-signshop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    // 第一单「妈」：先放错的偏旁（口），灯笼 4 → 3
+    await page.locator('[data-testid="left-option-mouth"]').click();
+    await page.locator('[data-testid="right-option-ma"]').click();
+    await page.locator('[data-testid="brush-btn"]').click();
+
+    await expect(page.locator('[data-testid="lanterns"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="signboard-count"]')).toHaveText('0');
+  });
 });

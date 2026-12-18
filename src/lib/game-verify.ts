@@ -15,6 +15,7 @@ import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
+import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as MathGame from '@/lib/game-rules/math-challenge';
@@ -477,6 +478,39 @@ function verifyMathChallenge(
   return t;
 }
 
+function verifyHanziSignshop(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Hanzi.normalizeHanziLevel(level);
+  const cfg = Hanzi.HANZI_LEVELS[lv - 1];
+  const rounds = Hanzi.buildShopRun(seed, lv);
+  const t = newTally();
+  let next = 0;
+  let lanterns = cfg.lanterns;
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2) throw new InvalidAction();
+    const left = raw[0];
+    const right = raw[1];
+    if (typeof left !== 'string' || typeof right !== 'string') throw new InvalidAction();
+    if (next >= rounds.length || lanterns <= 0) throw new InvalidAction();
+    const word = rounds[next].word;
+    const ok = left === word.left && right === word.right;
+    scoreAnswer(t, ok, Hanzi.HANZI_BASE_SCORE, Hanzi.HANZI_BONUS_PER_STREAK);
+    if (ok) {
+      next += 1;
+    } else {
+      lanterns -= 1;
+    }
+  }
+  if (next >= rounds.length) {
+    t.score += lanterns * Hanzi.HANZI_WIN_LANTERN_BONUS;
+  }
+  return t;
+}
+
 const VERIFIERS: Record<
   string,
   (seed: number, level: number, actions: unknown[], elapsed: number) => Tally
@@ -485,6 +519,7 @@ const VERIFIERS: Record<
   'character-match': verifyCharacterMatch,
   'compare-balance': verifyCompareBalance,
   'count-challenge': verifyCountChallenge,
+  'hanzi-signshop': verifyHanziSignshop,
   'letter-adventure': verifyLetterAdventure,
   'make-ten': verifyMakeTen,
   'math-challenge': verifyMathChallenge,

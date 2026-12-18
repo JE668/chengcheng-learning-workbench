@@ -45,6 +45,7 @@ import Schulte from './Schulte';
 import SpotDifference from './SpotDifference';
 import SoundMemory from './SoundMemory';
 import OralMaster from './OralMaster';
+import HanziSignshop from './HanziSignshop';
 
 type Game = {
   name: string;
@@ -52,6 +53,7 @@ type Game = {
 };
 
 const GAMES: Game[] = [
+  { name: 'HanziSignshop', Comp: HanziSignshop },
   { name: 'MakeTen', Comp: MakeTen },
   { name: 'CountChallenge', Comp: CountChallenge },
   { name: 'WordMatch', Comp: WordMatch },

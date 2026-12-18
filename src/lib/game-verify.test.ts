@@ -14,6 +14,7 @@ import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
+import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as Oral from '@/lib/game-rules/oral-master';
@@ -33,12 +34,13 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 describe('game-verify 注册表', () => {
-  it('16 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('17 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
       'compare-balance',
       'count-challenge',
+      'hanzi-signshop',
       'letter-adventure',
       'make-ten',
       'math-challenge',
@@ -384,5 +386,56 @@ describe('oral-master / math-challenge 重放', () => {
     // 超过 6 个箱子 / 面值越界都判 null
     expect(verifyGameRun('math-challenge', SEED, 1, [[1, 1, 1, 1, 1, 1, 1]], 0)).toBeNull();
     expect(verifyGameRun('math-challenge', SEED, 1, [[9]], 0)).toBeNull();
+  });
+});
+
+describe('hanzi-signshop 重放', () => {
+  it('全对：分数 = 连对递增值 + 剩余灯笼奖励', () => {
+    const lv = 1;
+    const cfg = Hanzi.HANZI_LEVELS[lv - 1];
+    const rounds = Hanzi.buildShopRun(SEED, lv);
+    expect(rounds).toHaveLength(cfg.goal);
+    const actions = rounds.map((r) => [r.word.left, r.word.right]);
+    const res = verifyGameRun('hanzi-signshop', SEED, lv, actions, 0);
+    expect(res).toEqual({
+      ok: true,
+      score:
+        streakScore(cfg.goal, Hanzi.HANZI_BASE_SCORE, Hanzi.HANZI_BONUS_PER_STREAK) +
+        cfg.lanterns * Hanzi.HANZI_WIN_LANTERN_BONUS,
+      correct: cfg.goal,
+      total: cfg.goal,
+    });
+  });
+
+  it('同一单错一次扣一盏灯笼，正确后仍可继续并最终结算（无剩余灯笼奖励）', () => {
+    const cfg = Hanzi.HANZI_LEVELS[0];
+    const rounds = Hanzi.buildShopRun(SEED, 1);
+    const actions: unknown[] = [['wrong', 'wrong']];
+    for (const r of rounds) actions.push([r.word.left, r.word.right]);
+    const res = verifyGameRun('hanzi-signshop', SEED, 1, actions, 0);
+    expect(res?.ok).toBe(true);
+    expect(res?.correct).toBe(cfg.goal);
+    expect(res?.total).toBe(cfg.goal + 1);
+  });
+
+  it('灯笼耗尽后再作答 / 超时流水 / 非法结构一律判 null', () => {
+    const cfg = Hanzi.HANZI_LEVELS[0];
+    const wrong = ['x', 'y'];
+    const many = Array.from({ length: cfg.lanterns }, () => wrong);
+    expect(verifyGameRun('hanzi-signshop', SEED, 1, many, 0)).toEqual({
+      ok: true,
+      score: 0,
+      correct: 0,
+      total: cfg.lanterns,
+    });
+    expect(verifyGameRun('hanzi-signshop', SEED, 1, [...many, wrong], 0)).toBeNull();
+    // 关卡 1 只有 6 单：全对之后多交一步也算非法
+    const rounds = Hanzi.buildShopRun(SEED, 1);
+    const all = rounds.map((r) => [r.word.left, r.word.right]);
+    expect(verifyGameRun('hanzi-signshop', SEED, 1, [...all, all[0]], 0)).toBeNull();
+    expect(
+      verifyGameRun('hanzi-signshop', SEED, 1, [['timeout', 'timeout'], ['only-one']], 0)
+    ).toBeNull();
+    expect(verifyGameRun('hanzi-signshop', SEED, 1, [[1, 2]], 0)).toBeNull();
   });
 });

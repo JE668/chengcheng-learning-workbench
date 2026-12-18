@@ -512,6 +512,21 @@ export const games: {
   levels: { name: string; tag: string }[];
 }[] = [
   {
+    id: 'hanzi-signshop',
+    title: '识字招牌铺',
+    mokoKey: 'hopeping',
+    subject: '语文',
+    desc: 'Game-Anything 风格经营小游戏：看订单、拼偏旁、刷墨挂牌，把形声字挂满整条街',
+    mission:
+      '星光集市要开张啦！帮好奇萌可守住识字招牌铺：左边找管意思的偏旁，右边找管读音的部件，刷墨挂牌，别让灯笼熄灭哦。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '6 块招牌 · 4 盏灯笼' },
+      { name: '伙计', tag: '8 块招牌 · 4 盏灯笼' },
+      { name: '掌柜', tag: '10 块招牌 · 3 盏灯笼' },
+    ],
+  },
+  {
     id: 'pinyin-eliminate',
     title: '拼音消消乐',
     mokoKey: 'heartping',

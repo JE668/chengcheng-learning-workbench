@@ -135,9 +135,10 @@ describe('mokoCollection and mokoCollectionByName', () => {
 });
 
 describe('games', () => {
-  it('should have 16 games defined', () => {
+  it('should have 17 games defined', () => {
     // 2026-10-19 +oral-master（口算达人：60 秒限时口算挑战）
-    expect(games.length).toBe(16);
+    // 2026-12-18 +hanzi-signshop（识字招牌铺：GA 风格偏旁拼字经营）
+    expect(games.length).toBe(17);
   });
 
   it('each game should have required fields', () => {
