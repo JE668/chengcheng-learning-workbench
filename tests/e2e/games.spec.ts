@@ -523,6 +523,27 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="fork-tip"]')).toContainText('站得住');
     await expect(page.locator('[data-testid="step-count"]')).toHaveAttribute('data-count', '1');
   });
+  test('小数装桶厂 - 点一次个位带就溢缸，按位送满才正好一单', async ({ page }) => {
+    await page.goto('/games/decimal-chain?seed=2026');
+    await page.getByRole('button', { name: /开始/ }).click();
+    const miss = page.getByTestId('miss-count');
+    await expect(miss).toHaveAttribute('data-count', '3');
+    const load = page.getByTestId('load');
+    await expect(load).toHaveAttribute('data-loaded', '0');
+    await expect(page.getByTestId('order')).toContainText('0.46');
+    await expect(page.getByTestId('belt-3')).toHaveAttribute('data-label', '1');
+    await page.getByTestId('belt-3').click();
+    await expect(miss).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('dec-tip')).toContainText('溢缸');
+    await expect(load).toHaveAttribute('data-loaded', '0');
+
+    for (let i = 0; i < 4; i += 1) await page.getByTestId('belt-2').click();
+    for (let i = 0; i < 6; i += 1) await page.getByTestId('belt-1').click();
+    await expect(page.getByTestId('dec-tip')).toContainText('正好');
+    await expect(page.getByTestId('order-count')).toHaveAttribute('data-count', '1');
+    await expect(load).toHaveAttribute('data-loaded', '0');
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();

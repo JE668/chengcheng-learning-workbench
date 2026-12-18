@@ -587,6 +587,21 @@ export const games: {
     ],
   },
   {
+    id: 'decimal-chain',
+    title: '小数装桶厂',
+    mokoKey: 'cometping',
+    subject: '数学',
+    desc: 'Game-Anything 风格工厂小游戏：用 0.001/0.01/0.1/1 四条传送带，把小数订单正好装进桶里',
+    mission:
+      '小桶厂接的都是零碎订单：0.05 桶、3.45 桶，只有位值对得上的传送带才送对分量。桶最多装 9 个，送多了会溢缸、桶满了会卡带，都会少一次工头提醒。',
+    difficulty: '3 档调度',
+    levels: [
+      { name: '学徒', tag: '两位小数 · 8 单' },
+      { name: '伙计', tag: '三位小数 · 10 单' },
+      { name: '店长', tag: '1 到 9.999 · 12 单' },
+    ],
+  },
+  {
     id: 'courtroom-reaction',
     title: '病句法庭',
     mokoKey: 'wisejingping',

@@ -37,6 +37,7 @@ const gameMap: Record<string, ComponentType<GameProps>> = {
   'clock-shop': lazyGame(() => import('@/components/games/ClockShop')),
   'sudoku-isle': lazyGame(() => import('@/components/games/SudokuIsle')),
   'production-chain': lazyGame(() => import('@/components/games/ProductionChain')),
+  'decimal-chain': lazyGame(() => import('@/components/games/DecimalChain')),
   'castle-defense': lazyGame(() => import('@/components/games/CastleDefense')),
   'idiom-duel': lazyGame(() => import('@/components/games/IdiomDuel')),
   'story-fork': lazyGame(() => import('@/components/games/StoryFork')),

@@ -11,6 +11,15 @@ import { describe, expect, it } from 'vitest';
 import { judgeAnswer, makeRng } from '@/lib/ga-engine';
 import { hasGameVerifier, verifyGameRun, VERIFIABLE_GAME_IDS } from '@/lib/game-verify';
 import * as Angle from '@/lib/game-rules/angle-magic';
+import {
+  DEC_BASE_SCORE,
+  DEC_BUCKET_CAP,
+  DEC_PERFECT_BONUS,
+  DEC_STREAK_BONUS,
+  DEC_WIN_MISS_BONUS,
+  buildDecimalRun,
+  decConfig,
+} from '@/lib/game-rules/decimal-chain';
 import * as Story from '@/lib/game-rules/story-fork';
 import {
   DEFENSE_BASE_SCORE,
@@ -80,7 +89,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('29 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('30 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'castle-defense',
@@ -89,6 +98,7 @@ describe('game-verify 注册表', () => {
       'compare-balance',
       'count-challenge',
       'courtroom-reaction',
+      'decimal-chain',
       'hanzi-signshop',
       'idiom-duel',
       'letter-adventure',
@@ -1411,6 +1421,80 @@ describe('verifyProductionChain 重放', () => {
     ];
     for (const seq of cases) {
       expect(verifyGameRun('production-chain', SEED, lv, seq as unknown[], 60)).toBeNull();
+    }
+  });
+});
+describe('verifyDecimalChain 重放', () => {
+  const dec = (seed: number, lv: number) => {
+    const rounds = buildDecimalRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) {
+      for (let place = 3; place >= 0; place -= 1) {
+        for (let i = 0; i < round.digits[place]; i += 1) actions.push(['feed', place]);
+      }
+    }
+    return { rounds, actions };
+  };
+
+  it('三档按位送满：连对分 + 每单无差错奖励 + 剩余工头提醒奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const { rounds, actions } = dec(SEED, lv);
+      const cfg = decConfig(lv);
+      const flags = rounds.map(() => true);
+      const got = verifyGameRun('decimal-chain', SEED, lv, actions, 60);
+      expect(got).not.toBeNull();
+      expect(got!.correct).toBe(rounds.length);
+      expect(got!.total).toBe(rounds.length);
+      expect(got!.score).toBe(
+        simScoreFlags(flags, DEC_BASE_SCORE, DEC_STREAK_BONUS) +
+          rounds.length * DEC_PERFECT_BONUS +
+          cfg.misses * DEC_WIN_MISS_BONUS
+      );
+    }
+  });
+
+  it('千分位桶装满 9 个还往里送算卡带：扣一次提醒，这一单不再给无差错奖励', () => {
+    const lv = 1;
+    const cfg = decConfig(lv);
+    const prefix: unknown[] = [];
+    for (let i = 0; i < DEC_BUCKET_CAP; i += 1) prefix.push(['feed', 0]);
+    const got = verifyGameRun('decimal-chain', SEED, lv, [...prefix, ['feed', 0]], 60);
+    expect(got).not.toBeNull();
+    expect(got!.correct).toBe(0);
+    expect(got!.total).toBe(1);
+    expect(got!.score).toBe(0);
+    expect(cfg.misses).toBeGreaterThan(0);
+  });
+
+  it('送过头算溢缸：低档点一次个位带就超了', () => {
+    const lv = 1;
+    const cfg = decConfig(lv);
+    const got = verifyGameRun('decimal-chain', SEED, lv, [['feed', 3]], 60);
+    expect(got!.correct).toBe(0);
+    expect(got!.total).toBe(1);
+    expect(got!.score).toBe(0);
+    const spent = new Array(cfg.misses).fill(['feed', 3]);
+    expect(verifyGameRun('decimal-chain', SEED, lv, spent, 60)?.total).toBe(cfg.misses);
+    expect(verifyGameRun('decimal-chain', SEED, lv, [...spent, ['feed', 3]], 60)).toBeNull();
+  });
+
+  it('伪造流水全判无效', () => {
+    const lv = 2;
+    const { actions } = dec(SEED, lv);
+    const cases: unknown[][] = [
+      [['feed']],
+      [['feed', '1']],
+      [['feed', 1.5]],
+      [['feed', 4]],
+      [['feed', -1]],
+      [['feed', 0, 0]],
+      [['gem', 0]],
+      [['0', 0]],
+      [...actions, ['feed', 0]],
+      [...new Array(10).fill(['feed', 3]), ...actions],
+    ];
+    for (const seq of cases) {
+      expect(verifyGameRun('decimal-chain', SEED, lv, seq as unknown[], 60)).toBeNull();
     }
   });
 });

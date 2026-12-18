@@ -29,6 +29,7 @@ import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Chain from '@/lib/game-rules/production-chain';
+import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Story from '@/lib/game-rules/story-fork';
@@ -883,6 +884,68 @@ function verifyProductionChain(
   if (idx >= rounds.length) t.score += misses * Chain.CHAIN_WIN_MISS_BONUS;
   return t;
 }
+function verifyDecimalChain(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Dec.normalizeDecLevel(level);
+  const cfg = Dec.decConfig(lv);
+  const rounds = Dec.buildDecimalRun(seed, lv);
+  const t = newTally();
+  if (actions.length > Dec.MAX_DEC_ACTIONS) throw new InvalidAction();
+
+  let misses = cfg.misses;
+  let idx = 0;
+  let sum = 0;
+  let clean = true;
+  const filled = [0, 0, 0, 0];
+
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'feed') throw new InvalidAction();
+    const place = raw[1];
+    if (typeof place !== 'number' || !Number.isInteger(place) || place < 0 || place > 3) {
+      throw new InvalidAction();
+    }
+    if (idx >= rounds.length || misses <= 0) throw new InvalidAction();
+
+    const round = rounds[idx];
+    const value = Dec.decValue(place);
+
+    if (filled[place] >= Dec.DEC_BUCKET_CAP) {
+      // 桶已经装满 9 个还往这条带上送：卡带，扣一次工头提醒，桶里的货不动
+      misses -= 1;
+      clean = false;
+      scoreAnswer(t, false, Dec.DEC_BASE_SCORE, Dec.DEC_STREAK_BONUS);
+      continue;
+    }
+    if (sum + value > round.milli) {
+      // 这一趟送下去就超过订单了：溢缸，扣一次工头提醒
+      misses -= 1;
+      clean = false;
+      scoreAnswer(t, false, Dec.DEC_BASE_SCORE, Dec.DEC_STREAK_BONUS);
+      continue;
+    }
+
+    filled[place] += 1;
+    sum += value;
+    if (sum === round.milli) {
+      scoreAnswer(t, true, Dec.DEC_BASE_SCORE, Dec.DEC_STREAK_BONUS);
+      if (clean) t.score += Dec.DEC_PERFECT_BONUS;
+      idx += 1;
+      sum = 0;
+      clean = true;
+      filled[0] = 0;
+      filled[1] = 0;
+      filled[2] = 0;
+      filled[3] = 0;
+    }
+  }
+
+  if (idx >= rounds.length) t.score += misses * Dec.DEC_WIN_MISS_BONUS;
+  return t;
+}
 function verifyIdiomDuel(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const rounds = Idiom.buildIdiomRun(seed, level);
   const t = newTally();
@@ -1139,6 +1202,7 @@ const VERIFIERS: Record<
   'compare-balance': verifyCompareBalance,
   'count-challenge': verifyCountChallenge,
   'courtroom-reaction': verifyCourtroomReaction,
+  'decimal-chain': verifyDecimalChain,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,
