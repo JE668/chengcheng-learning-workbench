@@ -544,6 +544,27 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(load).toHaveAttribute('data-loaded', '0');
   });
 
+  test('算式侦探 - 圈错一行少一次放大镜，圈对了摊开正确结果', async ({ page }) => {
+    await page.goto('/games/equation-detective?seed=2026');
+    await page.getByRole('button', { name: /开始/ }).click();
+    const miss = page.getByTestId('miss-count');
+    await expect(miss).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('case-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('step-0')).toContainText('26 + 10 = 38');
+
+    await page.getByTestId('step-1').click();
+    await expect(miss).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('eq-tip')).toContainText('验算没错');
+    await expect(page.getByTestId('step-1')).toHaveAttribute('data-wrong', '0');
+    await expect(page.getByTestId('case-count')).toHaveAttribute('data-count', '0');
+
+    await page.getByTestId('step-0').click();
+    await expect(page.getByTestId('eq-tip')).toContainText('找到了');
+    await expect(page.getByTestId('eq-tip')).toContainText('36');
+    await expect(page.getByTestId('step-0')).toHaveAttribute('data-wrong', '1');
+    await expect(page.getByTestId('case-count')).toHaveAttribute('data-count', '1');
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();

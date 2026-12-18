@@ -602,6 +602,21 @@ export const games: {
     ],
   },
   {
+    id: 'equation-detective',
+    title: '算式侦探',
+    mokoKey: 'wisejingping',
+    subject: '数学',
+    desc: 'Game-Anything 风格查案小游戏：一页作业里有且只有一行算错，圈出第一处错行',
+    mission:
+      '侦探社今天只接一种案子：一串多步算式里有一行算错了，后面几行都照着错的结果往下算。逐行验算，圈出第一处错行；圈错了就少一次放大镜。',
+    difficulty: '3 档查案',
+    levels: [
+      { name: '学徒', tag: '3 步加减 · 6 案' },
+      { name: '伙计', tag: '4 步含乘法 · 8 案' },
+      { name: '店长', tag: '5 步混合运算 · 10 案' },
+    ],
+  },
+  {
     id: 'courtroom-reaction',
     title: '病句法庭',
     mokoKey: 'wisejingping',

@@ -77,6 +77,14 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 /** 按 useGaRun 的口径重算一串「对 / 错」的分：中途错一次会清零连击。 */
+import {
+  EQ_BASE_SCORE,
+  EQ_PERFECT_BONUS,
+  EQ_STREAK_BONUS,
+  EQ_WIN_MISS_BONUS,
+  buildEqRun,
+  eqConfig,
+} from '@/lib/game-rules/equation-detective';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -89,7 +97,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('30 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('31 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'castle-defense',
@@ -99,6 +107,7 @@ describe('game-verify 注册表', () => {
       'count-challenge',
       'courtroom-reaction',
       'decimal-chain',
+      'equation-detective',
       'hanzi-signshop',
       'idiom-duel',
       'letter-adventure',
@@ -1688,5 +1697,70 @@ describe('verifyStoryFork 重放', () => {
     const wrong = (rounds[0].answer + 1) % size;
     const spent = Array.from({ length: cfg.looks }, () => ['choice', wrong]);
     expect(verifyGameRun('story-fork', SEED, lv, [...spent, ['choice', 0]], 0)).toBeNull();
+  });
+});
+
+describe('verifyEquationDetective 重放', () => {
+  it('三档每案一次圈对：连对分 + 每案零差错 + 剩余提醒', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const rounds = buildEqRun(SEED, lv);
+      const cfg = eqConfig(lv);
+      const actions = rounds.map((r) => ['step', r.wrongIndex]);
+      const got = verifyGameRun('equation-detective', SEED, lv, actions, 60);
+      expect(got).not.toBeNull();
+      const expected =
+        simScoreFlags(
+          rounds.map(() => true),
+          EQ_BASE_SCORE,
+          EQ_STREAK_BONUS
+        ) +
+        rounds.length * EQ_PERFECT_BONUS +
+        cfg.misses * EQ_WIN_MISS_BONUS;
+      expect(got!.score).toBe(expected);
+      expect(got!.correct).toBe(rounds.length);
+      expect(got!.total).toBe(rounds.length);
+    }
+  });
+
+  it('第一案先圈错一行再圈对：那案没有零差错奖励', () => {
+    const lv = 1;
+    const rounds = buildEqRun(SEED, lv);
+    const cfg = eqConfig(lv);
+    const bad = (rounds[0].wrongIndex + 1) % rounds[0].lines.length;
+    const actions = [['step', bad], ...rounds.map((r) => ['step', r.wrongIndex])];
+    const got = verifyGameRun('equation-detective', SEED, lv, actions, 60);
+    expect(got).not.toBeNull();
+    const flags = [false, ...rounds.map(() => true)];
+    expect(got!.score).toBe(
+      simScoreFlags(flags, EQ_BASE_SCORE, EQ_STREAK_BONUS) +
+        (rounds.length - 1) * EQ_PERFECT_BONUS +
+        (cfg.misses - 1) * EQ_WIN_MISS_BONUS
+    );
+    expect(got!.correct).toBe(rounds.length);
+    expect(got!.total).toBe(rounds.length + 1);
+  });
+
+  it('伪造流水一律判无效', () => {
+    const lv = 1;
+    const rounds = buildEqRun(SEED, lv);
+    const cfg = eqConfig(lv);
+    const all = rounds.map((r) => ['step', r.wrongIndex]);
+    const bad: unknown[][] = [
+      ['step', 99],
+      ['step', -1],
+      ['step', 1.5],
+      ['step', '0'],
+      ['spot', 0],
+      ['step'],
+      [[0]],
+    ];
+    for (const seq of bad) {
+      expect(verifyGameRun('equation-detective', SEED, lv, seq, 60)).toBeNull();
+    }
+    expect(verifyGameRun('equation-detective', SEED, lv, [...all, all[0]], 60)).toBeNull();
+    const wrongPick = (rounds[0].wrongIndex + 1) % rounds[0].lines.length;
+    const spent = Array.from({ length: cfg.misses }, () => ['step', wrongPick]);
+    expect(verifyGameRun('equation-detective', SEED, lv, spent, 60)?.total).toBe(cfg.misses);
+    expect(verifyGameRun('equation-detective', SEED, lv, [...spent, ['step', 0]], 60)).toBeNull();
   });
 });

@@ -30,6 +30,7 @@ import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Chain from '@/lib/game-rules/production-chain';
 import * as Dec from '@/lib/game-rules/decimal-chain';
+import * as Eq from '@/lib/game-rules/equation-detective';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Story from '@/lib/game-rules/story-fork';
@@ -884,6 +885,52 @@ function verifyProductionChain(
   if (idx >= rounds.length) t.score += misses * Chain.CHAIN_WIN_MISS_BONUS;
   return t;
 }
+function verifyEquationDetective(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Eq.normalizeEqLevel(level);
+  const cfg = Eq.eqConfig(lv);
+  const rounds = Eq.buildEqRun(seed, lv);
+  const t = newTally();
+  let idx = 0;
+  let misses = cfg.misses;
+  let missed = false;
+
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'step') {
+      throw new InvalidAction('算式侦探：事件必须是 [step, 行号]');
+    }
+    const pick = raw[1];
+    if (typeof pick !== 'number' || !Number.isInteger(pick)) {
+      throw new InvalidAction('算式侦探：行号必须是整数');
+    }
+    if (idx >= rounds.length || misses <= 0) {
+      throw new InvalidAction('算式侦探：这一局已经结束了');
+    }
+    const round = rounds[idx];
+    if (pick < 0 || pick >= round.lines.length) {
+      throw new InvalidAction('算式侦探：行号越界');
+    }
+
+    const ok = pick === round.wrongIndex;
+    scoreAnswer(t, ok, Eq.EQ_BASE_SCORE, Eq.EQ_STREAK_BONUS);
+    if (ok) {
+      if (!missed) t.score += Eq.EQ_PERFECT_BONUS;
+      idx += 1;
+      missed = false;
+    } else {
+      misses -= 1;
+      missed = true;
+    }
+  }
+
+  if (idx >= rounds.length) t.score += misses * Eq.EQ_WIN_MISS_BONUS;
+  return t;
+}
+
 function verifyDecimalChain(
   seed: number,
   level: number,
@@ -1203,6 +1250,7 @@ const VERIFIERS: Record<
   'count-challenge': verifyCountChallenge,
   'courtroom-reaction': verifyCourtroomReaction,
   'decimal-chain': verifyDecimalChain,
+  'equation-detective': verifyEquationDetective,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,
