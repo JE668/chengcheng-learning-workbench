@@ -572,6 +572,21 @@ export const games: {
     ],
   },
   {
+    id: 'courtroom-reaction',
+    title: '病句法庭',
+    mokoKey: 'wisejingping',
+    subject: '语文',
+    desc: 'Game-Anything 风格法庭小游戏：先敲法槌判定句子通顺还是有毛病，再说出病因才算过堂',
+    mission:
+      '今天开庭：每一堂是一句同学写的句子，先判断它说得通还是有问题，判成有毛病还要说出病因才能过堂。判错或庭审超时就少一次法槌，法槌用光这一庭就休了。',
+    difficulty: '3 档开庭',
+    levels: [
+      { name: '学徒', tag: '6 堂 · 4 次法槌' },
+      { name: '伙计', tag: '8 堂 · 4 次法槌' },
+      { name: '店长', tag: '10 堂 · 3 次法槌' },
+    ],
+  },
+  {
     id: 'typo-detective',
     title: '错别字侦探',
     mokoKey: 'wisejingping',

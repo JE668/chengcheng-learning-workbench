@@ -15,6 +15,7 @@ import * as Angle from '@/lib/game-rules/angle-magic';
 import * as Character from '@/lib/game-rules/character-match';
 import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
+import * as Court from '@/lib/game-rules/courtroom-reaction';
 import * as Count from '@/lib/game-rules/count-challenge';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
@@ -694,6 +695,99 @@ function verifyTypoDetective(
   if (idx >= rounds.length) t.score += magnifiers * Typo.TYPO_WIN_MAG_BONUS;
   return t;
 }
+
+// 病句法庭：先判「通顺 / 有毛病」，判成有毛病再指出病因才算过堂；
+// 判错或超时都少一次法槌，法槌用光这庭就休了。
+function verifyCourtroomReaction(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const rounds = Court.buildCourtRun(seed, level);
+  const cfg = Court.courtConfig(level);
+  const t = newTally();
+  let idx = 0;
+  let stage: 'judge' | 'reason' = 'judge';
+  let gavels = cfg.gavels;
+  let clean = true;
+
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length < 1) throw new InvalidAction();
+    const kind = raw[0];
+    if (idx >= rounds.length || gavels <= 0) throw new InvalidAction();
+
+    // 超时：这一堂直接作废
+    if (kind === 'miss') {
+      if (raw.length > 2) throw new InvalidAction();
+      if (stage !== 'judge') throw new InvalidAction();
+      scoreAnswer(t, false, Court.COURT_BASE_SCORE, Court.COURT_STREAK_BONUS);
+      gavels -= 1;
+      clean = false;
+      idx += 1;
+      stage = 'judge';
+      continue;
+    }
+
+    if (kind === 'judge') {
+      if (raw.length !== 2) throw new InvalidAction();
+      if (stage !== 'judge') throw new InvalidAction();
+      const verdict = raw[1];
+      if (verdict !== 'bad' && verdict !== 'ok') throw new InvalidAction();
+      const round = rounds[idx];
+      const ok = (verdict === 'bad') === round.bad;
+      scoreAnswer(t, ok, Court.COURT_BASE_SCORE, Court.COURT_STREAK_BONUS);
+      if (!ok) {
+        gavels -= 1;
+        clean = false;
+        idx += 1;
+        stage = 'judge';
+        continue;
+      }
+      if (round.bad) {
+        stage = 'reason';
+        continue;
+      }
+      idx += 1;
+      stage = 'judge';
+      continue;
+    }
+
+    if (kind === 'reason') {
+      if (raw.length !== 2) throw new InvalidAction();
+      if (stage !== 'reason') throw new InvalidAction();
+      const pick = raw[1];
+      const round = rounds[idx];
+      if (
+        typeof pick !== 'number' ||
+        !Number.isInteger(pick) ||
+        pick < 0 ||
+        pick >= round.options.length
+      ) {
+        throw new InvalidAction();
+      }
+      const ok = pick === round.answerIndex;
+      scoreAnswer(t, ok, Court.COURT_BASE_SCORE, Court.COURT_STREAK_BONUS);
+      if (ok) {
+        t.score += Court.COURT_REASON_BONUS;
+      } else {
+        gavels -= 1;
+        clean = false;
+      }
+      idx += 1;
+      stage = 'judge';
+      continue;
+    }
+
+    throw new InvalidAction();
+  }
+
+  if (idx >= rounds.length) {
+    if (clean) t.score += Court.COURT_PERFECT_BONUS;
+    t.score += gavels * Court.COURT_WIN_GAVEL_BONUS;
+  }
+  return t;
+}
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -891,6 +985,7 @@ const VERIFIERS: Record<
   'clock-shop': verifyClockShop,
   'compare-balance': verifyCompareBalance,
   'count-challenge': verifyCountChallenge,
+  'courtroom-reaction': verifyCourtroomReaction,
   'hanzi-signshop': verifyHanziSignshop,
   'letter-adventure': verifyLetterAdventure,
   'make-ten': verifyMakeTen,

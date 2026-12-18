@@ -15,6 +15,7 @@ import * as Character from '@/lib/game-rules/character-match';
 import * as Clock from '@/lib/game-rules/clock-shop';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
+import * as Court from '@/lib/game-rules/courtroom-reaction';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
@@ -53,13 +54,14 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('24 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('25 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
       'clock-shop',
       'compare-balance',
       'count-challenge',
+      'courtroom-reaction',
       'hanzi-signshop',
       'letter-adventure',
       'make-ten',
@@ -1182,6 +1184,125 @@ describe('verifyTypoDetective 重放', () => {
     expect(verifyGameRun('typo-detective', 2026, 1, wasted, 0)?.correct).toBe(0);
     expect(
       verifyGameRun('typo-detective', 2026, 1, [...wasted, ['spot', wrongSpot]], 0)
+    ).toBeNull();
+  });
+});
+
+describe('verifyCourtroomReaction 重放', () => {
+  const SEED = 2026;
+
+  /** 按「先判后陈词」造一条完美流水 */
+  function perfectCourt(seed: number, lv: number) {
+    const rounds = Court.buildCourtRun(seed, lv);
+    const actions: unknown[][] = [];
+    const flags: boolean[] = [];
+    for (const r of rounds) {
+      actions.push(['judge', r.bad ? 'bad' : 'ok']);
+      flags.push(true);
+      if (r.bad) {
+        actions.push(['reason', r.answerIndex]);
+        flags.push(true);
+      }
+    }
+    return { rounds, actions, flags };
+  }
+
+  it('三档全部判对 → 连对分 + 一锤定音 + 无差错 + 剩余法槌', () => {
+    for (const lv of [1, 2, 3] as const) {
+      const { rounds, actions, flags } = perfectCourt(SEED, lv);
+      const badCount = rounds.filter((r) => r.bad).length;
+      const cfg = Court.courtConfig(lv);
+      const got = verifyGameRun('courtroom-reaction', SEED, lv, actions, 30);
+      expect(got).not.toBeNull();
+      expect(got!.correct).toBe(flags.length);
+      expect(got!.total).toBe(flags.length);
+      expect(got!.score).toBe(
+        simScoreFlags(flags, Court.COURT_BASE_SCORE, Court.COURT_STREAK_BONUS) +
+          badCount * Court.COURT_REASON_BONUS +
+          Court.COURT_PERFECT_BONUS +
+          cfg.gavels * Court.COURT_WIN_GAVEL_BONUS
+      );
+    }
+  });
+
+  it('第一堂判错就过堂：没有一锤定音奖励，法槌少一次', () => {
+    const lv = 2;
+    const { rounds } = perfectCourt(SEED, lv);
+    const cfg = Court.courtConfig(lv);
+    const wrongVerdict = rounds[0].bad ? 'ok' : 'bad';
+    const skip = rounds[0].bad ? 2 : 1;
+    const rest = perfectCourt(SEED, lv).actions.slice(skip);
+    const actions = [['judge', wrongVerdict], ...rest];
+    const flags = [false, ...perfectCourt(SEED, lv).flags.slice(skip)];
+    const badCountFromSecond = rounds.slice(1).filter((r) => r.bad).length;
+    const got = verifyGameRun('courtroom-reaction', SEED, lv, actions, 30);
+    expect(got).not.toBeNull();
+    expect(got!.total).toBe(flags.length);
+    expect(got!.score).toBe(
+      simScoreFlags(flags, Court.COURT_BASE_SCORE, Court.COURT_STREAK_BONUS) +
+        badCountFromSecond * Court.COURT_REASON_BONUS +
+        (cfg.gavels - 1) * Court.COURT_WIN_GAVEL_BONUS
+    );
+  });
+
+  it('超时（miss）算判错：少一次法槌，这一堂不再陈词', () => {
+    const lv = 1;
+    const { rounds, flags } = perfectCourt(SEED, lv);
+    const cfg = Court.courtConfig(lv);
+    const rest = perfectCourt(SEED, lv).actions.slice(rounds[0].bad ? 2 : 1);
+    const got = verifyGameRun('courtroom-reaction', SEED, lv, [['miss'], ...rest], 30);
+    const restFlags = perfectCourt(SEED, lv).flags.slice(rounds[0].bad ? 2 : 1);
+    const badCountFromSecond = rounds.slice(1).filter((r) => r.bad).length;
+    expect(got).not.toBeNull();
+    expect(got!.score).toBe(
+      simScoreFlags([false, ...restFlags], Court.COURT_BASE_SCORE, Court.COURT_STREAK_BONUS) +
+        badCountFromSecond * Court.COURT_REASON_BONUS +
+        (cfg.gavels - 1) * Court.COURT_WIN_GAVEL_BONUS
+    );
+    expect(flags.length).toBeGreaterThan(restFlags.length);
+  });
+
+  it('伪造流水一律判 null', () => {
+    const lv = 2;
+    const { rounds, actions } = perfectCourt(SEED, lv);
+    const firstBad = rounds.findIndex((r) => r.bad);
+    const cases: unknown[] = [
+      [['judge']],
+      [['judge', 'maybe']],
+      [['judge', 1]],
+      [['reason', 0]],
+      [['reason', 0, 0]],
+      [['miss', 1, 2]],
+      [['tick', 1]],
+      [5],
+      ['judge'],
+      [...actions.slice(0, firstBad + 1), ['judge', 'ok']],
+      [...actions.slice(0, firstBad + 1), ['miss']],
+      [...actions.slice(0, firstBad + 1), ['reason', 99]],
+      [...actions.slice(0, firstBad + 1), ['reason', 0.5]],
+      [...actions.slice(0, firstBad + 1), ['reason', '0']],
+      [...actions, ['judge', 'ok']],
+      [...actions, ['miss']],
+    ];
+    for (const seq of cases) {
+      expect(verifyGameRun('courtroom-reaction', SEED, lv, seq as unknown[], 30)).toBeNull();
+    }
+
+    // 法槌用光后再交
+    const cfg = Court.courtConfig(lv);
+    const wasted: unknown[] = [];
+    for (let i = 0; i < cfg.gavels; i += 1) {
+      wasted.push(['judge', rounds[i].bad ? 'ok' : 'bad']);
+    }
+    expect(verifyGameRun('courtroom-reaction', SEED, lv, wasted, 30)?.correct).toBe(0);
+    expect(
+      verifyGameRun(
+        'courtroom-reaction',
+        SEED,
+        lv,
+        [...wasted, ['judge', rounds[cfg.gavels].bad ? 'ok' : 'bad']],
+        30
+      )
     ).toBeNull();
   });
 });

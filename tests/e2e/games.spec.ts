@@ -384,6 +384,37 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="char-1"]')).toHaveAttribute('data-state', 'plain');
     await expect(page.locator('[data-testid="typo-tip"]')).toContainText('没写错');
   });
+  test('病句法庭 - 判成有毛病就摊开病因选项', async ({ page }) => {
+    // seed=2026 第一堂是「我第一个先交了作业。」（重复啰嗦），正确病因在第 3 块（reason-2）
+    await page.goto('/games/courtroom-reaction?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="gavel-count"]')).toHaveAttribute('data-count', '4');
+    await expect(page.locator('[data-testid="case-count"]')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid="order"]')).toContainText('第 1 堂');
+    await expect(page.locator('[data-testid="docket"]')).toContainText('我第一个先交了作业');
+    await expect(page.locator('[data-testid="reason-panel"]')).toHaveCount(0);
+
+    await page.locator('[data-testid="verdict-bad"]').click();
+    await expect(page.locator('[data-testid="reason-panel"]')).toBeVisible();
+    expect(await page.locator('[data-reason]').count()).toBe(3);
+    await expect(page.locator('[data-testid="court-tip"]')).toContainText('判对了');
+
+    await page.locator('[data-testid="reason-2"]').click();
+    await expect(page.locator('[data-testid="case-count"]')).toHaveAttribute('data-count', '1');
+  });
+
+  test('病句法庭 - 把病句判成通顺就少一次法槌', async ({ page }) => {
+    await page.goto('/games/courtroom-reaction?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await page.locator('[data-testid="verdict-ok"]').click();
+    await expect(page.locator('[data-testid="court-tip"]')).toContainText('确实有毛病');
+    expect(await page.locator('[data-testid="gavel-count"]').getAttribute('data-count')).not.toBe(
+      '4'
+    );
+  });
+
   test('萌可冒险地图 - 列出全部关卡并指向下一关', async ({ page }) => {
     await page.goto('/games/adventure');
     await expect(page.getByTestId('adventure-map')).toBeVisible();
