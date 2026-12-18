@@ -48,6 +48,7 @@ import OralMaster from './OralMaster';
 import HanziSignshop from './HanziSignshop';
 import MoneyShop from './MoneyShop';
 import ClockShop from './ClockShop';
+import StrokeLine from './StrokeLine';
 
 type Game = {
   name: string;
@@ -58,6 +59,7 @@ const GAMES: Game[] = [
   { name: 'HanziSignshop', Comp: HanziSignshop },
   { name: 'MoneyShop', Comp: MoneyShop },
   { name: 'ClockShop', Comp: ClockShop },
+  { name: 'StrokeLine', Comp: StrokeLine },
   { name: 'MakeTen', Comp: MakeTen },
   { name: 'CountChallenge', Comp: CountChallenge },
   { name: 'WordMatch', Comp: WordMatch },

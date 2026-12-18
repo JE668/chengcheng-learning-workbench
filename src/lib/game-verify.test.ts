@@ -24,6 +24,7 @@ import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Spot from '@/lib/game-rules/spot-difference';
+import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
@@ -36,7 +37,7 @@ function streakScore(n: number, base = 10, bonusPerStreak = 5): number {
 }
 
 describe('game-verify 注册表', () => {
-  it('19 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('20 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'character-match',
@@ -54,6 +55,7 @@ describe('game-verify 注册表', () => {
       'schulte',
       'sound-memory',
       'spot-difference',
+      'stroke-line',
       'tone-detective',
       'word-chain',
       'word-match',
@@ -595,5 +597,73 @@ describe('clock-shop 重放', () => {
       total: cfg.hearts,
     });
     expect(verifyGameRun('clock-shop', SEED, 1, [...dud, wrong], 0)).toBeNull();
+  });
+});
+
+describe('stroke-line 重放', () => {
+  const SEED = 2026;
+
+  it('每块字牌按笔顺装完 → 满分 + 一次装对奖励 + 剩余墨水奖励', () => {
+    const lv = 1;
+    const rounds = Stroke.buildStrokeRun(SEED, lv);
+    const cfg = Stroke.STROKE_LEVELS[lv - 1];
+    const actions = rounds.flatMap((r) => r.word.strokes);
+    const res = verifyGameRun('stroke-line', SEED, lv, actions, 0);
+    expect(res?.ok).toBe(true);
+    expect(res?.correct).toBe(actions.length);
+    expect(res?.total).toBe(actions.length);
+    const base = streakScore(
+      actions.length,
+      Stroke.STROKE_BASE_SCORE,
+      Stroke.STROKE_BONUS_PER_STREAK
+    );
+    expect(res?.score).toBe(
+      base + cfg.goal * Stroke.STROKE_CLEAN_BONUS + cfg.ink * Stroke.STROKE_WIN_INK_BONUS
+    );
+  });
+
+  it('装错一笔要重来，那一块丢掉「一次装对」奖励', () => {
+    const lv = 1;
+    const rounds = Stroke.buildStrokeRun(SEED, lv);
+    const cfg = Stroke.STROKE_LEVELS[lv - 1];
+    const first = rounds[0].word.strokes;
+    const wrong = first[0] === 'na' ? 'dian' : 'na';
+    const actions = [wrong, ...rounds.flatMap((r) => r.word.strokes)];
+    const res = verifyGameRun('stroke-line', SEED, lv, actions, 0);
+    expect(res?.ok).toBe(true);
+    expect(res?.correct).toBe(
+      first.length + rounds.slice(1).reduce((n, r) => n + r.word.strokes.length, 0)
+    );
+    expect(res?.total).toBe(actions.length);
+    // 第一笔就装错 → 连击归零，后面的连对从零开始累计；那一块也没有「一次装对」奖励
+    const clean = cfg.goal - 1;
+    const base = streakScore(
+      actions.length - 1,
+      Stroke.STROKE_BASE_SCORE,
+      Stroke.STROKE_BONUS_PER_STREAK
+    );
+    expect(res?.score).toBe(
+      base + clean * Stroke.STROKE_CLEAN_BONUS + (cfg.ink - 1) * Stroke.STROKE_WIN_INK_BONUS
+    );
+  });
+
+  it('墨水用光后再动手 → 整局无效；非笔画 id 也无效', () => {
+    const lv = 1;
+    const cfg = Stroke.STROKE_LEVELS[lv - 1];
+    const dud = Array.from({ length: cfg.ink }, () => 'na');
+    const res = verifyGameRun('stroke-line', SEED, lv, dud, 0);
+    expect(res?.ok).toBe(true);
+    expect(res?.correct).toBe(0);
+    expect(verifyGameRun('stroke-line', SEED, lv, [...dud, 'heng'], 0)).toBeNull();
+    expect(verifyGameRun('stroke-line', SEED, lv, [42], 0)).toBeNull();
+    expect(verifyGameRun('stroke-line', SEED, lv, ['huashu'], 0)).not.toBeNull();
+  });
+
+  it('通关后多交一笔 → 无效', () => {
+    const lv = 3;
+    const rounds = Stroke.buildStrokeRun(SEED, lv);
+    const all = rounds.flatMap((r) => r.word.strokes);
+    expect(verifyGameRun('stroke-line', SEED, lv, all, 0)?.ok).toBe(true);
+    expect(verifyGameRun('stroke-line', SEED, lv, [...all, all[0]], 0)).toBeNull();
   });
 });

@@ -557,6 +557,21 @@ export const games: {
     ],
   },
   {
+    id: 'stroke-line',
+    title: '笔画装配线',
+    mokoKey: 'curiousping',
+    subject: '语文',
+    desc: 'Game-Anything 风格经营小游戏：字牌工坊接到订单，从零件箱按笔顺把笔画装进纸格',
+    mission:
+      '字牌工坊今天归你开张！看顾客的订单，从零件箱里取下一笔装进纸格；装错一笔要拆掉重来，墨水掉光就收摊。先把口诀记牢：先横后竖、先撇后捺、从上到下、从左到右。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '3 块字牌 · 4 格墨水 · 独体字' },
+      { name: '伙计', tag: '4 块字牌 · 4 格墨水 · 左右结构' },
+      { name: '店长', tag: '5 块字牌 · 3 格墨水 · 多笔画字' },
+    ],
+  },
+  {
     id: 'pinyin-eliminate',
     title: '拼音消消乐',
     mokoKey: 'heartping',

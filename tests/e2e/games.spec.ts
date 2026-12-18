@@ -164,4 +164,34 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="hearts"]')).toHaveAttribute('data-count', '3');
     await expect(page.locator('[data-testid="clock-tip"]')).toContainText(/分针|时针/);
   });
+
+  test('笔画装配线 - 按笔顺装完一块字牌', async ({ page }) => {
+    await page.goto('/games/stroke-line?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    // seed=777 第一块是「人」：先撇后捺
+    await expect(page.locator('[data-testid="customer-line"]')).toContainText('人');
+    await page.locator('[data-testid="part-pie"]').click();
+    // 装一笔，纸格里的字就真的多出一笔（笔画轮廓来自 /hanzi/*.json）
+    await expect(page.locator('[data-testid="sign-preview"]')).toHaveAttribute('data-placed', '1', {
+      timeout: 5000,
+    });
+    await page.locator('[data-testid="part-na"]').click();
+
+    await expect(page.locator('[data-testid="sign-count"]')).toHaveText('1', { timeout: 5000 });
+    await expect(page.locator('[data-testid="sign-wall"]')).toContainText('人');
+    await expect(page.locator('[data-testid="ink"]')).toHaveAttribute('data-count', '4');
+  });
+
+  test('笔画装配线 - 装错一笔会掉一格墨水', async ({ page }) => {
+    await page.goto('/games/stroke-line?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    // 「人」第一笔是撇，这里先装横折
+    await page.locator('[data-testid="part-hengzhe"]').click();
+
+    await expect(page.locator('[data-testid="ink"]')).toHaveAttribute('data-count', '3');
+    await expect(page.locator('[data-testid="stroke-tip"]')).toContainText('不该用');
+    await expect(page.locator('[data-testid="remaining"]')).toHaveText('2');
+  });
 });

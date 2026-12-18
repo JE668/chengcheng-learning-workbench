@@ -27,6 +27,7 @@ import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Spot from '@/lib/game-rules/spot-difference';
+import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
@@ -547,6 +548,44 @@ function verifyClockShop(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifyStrokeLine(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Stroke.normalizeStrokeLevel(level);
+  const cfg = Stroke.STROKE_LEVELS[lv - 1];
+  const rounds = Stroke.buildStrokeRun(seed, lv);
+  const t = newTally();
+  let idx = 0;
+  let pos = 0;
+  let ink = cfg.ink;
+  let clean = true;
+  for (const raw of actions) {
+    // 事件 = 从零件箱取出的那一笔（笔画 id 字符串）。
+    if (typeof raw !== 'string') throw new InvalidAction();
+    if (idx >= rounds.length || ink <= 0) throw new InvalidAction();
+    const round = rounds[idx];
+    const ok = raw === round.word.strokes[pos];
+    scoreAnswer(t, ok, Stroke.STROKE_BASE_SCORE, Stroke.STROKE_BONUS_PER_STREAK);
+    if (ok) {
+      pos += 1;
+      if (pos >= round.word.strokes.length) {
+        if (clean) t.score += Stroke.STROKE_CLEAN_BONUS;
+        idx += 1;
+        pos = 0;
+        clean = true;
+      }
+    } else {
+      ink -= 1;
+      clean = false;
+    }
+  }
+  if (idx >= rounds.length) t.score += ink * Stroke.STROKE_WIN_INK_BONUS;
+  return t;
+}
+
 function verifyMoneyShop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Money.normalizeMoneyLevel(level);
   const cfg = Money.MONEY_LEVELS[lv - 1];
@@ -599,6 +638,7 @@ const VERIFIERS: Record<
   schulte: verifySchulte,
   'sound-memory': verifySoundMemory,
   'spot-difference': verifySpotDifference,
+  'stroke-line': verifyStrokeLine,
   'tone-detective': verifyToneDetective,
   'word-chain': verifyWordChain,
   'word-match': verifyWordMatch,
