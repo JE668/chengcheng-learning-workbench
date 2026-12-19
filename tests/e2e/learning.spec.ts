@@ -68,19 +68,25 @@ test.describe('学习核心流程', () => {
   test('萌可城堡 - 查看城堡', async ({ page }) => {
     await page.goto('/castle');
 
-    await expect(page.locator('text=萌可城堡').first()).toBeVisible();
+    // 标题是 h1（PageHeader），不要用 text= 匹配导航项：手机视口下导航
+    // 只留图标，标签在 .hidden.md:inline 里，text 定位器会命中不可见节点。
+    await expect(page.getByRole('heading', { name: /萌可城堡/ })).toBeVisible();
     await expect(page.locator('text=繁荣度')).toBeVisible();
   });
 
   test('成长记录 - 查看打卡日历', async ({ page }) => {
     await page.goto('/record');
 
-    await expect(page.locator('text=成长记录')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /学习记录/ })).toBeVisible();
     // 日历应该可见。
     // ⚠️ CheckinCalendar 渲染的是 .grid.grid-cols-7（组件里既没有 role="grid"，
     // 也没有 .calendar 类名），旧选择器匹配不到任何元素。
-    await expect(page.locator('text=打卡日历')).toBeVisible();
-    await expect(page.locator('.grid.grid-cols-7').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /打卡日历/ })).toBeVisible();
+    // 日历根节点带 data-testid（.grid.grid-cols-7 既有表头也有每周一行，
+    // first() 命中的是表头，选不到日历本体）。
+    const calendar = page.getByTestId('checkin-calendar');
+    await expect(calendar).toBeVisible();
+    await expect(calendar.locator('.grid.grid-cols-7').first()).toBeVisible();
   });
 
   test('完整学习流程：今日一练 -> 学习 -> 游戏 -> 城堡收获', async ({ page }) => {
@@ -102,6 +108,8 @@ test.describe('学习核心流程', () => {
 
     // 4. 城堡
     await page.goto('/castle');
-    await expect(page.locator('text=萌可城堡').first()).toBeVisible();
+    // 标题是 h1（PageHeader），不要用 text= 匹配导航项：手机视口下导航
+    // 只留图标，标签在 .hidden.md:inline 里，text 定位器会命中不可见节点。
+    await expect(page.getByRole('heading', { name: /萌可城堡/ })).toBeVisible();
   });
 });

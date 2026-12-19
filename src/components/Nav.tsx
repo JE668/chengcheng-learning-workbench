@@ -58,6 +58,7 @@ export default function Nav({ user }: { user: User }) {
     return (
       <Link
         href={href}
+        aria-label={label}
         className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl text-lg font-bold transition ${
           active
             ? 'bg-white text-rose-600 clay-nav-item-active scale-105'

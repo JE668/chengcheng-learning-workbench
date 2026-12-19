@@ -164,7 +164,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
       : null;
 
   return (
-    <div>
+    <div data-testid="checkin-calendar">
       <div className="grid grid-cols-7 gap-1 mb-1.5">
         {weekday.map((w) => (
           <div key={w} className="text-center text-[11px] font-bold text-gray-500">

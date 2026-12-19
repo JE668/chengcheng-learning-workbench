@@ -89,7 +89,7 @@ test.describe('核心业务流程', () => {
 
       // 进入城堡（页面有多个"萌可城堡"文字：导航链接、卡片标签、加载状态，用 first 取第一个）
       await page.goto('/castle');
-      await expect(page.locator('text=萌可城堡').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: /萌可城堡/ })).toBeVisible();
 
       // ⚠️ 修复「条件式空转断言」。
       //
@@ -128,7 +128,7 @@ test.describe('核心业务流程', () => {
       await expect(page).toHaveURL(/home/);
 
       await page.goto('/castle');
-      await expect(page.locator('text=萌可城堡').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: /萌可城堡/ })).toBeVisible();
 
       // 验证城堡基础信息显示（大厅标签，默认）
       await expect(page.locator('text=繁荣度')).toBeVisible();
