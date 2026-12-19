@@ -63,6 +63,7 @@ import ShadowMeasure from './ShadowMeasure';
 import LiquidLayers from './LiquidLayers';
 import TimeTeller from './TimeTeller';
 import WordBake from './WordBake';
+import XiangqiDaily from './XiangqiDaily';
 import StrokeLine from './StrokeLine';
 import SudokuIsle from './SudokuIsle';
 import TypoDetective from './TypoDetective';
@@ -103,6 +104,7 @@ const GAMES: Game[] = [
   { name: 'LiquidLayers', Comp: LiquidLayers },
   { name: 'TimeTeller', Comp: TimeTeller },
   { name: 'WordBake', Comp: WordBake },
+  { name: 'XiangqiDaily', Comp: XiangqiDaily },
   { name: 'SudokuIsle', Comp: SudokuIsle },
   { name: 'TypoDetective', Comp: TypoDetective },
   { name: 'CastleDefense', Comp: CastleDefense },

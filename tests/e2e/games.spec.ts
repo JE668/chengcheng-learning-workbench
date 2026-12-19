@@ -1299,3 +1299,63 @@ test.describe('成长册', () => {
     await expect(card).toHaveAttribute('data-trend', 'up');
   });
 });
+test.describe('象棋每日一题', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+  });
+
+  test('每日一题 - 摆好盘面，提示扣 8 分，走错不扣', async ({ page }) => {
+    // seed=12 → 12 % 12 = 0 → 题表第一道（车兵一步杀）
+    await page.goto('/games/xiangqi-daily?seed=12');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.getByTestId('xiangqi-daily')).toBeVisible();
+    await expect(page.getByTestId('xq-daily-board')).toBeVisible();
+    const score = page.getByTestId('xq-daily-score');
+    await expect(score).toHaveAttribute('data-score', '30');
+    await expect(page.getByTestId('xq-daily-tip')).toContainText('轮到红方');
+
+    // 先走一手不成的：车平到六路（合法但打不到将），分牌不动
+    await page.getByTestId('xq-cell-2-0').click();
+    await page.getByTestId('xq-cell-2-5').click();
+    await expect(page.getByTestId('xq-daily-tip')).not.toContainText('绝杀');
+    await expect(score).toHaveAttribute('data-score', '30');
+
+    await page.getByTestId('xq-daily-hint').click();
+    await expect(page.getByTestId('xq-daily-hint-text')).toBeVisible();
+    await expect(score).toHaveAttribute('data-score', '22');
+    await page.getByTestId('xq-daily-reset').click();
+    await expect(page.getByTestId('xq-daily-moves')).toHaveCount(0);
+  });
+
+  test('每日一题 - 车九平五一步绝杀，走法流水交给服务端判分', async ({ page }) => {
+    // 交卷请求拦下来看一眼：解出后舞台会换成结算卡，所以走法要在请求里核对
+    let posted: { actions?: unknown[] } | null = null;
+    await page.route('**/api/games/run/finish', async (route) => {
+      posted = route.request().postDataJSON() as { actions?: unknown[] };
+      await route.continue();
+    });
+
+    await page.goto('/games/xiangqi-daily?seed=12');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await page.getByTestId('xq-cell-2-0').click();
+    await page.getByTestId('xq-cell-2-4').click();
+
+    await expect(page.getByRole('button', { name: /再玩一次/ })).toBeVisible();
+    await expect(page.getByText(/历史最高分：/)).toBeVisible();
+    await expect.poll(() => (posted?.actions ?? [])[0]).toEqual(['move', 2, 0, 2, 4]);
+  });
+});

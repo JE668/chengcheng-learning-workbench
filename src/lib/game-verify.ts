@@ -56,6 +56,7 @@ import * as Typo from '@/lib/game-rules/typo-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
 import * as Bake from '@/lib/game-rules/word-bake';
+import * as XqDaily from '@/lib/game-rules/xiangqi-daily';
 
 interface Tally {
   streak: number;
@@ -1634,6 +1635,22 @@ function verifyWordBake(seed: number, level: number, actions: unknown[], _elapse
 }
 
 /**
+ * 象棋每日一题：事件 ['hint'] / ['reveal'] / ['move', 起点行列, 落点行列]。
+ * 走错不扣分（盘面不动，可以接着试），解出来才按提示与看答案扣分；
+ * 提示开超过 3 次、看答案超过 1 次、解出之后还交走法，整局判无效。
+ */
+function verifyXiangqiDaily(
+  seed: number,
+  _level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const replay = XqDaily.replayDailyPuzzle(seed, actions);
+  if (!replay) throw new InvalidAction();
+  return { streak: 0, score: replay.score, correct: replay.solved ? 1 : 0, total: 1 };
+}
+
+/**
  * 句子小火车：事件只有一种 ['word', 词卡架下标]。
  * 挂错词 → 废一张车票（词卡放回架上，整列重挂），挂满整列 → 完美则加奖励分；
  * 全部车次送完 → 剩几张车票再加几分。
@@ -1877,6 +1894,7 @@ const VERIFIERS: Record<
   'typo-detective': verifyTypoDetective,
   'word-bake': verifyWordBake,
   'word-chain': verifyWordChain,
+  'xiangqi-daily': verifyXiangqiDaily,
   'word-match': verifyWordMatch,
 };
 

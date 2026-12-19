@@ -79,6 +79,10 @@ import * as Typo from '@/lib/game-rules/typo-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
 import * as Bake from '@/lib/game-rules/word-bake';
+import * as XqDaily from '@/lib/game-rules/xiangqi-daily';
+import { applyMove, isCheckmate, parseBoard } from '@/lib/xiangqi/board';
+import { blackReply } from '@/lib/xiangqi/puzzle-session';
+import { findMate, mateInOne } from '@/lib/xiangqi/solver';
 import * as Sudoku from '@/lib/game-rules/sudoku-isle';
 
 const SEED = 20261216;
@@ -165,6 +169,7 @@ describe('game-verify 注册表', () => {
       'word-bake',
       'word-chain',
       'word-match',
+      'xiangqi-daily',
     ];
     expect([...VERIFIABLE_GAME_IDS].sort()).toEqual([...ids].sort());
     for (const id of ids) expect(hasGameVerifier(id)).toBe(true);
@@ -1097,6 +1102,64 @@ describe('word-bake 重放', () => {
   });
 });
 
+describe('xiangqi-daily 重放', () => {
+  /** 按客户端流程走一遍：该出杀着就出杀着，中间让黑方应一手。 */
+  function solve(seed: number) {
+    const puzzle = XqDaily.puzzleForSeed(seed);
+    let board = parseBoard(puzzle.board);
+    const actions: unknown[] = [];
+    for (let guard = 0; guard < 6; guard += 1) {
+      const mate = mateInOne(board);
+      const move = mate.length > 0 ? mate[0] : findMate(board, puzzle.depth)![0];
+      actions.push(['move', move.from.r, move.from.c, move.to.r, move.to.c]);
+      board = applyMove(board, move);
+      if (isCheckmate(board, 'black')) break;
+      board = applyMove(board, blackReply(board)!);
+    }
+    return { puzzle, actions };
+  }
+
+  it('十二道题都能被判出解，满分 30', () => {
+    for (let seed = 0; seed < 12; seed += 1) {
+      const { actions } = solve(seed);
+      const r = verifyGameRun('xiangqi-daily', seed, 1, actions, 0);
+      expect(r, 'seed ' + seed).not.toBeNull();
+      expect(r!.score).toBe(XqDaily.XIANGQI_DAILY_BASE);
+      expect(r!.correct).toBe(1);
+      expect(r!.total).toBe(1);
+    }
+  });
+
+  it('提示与看答案各扣各的，走错不扣', () => {
+    const { actions } = solve(3);
+    const hinted = verifyGameRun('xiangqi-daily', 3, 1, [['hint'], ...actions], 0);
+    expect(hinted!.score).toBe(XqDaily.XIANGQI_DAILY_BASE - XqDaily.XIANGQI_DAILY_HINT_COST);
+    const revealed = verifyGameRun('xiangqi-daily', 3, 1, [['reveal'], ...actions], 0);
+    expect(revealed!.score).toBe(XqDaily.XIANGQI_DAILY_BASE - XqDaily.XIANGQI_DAILY_REVEAL_COST);
+    const wrong = verifyGameRun('xiangqi-daily', 3, 1, [['move', 9, 3, 9, 4], ...actions], 0);
+    expect(wrong!.score).toBe(XqDaily.XIANGQI_DAILY_BASE);
+  });
+
+  it('没解出来记 0 分，但不算作弊', () => {
+    const r = verifyGameRun('xiangqi-daily', 5, 1, [['hint']], 0);
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(0);
+    expect(r!.correct).toBe(0);
+  });
+
+  it('流水不合法的整局判 null', () => {
+    const { actions } = solve(2);
+    expect(verifyGameRun('xiangqi-daily', 2, 1, [['lick']], 0)).toBeNull();
+    expect(verifyGameRun('xiangqi-daily', 2, 1, [['move', 1, 2]], 0)).toBeNull();
+    expect(verifyGameRun('xiangqi-daily', 2, 1, [['move', '1', 2, 3, 4]], 0)).toBeNull();
+    expect(verifyGameRun('xiangqi-daily', 2, 1, [['move', 10, 2, 3, 4]], 0)).toBeNull();
+    expect(
+      verifyGameRun('xiangqi-daily', 2, 1, [['hint'], ['hint'], ['hint'], ['hint']], 0)
+    ).toBeNull();
+    expect(verifyGameRun('xiangqi-daily', 2, 1, [['reveal'], ['reveal']], 0)).toBeNull();
+    expect(verifyGameRun('xiangqi-daily', 2, 1, [...actions, ...actions], 0)).toBeNull();
+  });
+});
 describe('verifySudokuIsle 重放', () => {
   const fullActions = (lv: number) => {
     const p = Sudoku.buildSudokuPuzzle(SEED, lv);

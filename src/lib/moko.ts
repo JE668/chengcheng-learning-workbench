@@ -722,6 +722,17 @@ export const games: {
     ],
   },
   {
+    id: 'xiangqi-daily',
+    title: '象棋每日一题',
+    mokoKey: 'wisejingping',
+    subject: '专注',
+    desc: 'Game-Anything 风格每日一题：每天一道杀法题，走错不扣分，自己想出来满分 30',
+    mission:
+      '今天这盘棋交给你：看清黑将躲在哪，先点自己的子，再点落点。走错也没关系——棋不会动，分也不会少；实在想不出来可以开提示或看答案，只是拿到的分会少一点。',
+    difficulty: '每日一题',
+    levels: [{ name: '今日', tag: '1 道杀法题 · 走错不扣分' }],
+  },
+  {
     id: 'sentence-train',
     title: '句子小火车',
     mokoKey: 'singping',

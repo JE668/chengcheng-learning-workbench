@@ -202,7 +202,7 @@ export const MAP_LAYERS: MapLayer[] = [
   {
     id: 'training',
     title: '守城训练场',
-    subtitle: '专注、记忆与对抗',
+    subtitle: '专注、记忆、对局与对抗',
     prosperity: 70,
     gameIds: [
       'schulte',
@@ -211,6 +211,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'oral-master',
       'parcel-sort',
       'castle-defense',
+      'xiangqi-daily',
     ],
   },
 ];
