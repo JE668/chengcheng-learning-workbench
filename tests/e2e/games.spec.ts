@@ -1036,6 +1036,26 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('shadow-slot')).toHaveAttribute('data-len', '3');
     await expect(page.getByTestId('card-1')).toHaveAttribute('data-used', '1');
   });
+  test('单词烘焙房 - 按住字母拖到烤盘上也能拼', async ({ page }) => {
+    await page.goto('/games/word-bake?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777 第一个单词是 box，字母架 zbdxok，第一个字母 b 在第 1 张
+    await dragTo(page, 'tile-1', 'tray');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('slot-0')).toHaveText('b');
+    await expect(page.getByTestId('tile-1')).toBeDisabled();
+  });
+
+  test('偏旁锻造铺 - 按住偏旁拖到铁砧上就落位', async ({ page }) => {
+    await page.goto('/games/radical-forge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777 第一块字坯是「请」，部件架 讠 囗 日 青：拖到左槽放 讠，右槽放 青
+    await dragTo(page, 'part-0', 'slot-0');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
+    await dragTo(page, 'part-3', 'slot-1');
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('char-count')).toHaveAttribute('data-count', '1');
+  });
 });
 
 /** 按住一张牌拖到另一块区域：pointerdown → 移动 → pointerup（触屏与鼠标同一套 Pointer Events） */

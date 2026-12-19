@@ -9,6 +9,7 @@
  * 服务端权威：开局领种子 → 每取一块部件 recordGameAction(['part', 下标]) →
  * 结束时服务端按同一种子重放 game-rules/radical-forge 判分（见 game-verify.verifyRadicalForge）。
  */
+import { useDropDrag } from '@/lib/use-drop-drag';
 import { useRef, useState } from 'react';
 import { sfxCorrect, sfxStar, sfxWrong } from '@/lib/sfx';
 import { useGaRun } from '@/lib/ga-hook';
@@ -63,6 +64,17 @@ export default function RadicalForge({ onFinish, level }: Props) {
   const [forging, setForging] = useState(false);
   const [shake, setShake] = useState<number | null>(null);
   const [tip, setTip] = useState(START_TIP);
+  // 拖拽落点决定槽位：只有「下一个该填的槽」才接牌，其余提示按顺序来
+  const drag = useDropDrag({
+    onDrop: (payload, el) => {
+      const target = Number(String(el.getAttribute('data-drop')).replace('slot-', ''));
+      if (target !== slot) {
+        setTip('按顺序来：先放左边偏旁，再放右半。');
+        return;
+      }
+      place(Number(payload));
+    },
+  });
   /** 同家族连击：连上几对、这一对摆出来的家族字（认字彩蛋） */
   const [familyPairs, setFamilyPairs] = useState(0);
   const [familyNote, setFamilyNote] = useState<string | null>(null);
@@ -374,6 +386,7 @@ export default function RadicalForge({ onFinish, level }: Props) {
                   ) : null}
                   <div
                     data-testid={'slot-' + i}
+                    data-drop={'slot-' + i}
                     data-filled={filled ? 1 : 0}
                     className={
                       'flex h-16 w-16 flex-col items-center justify-center rounded-xl border-2 border-dashed ' +
@@ -406,9 +419,13 @@ export default function RadicalForge({ onFinish, level }: Props) {
                 data-part={part}
                 data-used={done ? 1 : 0}
                 disabled={done || phase !== 'forge' || forging}
-                onClick={() => place(i)}
+                onPointerDown={(e) => drag.begin(String(i), part, e)}
+                onClick={() => {
+                  if (drag.consumeClick()) return;
+                  place(i);
+                }}
                 className={
-                  'tap flex h-14 items-center justify-center rounded-xl text-3xl font-black shadow-[0_3px_0_#8a5a2d] transition-all ' +
+                  'tap flex h-14 touch-none items-center justify-center rounded-xl text-3xl font-black shadow-[0_3px_0_#8a5a2d] transition-all ' +
                   (done
                     ? 'bg-white/10 text-white/25 shadow-none'
                     : bad
@@ -446,6 +463,15 @@ export default function RadicalForge({ onFinish, level }: Props) {
           </div>
         )}
       </div>
+      {drag.ghost ? (
+        <div
+          data-testid="drag-ghost"
+          style={{ left: drag.ghost.x, top: drag.ghost.y }}
+          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-gradient-to-b from-[#fff6d8] to-[#f0cf8a] px-4 py-2 text-3xl font-black text-[#3a2408] shadow-[0_3px_0_#8a5a2d]"
+        >
+          {drag.ghost.text}
+        </div>
+      ) : null}
     </div>
   );
 }

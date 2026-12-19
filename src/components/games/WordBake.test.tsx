@@ -167,4 +167,32 @@ describe('单词烘焙房 word-bake', () => {
     advance(800);
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
+  it('按住字母拖到烤盘上，落点就是烤盘', () => {
+    render(<WordBake onFinish={vi.fn()} level={LV} />);
+    const tray = q('tray')!;
+    tray.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 100,
+        bottom: 100,
+        width: 100,
+        height: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const idx = picks(rounds[0])[0];
+    const tile = q('tile-' + idx)!;
+    fireEvent.pointerDown(tile, { clientX: 5, clientY: 5 });
+    fireEvent.pointerMove(window, { clientX: 50, clientY: 50 });
+    expect(q('drag-ghost')).not.toBeNull();
+    fireEvent.pointerUp(window, { clientX: 50, clientY: 50 });
+    expect(q('slot-0')!.getAttribute('data-filled')).toBe('1');
+    expect(q('slot-0')!.textContent).toBe(rounds[0].word.word[0]);
+    expect(q('slot-1')!.getAttribute('data-filled')).toBe('0');
+    // 拖完紧跟的那一次 click 要被吃掉，同一张卡不能再放一次
+    fireEvent.click(q('tile-' + idx)!);
+    expect(q('slot-1')!.getAttribute('data-filled')).toBe('0');
+  });
 });

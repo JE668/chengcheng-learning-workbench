@@ -10,6 +10,7 @@
  * 结束时服务端按同一种子重放 game-rules/word-bake 判分（见 game-verify.verifyWordBake）。
  * 刻意不使用萌可元素：这是街角烘焙房，不是萌可乐园。
  */
+import { useDropDrag } from '@/lib/use-drop-drag';
 import { useRef, useState } from 'react';
 import { sfxClick, sfxCorrect, sfxStar, sfxWrong } from '@/lib/sfx';
 import { useGaRun } from '@/lib/ga-hook';
@@ -64,6 +65,8 @@ export default function WordBake({ onFinish, level }: Props) {
   const [shake, setShake] = useState<number | null>(null);
   const [tip, setTip] = useState('先点🔊听一听，再把字母按顺序放进烤盘。');
   const [pop, setPop] = useState<{ key: number; text: string } | null>(null);
+  // 拖拽与点选共用 place()：按住字母拖到烤盘上，或者直接点字母
+  const drag = useDropDrag({ onDrop: (payload) => place(Number(payload)) });
 
   const phaseRef = useRef<Phase>('bake');
   const roundsRef = useRef<BakeRound[]>(rounds);
@@ -317,7 +320,11 @@ export default function WordBake({ onFinish, level }: Props) {
           </button>
         </div>
 
-        <div data-testid="tray" className="rounded-3xl bg-[#3a2010] p-2.5 ring-1 ring-white/10">
+        <div
+          data-testid="tray"
+          data-drop="tray"
+          className="rounded-3xl bg-[#3a2010] p-2.5 ring-1 ring-white/10"
+        >
           <div className="mb-1.5 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.18em] text-amber-200/60">
             <span>
               烤盘 {pos}/{letters.length}
@@ -364,9 +371,13 @@ export default function WordBake({ onFinish, level }: Props) {
                 data-testid={'tile-' + i}
                 data-letter={ch}
                 disabled={spent || baking}
-                onClick={() => place(i)}
+                onPointerDown={(e) => drag.begin(String(i), ch, e)}
+                onClick={() => {
+                  if (drag.consumeClick()) return;
+                  place(i);
+                }}
                 className={
-                  'h-11 rounded-lg text-2xl font-black uppercase transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ' +
+                  'h-11 touch-none rounded-lg text-2xl font-black uppercase transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ' +
                   (spent
                     ? 'bg-white/5 text-white/20'
                     : 'bg-gradient-to-b from-[#f8d79a] to-[#d99a45] text-[#4a2a12] shadow-[0_3px_0_#8a5a2d] hover:-translate-y-0.5 active:translate-y-0.5') +
@@ -430,6 +441,15 @@ export default function WordBake({ onFinish, level }: Props) {
           </div>
         </div>
       )}
+      {drag.ghost ? (
+        <div
+          data-testid="drag-ghost"
+          style={{ left: drag.ghost.x, top: drag.ghost.y }}
+          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gradient-to-b from-[#f8d79a] to-[#d99a45] px-4 py-2 text-2xl font-black uppercase text-[#4a2a12] shadow-[0_3px_0_#8a5a2d]"
+        >
+          {drag.ghost.text}
+        </div>
+      ) : null}
     </div>
   );
 }

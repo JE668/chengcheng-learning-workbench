@@ -167,4 +167,36 @@ describe('偏旁锻造铺 radical-forge', () => {
     expect(q('forge-result')!.textContent).toContain('墨用完了');
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
+  it('按住偏旁拖到左槽就落位，拖到右槽先提示按顺序来', () => {
+    render(<RadicalForge onFinish={vi.fn()} level={LV} />);
+    const first = rounds[0];
+    const leftIdx = first.rack.indexOf(first.target.left);
+    const box = (left: number, right: number) => () =>
+      ({
+        left,
+        top: 0,
+        right,
+        bottom: 100,
+        width: right - left,
+        height: 100,
+        x: left,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    (q('slot-0') as HTMLElement).getBoundingClientRect = box(0, 100);
+    (q('slot-1') as HTMLElement).getBoundingClientRect = box(200, 300);
+
+    const tile = q('part-' + leftIdx)!;
+    fireEvent.pointerDown(tile, { clientX: 5, clientY: 5 });
+    fireEvent.pointerMove(window, { clientX: 250, clientY: 50 });
+    fireEvent.pointerUp(window, { clientX: 250, clientY: 50 });
+    expect(q('slot-0')!.getAttribute('data-filled')).toBe('0');
+    expect(q('forge-tip')!.textContent).toContain('按顺序来');
+
+    fireEvent.pointerDown(tile, { clientX: 5, clientY: 5 });
+    fireEvent.pointerMove(window, { clientX: 50, clientY: 50 });
+    fireEvent.pointerUp(window, { clientX: 50, clientY: 50 });
+    expect(q('slot-0')!.getAttribute('data-filled')).toBe('1');
+    expect(q('slot-0')!.textContent).toContain(first.target.left);
+  });
 });
