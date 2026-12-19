@@ -119,6 +119,9 @@ describe('GameShell × 服务端权威判分闭环', () => {
     renderFlow();
     fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
     await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    // 拼音题默认是积木机关；这里走「换成按钮选」的降级入口，方便按下标点选项。
+    expect(screen.getByTestId('pinyin-blocks')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('machine-fallback'));
 
     // 与组件同源：同一颗种子出同样的题；每题故意点一个错的选项（10 次耗尽 10 格电）。
     const rng = makeRng(SEED);
@@ -162,6 +165,9 @@ describe('GameShell × 服务端权威判分闭环', () => {
     renderFlow();
     fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
     await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    // 拼音题默认是积木机关；这里走「换成按钮选」的降级入口，方便按下标点选项。
+    expect(screen.getByTestId('pinyin-blocks')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('machine-fallback'));
 
     const rng = makeRng(SEED);
     for (let i = 0; i < 10; i++) {

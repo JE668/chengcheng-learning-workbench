@@ -10,6 +10,7 @@ import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { LEVEL_TIME, BATTERY, Q, makeQ } from '@/lib/game-rules/pinyin-spell';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
+import { PinyinBlocks } from '@/components/machines/PinyinBlocks';
 
 export default function PinyinSpell({
   onFinish,
@@ -24,6 +25,8 @@ export default function PinyinSpell({
   // 首帧确定性：固定种子出题（SSR 一致性），挂载后换 URL 种子 / 时间种子。
   const [q, setQ] = useState<Q>(() => makeQ(makeRng(baseSeed)));
   const [done, setDone] = useState(false);
+  // 机关不会玩时退回按钮选：老师/家长陪同，或键盘操作不便时用
+  const [plain, setPlain] = useState(false);
   const ga = useGaRun({ gameId: 'pinyin-spell', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
@@ -81,17 +84,35 @@ export default function PinyinSpell({
       >
         🔊
       </button>
-      <div className="grid grid-cols-2 gap-3">
-        {q.options.map((f) => (
-          <button
-            key={f}
-            onClick={() => pick(f)}
-            className="py-5 rounded-2xl bg-gradient-to-r from-moko-purple to-moko-violet text-white text-3xl font-black shadow hover:scale-105 active:scale-95 transition"
-          >
-            {f}
-          </button>
-        ))}
-      </div>
+      {plain ? (
+        <div className="grid grid-cols-2 gap-3">
+          {q.options.map((f) => (
+            <button
+              key={f}
+              onClick={() => pick(f)}
+              className="py-5 rounded-2xl bg-gradient-to-r from-moko-purple to-moko-violet text-white text-3xl font-black shadow hover:scale-105 active:scale-95 transition"
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <PinyinBlocks
+          init={q.init}
+          final={q.toneFinal}
+          options={q.options}
+          locked={done}
+          onAnswer={pick}
+        />
+      )}
+      <button
+        type="button"
+        data-testid="machine-fallback"
+        onClick={() => setPlain((v) => !v)}
+        className="mt-3 text-xs font-bold text-gray-500 underline"
+      >
+        {plain ? '回到拼音积木' : '不会玩这个机关？换成按钮选'}
+      </button>
       {ga.lowBattery && (
         <p className="mt-3 text-sm font-bold text-rose-600">🪫 电量用完了，本局结算</p>
       )}

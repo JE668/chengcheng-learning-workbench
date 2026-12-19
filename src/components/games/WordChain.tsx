@@ -10,6 +10,7 @@ import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { lastChar, Q, makeQuestion, LEVEL_TIME, BATTERY } from '@/lib/game-rules/word-chain';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
+import { CharHook } from '@/components/machines/CharHook';
 
 // 词语接龙：尾字找新词。GA 化：确定性种子 + 电量（接错更耗电）+ 连击 + 复盘。
 export default function WordChain({
@@ -25,6 +26,8 @@ export default function WordChain({
   // 首帧确定性（SSR 一致性）：固定种子出题，挂载后换种子。
   const [q, setQ] = useState<Q>(() => makeQuestion(makeRng(baseSeed)));
   const [done, setDone] = useState(false);
+  // 机关不会玩时退回按钮选
+  const [plain, setPlain] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean } | null>(null);
   const ga = useGaRun({ gameId: 'word-chain', onFinish, maxBattery: BATTERY });
 
@@ -83,24 +86,42 @@ export default function WordChain({
       <button onClick={() => speakZh(q.prompt, 0.8)} className="mb-5 text-2xl" aria-label="朗读">
         🔊
       </button>
-      <div className="grid grid-cols-2 gap-3">
-        {q.choices.map((w) => (
-          <button
-            key={w}
-            onClick={() => choose(w)}
-            disabled={!!feedback}
-            className={`py-5 rounded-2xl text-2xl font-black shadow transition ${
-              feedback && w === q.correct
-                ? 'bg-emerald-600 text-white'
-                : feedback && !feedback.ok && w !== q.correct
-                  ? 'bg-gray-200 text-gray-600'
-                  : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
-            }`}
-          >
-            {w}
-          </button>
-        ))}
-      </div>
+      {plain ? (
+        <div className="grid grid-cols-2 gap-3">
+          {q.choices.map((w) => (
+            <button
+              key={w}
+              onClick={() => choose(w)}
+              disabled={!!feedback}
+              className={`py-5 rounded-2xl text-2xl font-black shadow transition ${
+                feedback && w === q.correct
+                  ? 'bg-emerald-600 text-white'
+                  : feedback && !feedback.ok && w !== q.correct
+                    ? 'bg-gray-200 text-gray-600'
+                    : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
+              }`}
+            >
+              {w}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <CharHook
+          key={q.prompt}
+          head={lastChar(q.prompt)}
+          correct={q.correct}
+          locked={!!feedback || done}
+          onAnswer={choose}
+        />
+      )}
+      <button
+        type="button"
+        data-testid="machine-fallback"
+        onClick={() => setPlain((v) => !v)}
+        className="mt-3 text-xs font-bold text-gray-500 underline"
+      >
+        {plain ? '回到接龙挂钩' : '不会玩这个机关？换成按钮选'}
+      </button>
       {feedback && (
         <p className={`text-lg font-bold mt-3 ${feedback.ok ? 'text-green-600' : 'text-red-500'}`}>
           {feedback.ok ? '✅ 接对啦！' : `正确接龙：${q.correct}`}

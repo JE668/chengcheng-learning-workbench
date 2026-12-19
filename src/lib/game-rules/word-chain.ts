@@ -339,5 +339,18 @@ export function makeQuestion(rng: ReturnType<typeof makeRng>, prev?: string): Q 
   return { prompt, correct, choices: rng.shuffle([correct, ...distractors]) };
 }
 
+const ALL_CHARS = Array.from(new Set(WORDS.flatMap((w) => w.split(''))));
+
+/**
+ * 接龙字块池：正确答案的第二个字 + 3 个「接上首字也拼不成词」的干扰字。
+ * 顺序固定（视图层再按题洗牌），同题同池；服务端判分不依赖它。
+ */
+export function charPool(head: string, correct: string): string[] {
+  const second = correct.slice(1);
+  if (!second) return [correct];
+  const safe = ALL_CHARS.filter((c) => c !== second && !(byFirst[head] || []).includes(head + c));
+  return [second, ...safe.slice(0, 3)];
+}
+
 export const LEVEL_TIME = [80, 70, 60];
 export const BATTERY = 10;

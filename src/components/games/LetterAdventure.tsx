@@ -9,6 +9,10 @@ import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { Round, makeRound, MODE, TOTAL, TIME, BATTERY } from '@/lib/game-rules/letter-adventure';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
+import { LetterWheel } from '@/components/machines/LetterWheel';
+
+const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const LOWER = UPPER.map((c) => c.toLowerCase());
 
 // 字母大冒险：找出字母表里空缺的那个字母。
 // GA 化：确定性种子 + 电量 + 连击 + 一局复盘（结算含剩余时间奖励）。
@@ -28,6 +32,8 @@ export default function LetterAdventure({
   const [round, setRound] = useState<Round>(() => makeRound(makeRng(baseSeed), mode));
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(false);
+  // 机关不会玩时退回按钮选
+  const [plain, setPlain] = useState(false);
   const ga = useGaRun({ gameId: 'letter-adventure', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
@@ -91,17 +97,34 @@ export default function LetterAdventure({
           </div>
         ))}
       </div>
-      <div className="flex justify-center gap-3 flex-wrap">
-        {round.choices.map((c) => (
-          <button
-            key={c}
-            onClick={() => pick(c)}
-            className="w-16 h-16 md:w-20 md:h-20 text-3xl font-black rounded-2xl bg-gradient-to-r from-moko-yellow to-moko-gold text-white shadow hover:scale-110 transition"
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      {plain ? (
+        <div className="flex justify-center gap-3 flex-wrap">
+          {round.choices.map((c) => (
+            <button
+              key={c}
+              onClick={() => pick(c)}
+              className="w-16 h-16 md:w-20 md:h-20 text-3xl font-black rounded-2xl bg-gradient-to-r from-moko-yellow to-moko-gold text-white shadow hover:scale-110 transition"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <LetterWheel
+          key={round.seq.join('')}
+          letters={round.seq[0] === round.seq[0].toUpperCase() ? UPPER : LOWER}
+          locked={done}
+          onAnswer={pick}
+        />
+      )}
+      <button
+        type="button"
+        data-testid="machine-fallback"
+        onClick={() => setPlain((v) => !v)}
+        className="mt-3 text-xs font-bold text-gray-500 underline"
+      >
+        {plain ? '回到字母转盘' : '不会玩这个机关？换成按钮选'}
+      </button>
     </div>
   );
 }
