@@ -82,8 +82,12 @@ describe('萌可冒险地图', () => {
     await waitFor(() => expect(screen.getByTestId('layer-5')).toBeTruthy());
     expect(screen.getByTestId('layer-1').dataset.unlocked).toBe('1');
     expect(screen.getByTestId('layer-2').dataset.unlocked).toBe('0');
-    expect(screen.getByTestId('layer-2').textContent).toContain('还要再通关 3 关');
-    expect(screen.getByTestId('layer-1').textContent).toContain('0/5');
+    expect(screen.getByTestId('layer-2').textContent).toContain(
+      '还要再通关 ' + Math.ceil(MAP_LAYERS[0].gameIds.length * 0.6) + ' 关'
+    );
+    expect(screen.getByTestId('layer-1').textContent).toContain(
+      '0/' + MAP_LAYERS[0].gameIds.length
+    );
     const first = MAP_LAYERS[0].gameIds;
     expect(screen.getByTestId('level-' + idx(first[0])).dataset.locked).toBe('0');
     expect(screen.getByTestId('level-' + idx(first[4])).dataset.locked).toBe('0');
@@ -103,7 +107,9 @@ describe('萌可冒险地图', () => {
     expect(card.dataset.stars).toBe('1');
     expect(card.textContent).toContain('42');
     expect(screen.getByTestId('stars-' + idx(id)).textContent).toBe('★☆☆');
-    expect(screen.getByTestId('layer-1').textContent).toContain('1/5');
+    expect(screen.getByTestId('layer-1').textContent).toContain(
+      '1/' + MAP_LAYERS[0].gameIds.length
+    );
     expect(screen.getByTestId('adventure-next').textContent).toContain('拼音码头');
   });
 
@@ -131,7 +137,9 @@ describe('萌可冒险地图', () => {
 
   it('上一层通关够了、繁荣度也到了，下一层才开', async () => {
     mockCastle(10);
-    MAP_LAYERS[0].gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1));
+    MAP_LAYERS[0].gameIds
+      .slice(0, Math.ceil(MAP_LAYERS[0].gameIds.length * 0.6))
+      .forEach((id) => markCleared(id, 30, 1));
     render(<AdventurePage />);
     await waitFor(() => expect(screen.getByTestId('layer-2').dataset.unlocked).toBe('1'));
     expect(screen.getByTestId('level-' + idx(MAP_LAYERS[1].gameIds[2])).dataset.locked).toBe('0');
@@ -155,14 +163,18 @@ describe('萌可冒险地图', () => {
     expect(screen.getAllByTestId(/^layer-reward-/).length).toBe(5);
     expect(screen.getByTestId('layer-reward-1').dataset.claimable).toBe('0');
     expect(screen.getByTestId('layer-reward-1').dataset.claimed).toBe('0');
-    expect(screen.getByTestId('layer-reward-1').textContent).toContain('再通关 3 关');
+    expect(screen.getByTestId('layer-reward-1').textContent).toContain(
+      '再通关 ' + Math.ceil(MAP_LAYERS[0].gameIds.length * 0.6) + ' 关'
+    );
     expect(screen.getByTestId('layer-reward-3').textContent).toContain('开门后');
     expect(screen.getByTestId('adventure-progress').textContent).toContain('层奖励：已领 0/5');
     expect(screen.queryByTestId('reward-toast')).toBeNull();
   });
 
   it('通关到六成就能领奖励，领完写本地留痕并出现播报', async () => {
-    MAP_LAYERS[0].gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1));
+    MAP_LAYERS[0].gameIds
+      .slice(0, Math.ceil(MAP_LAYERS[0].gameIds.length * 0.6))
+      .forEach((id) => markCleared(id, 30, 1));
     render(<AdventurePage />);
     await waitFor(() => expect(screen.getByTestId('layer-reward-1').dataset.claimable).toBe('1'));
     const bar = screen.getByTestId('layer-reward-1');

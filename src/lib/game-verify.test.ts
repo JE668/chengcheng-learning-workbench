@@ -67,6 +67,7 @@ import * as Oral from '@/lib/game-rules/oral-master';
 import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
+import * as Sentence from '@/lib/game-rules/sentence-builder';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Spot from '@/lib/game-rules/spot-difference';
 import * as Stroke from '@/lib/game-rules/stroke-line';
@@ -105,7 +106,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('32 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('33 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'beat-math',
@@ -129,6 +130,7 @@ describe('game-verify 注册表', () => {
       'pinyin-spell',
       'production-chain',
       'schulte',
+      'sentence-train',
       'sound-memory',
       'spot-difference',
       'story-fork',
@@ -1843,5 +1845,121 @@ describe('verifyBeatMath 重放', () => {
     const spent = Array.from({ length: cfg.misses }, () => ['skip']);
     expect(verifyGameRun('beat-math', SEED, 1, spent, 30)?.total).toBe(cfg.misses);
     expect(verifyGameRun('beat-math', SEED, 1, [...spent, ['skip']], 30)).toBeNull();
+  });
+});
+
+describe('sentence-train 重放', () => {
+  function simScoreTrain(seq: { ok: boolean }[], bonus = Sentence.TRAIN_STREAK_BONUS) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Sentence.TRAIN_BASE_SCORE,
+        bonusPerStreak: bonus,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 按语序逐词挂上词卡架里对应的卡（重复词挑没被用过的同一张） */
+  function perfectTrain(seed: number, lv: number) {
+    const rounds = Sentence.buildTrainRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      const taken = new Set<number>();
+      for (const w of round.sentence.en) {
+        const idx = round.rack.findIndex((c, i) => c === w && !taken.has(i));
+        taken.add(idx);
+        actions.push(['word', idx]);
+        seq.push({ ok: true });
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('每张词卡一次挂对 = 逐词分 + 每列完美分 + 剩余车票奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Sentence.TRAIN_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectTrain(SEED, lv);
+      const r = verifyGameRun('sentence-train', SEED, lv, actions, 0);
+      const expected =
+        simScoreTrain(seq) +
+        rounds.length * Sentence.TRAIN_PERFECT_BONUS +
+        cfg.tickets * Sentence.TRAIN_WIN_TICKET_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一列挂错一个词：废一张票，那一列没有完美分', () => {
+    const lv = 2;
+    const cfg = Sentence.TRAIN_LEVELS[lv - 1];
+    const rounds = Sentence.buildTrainRun(SEED, lv);
+    const good = perfectTrain(SEED, lv);
+    const wrongIdx = rounds[0].rack.findIndex((w) => w !== rounds[0].sentence.en[0]);
+    expect(wrongIdx).toBeGreaterThanOrEqual(0);
+    const patched = [['word', wrongIdx], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('sentence-train', SEED, lv, patched, 0);
+    const expected =
+      simScoreTrain(seq) +
+      (rounds.length - 1) * Sentence.TRAIN_PERFECT_BONUS +
+      (cfg.tickets - 1) * Sentence.TRAIN_WIN_TICKET_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(seq.length - 1);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 非整数 / 未知事件 / 同一张卡用两次', () => {
+    const lv = 3;
+    const { actions } = perfectTrain(SEED, lv);
+    expect(verifyGameRun('sentence-train', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('sentence-train', SEED, lv, [['word', 99]], 0)).toBeNull();
+    expect(verifyGameRun('sentence-train', SEED, lv, [['word', -1]], 0)).toBeNull();
+    expect(verifyGameRun('sentence-train', SEED, lv, [['word', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('sentence-train', SEED, lv, [['word', '1']], 0)).toBeNull();
+    expect(verifyGameRun('sentence-train', SEED, lv, [['lick', 1]], 0)).toBeNull();
+    expect(verifyGameRun('sentence-train', SEED, lv, ['word'], 0)).toBeNull();
+
+    // 同一张词卡不能挂两次：找一句有重复词的长句，先挂好前缀，再连点同一张卡
+    let dup: { seed: number; actions: unknown[] } | null = null;
+    for (let s = 1; s <= 400 && !dup; s += 1) {
+      for (const round of Sentence.buildTrainRun(s, 3)) {
+        const words = round.sentence.en;
+        const p = words.findIndex((w, i) => words.indexOf(w) < i);
+        if (p < 0) continue;
+        const taken = new Set<number>();
+        const pre: unknown[] = [];
+        for (let i = 0; i < p; i += 1) {
+          const idx = round.rack.findIndex((c, j) => c === words[i] && !taken.has(j));
+          taken.add(idx);
+          pre.push(['word', idx]);
+        }
+        const first = round.rack.findIndex((c, j) => c === words[p] && !taken.has(j));
+        dup = { seed: s, actions: [...pre, ['word', first], ['word', first]] };
+        break;
+      }
+    }
+    expect(dup).not.toBeNull();
+    expect(verifyGameRun('sentence-train', dup!.seed, 3, dup!.actions, 0)).toBeNull();
+  });
+
+  it('车票用完后再交一步 → null', () => {
+    const lv = 1;
+    const cfg = Sentence.TRAIN_LEVELS[lv - 1];
+    const rounds = Sentence.buildTrainRun(SEED, lv);
+    const wrongIdx = rounds[0].rack.findIndex((w) => w !== rounds[0].sentence.en[0]);
+    const spent = Array.from({ length: cfg.tickets }, () => ['word', wrongIdx]);
+    const r = verifyGameRun('sentence-train', SEED, lv, spent, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(verifyGameRun('sentence-train', SEED, lv, [...spent, ['word', wrongIdx]], 0)).toBeNull();
   });
 });

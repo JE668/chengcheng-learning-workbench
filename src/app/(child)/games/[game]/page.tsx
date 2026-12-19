@@ -46,6 +46,7 @@ const gameMap: Record<string, ComponentType<GameProps>> = {
   'courtroom-reaction': lazyGame(() => import('@/components/games/CourtroomReaction')),
   'typo-detective': lazyGame(() => import('@/components/games/TypoDetective')),
   'word-bake': lazyGame(() => import('@/components/games/WordBake')),
+  'sentence-train': lazyGame(() => import('@/components/games/SentenceTrain')),
   'parcel-sort': lazyGame(() => import('@/components/games/ParcelSort')),
   'stroke-line': lazyGame(() => import('@/components/games/StrokeLine')),
   'pinyin-eliminate': lazyGame(() => import('@/components/games/PinyinEliminate')),

@@ -112,7 +112,8 @@ describe('POST /api/games/layer-rewards', () => {
   });
 
   it('通关到六成 → 200，再领一次返回 duplicate', async () => {
-    for (const id of ['pinyin-eliminate', 'pinyin-spell', 'tone-detective']) {
+    // 拼音码头 6 关，六成 = 4 关。
+    for (const id of ['pinyin-eliminate', 'pinyin-spell', 'tone-detective', 'letter-adventure']) {
       await seedRun('run-' + id, id);
     }
     const first = await POST(post({ layerId: 'pinyin' }));

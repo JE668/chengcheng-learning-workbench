@@ -722,6 +722,21 @@ export const games: {
     ],
   },
   {
+    id: 'sentence-train',
+    title: '句子小火车',
+    mokoKey: 'singping',
+    subject: '英语',
+    desc: 'Game-Anything 风格语序小游戏：看中文提示，把词卡按英语语序挂上车厢，挂错废一张车票，挂满整列才发车',
+    mission:
+      '车站今天交给你！每列火车要说出一个句子：先看中文和图，点喇叭听一听，再从词卡架上把词按英语语序挂上车厢。挂错一节就废一张车票，整列重挂；车票用完就收车。',
+    difficulty: '3 档运营',
+    levels: [
+      { name: '学徒', tag: '3 列短句 · 3 张车票 · 3 张干扰词卡' },
+      { name: '巧匠', tag: '4 列句子 · 3 张车票 · 4 张干扰词卡' },
+      { name: '大师', tag: '5 列长句 · 2 张车票 · 5 张干扰词卡' },
+    ],
+  },
+  {
     id: 'parcel-sort',
     title: '包裹分拣站',
     mokoKey: 'cometping',

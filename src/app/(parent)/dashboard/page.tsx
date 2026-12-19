@@ -10,8 +10,12 @@ import {
   getPendingTimeGlassRequests,
 } from '@/lib/repo/dashboard';
 import { getPointsByDay } from '@/lib/repo/record';
-import { getGameRunFacts } from '@/lib/repo/game-runs';
+import { getGameRunFacts, getGameStats } from '@/lib/repo/game-runs';
+import { getClaimedLayerRewards } from '@/lib/repo/layer-rewards';
+import { getCastleState } from '@/lib/castle';
 import { buildGameReport, GAME_REPORT_WINDOW_DAYS, type GameReport } from '@/lib/game-report';
+import { buildAdventureReport, type AdventureReport } from '@/lib/adventure-report';
+import AdventureReportCard from '@/components/parent/AdventureReportCard';
 import { getTodayPractice } from '@/lib/daily-practice';
 import { addDays, dateStr } from '@/lib/date';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
@@ -153,6 +157,23 @@ export default async function DashboardPage() {
     /* 忽略 */
   }
 
+  // 冒险地图进度：与孩子端同一套纯函数（adventure-map / adventure-rewards），
+  // 这里只补三份输入：逐关成绩（game_runs）、城堡繁荣度、已领层奖励（layer_rewards）。
+  // 取数失败只是这张卡不显示，不影响看板其它部分。
+  let adventureReport: AdventureReport | null = null;
+  try {
+    if (cId) {
+      const [stats, castle, claimed] = await Promise.all([
+        getGameStats(cId),
+        getCastleState(cId),
+        getClaimedLayerRewards(cId),
+      ]);
+      adventureReport = buildAdventureReport(stats, castle.prosperity, claimed);
+    }
+  } catch {
+    /* 忽略 */
+  }
+
   /**
    * 首屏 4 张统计卡。
    *
@@ -269,6 +290,8 @@ export default async function DashboardPage() {
 
       {/* 今日学情摘要 */}
       {gameReport && <GameReportCard report={gameReport} />}
+
+      {adventureReport && <AdventureReportCard report={adventureReport} />}
 
       {cId &&
         (() => {

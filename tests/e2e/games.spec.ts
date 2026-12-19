@@ -254,6 +254,30 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="bake-tip"]')).toContainText('烤糊');
   });
 
+  test('句子小火车 - 摆出空车厢与词卡架，提示里没有英语拼写', async ({ page }) => {
+    // seed 909 第一列：She / is / happy，词卡架 6 张（3 正确 + 3 干扰）。
+    await page.goto('/games/sentence-train?seed=909');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('ticket-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('sentence-count')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid^="car-"]')).toHaveCount(3);
+    await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(6);
+    const hint = await page.getByTestId('hint').innerText();
+    expect(hint).not.toContain('She');
+    await expect(page.getByTestId('train-result')).toHaveCount(0);
+  });
+
+  test('句子小火车 - 词挂错就废一张车票，车厢还是空的', async ({ page }) => {
+    await page.goto('/games/sentence-train?seed=909');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // tile-0 = father，第一列第一个词是 She，点它必错。
+    await expect(page.getByTestId('tile-0')).toHaveAttribute('data-word', 'father');
+    await page.getByTestId('tile-0').click();
+    await expect(page.getByTestId('ticket-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('car-0')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('train-tip')).toContainText('挂错');
+  });
+
   test('大小比较天平 - 两盘不等重才开局，补平较轻一盘就成交', async ({ page }) => {
     await page.goto('/games/compare-balance?seed=7');
     await page.getByRole('button', { name: /开始游戏/ }).click();
@@ -645,19 +669,20 @@ test.describe('小游戏 - 街机机制', () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    // testid 的编号是 games 数组下标（不是层内序号）：pinyin-eliminate 在第 16 位。
-    const card = page.getByTestId('level-16');
+    // 关卡卡片的 testid 编号是 games 数组下标，插一个游戏就会整体串位；
+    // 用 data-game-id 定位，稳定不受新增游戏影响。
+    const card = page.locator('[data-game-id="pinyin-eliminate"]');
     await expect(card).toHaveAttribute('data-cleared', '1');
     // 7 局 + 第 2 档 = 三星；本地没有任何记录，这三颗星只能来自服务端。
     await expect(card).toHaveAttribute('data-stars', '3');
-    await expect(page.getByTestId('stars-16')).toHaveText('★★★');
+    await expect(card.locator('[data-testid^="stars-"]')).toHaveText('★★★');
     await expect(card).toContainText('88');
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关 1');
   });
   test('萌可冒险地图 - 层奖励领了记进台账，换设备后仍是已领', async ({ page }) => {
-    // 第一区 5 关里有 3 关通关 = 六成，够领「拼音勋章」。
+    // 第一区 6 关里有 4 关通关 = 六成，够领「拼音勋章」。
     const stats: Record<string, { best: number; plays: number; level: number }> = {};
-    for (const id of ['pinyin-eliminate', 'pinyin-spell', 'tone-detective']) {
+    for (const id of ['pinyin-eliminate', 'pinyin-spell', 'tone-detective', 'letter-adventure']) {
       stats[id] = { best: 90, plays: 1, level: 1 };
     }
     await page.route('**/api/games/stats', async (route) => {

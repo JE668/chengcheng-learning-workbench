@@ -17,7 +17,7 @@ const stat = (p: Partial<GameStat> = {}): GameStat => ({ best: 0, plays: 0, leve
 const idx = (id: string) => games.findIndex((g) => g.id === id);
 
 describe('冒险地图分层', () => {
-  it('5 个主题区把 32 个游戏全部排进去，不重不漏', () => {
+  it('5 个主题区把 33 个游戏全部排进去，不重不漏', () => {
     const flat = MAP_LAYERS.flatMap((l) => l.gameIds);
     expect(MAP_LAYERS).toHaveLength(5);
     expect(flat).toHaveLength(games.length);
@@ -32,17 +32,20 @@ describe('冒险地图分层', () => {
     expect(layers[0].blockedBy).toBe('none');
     expect(layers[1].unlocked).toBe(false);
     expect(layers[1].blockedBy).toBe('cleared');
-    expect(layers[1].clearedShortfall).toBe(Math.ceil(5 * LAYER_UNLOCK_RATIO));
+    expect(layers[1].clearedShortfall).toBe(
+      Math.ceil(MAP_LAYERS[0].gameIds.length * LAYER_UNLOCK_RATIO)
+    );
   });
 
   it('上一层通关够了还要看繁荣度', () => {
     const ids = MAP_LAYERS[0].gameIds;
+    const need = Math.ceil(ids.length * LAYER_UNLOCK_RATIO);
     const stats: Record<string, GameStat> = {};
-    ids.slice(0, 3).forEach((id) => {
+    ids.slice(0, need).forEach((id) => {
       stats[id] = stat({ best: 20, plays: 1 });
     });
     const layers = layerStatuses(stats, 0);
-    expect(layers[0].cleared).toBe(3);
+    expect(layers[0].cleared).toBe(need);
     expect(layers[1].clearedShortfall).toBe(0);
     expect(layers[1].blockedBy).toBe('prosperity');
     expect(layers[1].prosperityShortfall).toBe(10);
@@ -52,7 +55,7 @@ describe('冒险地图分层', () => {
   it('层开了，层内关卡全部可玩，没开的层每关都锁着', () => {
     const ids = MAP_LAYERS[0].gameIds;
     const stats: Record<string, GameStat> = {};
-    ids.slice(0, 3).forEach((id) => {
+    ids.slice(0, Math.ceil(ids.length * LAYER_UNLOCK_RATIO)).forEach((id) => {
       stats[id] = stat({ best: 20, plays: 1 });
     });
     const list = levelStatuses(stats, 10);
@@ -72,7 +75,7 @@ describe('冒险地图分层', () => {
     };
     const layer = layerStatuses(stats, 0)[0];
     expect(layer.cleared).toBe(3);
-    expect(layer.total).toBe(5);
+    expect(layer.total).toBe(MAP_LAYERS[0].gameIds.length);
     expect(layer.stars).toBe(3 + 2 + 1);
   });
 

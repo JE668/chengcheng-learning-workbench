@@ -134,7 +134,13 @@ export default function AdventurePage() {
   };
   const rewards = layerRewardStatuses(base.layers, claimed);
   const rewardBox = rewardSummary(rewards);
-  const summary = mapSummary(base.levels);
+  // 地图按「区 → 区内 gameIds」的顺序展示，「下一关」也要按同一顺序挑，
+  // 否则会把高亮和「🎯 下一关」指到别的区去。
+  const byId = new Map(base.levels.map((r) => [r.id, r]));
+  const ordered = MAP_LAYERS.flatMap((l) => l.gameIds)
+    .map((id) => byId.get(id))
+    .filter((r): r is LevelStatus => r !== undefined);
+  const summary = mapSummary(ordered.length > 0 ? ordered : base.levels);
   const percent = Math.round((summary.cleared / summary.total) * 100);
   const nextRow = summary.nextId ? base.levels.find((r) => r.id === summary.nextId) : undefined;
   const nextGame = summary.nextId ? games.find((g) => g.id === summary.nextId) : undefined;
@@ -263,6 +269,7 @@ export default function AdventurePage() {
                   <div
                     key={id}
                     data-testid={'level-' + row.index}
+                    data-game-id={id}
                     data-cleared={row.cleared ? '1' : '0'}
                     data-stars={row.stars}
                     data-locked={row.unlocked ? '0' : '1'}

@@ -33,6 +33,7 @@ import * as Chain from '@/lib/game-rules/production-chain';
 import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Eq from '@/lib/game-rules/equation-detective';
 import * as Schulte from '@/lib/game-rules/schulte';
+import * as Sentence from '@/lib/game-rules/sentence-builder';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
 import * as Story from '@/lib/game-rules/story-fork';
 import * as Sudoku from '@/lib/game-rules/sudoku-isle';
@@ -1132,6 +1133,54 @@ function verifyWordBake(seed: number, level: number, actions: unknown[], _elapse
   return t;
 }
 
+/**
+ * 句子小火车：事件只有一种 ['word', 词卡架下标]。
+ * 挂错词 → 废一张车票（词卡放回架上，整列重挂），挂满整列 → 完美则加奖励分；
+ * 全部车次送完 → 剩几张车票再加几分。
+ */
+function verifySentenceTrain(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Sentence.normalizeTrainLevel(level);
+  const cfg = Sentence.TRAIN_LEVELS[lv - 1];
+  const rounds = Sentence.buildTrainRun(seed, lv);
+  const t = newTally();
+  let tickets = cfg.tickets;
+  let roundIdx = 0;
+  let pos = 0;
+  let perfect = true;
+  const used = new Set<number>();
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'word') throw new InvalidAction();
+    if (tickets <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.rack.length || used.has(idx)) throw new InvalidAction();
+    const words = round.sentence.en;
+    const ok = round.rack[idx] === words[pos];
+    scoreAnswer(t, ok, Sentence.TRAIN_BASE_SCORE, Sentence.TRAIN_STREAK_BONUS);
+    if (!ok) {
+      tickets -= 1;
+      perfect = false;
+      continue;
+    }
+    used.add(idx);
+    pos += 1;
+    if (pos < words.length) continue;
+    if (perfect) t.score += Sentence.TRAIN_PERFECT_BONUS;
+    roundIdx += 1;
+    pos = 0;
+    perfect = true;
+    used.clear();
+  }
+  if (roundIdx >= rounds.length) t.score += tickets * Sentence.TRAIN_WIN_TICKET_BONUS;
+  return t;
+}
+
 function verifyParcelSort(
   seed: number,
   level: number,
@@ -1306,6 +1355,7 @@ const VERIFIERS: Record<
   'pinyin-spell': verifyPinyinSpell,
   'production-chain': verifyProductionChain,
   schulte: verifySchulte,
+  'sentence-train': verifySentenceTrain,
   'sound-memory': verifySoundMemory,
   'spot-difference': verifySpotDifference,
   'story-fork': verifyStoryFork,

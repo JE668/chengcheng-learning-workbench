@@ -96,13 +96,14 @@ export function mapSummary(list: LevelStatus[]): MapSummary {
   const stars = list.reduce((sum, l) => sum + l.stars, 0);
   const fresh = list.find((l) => l.unlocked && !l.cleared);
   const polish = list.find((l) => l.unlocked && l.cleared && l.stars < 3);
-  const nextIndex = fresh ? fresh.index : polish ? polish.index : null;
+  // 直接留引用：index 是游戏表下标，不等于 list 里的位置，用 list[index] 取会串到别的关。
+  const next = fresh ?? polish ?? null;
   return {
     total: list.length,
     cleared,
     stars,
-    nextIndex,
-    nextId: nextIndex !== null ? (list[nextIndex]?.id ?? null) : null,
+    nextIndex: next ? next.index : null,
+    nextId: next ? next.id : null,
     allCleared: list.length > 0 && cleared === list.length,
   };
 }
@@ -130,7 +131,7 @@ export const MAP_LAYERS: MapLayer[] = [
   {
     id: 'pinyin',
     title: '拼音码头',
-    subtitle: '声母韵母、声调与拼读',
+    subtitle: '声母韵母、声调拼读与英语启蒙',
     prosperity: 0,
     gameIds: [
       'pinyin-eliminate',
@@ -138,6 +139,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'tone-detective',
       'letter-adventure',
       'word-chain',
+      'sentence-train',
     ],
   },
   {

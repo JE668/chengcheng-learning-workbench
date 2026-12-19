@@ -32,6 +32,17 @@ test.describe('家长管理流程', () => {
     await expect(
       report.locator('[data-testid="report-row-0"], [data-testid="report-empty"]')
     ).toBeVisible();
+
+    // 冒险地图进度卡（§48）：同样是「数字取决于共用库历史」，只断言结构 ——
+    // 总进度三个数字 + 五个区各一行，缺一即回归。
+    const adv = page.locator('[data-testid="adventure-report"]');
+    await expect(adv).toBeVisible();
+    await expect(adv).toContainText('冒险地图进度');
+    await expect(adv.locator('[data-testid="adv-cleared"]')).toBeVisible();
+    await expect(adv.locator('[data-testid="adv-stars"]')).toBeVisible();
+    await expect(adv.locator('[data-testid="adv-rewards"]')).toBeVisible();
+    await expect(adv.locator('[data-testid="adv-layer-1"]')).toBeVisible();
+    await expect(adv.locator('[data-testid="adv-layer-5"]')).toBeVisible();
   });
 
   test('发布任务', async ({ page }) => {
