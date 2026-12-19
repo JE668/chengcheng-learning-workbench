@@ -654,6 +654,64 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(card).toContainText('88');
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关 1');
   });
+  test('萌可冒险地图 - 层奖励领了记进台账，换设备后仍是已领', async ({ page }) => {
+    // 第一区 5 关里有 3 关通关 = 六成，够领「拼音勋章」。
+    const stats: Record<string, { best: number; plays: number; level: number }> = {};
+    for (const id of ['pinyin-eliminate', 'pinyin-spell', 'tone-detective']) {
+      stats[id] = { best: 90, plays: 1, level: 1 };
+    }
+    await page.route('**/api/games/stats', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ stats }),
+      });
+    });
+    let posted: unknown = null;
+    await page.route('**/api/games/layer-rewards', async (route) => {
+      if (route.request().method() === 'POST') {
+        posted = route.request().postDataJSON();
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, claimed: 'pinyin', duplicate: false }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ claimed: [] }),
+      });
+    });
+
+    await page.goto('/games/adventure');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    const bar = page.getByTestId('layer-reward-1');
+    await expect(bar).toHaveAttribute('data-claimable', '1');
+    await bar.getByRole('button').click();
+    await expect(bar).toHaveAttribute('data-claimed', '1');
+    await expect(page.getByTestId('reward-toast')).toContainText('拼音勋章');
+    expect(posted).toEqual({ layerId: 'pinyin' });
+
+    // 换设备：本机留痕清空，只有台账里记着这一枚。
+    await page.evaluate(() => localStorage.clear());
+    await page.unroute('**/api/games/layer-rewards');
+    await page.route('**/api/games/layer-rewards', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ claimed: ['pinyin'] }),
+      });
+    });
+    await page.reload();
+    await expect(page.getByTestId('layer-reward-1')).toHaveAttribute('data-claimed', '1');
+    await expect(page.getByTestId('adventure-progress')).toContainText('层奖励：已领 1/5');
+    await expect(page.getByTestId('layer-reward-1').getByRole('button')).toHaveCount(0);
+  });
+
   test('小游戏 - 换设备后默契等级从台账补回来', async ({ page }) => {
     // 台账里记着这只萌可已经攒了 600 默契（Lv.4 魔法挚友），本机什么都没有。
     await page.route('**/api/games/stats', async (route) => {

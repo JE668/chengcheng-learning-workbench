@@ -55,6 +55,8 @@ export const CHILD_TABLES = [
   'mistake_quest_runs',
   // —— v31 学习模块闯关服务端判分台账（含答案快照，只留服务端）。 ——
   'study_quiz_runs',
+  // —— v32 冒险地图层奖励领取台账（护栏测试直接抓到，补上）。 ——
+  'layer_rewards',
 ] as const;
 
 export type ChildTable = (typeof CHILD_TABLES)[number];

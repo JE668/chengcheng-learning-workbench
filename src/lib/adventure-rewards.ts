@@ -1,6 +1,12 @@
 import { LAYER_UNLOCK_RATIO, type LayerStatus } from '@/lib/adventure-map';
 
-/** 每个主题区通关到 60% 就能领一枚专属奖励，纯展示 + 本地留痕（不进服务端台账）。 */
+/**
+ * 每个主题区通关到 60% 就能领一枚专属奖励，纯展示，不发积分。
+ *
+ * 领取状态有两份：本机 localStorage（首帧立刻能画、断网也能用）和服务端
+ * `layer_rewards` 台账（换设备 / 清缓存后「已领」不会变回可领，见
+ * src/lib/repo/layer-rewards.ts）。两边取并集，口径由 layer-reward-client 统一。
+ */
 export interface LayerReward {
   title: string;
   emoji: string;
@@ -37,7 +43,7 @@ export const LAYER_REWARDS: Record<string, LayerReward> = {
 
 const KEY_PREFIX = 'cc:layerReward:v1:';
 
-/** 读过哪些区已经领过奖励（本地留痕，换设备会丢，和游戏档位同一套口径）。 */
+/** 读过哪些区已经领过奖励（本机留痕；换设备后由服务端台账补齐）。 */
 export function readClaimedRewards(): string[] {
   if (typeof window === 'undefined') return [];
   const out: string[] = [];

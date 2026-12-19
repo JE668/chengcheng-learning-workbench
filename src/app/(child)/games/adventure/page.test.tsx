@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { games } from '@/lib/moko';
 import { MAP_LAYERS } from '@/lib/adventure-map';
 import { invalidateGameStatsCache } from '@/lib/game-stats-client';
+import { invalidateLayerRewardCache } from '@/lib/layer-reward-client';
+import { claimLayerReward } from '@/lib/adventure-rewards';
 import AdventurePage from './page';
 
 vi.mock('next/image', () => ({
@@ -29,16 +31,26 @@ vi.mock('@/lib/speak', () => ({
   speakPinyin: vi.fn(),
 }));
 
-/** 城堡状态 + 游戏统计两条接口一起打桩（页面会并发/顺序取两份数据）。 */
-function mockCastle(prosperity: number, stats: Record<string, unknown> = {}) {
+/** 城堡状态 + 游戏统计 + 层奖励三份数据一起打桩（页面启动时会依次取）。 */
+function mockCastle(
+  prosperity: number,
+  stats: Record<string, unknown> = {},
+  claimed: string[] = []
+) {
   vi.stubGlobal(
     'fetch',
-    vi.fn((url: string) =>
+    vi.fn((url: string, init?: { method?: string }) =>
       Promise.resolve({
         // 统计接口会先看 r.ok，缺了它整份数据会被当成「接口挂了」静默丢弃。
         ok: true,
-        json: () =>
-          Promise.resolve(String(url).includes('/api/games/stats') ? { stats } : { prosperity }),
+        json: () => {
+          const u = String(url);
+          if (u.includes('/api/games/layer-rewards')) {
+            return Promise.resolve(init?.method === 'POST' ? { ok: true } : { claimed });
+          }
+          if (u.includes('/api/games/stats')) return Promise.resolve({ stats });
+          return Promise.resolve({ prosperity });
+        },
       })
     )
   );
@@ -55,6 +67,7 @@ beforeEach(() => {
   localStorage.clear();
   // 统计层有模块级缓存：不清掉会让下一个用例拿到上一个用例的服务端结果。
   invalidateGameStatsCache();
+  invalidateLayerRewardCache();
   mockCastle(0);
 });
 
@@ -160,5 +173,32 @@ describe('萌可冒险地图', () => {
     expect(localStorage.getItem('cc:layerReward:v1:pinyin')).toBe('1');
     expect(screen.getByTestId('adventure-progress').textContent).toContain('层奖励：已领 1/5');
     expect(within(screen.getByTestId('layer-reward-1')).queryByRole('button')).toBeNull();
+  });
+
+  it('换设备后已领奖励从服务端台账补回来，本机留痕空白也不再出现领取按钮', async () => {
+    mockCastle(0, {}, ['pinyin']);
+    MAP_LAYERS[0].gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1));
+    render(<AdventurePage />);
+    await waitFor(() => expect(screen.getByTestId('layer-reward-1').dataset.claimed).toBe('1'));
+    expect(screen.getByTestId('layer-reward-1').dataset.claimable).toBe('0');
+    expect(screen.getByTestId('adventure-progress').textContent).toContain('层奖励：已领 1/5');
+    expect(within(screen.getByTestId('layer-reward-1')).queryByRole('button')).toBeNull();
+  });
+
+  it('本机领过、台账还没记的，进页面时补记一次 POST', async () => {
+    claimLayerReward('pinyin');
+    mockCastle(0, {}, []);
+    render(<AdventurePage />);
+    await waitFor(() => expect(screen.getByTestId('layer-reward-1').dataset.claimed).toBe('1'));
+    const fetchMock = globalThis.fetch as unknown as {
+      mock: { calls: Array<[string, { method?: string }?]> };
+    };
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([u, init]) => String(u).includes('/api/games/layer-rewards') && init?.method === 'POST'
+        )
+      ).toBe(true)
+    );
   });
 });

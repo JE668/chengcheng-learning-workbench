@@ -1015,6 +1015,27 @@ export const MIGRATIONS: Migration[] = [
       await db.execute({ sql: 'DROP TABLE IF EXISTS study_quiz_runs', args: [] });
     },
   },
+  {
+    version: 32,
+    name: 'layer_rewards',
+    description:
+      '冒险地图层奖励领取台账：按 (child_id, layer_id) 唯一，换设备后「已领取」不会重新变回可领',
+    up: async (db) => {
+      // 不需要额外索引：主键 (child_id, layer_id) 的前缀就是「按孩子取全部已领」。
+      await db.execute({
+        sql: `CREATE TABLE IF NOT EXISTS layer_rewards (
+          child_id INTEGER NOT NULL,
+          layer_id TEXT NOT NULL,
+          claimed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (child_id, layer_id)
+        )`,
+        args: [],
+      });
+    },
+    down: async (db) => {
+      await db.execute({ sql: 'DROP TABLE IF EXISTS layer_rewards', args: [] });
+    },
+  },
 ];
 
 export async function ensureMigrationTable(db: Client): Promise<void> {

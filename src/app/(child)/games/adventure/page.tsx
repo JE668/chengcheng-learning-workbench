@@ -6,6 +6,11 @@ import Link from 'next/link';
 import { games, mokoChars } from '@/lib/moko';
 import { loadMergedGameStats } from '@/lib/game-stats-client';
 import {
+  claimLayerRewardOnServer,
+  fetchClaimedLayerRewards,
+  mergeClaimedRewards,
+} from '@/lib/layer-reward-client';
+import {
   claimLayerReward,
   layerRewardStatuses,
   readClaimedRewards,
@@ -105,10 +110,17 @@ export default function AdventurePage() {
         prosperity = 0;
       }
       const stats = await loadMergedGameStats();
+      // 已领奖励同理：本机留痕 ⊕ 服务端台账。领过就是领过，取并集永远安全。
+      const localClaimed = readClaimedRewards();
+      const serverClaimed = await fetchClaimedLayerRewards();
       if (!alive) return;
       setProsperity(prosperity);
       setSnap(snapshot(stats, prosperity));
-      setClaimed(readClaimedRewards());
+      setClaimed(mergeClaimedRewards(localClaimed, serverClaimed));
+      // 补记：上线服务端台账之前领过的奖励只在本机，这里顺手写进台账（服务端会再校验一次达标）。
+      for (const id of localClaimed) {
+        if (!serverClaimed.includes(id)) void claimLayerRewardOnServer(id);
+      }
     })();
     return () => {
       alive = false;
@@ -127,10 +139,14 @@ export default function AdventurePage() {
   const nextRow = summary.nextId ? base.levels.find((r) => r.id === summary.nextId) : undefined;
   const nextGame = summary.nextId ? games.find((g) => g.id === summary.nextId) : undefined;
 
-  /** 领一枚层奖励：写本地留痕 + 音效 + 一句话播报，重复领取直接忽略。 */
+  /**
+   * 领一枚层奖励：本地留痕先落地（音效 / 播报不等服务端），再写台账。
+   * 台账失败不回滚 UI —— 下次进页面会从本机留痕重新补记，孩子不会看到「领了又变回去」。
+   */
   function onClaim(rw: LayerRewardStatus) {
     if (!claimLayerReward(rw.id)) return;
     setClaimed((prev) => (prev.includes(rw.id) ? prev : [...prev, rw.id]));
+    void claimLayerRewardOnServer(rw.id);
     setToast(rw.emoji + ' ' + rw.line);
     sfxStar();
     speakZh(rw.line);
