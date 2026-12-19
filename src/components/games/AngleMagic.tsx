@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import { Protractor } from '@/components/machines/Protractor';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -84,31 +85,10 @@ export default function AngleMagic({
         extra={idx + 1 + '/' + total}
       />
       <div className="mb-4 font-bold text-violet-900">目标角度：{target}°</div>
-      <div className="relative w-48 h-48 mx-auto mb-6">
-        <div className="absolute inset-0 rounded-full border-4 border-moko-cyan"></div>
-        <div
-          className="absolute top-1/2 left-1/2 w-1/2 h-1 origin-left bg-moko-rose transition-transform duration-300"
-          style={{ transform: `translateY(-50%) rotate(${angle}deg)` }}
-        ></div>
-        <div
-          className="absolute top-1/2 left-1/2 w-1/2 h-1 origin-left bg-gray-300"
-          style={{ transform: 'translateY(-50%) rotate(0deg)' }}
-        ></div>
-        <div className="absolute top-1/2 left-1/2 w-4 h-4 bg-moko-violet rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-      </div>
-      <div className="text-4xl font-black text-sky-700 mb-2">{angle}°</div>
-      <input
-        type="range"
-        min="0"
-        max="180"
-        value={angle}
-        onChange={(e) => setAngle(Number(e.target.value))}
-        className="w-full mb-4 accent-moko-rose"
-        aria-label="调整角度"
-      />
+      <Protractor angle={angle} onChange={setAngle} disabled={done} />
       <button
         onClick={shoot}
-        className="px-10 py-3 bg-gradient-to-r from-moko-cyan to-moko-blue text-white text-xl font-extrabold rounded-full shadow hover:scale-105 transition"
+        className="mt-4 px-10 py-3 bg-gradient-to-r from-moko-cyan to-moko-blue text-white text-xl font-extrabold rounded-full shadow hover:scale-105 transition"
       >
         发射流星箭 ✨
       </button>

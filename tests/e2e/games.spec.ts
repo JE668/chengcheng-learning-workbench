@@ -1249,6 +1249,47 @@ async function dragTo(page: Page, from: string, to: string) {
   await page.mouse.up();
 }
 
+test.describe('角度魔法 - 量角器', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+  });
+
+  // 量角器是纯 canvas/SVG 指针交互，jsdom 里没有真实坐标，只能在这里验拖动：
+  // 从圆心拖到 135° 方向，读数必须跟手（±6° 容差）。
+  test('角度魔法 - 拖量角器指针到 135°，读数是 135°', async ({ page }) => {
+    await page.goto('/games/angle-magic?seed=7');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const dial = page.getByTestId('protractor');
+    await expect(dial).toBeVisible();
+    await expect(page.getByTestId('protractor-readout')).toHaveText('90°');
+
+    const box = await dial.getByRole('img').boundingBox();
+    if (!box) throw new Error('量角器不在屏幕上');
+    const sx = box.width / 240;
+    const sy = box.height / 132;
+    const cx = box.x + 120 * sx;
+    const cy = box.y + 122 * sy;
+    const rad = (135 * Math.PI) / 180;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + Math.cos(rad) * 72 * sx, cy - Math.sin(rad) * 72 * sy, {
+      steps: 8,
+    });
+    await page.mouse.up();
+
+    const angle = Number(await page.getByTestId('protractor-readout').getAttribute('data-angle'));
+    expect(Math.abs(angle - 135)).toBeLessThanOrEqual(6);
+
+    await page.getByTestId('protractor-inc').click();
+    await expect(page.getByTestId('protractor-readout')).toHaveText(angle + 1 + '°');
+  });
+});
 test.describe('成长册', () => {
   // 成长册在 (child) 路由组里，没登录会被布局重定向到 /login，所以先登 cara/0000。
   test.beforeEach(async ({ page }) => {
