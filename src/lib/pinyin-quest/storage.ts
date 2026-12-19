@@ -1,17 +1,18 @@
 /**
  * 🗂️ 拼音闯关进度存储（localStorage，单设备一份）。
  *
- * 只存「练过什么、错在哪、几天做完」，不存录音：录音体积大且涉及孩子声音，
+ * 只存「闯过哪几关、错在哪」，不存录音：录音体积大且涉及孩子声音，
  * 留在内存里当场回放，刷新即丢（家长若需要可另开录音功能）。
+ *
+ * GA 改造后这里不再有「一周编排」（周一练卷一、周六模拟考那套）：
+ * 关卡是否解锁由 `@/lib/pinyin-quest/quest` 从成绩台账推出来，
+ * 台账只负责「记一次成绩、记一次听错」。
  */
-import { addDays, dateStr, mondayOf } from '@/lib/date';
-import type { Paper } from './data';
-
 export const STORAGE_KEY = 'cc:pq:v1';
 const MAX_RUNS = 60;
 
 export interface RunRecord {
-  /** 本地日 YYYY-MM-DD */
+  /** 记录当天的本地日 YYYY-MM-DD（只用于显示与排序，不参与解锁） */
   date: string;
   paperId: string;
   /** paper | ear | spell | sentence | boss | mock */
@@ -45,13 +46,13 @@ export function emptyProgress(): PqProgress {
   return { runs: [], mistakes: {} };
 }
 
-/** 追加一次成绩（保留最近 60 次，供「最近五次」与周历使用）。 */
+/** 追加一次成绩（保留最近 60 次，供「最近五次」与闯关地图使用）。 */
 export function mergeRun(progress: PqProgress, run: RunRecord): PqProgress {
   const runs = [...progress.runs, run].slice(-MAX_RUNS);
   return { ...progress, runs };
 }
 
-/** 记一次听错：同一天同一对只累计次数（孩子一天错 5 次仍是 5 次，不重复建条目）。 */
+/** 记一次听错：同一对同一错法累计次数（孩子一天错 5 次仍是 5 次，不重复建条目）。 */
 export function bumpMistake(
   progress: PqProgress,
   input: { pair: string; shown: string; answer: string; date: string }
@@ -76,35 +77,6 @@ export function weakPairs(progress: PqProgress, limit = 4): MistakeStat[] {
     .slice(0, limit);
 }
 
-/** 某一卷在某天是否练过（任一模式都算）。 */
-export function paperDoneOn(progress: PqProgress, paperId: string, date: string): boolean {
-  return progress.runs.some((r) => r.paperId === paperId && r.date === date);
-}
-
-/** 本周（周一起）已练的天数集合。 */
-export function weekPracticeDays(progress: PqProgress, today = new Date()): string[] {
-  const monday = dateStr(mondayOf(today));
-  const days: string[] = [];
-  for (let i = 0; i < 7; i++) {
-    const day = addDays(monday, i);
-    if (progress.runs.some((r) => r.date === day)) days.push(day);
-  }
-  return days;
-}
-
-/** 截至今天的连续练习天数（今天没练则从昨天往前数）。 */
-export function practiceStreak(progress: PqProgress, today = new Date()): number {
-  const dates = new Set(progress.runs.map((r) => r.date));
-  let cursor = dateStr(today);
-  if (!dates.has(cursor)) cursor = addDays(cursor, -1);
-  let n = 0;
-  while (dates.has(cursor)) {
-    n += 1;
-    cursor = addDays(cursor, -1);
-  }
-  return n;
-}
-
 /** 某卷最近五次成绩（旧→新），结算页展示用。 */
 export function recentForPaper(progress: PqProgress, paperId: string, limit = 5): number[] {
   return progress.runs
@@ -114,7 +86,7 @@ export function recentForPaper(progress: PqProgress, paperId: string, limit = 5)
 }
 
 // ---------------------------------------------------------------------------
-// localStorage 读写（任何异常都退化成空进度，不影响练习）
+// localStorage 读写（任何异常都退化成空进度，不影响闯关）
 // ---------------------------------------------------------------------------
 
 export function loadProgress(): PqProgress {
@@ -149,7 +121,7 @@ export function saveProgress(progress: PqProgress): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
-    /* 隐私模式/配额满：练习仍可继续，只是不落盘 */
+    /* 隐私模式/配额满：闯关仍可继续，只是不落盘 */
   }
 }
 
@@ -160,78 +132,6 @@ export function clearProgress(): void {
   } catch {
     /* 忽略 */
   }
-}
-
-// ---------------------------------------------------------------------------
-// 一周编排
-// ---------------------------------------------------------------------------
-
-export type PlanKind = 'paper' | 'boss' | 'mock' | 'review';
-
-export interface PlanDay {
-  /** 0=周一 … 6=周日 */
-  index: number;
-  label: string;
-  kind: PlanKind;
-  paperId: string;
-  focus: string;
-  minutes: number;
-}
-
-const DAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-
-/**
- * 一周集训：五卷各一天 → 周六全真模拟 → 周日只复习错音 + 连读。
- * 顺序按卷号走，因为五卷的难点是递进的（先 b/d，再平翘舌，最后 ü/ün）。
- */
-export function weekPlan(): PlanDay[] {
-  const papers = ['p1', 'p2', 'p3', 'p4', 'p5'];
-  const focuses = [
-    'b—d / p—q，先分清送气',
-    'm—n / f—h，前后鼻音入门',
-    'z—zh / c—ch，平翘舌主战场',
-    's—sh / j—q，ian—iang 拉长听',
-    'n—l / g—k，ü 与 üe 收尾',
-  ];
-  const days: PlanDay[] = papers.map((paperId, i) => ({
-    index: i,
-    label: DAY_LABELS[i],
-    kind: 'paper',
-    paperId,
-    focus: focuses[i],
-    minutes: 10,
-  }));
-  days.push({
-    index: 5,
-    label: DAY_LABELS[5],
-    kind: 'mock',
-    paperId: 'p1',
-    focus: '全真模拟：按 40/40/20 走一遍',
-    minutes: 15,
-  });
-  days.push({
-    index: 6,
-    label: DAY_LABELS[6],
-    kind: 'review',
-    paperId: 'p1',
-    focus: '只练错音 + 五句连读',
-    minutes: 8,
-  });
-  return days;
-}
-
-/** 周一=0 … 周日=6。 */
-export function planIndexFor(date = new Date()): number {
-  return (date.getDay() + 6) % 7;
-}
-
-export function todayPlan(date = new Date()): PlanDay {
-  return weekPlan()[planIndexFor(date)];
-}
-
-/** 按卷号取卷（页面渲染用，避免在组件里重复 find）。 */
-export function paperForPlan(day: PlanDay, papers: Paper[]): Paper {
-  return papers.find((p) => p.id === day.paperId) ?? papers[0];
 }
 
 // ---------------------------------------------------------------------------

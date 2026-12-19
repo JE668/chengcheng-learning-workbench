@@ -6,7 +6,7 @@ import {
   buildBossQuestions,
   buildEarQuestions,
   buildSpellQuestions,
-  dailySeed,
+  runSeed,
   judgeSpell,
   matchSpoken,
   normalizeSpeech,
@@ -44,14 +44,15 @@ describe('音节拆解（声母/韵母/声调）', () => {
 });
 
 describe('确定性种子（GA 约定）', () => {
-  it('同日期同盐必得同种子，跨日/跨盐不同', () => {
-    expect(dailySeed('2026-12-14', 'ear:p1')).toBe(dailySeed('2026-12-14', 'ear:p1'));
-    expect(dailySeed('2026-12-14', 'ear:p1')).not.toBe(dailySeed('2026-12-15', 'ear:p1'));
-    expect(dailySeed('2026-12-14', 'ear:p1')).not.toBe(dailySeed('2026-12-14', 'ear:p2'));
+  it('同卷同门同轮必得同种子，换门/换卷/换轮都不同', () => {
+    expect(runSeed('p1', 'ear', 3)).toBe(runSeed('p1', 'ear', 3));
+    expect(runSeed('p1', 'ear', 3)).not.toBe(runSeed('p1', 'ear', 4));
+    expect(runSeed('p1', 'ear', 3)).not.toBe(runSeed('p1', 'spell', 3));
+    expect(runSeed('p1', 'ear', 3)).not.toBe(runSeed('p2', 'ear', 3));
   });
 
   it('同种子出同一套题（重玩不会换题，练的就是这套）', () => {
-    const seed = dailySeed('2026-12-14', 'ear:' + paper.id);
+    const seed = runSeed(paper.id, 'ear', 1);
     const a = buildEarQuestions(paper, makeRng(seed));
     const b = buildEarQuestions(paper, makeRng(seed));
     expect(a).toEqual(b);

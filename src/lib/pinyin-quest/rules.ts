@@ -25,9 +25,13 @@ export function hashString(input: string): number {
   return h >>> 0;
 }
 
-/** 每日种子：同一天、同一卷、同一关卡永远抽到同一套题。 */
-export function dailySeed(dateKey: string, salt: string): number {
-  return hashString(dateKey + ':' + salt);
+/**
+ * 一局的种子：同一卷、同一扇门、同一轮（attempt）永远抽到同一套题。
+ *
+ * GA 口径：种子由「这一局」决定而不是由日期决定 —— 想看同一局就带上 ?seed=。
+ */
+export function runSeed(paperId: string, gate: string, attempt: number): number {
+  return hashString(paperId + ':' + gate + ':' + Math.trunc(attempt));
 }
 
 // ---------------------------------------------------------------------------

@@ -92,8 +92,10 @@ export default function GamesPage() {
       >
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-lg font-black">🎧 拼音闯关 · 一周集训</div>
-            <div className="text-sm opacity-90">五份练习卷 · 比赛前练听辨、拼词、读句子</div>
+            <div className="text-lg font-black">🎧 拼音闯关 · 五关大冒险</div>
+            <div className="text-sm opacity-90">
+              五关三门：听辨、拼词、擂台，三扇门各拿一星开下一关
+            </div>
           </div>
           <div className="text-3xl">➡️</div>
         </div>
