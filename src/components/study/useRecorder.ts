@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import type { SpeechStats } from '@/lib/speech-meter';
+import { startSpeechTracking, type SpeechTracker } from '@/lib/speech-tracker';
 
 /**
  * 通用麦克风录音 Hook（跟读 / 背诵共用）。
@@ -9,15 +11,23 @@ import { useEffect, useRef, useState } from 'react';
  * - stop() 手动停止（或到达 maxMs 自动停）；
  * - onstop 后 audioUrl 可读（供 <audio controls> 回放）；
  * - 组件卸载自动释放 objectURL 与音轨，防泄漏。
+ * - trackSpeech: 在同一条流上顺手做「说话体检」（背诗/跟读想要的那套指标），
+ *   不开第二路 getUserMedia，也不用调用方自己管 AnalyserNode。
  */
-export function useRecorder({ maxMs = 3000 }: { maxMs?: number } = {}) {
+export function useRecorder({
+  maxMs = 3000,
+  trackSpeech = false,
+}: { maxMs?: number; trackSpeech?: boolean } = {}) {
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [micError, setMicError] = useState('');
+  const [speechStats, setSpeechStats] = useState<SpeechStats | null>(null);
+  const [speechLive, setSpeechLive] = useState<SpeechStats | null>(null);
   const mrRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const urlRef = useRef<string | null>(null);
+  const trackerRef = useRef<SpeechTracker | null>(null);
 
   useEffect(() => {
     return () => {
@@ -27,6 +37,9 @@ export function useRecorder({ maxMs = 3000 }: { maxMs?: number } = {}) {
       } catch {
         /* ignore */
       }
+      // AudioContext 不会随组件卸载自己关，不 stop 麦克风指示灯会一直亮
+      trackerRef.current?.stop();
+      trackerRef.current = null;
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     };
   }, []);
@@ -54,6 +67,13 @@ export function useRecorder({ maxMs = 3000 }: { maxMs?: number } = {}) {
       };
       mr.start();
       mrRef.current = mr;
+      if (trackSpeech) {
+        setSpeechStats(null);
+        setSpeechLive(null);
+        trackerRef.current = startSpeechTracking(stream, {
+          onFrame: (_hz, s) => setSpeechLive(s),
+        });
+      }
       setRecording(true);
       timerRef.current = setTimeout(stop, maxMs);
       return true;
@@ -76,10 +96,16 @@ export function useRecorder({ maxMs = 3000 }: { maxMs?: number } = {}) {
       /* ignore */
     }
     mrRef.current = null;
+    // 必须在音轨停止前取统计：track 一停，analyser 就再也采不到帧了
+    if (trackerRef.current) {
+      setSpeechStats(trackerRef.current.stop());
+      trackerRef.current = null;
+      setSpeechLive(null);
+    }
     setRecording(false);
   }
 
-  return { recording, audioUrl, micError, start, stop };
+  return { recording, audioUrl, micError, start, stop, speechStats, speechLive };
 }
 
 type SpeechRecognitionCtor = new () => {

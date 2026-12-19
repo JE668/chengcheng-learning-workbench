@@ -34,6 +34,9 @@ vi.mock('./useRecorder', () => ({
     micError: '',
     start: async () => true,
     stop: () => {},
+    // 背诗体检卡片与录音共用 hook：没录时两个值都是 null，卡片只显示提示
+    speechStats: null,
+    speechLive: null,
   }),
   recognizeSpeech: async () => '完全不相干的咕噜咕噜',
 }));
@@ -53,6 +56,14 @@ describe('古诗背诵 · 0 分反馈', () => {
         0
       );
     });
+  });
+
+  it('背诗体检卡与背诵按钮一起出现，提示语是背诗的说法', () => {
+    const { getByTestId, getByText } = render(<PoemModule />);
+    expect(getByTestId('speech-meter')).toBeTruthy();
+    expect(getByText(/背诗体检/)).toBeTruthy();
+    expect(getByTestId('speech-seconds').textContent).toBe('还没录');
+    expect(getByTestId('speech-hint').textContent).toContain('背得连贯');
   });
 
   it('⚠️ 显示「我听到的是」，让分数可解释', async () => {

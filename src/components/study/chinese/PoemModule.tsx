@@ -11,6 +11,7 @@ import { RepeatMachine } from '@/components/study/RepeatMachine';
 import { PoemMeaningQuiz } from '@/components/study/PoemMeaningQuiz';
 import { useModuleProgress } from '@/lib/module-progress';
 import { ModuleStars } from '@/components/study/ModuleStars';
+import { SpeechMeter } from '@/components/study/SpeechMeter';
 import { useRecorder, recognizeSpeech } from '../useRecorder';
 
 function PoemCard({ item }: { item: PoemItem }) {
@@ -19,7 +20,17 @@ function PoemCard({ item }: { item: PoemItem }) {
   // 古诗诵读（poems）关卡进度：背诵打分后记录星数，让孩子在中文城堡看到累计星星
   const { record: recordPoemStars } = useModuleProgress('chinese', 'poems');
   // 录音与回放是核心需求，识别打分尽力而为（失败不影响录音）——统一走共享 hook
-  const { recording, audioUrl, micError, start, stop: stopRecite } = useRecorder({ maxMs: 60000 });
+  // trackSpeech：同一条流上顺手做「背诗体检」——背诗光看字数命中不够，
+  // 家长还想知道孩子是不是念得像念经（调子平）、有没有一口气念完。
+  const {
+    recording,
+    audioUrl,
+    micError,
+    start,
+    stop: stopRecite,
+    speechStats,
+    speechLive,
+  } = useRecorder({ maxMs: 60000, trackSpeech: true });
 
   /** 我来背诵：开始录音 → 并行跑 zh 识别打分；背完点「停止录音」结束 */
   async function startRecite() {
@@ -62,7 +73,9 @@ function PoemCard({ item }: { item: PoemItem }) {
           </span>
         ))}
       </p>
-      <div className="flex gap-2 mt-3">
+      {/* ⚠️ 原来是 `flex` + 朗读按钮 `fullWidth`：w-full 会把 flex 容器占满，
+          右边「我来背诵」被挤成一条竖排文字（截图里才看出来）。改成两列等宽网格。 */}
+      <div className="grid grid-cols-2 gap-2 mt-3">
         <ClayButton
           variant="violet"
           size="sm"
@@ -122,6 +135,15 @@ function PoemCard({ item }: { item: PoemItem }) {
           )}
         </div>
       )}
+      {/* 🎙️ 背诗体检：和「看图说话」共用同一套采集层与卡片，
+          只把文案换成背诗的（少了「说 3 句话」这种与古诗无关的提示）。 */}
+      <SpeechMeter
+        stats={speechStats}
+        live={speechLive}
+        recording={recording}
+        title="背诗体检"
+        idleHint="开口背吧，背完点停止，这里告诉你背得连贯不连贯、有没有起伏。"
+      />
       {/* 🌙 诗意小问答（④号升级 2026-10-21）：读懂比背会更重要 */}
       <PoemMeaningQuiz poemTitle={item.title} />
 

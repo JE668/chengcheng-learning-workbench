@@ -378,4 +378,27 @@ test.describe('看图说话 - 说话体检', () => {
     // 有麦克风 → 实时听；没权限 → 提示去授权。两条路都不能把页面卡住
     await expect(page.getByText(/正在听你说|没能打开麦克风/)).toBeVisible({ timeout: 10000 });
   });
+
+  // 无头浏览器没有语音识别，也没有麦克风：这条路径专测「家长手记」兜底 ——
+  // 内容分析是纯函数，不依赖录音，所以这一段能在 CI 稳定复现。
+  test('手记下来的话也能判「说得对不对」', async ({ page }) => {
+    await page.goto('/study/talk');
+    await expect(page.getByTestId('talk-content')).toBeVisible();
+    await expect(page.getByTestId('talk-content-hint')).toBeVisible();
+
+    await page.locator('textarea').fill('小男孩在公园，正在放风筝。');
+    await expect(page.getByTestId('talk-content-stars')).toHaveAttribute('data-stars', '3');
+    await expect(page.getByTestId('talk-content-verdict')).toContainText('三句都说到了');
+    for (const i of [0, 1, 2]) {
+      await expect(page.getByTestId('talk-hit-' + i)).toHaveAttribute('data-hit', '1');
+    }
+    await expect(page.getByTestId('talk-heard')).toContainText('记下来的话');
+  });
+
+  test('背诗页面带同一套背诗体检卡', async ({ page }) => {
+    await page.goto('/study/chinese/poems');
+    await expect(page.getByTestId('speech-meter')).toBeVisible();
+    await expect(page.getByTestId('speech-meter')).toContainText('背诗体检');
+    await expect(page.getByTestId('speech-seconds')).toContainText('还没录');
+  });
 });

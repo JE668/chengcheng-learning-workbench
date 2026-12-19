@@ -23,9 +23,19 @@ export interface SpeechMeterProps {
   /** 录音进行中的实时统计，用来画跳动曲线 */
   live?: SpeechStats | null;
   recording?: boolean;
+  /** 卡片标题（背诗场景叫「背诗体检」） */
+  title?: string;
+  /** 没录时的提示语，不同场景说法不同 */
+  idleHint?: string;
 }
 
-export function SpeechMeter({ stats, live, recording = false }: SpeechMeterProps) {
+export function SpeechMeter({
+  stats,
+  live,
+  recording = false,
+  title = '说话体检',
+  idleHint = '按「开始录音」说 3 句话，录完这里会告诉你哪里可以更好。',
+}: SpeechMeterProps) {
   const shown = recording ? (live ?? EMPTY_SPEECH) : stats;
   const score = stats ? scoreSpeech(stats) : null;
   const contour = shown && shown.contour.length > 1 ? shown.contour : [0.5, 0.5];
@@ -37,7 +47,7 @@ export function SpeechMeter({ stats, live, recording = false }: SpeechMeterProps
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-black text-violet-900">
-          {recording ? '🎙️ 正在听你说…' : '🎙️ 说话体检'}
+          {recording ? '🎙️ 正在听你说…' : '🎙️ ' + title}
         </p>
         <span data-testid="speech-seconds" className="text-xs font-bold text-gray-500 tabular-nums">
           {recording
@@ -95,9 +105,7 @@ export function SpeechMeter({ stats, live, recording = false }: SpeechMeterProps
         </div>
       ) : (
         <p data-testid="speech-hint" className="mt-2 text-xs text-gray-500">
-          {recording
-            ? '大声说、慢慢说，说得越连贯越好听。'
-            : '按「开始录音」说 3 句话，录完这里会告诉你哪里可以更好。'}
+          {recording ? '大声说、慢慢说，说得越连贯越好听。' : idleHint}
         </p>
       )}
     </div>
