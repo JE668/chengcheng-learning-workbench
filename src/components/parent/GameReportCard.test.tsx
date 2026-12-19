@@ -77,4 +77,25 @@ describe('GameReportCard', () => {
     const second = screen.getByTestId('report-recent-1');
     expect(second.textContent).toContain('12月14日');
   });
+
+  it('每个游戏给出涨跌徽章：进步 ↑、掉分 ↓、首局', () => {
+    render(
+      <GameReportCard
+        report={reportFrom([
+          fact({ gameId: A, score: 20, startedAt: `${TODAY} 09:00:00` }),
+          fact({ gameId: A, score: 50, startedAt: `${TODAY} 10:00:00` }),
+          fact({ gameId: B, score: 5, startedAt: `${TODAY} 11:00:00` }),
+        ])}
+      />
+    );
+    // A 两局（排名第一）：20 → 50，涨 30
+    const up = screen.getByTestId('report-trend-0');
+    expect(up.getAttribute('data-direction')).toBe('up');
+    expect(up.getAttribute('data-delta')).toBe('30');
+    expect(up.textContent).toContain('↑');
+    // B 只玩过一局：首局
+    const first = screen.getByTestId('report-trend-1');
+    expect(first.getAttribute('data-direction')).toBe('first');
+    expect(first.textContent).toContain('首局');
+  });
 });

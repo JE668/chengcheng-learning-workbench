@@ -144,4 +144,41 @@ describe('buildGameReport', () => {
     expect(gameTitle(A)).toBe(games[0].title);
     expect(gameTitle('nope')).toBe('nope');
   });
+
+  it('每个游戏记最近 5 次成绩（旧 → 新），并算出本次 vs 上次', () => {
+    const facts: GameRunFact[] = [1, 2, 3, 4, 5, 6].map((i) =>
+      fact({ score: i * 10, startedAt: `${TODAY} 1${i}:00:00` })
+    );
+    const r = buildGameReport(facts, { today: TODAY, weekStart: WEEK_START });
+    const row = r.rows[0];
+    // 只留最后 5 次：20/30/40/50/60
+    expect(row.recentScores).toEqual([20, 30, 40, 50, 60]);
+    expect(row.trend.prev).toBe(50);
+    expect(row.trend.delta).toBe(10);
+    expect(row.trend.direction).toBe('up');
+    expect(row.trend.best).toBe(60);
+  });
+
+  it('两个游戏的走势互不串味', () => {
+    const r = buildGameReport(
+      [
+        fact({ gameId: A, score: 90, startedAt: `${TODAY} 10:00:00` }),
+        fact({ gameId: A, score: 40, startedAt: `${TODAY} 11:00:00` }),
+        fact({ gameId: B, score: 30, startedAt: `${TODAY} 12:00:00` }),
+      ],
+      { today: TODAY, weekStart: WEEK_START }
+    );
+    const a = r.rows.find((x) => x.gameId === A)!;
+    const b = r.rows.find((x) => x.gameId === B)!;
+    expect(a.recentScores).toEqual([90, 40]);
+    expect(a.trend.direction).toBe('down');
+    expect(a.trend.delta).toBe(-50);
+    expect(b.recentScores).toEqual([30]);
+    expect(b.trend.direction).toBe('first');
+  });
+
+  it('窗口内没有战绩的游戏不会出现在榜单上（空表不造假行）', () => {
+    const r = buildGameReport([], { today: TODAY, weekStart: WEEK_START });
+    expect(r.rows).toHaveLength(0);
+  });
 });

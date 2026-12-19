@@ -11,6 +11,7 @@
  */
 import { games } from '@/lib/moko';
 import { starsFor, type StarCount } from '@/lib/adventure-map';
+import { buildScoreTrend, type ScoreTrend } from '@/lib/score-trend';
 
 /** 一局已结算游戏的最小事实集（由 repo 层从 game_runs 取回）。 */
 export interface GameRunFact {
@@ -35,6 +36,10 @@ export interface GameReportRow {
   stars: StarCount;
   /** 最近一次玩的本地日 */
   lastDay: string;
+  /** 窗口内最近 5 次成绩（旧 → 新），家长端看走势用 */
+  recentScores: number[];
+  /** 本次 vs 上次的涨跌/平均/最高（与孩子端结算页同一口径） */
+  trend: ScoreTrend;
 }
 
 export interface GameRecentEntry {
@@ -111,6 +116,8 @@ export function buildGameReport(
         level,
         stars: 0,
         lastDay: f.day,
+        recentScores: [],
+        trend: buildScoreTrend([], 0),
       };
       byGame.set(f.gameId, row);
     }
@@ -121,6 +128,23 @@ export function buildGameReport(
     if (f.day === opts.today) todayPlays += 1;
     // 字符串比较对 YYYY-MM-DD 等价于日期比较；窗口右界用 today，未来数据不计入
     if (f.day >= opts.weekStart && f.day <= opts.today) weekPlays += 1;
+  }
+
+  // 每个游戏窗口内最近 5 次成绩（旧 → 新）：家长端看「这次比上次高了没」
+  const scoresByGame = new Map<string, { at: string; score: number }[]>();
+  for (const f of facts) {
+    const entry = { at: f.startedAt, score: normScore(f.score) };
+    const list = scoresByGame.get(f.gameId);
+    if (list) list.push(entry);
+    else scoresByGame.set(f.gameId, [entry]);
+  }
+  for (const [gameId, list] of scoresByGame) {
+    const row = byGame.get(gameId);
+    if (!row) continue;
+    const asc = [...list].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+    const scores = asc.slice(-5).map((e) => e.score);
+    row.recentScores = scores;
+    row.trend = buildScoreTrend(scores, scores[scores.length - 1] ?? 0);
   }
 
   // 星级口径复用冒险地图的 starsFor，保证「地图上几星」和「看板上几星」永远一致

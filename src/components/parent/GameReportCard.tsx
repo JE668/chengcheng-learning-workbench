@@ -10,6 +10,7 @@
  */
 import type { GameReport, GameReportRow } from '@/lib/game-report';
 import { GAME_REPORT_WINDOW_DAYS } from '@/lib/game-report';
+import { games } from '@/lib/moko';
 
 /** 0-3 星的固定字形，不用 emoji 拼串避免各端渲染宽度不一 */
 const STAR_ON = '★';
@@ -32,6 +33,21 @@ function shortDay(day: string): string {
   return `${Number(m[2])}月${Number(m[3])}日`;
 }
 
+/** 涨跌箭头：家长扫一眼就知道这个游戏最近在进步还是在掉 */
+function trendText(row: GameReportRow): string {
+  const { trend } = row;
+  if (trend.direction === 'first') return '首局';
+  if (trend.direction === 'up') return `↑ ${trend.delta}`;
+  if (trend.direction === 'down') return `↓ ${trend.delta}`;
+  return '持平';
+}
+
+function trendTone(row: GameReportRow): string {
+  if (row.trend.direction === 'up') return 'bg-emerald-50 text-emerald-700';
+  if (row.trend.direction === 'down') return 'bg-rose-50 text-rose-700';
+  return 'bg-gray-100 text-gray-500';
+}
+
 function Row({ row, rank }: { row: GameReportRow; rank: number }) {
   const medal = rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : `${rank + 1}.`;
   return (
@@ -43,6 +59,15 @@ function Row({ row, rank }: { row: GameReportRow; rank: number }) {
       <span className="min-w-0 flex-1 truncate font-bold text-violet-900">{row.title}</span>
       <span className="shrink-0 text-xs text-gray-500">
         {row.plays} 局 · 最高 {row.best} 分
+      </span>
+      <span
+        className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black ${trendTone(row)}`}
+        data-testid={`report-trend-${rank}`}
+        data-direction={row.trend.direction}
+        data-delta={row.trend.delta === null ? '' : row.trend.delta}
+        title={row.trend.summary}
+      >
+        {trendText(row)}
       </span>
       <Stars n={row.stars} />
     </li>
@@ -68,7 +93,7 @@ export default function GameReportCard({ report }: { report: GameReport }) {
 
       {totalPlays === 0 ? (
         <p className="text-sm text-gray-500" data-testid="report-empty">
-          这段时间还没有闯关记录。孩子端「游戏乐园」里的 32 个小游戏都会自动记战绩。
+          这段时间还没有闯关记录。孩子端「游戏乐园」里的 {games.length} 个小游戏都会自动记战绩。
         </p>
       ) : (
         <>
