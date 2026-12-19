@@ -115,6 +115,20 @@ export default function GamesPage() {
           <div className="text-3xl">➡️</div>
         </div>
       </Link>
+      <Link
+        href="/xiangqi"
+        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-red-700 to-amber-600 text-white shadow-lg hover:scale-[1.02] transition"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-lg font-black">🀄 象棋学堂 · 从走法到杀法</div>
+            <div className="text-sm opacity-90">
+              走法、记谱、开局、战术、杀法，一步一步摆给你看，再自己上手解
+            </div>
+          </div>
+          <div className="text-3xl">➡️</div>
+        </div>
+      </Link>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {games
           .filter((g) => g.id !== 'hanzi-signshop')

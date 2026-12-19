@@ -1,0 +1,108 @@
+import { test, expect } from '@playwright/test';
+
+// 象棋学堂的端到端护栏：
+// 1) 入口卡在乐园里，点进去是五个单元的课表；
+// 2) 看课能一步步走棋、走完能记账（进度落 localStorage，刷新还在）；
+// 3) 杀法题按规则判题：走对就绝杀，走错盘面不动；
+// 4) 两步杀第一手逼位后黑方会自动应一手。
+test.describe('象棋学堂', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/login');
+    // 只清一次：用 addInitScript 的话，刷新页面也会被清掉，测不出「进度落盘」。
+    await page.evaluate(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+  });
+
+  test('乐园里有象棋入口，点进去是学堂课表', async ({ page }) => {
+    await page.goto('/games');
+    const entry = page.locator('a[href="/xiangqi"]');
+    await expect(entry).toBeVisible();
+    await entry.click();
+    await expect(page).toHaveURL(/\/xiangqi/);
+    await expect(page.locator('[data-testid="xq-studio"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-unit-basics"]')).toHaveAttribute(
+      'data-active',
+      'true'
+    );
+    await expect(page.locator('[data-testid="xq-puzzle-che-bing"]')).toBeVisible();
+  });
+
+  test('看一课走完，记账后刷新还在', async ({ page }) => {
+    await page.goto('/xiangqi');
+    const firstLesson = page.locator('[data-testid^="xq-item-"]').first();
+    const id = await firstLesson.getAttribute('data-testid');
+    await firstLesson.click();
+    await expect(page.locator('[data-testid="xq-lesson"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-say"]')).toContainText('第 0 /');
+    await expect(page.locator('[data-testid="xq-prev"]')).toBeDisabled();
+    for (let i = 0; i < 12; i++) {
+      const next = page.locator('[data-testid="xq-next"]');
+      if ((await next.count()) === 0) break;
+      await next.click();
+    }
+    await expect(page.locator('[data-testid="xq-takeaway"]')).toBeVisible();
+    await page.locator('[data-testid="xq-done"]').click();
+    await expect(page.locator('[' + 'data-testid="' + id + '"]')).toHaveAttribute(
+      'data-done',
+      'true'
+    );
+    await page.reload();
+    await expect(page.locator('[' + 'data-testid="' + id + '"]')).toHaveAttribute(
+      'data-done',
+      'true'
+    );
+    await expect(page.getByText('1 /')).toBeVisible();
+  });
+
+  test('一步杀：点车看到绿点，点中路就绝杀', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-puzzle-che-bing"]').click();
+    await expect(page.locator('[data-testid="xq-puzzle"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-tip"]')).toHaveAttribute('data-won', 'false');
+    await page.locator('[data-testid="xq-cell-2-0"]').click();
+    await expect(page.locator('[data-testid="xq-cell-2-0"]')).toHaveAttribute(
+      'data-selected',
+      'true'
+    );
+    await expect(page.locator('[data-testid="xq-cell-2-4"]')).toHaveAttribute(
+      'data-target',
+      'true'
+    );
+    await page.locator('[data-testid="xq-cell-2-4"]').click();
+    await expect(page.locator('[data-testid="xq-tip"]')).toHaveAttribute('data-won', 'true');
+    await expect(page.locator('[data-testid="xq-tip"]')).toContainText('绝杀');
+    await expect(page.locator('[data-testid="xq-moves"]')).toContainText('车九平五');
+  });
+
+  test('乱走一手：盘面不动，提示说清原因', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-puzzle-che-bing"]').click();
+    await page.locator('[data-testid="xq-cell-2-0"]').click();
+    await page.locator('[data-testid="xq-cell-2-1"]').click();
+    await expect(page.locator('[data-testid="xq-tip"]')).toHaveAttribute('data-won', 'false');
+    await expect(page.locator('[data-testid="xq-cell-2-1"]')).toHaveAttribute('data-piece', 'none');
+    await expect(page.locator('[data-testid="xq-tries"]')).toContainText('试了 1 手');
+  });
+
+  test('两步杀：第一手逼位后黑方自动应一手', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-puzzle-shuang-che"]').click();
+    await page.locator('[data-testid="xq-cell-2-0"]').click();
+    await page.locator('[data-testid="xq-cell-2-4"]').click();
+    await expect(page.locator('[data-testid="xq-tip"]')).toHaveAttribute('data-won', 'false');
+    await expect(page.locator('[data-testid="xq-tip"]')).toContainText('黑方');
+    const moves = page.locator('[data-testid="xq-moves"]');
+    await expect(moves).toContainText('车九平五');
+    await expect(moves).toContainText('将');
+  });
+});
