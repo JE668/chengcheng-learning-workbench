@@ -37,6 +37,7 @@ import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
 import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Antonym from '@/lib/game-rules/antonym-bridge';
+import * as Shadow from '@/lib/game-rules/shadow-clock';
 import * as Teller from '@/lib/game-rules/time-teller';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
@@ -1149,6 +1150,44 @@ function verifyRadicalForge(
   return t;
 }
 
+function verifyShadowClock(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Shadow.normalizeShadowLevel(level);
+  const cfg = Shadow.SHADOW_LEVELS[lv - 1];
+  const rounds = Shadow.buildShadowRun(seed, lv);
+  const t = newTally();
+  let candles = cfg.candles;
+  let roundIdx = 0;
+  let perfect = true;
+  for (const raw of actions) {
+    // 事件只有一种：['place', 影子卡下标] —— 把木牌上的影子拖到杆子底下
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'place') throw new InvalidAction();
+    if (candles <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.cards.length) throw new InvalidAction();
+    const answer = Shadow.shadowOf(round.hour);
+    const card = round.cards[idx];
+    if (card.dir !== answer.dir || card.len !== answer.len) {
+      // 影子放错了：灭一支蜡烛，这张卡放回木牌，孩子还能再试。
+      scoreAnswer(t, false, Shadow.SHADOW_BASE_SCORE, Shadow.SHADOW_STREAK_BONUS);
+      candles -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Shadow.SHADOW_BASE_SCORE, Shadow.SHADOW_STREAK_BONUS);
+    if (perfect) t.score += Shadow.SHADOW_PERFECT_BONUS;
+    roundIdx += 1;
+    perfect = true;
+  }
+  if (roundIdx >= rounds.length) t.score += candles * Shadow.SHADOW_WIN_CANDLE_BONUS;
+  return t;
+}
 function verifyAntonymBridge(
   seed: number,
   level: number,
@@ -1652,6 +1691,7 @@ const VERIFIERS: Record<
   'light-circuit': verifyLightCircuit,
   'magnet-poles': verifyMagnetPoles,
   'antonym-bridge': verifyAntonymBridge,
+  'shadow-clock': verifyShadowClock,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,

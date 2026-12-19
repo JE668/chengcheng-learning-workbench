@@ -184,6 +184,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'food-chain',
       'light-circuit',
       'magnet-poles',
+      'shadow-clock',
       'production-chain',
       'decimal-chain',
       'equation-detective',

@@ -1008,6 +1008,34 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('plank')).toHaveAttribute('data-filled', '1');
     await expect(page.getByTestId('plank')).toContainText('热');
   });
+  test('影子时钟 - 摆好蜡烛、杆子与影子木牌', async ({ page }) => {
+    await page.goto('/games/shadow-clock?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('candle-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('clock-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('shadow-slot')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('shadow-slot')).toContainText('影子放这里');
+    await expect(page.locator('[data-testid^="card-"]')).toHaveCount(4);
+    await expect(page.getByTestId('shadow-prompt')).toContainText('太阳');
+  });
+
+  test('影子时钟 - 拖错了吹灭一根蜡烛，拖对了影子才落地', async ({ page }) => {
+    await page.goto('/games/shadow-clock?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777 第一个时刻是下午 5 点：影子该朝右且最长，card-0 是「右短」必然不对
+    await expect(page.getByTestId('card-0')).toHaveAttribute('data-dir', 'right');
+    await expect(page.getByTestId('card-0')).toHaveAttribute('data-len', '1');
+    await dragTo(page, 'card-0', 'shadow-slot');
+    await expect(page.getByTestId('candle-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('shadow-slot')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('shadow-tip')).toContainText('不对');
+    // card-1 是「右长」，正是这个时刻该有的影子
+    await dragTo(page, 'card-1', 'shadow-slot');
+    await expect(page.getByTestId('shadow-slot')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('shadow-slot')).toHaveAttribute('data-dir', 'right');
+    await expect(page.getByTestId('shadow-slot')).toHaveAttribute('data-len', '3');
+    await expect(page.getByTestId('card-1')).toHaveAttribute('data-used', '1');
+  });
 });
 
 /** 按住一张牌拖到另一块区域：pointerdown → 移动 → pointerup（触屏与鼠标同一套 Pointer Events） */

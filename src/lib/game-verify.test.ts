@@ -101,6 +101,7 @@ import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
 import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Antonym from '@/lib/game-rules/antonym-bridge';
+import * as Shadow from '@/lib/game-rules/shadow-clock';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -113,7 +114,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('40 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('41 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'antonym-bridge',
@@ -144,6 +145,7 @@ describe('game-verify 注册表', () => {
       'radical-forge',
       'schulte',
       'sentence-train',
+      'shadow-clock',
       'sound-memory',
       'spot-difference',
       'story-fork',
@@ -2425,6 +2427,110 @@ describe('light-circuit 重放', () => {
     expect(r).not.toBeNull();
     expect(r!.correct).toBe(0);
     expect(verifyGameRun('light-circuit', SEED, lv, [...actions, ['flip', bad]], 0)).toBeNull();
+  });
+});
+describe('shadow-clock 重放', () => {
+  const SEED = 2026;
+
+  function simScoreShadow(seq: { ok: boolean }[]) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Shadow.SHADOW_BASE_SCORE,
+        bonusPerStreak: Shadow.SHADOW_STREAK_BONUS,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  function answerIdx(round: ReturnType<typeof Shadow.buildShadowRun>[number]) {
+    const a = Shadow.shadowOf(round.hour);
+    return round.cards.findIndex((c) => c.dir === a.dir && c.len === a.len);
+  }
+
+  function wrongIdx(round: ReturnType<typeof Shadow.buildShadowRun>[number]) {
+    const a = Shadow.shadowOf(round.hour);
+    return round.cards.findIndex((c) => !(c.dir === a.dir && c.len === a.len));
+  }
+
+  function perfectShadow(seed: number, lv: number) {
+    const rounds = Shadow.buildShadowRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      actions.push(['place', answerIdx(round)]);
+      seq.push({ ok: true });
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('三档全对 = 逐时刻分 + 每个时刻完美分 + 剩余蜡烛奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Shadow.SHADOW_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectShadow(SEED, lv);
+      const r = verifyGameRun('shadow-clock', SEED, lv, actions, 0);
+      const expected =
+        simScoreShadow(seq) + rounds.length * Shadow.SHADOW_PERFECT_BONUS + cfg.candles * Shadow.SHADOW_WIN_CANDLE_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一个时刻放错一次：少一次完美分、少一支蜡烛', () => {
+    const lv = 2;
+    const cfg = Shadow.SHADOW_LEVELS[lv - 1];
+    const rounds = Shadow.buildShadowRun(SEED, lv);
+    const bad = wrongIdx(rounds[0]);
+    const actions: unknown[] = [['place', bad]];
+    const seq = [{ ok: false }];
+    for (let i = 0; i < rounds.length; i += 1) {
+      actions.push(['place', answerIdx(rounds[i])]);
+      seq.push({ ok: true });
+    }
+    const r = verifyGameRun('shadow-clock', SEED, lv, actions, 0);
+    const expected =
+      // 第一个时刻放错，那一个时刻就没有完美分，只有后面 rounds.length - 1 个时刻能拿。
+      simScoreShadow(seq) +
+      (rounds.length - 1) * Shadow.SHADOW_PERFECT_BONUS +
+      (cfg.candles - 1) * Shadow.SHADOW_WIN_CANDLE_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(rounds.length);
+    expect(r!.total).toBe(rounds.length + 1);
+  });
+
+  it('非法流水一律判 null', () => {
+    const lv = 1;
+    const rounds = Shadow.buildShadowRun(SEED, lv);
+    const all = rounds.map((round) => ['place', answerIdx(round)]);
+    expect(verifyGameRun('shadow-clock', SEED, lv, [...all, ['place', 0]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [['place', 99]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [['place', -1]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [['place', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [['place', '1']], 0)).toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [['drag', 0]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [['place']], 0)).toBeNull();
+  });
+
+  it('蜡烛灭完再交一步就判 null', () => {
+    const lv = 1;
+    const cfg = Shadow.SHADOW_LEVELS[lv - 1];
+    const rounds = Shadow.buildShadowRun(SEED, lv);
+    const bad = wrongIdx(rounds[0]);
+    const actions: unknown[] = [];
+    for (let i = 0; i < cfg.candles; i += 1) actions.push(['place', bad]);
+    expect(verifyGameRun('shadow-clock', SEED, lv, actions, 0)).not.toBeNull();
+    expect(verifyGameRun('shadow-clock', SEED, lv, [...actions, ['place', answerIdx(rounds[0])]], 0)).toBeNull();
+    const spent = verifyGameRun('shadow-clock', SEED, lv, actions, 0)!;
+    expect(spent.correct).toBe(0);
+    expect(spent.total).toBe(cfg.candles);
   });
 });
 describe('antonym-bridge 重放', () => {
