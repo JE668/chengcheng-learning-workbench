@@ -39,6 +39,7 @@ import {
 } from '@/lib/game-rules/castle-defense';
 import * as Character from '@/lib/game-rules/character-match';
 import * as Clock from '@/lib/game-rules/clock-shop';
+import * as Teller from '@/lib/game-rules/time-teller';
 import * as Compare from '@/lib/game-rules/compare-balance';
 import * as Count from '@/lib/game-rules/count-challenge';
 import * as Court from '@/lib/game-rules/courtroom-reaction';
@@ -110,7 +111,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('37 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('38 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'beat-math',
@@ -144,6 +145,7 @@ describe('game-verify 注册表', () => {
       'story-fork',
       'sudoku-isle',
       'stroke-line',
+      'time-teller',
       'tone-detective',
       'typo-detective',
       'word-bake',
@@ -2419,5 +2421,103 @@ describe('light-circuit 重放', () => {
     expect(r).not.toBeNull();
     expect(r!.correct).toBe(0);
     expect(verifyGameRun('light-circuit', SEED, lv, [...actions, ['flip', bad]], 0)).toBeNull();
+  });
+});
+describe('time-teller 重放', () => {
+  const SEED = 777;
+
+  function simScoreTeller(seq: { ok: boolean }[]) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Teller.TELLER_BASE_SCORE,
+        bonusPerStreak: Teller.TELLER_STREAK_BONUS,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 每一轮都按时间先后点对：把排好的 id 映射回架子下标 */
+  function perfectTeller(seed: number, lv: number) {
+    const rounds = Teller.buildTellerRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      for (const id of Teller.sortedIds(round)) {
+        const idx = round.rack.indexOf(id);
+        expect(idx).toBeGreaterThanOrEqual(0);
+        actions.push(['card', idx]);
+        seq.push({ ok: true });
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('三档全对 = 逐卡分 + 每轮完美分 + 剩余沙漏奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Teller.TELLER_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectTeller(SEED, lv);
+      const r = verifyGameRun('time-teller', SEED, lv, actions, 0);
+      const expected =
+        simScoreTeller(seq) +
+        rounds.length * Teller.TELLER_PERFECT_BONUS +
+        cfg.sand * Teller.TELLER_WIN_SAND_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一轮点错一张：少一个完美分、少一格沙漏，但仍能排完', () => {
+    const lv = 2;
+    const cfg = Teller.TELLER_LEVELS[lv - 1];
+    const rounds = Teller.buildTellerRun(SEED, lv);
+    const good = perfectTeller(SEED, lv);
+    const want = Teller.sortedIds(rounds[0])[0];
+    const wrongIdx = rounds[0].rack.findIndex((id) => id !== want);
+    expect(wrongIdx).toBeGreaterThanOrEqual(0);
+    const patched = [['card', wrongIdx], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('time-teller', SEED, lv, patched, 0);
+    const expected =
+      simScoreTeller(seq) +
+      (rounds.length - 1) * Teller.TELLER_PERFECT_BONUS +
+      (cfg.sand - 1) * Teller.TELLER_WIN_SAND_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(seq.length - 1);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 非整数 / 未知事件 / 非数组', () => {
+    const { actions } = perfectTeller(SEED, 1);
+    const first = actions[0];
+    expect(verifyGameRun('time-teller', SEED, 1, [...actions, first], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, [['card', 99]], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, [['card', -1]], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, [['card', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, [['card', '1']], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, [['lick', 1]], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, ['card'], 0)).toBeNull();
+    expect(verifyGameRun('time-teller', SEED, 1, [['card']], 0)).toBeNull();
+  });
+
+  it('沙漏漏光后再交也判 null，分数只算已经点对的', () => {
+    const lv = 1;
+    const cfg = Teller.TELLER_LEVELS[lv - 1];
+    const rounds = Teller.buildTellerRun(SEED, lv);
+    const want = Teller.sortedIds(rounds[0])[0];
+    const wrongIdx = rounds[0].rack.findIndex((id) => id !== want);
+    const wrongs = Array.from({ length: cfg.sand }, () => ['card', wrongIdx]);
+    expect(verifyGameRun('time-teller', SEED, lv, [...wrongs, ['card', 0]], 0)).toBeNull();
+    const r = verifyGameRun('time-teller', SEED, lv, wrongs, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(r!.total).toBe(cfg.sand);
   });
 });

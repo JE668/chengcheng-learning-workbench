@@ -925,4 +925,29 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('circuit-note')).toContainText('串联');
     await expect(page.getByTestId('lamp-count')).toHaveAttribute('data-count', '1');
   });
+
+  test('时间问答 - 开局沙漏满、时间轴空着，卡片上写着时刻', async ({ page }) => {
+    await page.goto('/games/time-teller?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('sand-count')).toHaveAttribute('data-count', '8');
+    await expect(page.getByTestId('round-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('teller-prompt')).toContainText('先后顺序');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('card-3')).toHaveAttribute('data-used', '0');
+    await expect(page.getByTestId('card-0')).toContainText('背书包上学');
+  });
+
+  test('时间问答 - 点早了沙漏漏一格，按先后顺序点就进时间轴', async ({ page }) => {
+    await page.goto('/games/time-teller?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777 第一轮先后：背书包上学 8:00 → 上体育课 16:00 → 吃晚饭 19:30 → 洗澡 20:00
+    await page.getByTestId('card-3').click();
+    await expect(page.getByTestId('sand-count')).toHaveAttribute('data-count', '7');
+    await expect(page.getByTestId('card-3')).toHaveAttribute('data-used', '0');
+    await expect(page.getByTestId('teller-tip')).toContainText('还没轮到');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '0');
+    await page.getByTestId('card-0').click();
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('slot-0')).toContainText('背书包上学');
+  });
 });

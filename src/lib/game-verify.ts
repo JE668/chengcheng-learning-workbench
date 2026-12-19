@@ -35,6 +35,7 @@ import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Eq from '@/lib/game-rules/equation-detective';
 import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
+import * as Teller from '@/lib/game-rules/time-teller';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as Sentence from '@/lib/game-rules/sentence-builder';
@@ -1230,6 +1231,48 @@ function verifyFoodChain(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+function verifyTimeTeller(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Teller.normalizeTellerLevel(level);
+  const cfg = Teller.TELLER_LEVELS[lv - 1];
+  const rounds = Teller.buildTellerRun(seed, lv);
+  const t = newTally();
+  let sand = cfg.sand;
+  let roundIdx = 0;
+  let placed = 0;
+  let perfect = true;
+  for (const raw of actions) {
+    // 事件只有一种：['card', 卡片在架子上的下标] —— 按时间先后依次点卡片
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'card') throw new InvalidAction();
+    if (sand <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.rack.length) throw new InvalidAction();
+    const want = Teller.sortedIds(round)[placed];
+    if (round.rack[idx] !== want) {
+      // 点错了：卡片不动，掉一格沙漏
+      scoreAnswer(t, false, Teller.TELLER_BASE_SCORE, Teller.TELLER_STREAK_BONUS);
+      sand -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Teller.TELLER_BASE_SCORE, Teller.TELLER_STREAK_BONUS);
+    placed += 1;
+    if (placed >= round.cards.length) {
+      if (perfect) t.score += Teller.TELLER_PERFECT_BONUS;
+      roundIdx += 1;
+      placed = 0;
+      perfect = true;
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += sand * Teller.TELLER_WIN_SAND_BONUS;
+  return t;
+}
 function verifyNumberHop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Hop.normalizeHopLevel(level);
   const cfg = Hop.HOP_LEVELS[lv - 1];
@@ -1542,6 +1585,7 @@ const VERIFIERS: Record<
   'story-fork': verifyStoryFork,
   'sudoku-isle': verifySudokuIsle,
   'stroke-line': verifyStrokeLine,
+  'time-teller': verifyTimeTeller,
   'tone-detective': verifyToneDetective,
   'typo-detective': verifyTypoDetective,
   'word-bake': verifyWordBake,

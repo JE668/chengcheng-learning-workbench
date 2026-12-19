@@ -171,6 +171,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'beat-math',
       'angle-magic',
       'number-hop',
+      'time-teller',
     ],
   },
   {
