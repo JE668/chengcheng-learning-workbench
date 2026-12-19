@@ -1,7 +1,14 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { LESSONS, PUZZLES, UNITS, lessonsOf, type UnitKey } from '@/lib/xiangqi/lessons';
+import {
+  LESSONS,
+  PIECE_GUIDE,
+  PUZZLES,
+  UNITS,
+  lessonsOf,
+  type UnitKey,
+} from '@/lib/xiangqi/lessons';
 import {
   doneCount,
   getProgressServerSnapshot,
@@ -97,6 +104,43 @@ export default function XiangqiStudio() {
       <p className="mb-2 text-xs font-bold text-white/60">
         {UNITS.find((u) => u.key === unit)?.desc}
       </p>
+      {unit === 'basics' ? (
+        <div className="mb-1 flex items-baseline gap-1.5">
+          <span className="text-[11px] font-black text-white/75">🧩 棋子图鉴</span>
+          <span className="text-[10px] font-bold text-white/45">点一张，直接看它怎么走</span>
+        </div>
+      ) : null}
+      {unit === 'basics' ? (
+        <div data-testid="xq-guide" className="mb-2 flex gap-2 overflow-x-auto pb-1">
+          {PIECE_GUIDE.map((g) => {
+            const learned = progress.lessons.includes(g.lessonId);
+            return (
+              <button
+                key={g.key}
+                type="button"
+                data-testid={'xq-guide-' + g.key}
+                data-done={learned ? 'true' : 'false'}
+                onClick={() => {
+                  sfxClick();
+                  setOpen({ kind: 'lesson', id: g.lessonId });
+                }}
+                className="flex w-[9.5rem] shrink-0 flex-col gap-1 rounded-2xl bg-white/10 p-2 text-left ring-1 ring-white/15 transition active:scale-95"
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ffe9a8] text-sm font-black text-[#7a2a12] shadow-[0_2px_0_#8a5a2d]">
+                    {g.glyph}
+                  </span>
+                  <span className="truncate text-xs font-black text-white/90">
+                    {g.name}
+                    {learned ? ' ✓' : ''}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold leading-snug text-white/65">{g.move}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {lessonsOf(unit).map((l) => {
           const learned = progress.lessons.includes(l.id);

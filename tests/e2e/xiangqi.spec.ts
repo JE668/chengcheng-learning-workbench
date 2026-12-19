@@ -23,6 +23,27 @@ test.describe('象棋学堂', () => {
     await expect(page).toHaveURL(/\/home/);
   });
 
+  test('基础单元有七种棋子的图鉴，点「士」直接进那一课', async ({ page }) => {
+    await page.goto('/xiangqi');
+    const guide = page.locator('[data-testid="xq-guide"]');
+    await expect(guide).toBeVisible();
+    await expect(page.locator('[data-testid^="xq-guide-"]')).toHaveCount(7);
+    await page.locator('[data-testid="xq-guide-advisor"]').click();
+    await expect(page.locator('[data-testid="xq-lesson"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-say"]')).toContainText('第 0 / 3 步');
+    await page.locator('[data-testid="xq-next"]').click();
+    await page.locator('[data-testid="xq-next"]').click();
+    await expect(page.locator('[data-testid="xq-say"]')).toContainText('斜上一步到左上角');
+  });
+
+  test('图鉴只在基础单元出现，切到记谱就收起来', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await expect(page.locator('[data-testid="xq-guide"]')).toBeVisible();
+    await page.locator('[data-testid="xq-unit-notation"]').click();
+    await expect(page.locator('[data-testid="xq-guide"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="xq-item-rook"]')).toHaveCount(0);
+  });
+
   test('乐园里有象棋入口，点进去是学堂课表', async ({ page }) => {
     await page.goto('/games');
     const entry = page.locator('a[href="/xiangqi"]');

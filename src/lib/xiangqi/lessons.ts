@@ -26,7 +26,7 @@ export const UNITS: Unit[] = [
     title: '基础与规则',
     icon: '♟️',
     grad: 'from-moko-pink to-moko-rose',
-    desc: '棋盘、走法、蹩马腿、将帅不见面',
+    desc: '棋盘与九宫、七种棋子走法（车马炮兵士象帅）、将帅不见面',
   },
   {
     key: 'notation',
@@ -55,6 +55,65 @@ export const UNITS: Unit[] = [
     icon: '⚔️',
     grad: 'from-violet-500 to-moko-purple',
     desc: '一步杀、两步杀闯关',
+  },
+];
+
+/**
+ * 棋子图鉴：基础单元的「一屏看完七种走法」。
+ *
+ * `lessonId` 指到具体那一课，点卡片直接进课——图鉴只做速查，不重复讲一遍。
+ */
+export interface PieceGuide {
+  key: string;
+  glyph: string;
+  name: string;
+  move: string;
+  lessonId: string;
+}
+
+export const PIECE_GUIDE: PieceGuide[] = [
+  { key: 'rook', glyph: '車', name: '车', move: '直线走到底，路上不能有子。', lessonId: 'rook' },
+  {
+    key: 'knight',
+    glyph: '馬',
+    name: '马',
+    move: '走「日」字，马腿被别就走不了。',
+    lessonId: 'knight-leg',
+  },
+  {
+    key: 'cannon',
+    glyph: '炮',
+    name: '炮',
+    move: '走法像车，吃子必须隔一个炮架。',
+    lessonId: 'cannon',
+  },
+  {
+    key: 'pawn',
+    glyph: '兵',
+    name: '兵/卒',
+    move: '只能向前一格，过河后才能左右走。',
+    lessonId: 'pawn',
+  },
+  {
+    key: 'advisor',
+    glyph: '士',
+    name: '士',
+    move: '九宫里斜走一格，一辈子不出宫。',
+    lessonId: 'advisor',
+  },
+  {
+    key: 'elephant',
+    glyph: '象',
+    name: '象/相',
+    move: '田字斜走两格，象眼不能堵，不过河。',
+    lessonId: 'elephant',
+  },
+  {
+    key: 'king',
+    glyph: '帥',
+    name: '帅/将',
+    move: '九宫里横竖走一格，斜着不行。',
+    lessonId: 'king',
   },
 ];
 
@@ -234,6 +293,107 @@ export const LESSONS: Lesson[] = [
       { from: { r: 6, c: 6 }, to: { r: 5, c: 6 }, say: '没过的兵也能往前走，但它还不能横着走。' },
     ],
     takeaway: '兵一步一格只向前，过河后才多出左右两条路。',
+  },
+  {
+    id: 'advisor',
+    unit: 'basics',
+    title: '士：九宫里斜着走一格',
+    tag: '士',
+    summary:
+      '士走斜线，一次一格，而且一辈子不出九宫。九宫里只有 5 个点能落脚，士就在这 5 个点上打转。',
+    board: [
+      '...k.....',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '...AK....',
+    ],
+    focus: { r: 9, c: 3 },
+    steps: [
+      { from: { r: 9, c: 3 }, to: { r: 8, c: 4 }, say: '士斜着往上走一格，落在九宫正中心。' },
+      {
+        from: { r: 8, c: 4 },
+        to: { r: 7, c: 3 },
+        say: '再斜上一步到左上角——士只走斜线，横着竖着都走不了。',
+      },
+      {
+        from: { r: 7, c: 3 },
+        to: { r: 8, c: 4 },
+        say: '到了角上就只剩一条路：斜着退回中心。九宫之外一步也不能去。',
+      },
+    ],
+    takeaway: '士 = 斜走一格 + 不出九宫；九宫里只有 5 个点，士在上面来回换位置。',
+  },
+  {
+    id: 'elephant',
+    unit: 'basics',
+    title: '象：田字走，象眼不能堵',
+    tag: '象',
+    summary:
+      '象走「田」字，斜走两格，中间那个交叉点叫象眼。象眼有子，这个方向就走不了；象也过不了河。',
+    board: [
+      '...k.....',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '...p.....',
+      '..B.K....',
+    ],
+    focus: { r: 9, c: 2 },
+    steps: [
+      {
+        from: { r: 9, c: 2 },
+        to: { r: 7, c: 0 },
+        say: '象走田字：斜着走两格到左边底线，象眼（8 路 1 列）空着才走得动。',
+      },
+      { from: { r: 7, c: 0 }, to: { r: 5, c: 2 }, say: '再走一个田字回到中路，正好停在河沿上。' },
+      {
+        from: { r: 5, c: 2 },
+        to: { r: 7, c: 4 },
+        say: '又一个田字往下走。注意：本来想从原位上右边，可象眼被黑卒堵住了，只能绕这一边。',
+      },
+    ],
+    takeaway: '象 = 田字斜走两格，象眼被堵就废一路，而且象一步也过不了河。',
+  },
+  {
+    id: 'king',
+    unit: 'basics',
+    title: '帅和将：九宫里走一格',
+    tag: '帅',
+    summary:
+      '帅和将走法一样：横或竖走一格，斜着不行，也出不了九宫。所以「站在九宫中心」是它最灵活的位置。',
+    board: [
+      '...k.....',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+      '....K....',
+    ],
+    focus: { r: 9, c: 4 },
+    steps: [
+      { from: { r: 9, c: 4 }, to: { r: 8, c: 4 }, say: '帅往上走一格。' },
+      { from: { r: 8, c: 4 }, to: { r: 8, c: 5 }, say: '再横着走一格，也还是一格。' },
+      {
+        from: { r: 8, c: 5 },
+        to: { r: 7, c: 5 },
+        say: '走到九宫右上角：再往上、再往右都出宫了，帅只能退回来。',
+      },
+    ],
+    takeaway: '帅将 = 横竖一格 + 不出九宫；斜着不能走，出宫就是犯规。',
   },
   {
     id: 'facing',

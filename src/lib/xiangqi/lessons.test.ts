@@ -13,7 +13,7 @@ import {
 } from './board';
 import { moveToNotation } from './notation';
 import { findMate } from './solver';
-import { LESSONS, PUZZLES, UNITS, lessonById, lessonsOf, puzzleById } from './lessons';
+import { LESSONS, PIECE_GUIDE, PUZZLES, UNITS, lessonById, lessonsOf, puzzleById } from './lessons';
 
 describe('xiangqi 课程数据', () => {
   it('五个单元都有课，且课的单元键都合法', () => {
@@ -52,6 +52,24 @@ describe('xiangqi 课程数据', () => {
         expect(step.say.length).toBeGreaterThan(0);
         board = applyMove(board, step);
       }
+    }
+  });
+
+  it('棋子图鉴七种齐全，指到的课都在基础单元', () => {
+    expect(PIECE_GUIDE).toHaveLength(7);
+    expect(PIECE_GUIDE.map((g) => g.glyph).join('')).toBe('車馬炮兵士象帥');
+    for (const g of PIECE_GUIDE) {
+      const lesson = lessonById(g.lessonId);
+      expect(lesson, g.key + ' 指到的课不存在').toBeTruthy();
+      expect(lesson!.unit, g.key + ' 应该指到基础单元').toBe('basics');
+      expect(g.move.length, g.key + ' 的走法说明太短').toBeGreaterThan(6);
+    }
+  });
+
+  it('基础单元的课覆盖全部七种棋子走法', () => {
+    const tags = lessonsOf('basics').map((l) => l.tag);
+    for (const piece of ['车', '马', '炮', '兵', '士', '象', '帅']) {
+      expect(tags, piece + ' 缺走法课').toContain(piece);
     }
   });
 

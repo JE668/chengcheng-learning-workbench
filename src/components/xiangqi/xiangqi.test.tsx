@@ -53,6 +53,27 @@ describe('象棋学堂', () => {
     expect(screen.getByTestId('xq-item-' + notationFirst.id)).toBeInTheDocument();
   });
 
+  it('基础单元顶部有七种棋子的图鉴，点一张直接进那一课', async () => {
+    const user = userEvent.setup();
+    render(<XiangqiStudio />);
+    const guide = screen.getByTestId('xq-guide');
+    expect(guide).toBeInTheDocument();
+    for (const key of ['rook', 'knight', 'cannon', 'pawn', 'advisor', 'elephant', 'king']) {
+      expect(screen.getByTestId('xq-guide-' + key)).toHaveAttribute('data-done', 'false');
+    }
+    expect(screen.getByTestId('xq-guide-advisor')).toHaveTextContent('士');
+    await user.click(screen.getByTestId('xq-guide-advisor'));
+    expect(screen.getByTestId('xq-lesson')).toHaveTextContent('士：九宫里斜着走一格');
+  });
+
+  it('图鉴只在基础单元出现，别的单元不重复占位', async () => {
+    const user = userEvent.setup();
+    render(<XiangqiStudio />);
+    expect(screen.getByTestId('xq-guide')).toBeInTheDocument();
+    await user.click(screen.getByTestId('xq-unit-opening'));
+    expect(screen.queryByTestId('xq-guide')).toBeNull();
+  });
+
   it('看一课：下一步逐步走棋，走完给要诀，学会了就记账并回列表', async () => {
     const user = userEvent.setup();
     const lesson = lessonsOf('basics').find((l) => l.steps.length > 0) ?? lessonsOf('basics')[0];
