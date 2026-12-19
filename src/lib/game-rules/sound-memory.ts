@@ -6,11 +6,14 @@ import { makeRng } from '@/lib/ga-engine';
 export const TOTAL_ROUNDS = 5;
 export const BATTERY = 10;
 
+/** 四只萌可鼓：序列只用 0..PAD_COUNT-1，孩子靠听音高分辨，不靠数字。 */
+export const PAD_COUNT = 4;
+
 export type Rng = ReturnType<typeof makeRng>;
 
 /** 生成一串数字（确定性）。 */
 export function makeSeq(rng: Rng, len: number): number[] {
   const s: number[] = [];
-  for (let i = 0; i < len; i++) s.push(rng.int(0, 9));
+  for (let i = 0; i < len; i++) s.push(rng.int(0, PAD_COUNT - 1));
   return s;
 }

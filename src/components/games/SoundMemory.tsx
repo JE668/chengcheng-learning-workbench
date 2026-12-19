@@ -1,19 +1,35 @@
 'use client';
 
+/**
+ * 声音记忆（sound-memory）
+ *
+ * 听一串鼓点，用同样的鼓敲回来。
+ * GA 化：确定性鼓点序列、耳力电量（顺序错耗电）、连击加分、每关长度递增。
+ * 机关：四只萌可鼓（DrumPad）代替数字键盘 —— 听的是鼓、敲的也是鼓，
+ * 孩子不用在「声音」和「数字」之间来回翻译。
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { speakZh, praise, playTtsEnd } from '@/lib/speak';
+import { speakZh, praise } from '@/lib/speak';
 import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
+import { playDrum } from '@/lib/drum';
+import { DrumPad } from '@/components/machines/DrumPad';
 
-import { TOTAL_ROUNDS, BATTERY, Rng, makeSeq } from '@/lib/game-rules/sound-memory';
+import { TOTAL_ROUNDS, BATTERY, PAD_COUNT, Rng, makeSeq } from '@/lib/game-rules/sound-memory';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
-// 声音记忆：听一串数字，按顺序点出来。
-// GA 化：确定性数字串、耳力电量（顺序点错耗电，听对回电）、连击 +20 起、
-// 一局复盘（每关长度递增，越到后面越难）。
+const PAD_FACES = ['🐰', '🐻', '🐼', '🦊'];
+const PAD_CHIP = ['bg-rose-500', 'bg-orange-500', 'bg-emerald-500', 'bg-blue-500'];
+
+/** 回放节奏：亮一下 440ms、间隔 120ms，一串 5 下约 2.8 秒 */
+const LIT_MS = 440;
+const GAP_MS = 120;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export default function SoundMemory({
   onFinish,
   level = 1,
@@ -24,11 +40,12 @@ export default function SoundMemory({
   const baseLen = level === 1 ? 3 : level === 2 ? 4 : 5;
   const baseSeed = baseLen * 1709 + 41;
   const rngRef = useRef<Rng>(makeRng(baseSeed));
-  // 首帧确定性（SSR 一致性）：固定种子生成数字串，挂载后换种子。
+  // 首帧确定性（SSR 一致性）：固定种子生成鼓点，挂载后换种子。
   const [seq, setSeq] = useState<number[]>(() => makeSeq(makeRng(baseSeed), baseLen));
   const [round, setRound] = useState(0);
   const [input, setInput] = useState<number[]>([]);
   const [playing, setPlaying] = useState(false);
+  const [lit, setLit] = useState<number | null>(null);
   const [result, setResult] = useState<'idle' | 'wrong'>('idle');
   const [done, setDone] = useState(false);
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -58,22 +75,21 @@ export default function SoundMemory({
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 
-  async function play() {
+  /** 把一串鼓点放给孩子听：亮灯 + 出声，一下一下来 */
+  async function play(list: number[] = seq) {
     if (playing || done) return;
     setPlaying(true);
-    const digits = seq.map(String);
-    // 先整体播报一遍（带顿号分隔），让孩子知道共有几位数字
-    await playTtsEnd('请记住这一串数字：' + digits.join('、'), 'zh', { wsRate: 0.7 });
-    // 再逐位朗读，每位之间留停顿，方便按顺序记忆
-    for (const d of digits) {
-      await playTtsEnd(d, 'zh', { wsRate: 0.6, pauseMs: 400 });
-      // 兼容 Web Speech 降级路径（它不读 pauseMs 静音），统一补一个短停顿
-      await new Promise((r) => setTimeout(r, 250));
+    for (const pad of list) {
+      setLit(pad);
+      playDrum(pad);
+      await sleep(LIT_MS);
+      setLit(null);
+      await sleep(GAP_MS);
     }
     setPlaying(false);
   }
 
-  // 进入每一关自动播一次。play 依赖 playing/done/seq，直接放进依赖会让
+  // 进入每一关自动放一遍。play 依赖 playing/done/seq，直接放进依赖会让
   // 「play 改 playing → play 换身份 → effect 重跑」自激，所以用 ref 转发最新实现：
   // 触发只跟 round/seq 变，执行时拿到的永远是最新闭包。
   const playRef = useRef(play);
@@ -87,10 +103,10 @@ export default function SoundMemory({
     return () => clearTimeout(t);
   }, [round, seq]);
 
-  function tapDigit(d: number) {
+  function tapPad(pad: number) {
     if (playing || result !== 'idle' || done) return;
     if (input.length >= seq.length) return;
-    setInput((arr) => [...arr, d]);
+    setInput((arr) => [...arr, pad]);
   }
 
   function submit() {
@@ -101,7 +117,9 @@ export default function SoundMemory({
       if (ok) sfxCorrect();
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
-    } catch {}
+    } catch {
+      /* 忽略 */
+    }
     ga.answer(ok);
     if (ok) {
       praise();
@@ -123,7 +141,7 @@ export default function SoundMemory({
       wrongTimer.current = setTimeout(() => {
         setInput([]);
         setResult('idle');
-        play();
+        void play();
       }, 1600);
     }
   }
@@ -134,7 +152,7 @@ export default function SoundMemory({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-[calc(5.75rem_+_env(safe-area-inset-bottom))] md:pb-0">
       <GaHud
         battery={ga.battery}
         maxBattery={ga.maxBattery}
@@ -143,12 +161,14 @@ export default function SoundMemory({
         extra={Math.min(round + 1, TOTAL_ROUNDS) + '/' + TOTAL_ROUNDS + ' · 长度 ' + seq.length}
       />
       <div className="rounded-2xl p-3 bg-gradient-to-br from-moko-violet to-moko-blue text-white text-center shadow">
-        <p className="font-bold">👂 睿智萌可：仔细听数字，按顺序点出来！</p>
+        <p className="font-bold">👂 睿智萌可：仔细听鼓点，用同样的鼓敲回来！</p>
       </div>
 
       <div className="flex justify-center gap-3">
         <button
-          onClick={play}
+          onClick={() => {
+            void play();
+          }}
           disabled={playing}
           className="px-5 py-2 rounded-full bg-purple-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
         >
@@ -156,17 +176,23 @@ export default function SoundMemory({
         </button>
       </div>
 
-      {/* 输入显示 */}
-      <div className="rounded-2xl p-4 bg-white shadow border-2 border-moko-blue/20 flex items-center justify-center gap-3 min-h-[60px]">
+      {/* 输入显示：敲了哪只鼓，就出现哪只萌可的脸 */}
+      <div
+        data-testid="drum-input"
+        className="rounded-2xl p-4 bg-white shadow border-2 border-moko-blue/20 flex items-center justify-center gap-3 min-h-[60px]"
+      >
         {input.length === 0 ? (
-          <span className="text-gray-500 text-sm">听完数字，按顺序点下面的键盘～</span>
+          <span className="text-gray-500 text-sm">听完鼓点，按顺序敲下面的鼓～</span>
         ) : (
           input.map((d, i) => (
             <span
               key={i}
-              className="w-10 h-10 rounded-xl bg-sky-700 text-white font-black text-2xl flex items-center justify-center shadow"
+              className={
+                'w-10 h-10 rounded-xl text-white text-2xl flex items-center justify-center shadow ' +
+                (PAD_CHIP[d] ?? PAD_CHIP[0])
+              }
             >
-              {d}
+              {PAD_FACES[d] ?? PAD_FACES[0]}
             </span>
           ))
         )}
@@ -176,22 +202,16 @@ export default function SoundMemory({
         <p className="text-center font-bold text-red-500">💡 再听一次，记住顺序哦～</p>
       )}
 
-      {/* 数字键盘 */}
-      <div className="grid grid-cols-5 gap-2">
-        {Array.from({ length: 10 }, (_, d) => (
-          <button
-            key={d}
-            onClick={() => tapDigit(d)}
-            disabled={playing || input.length >= seq.length}
-            className="py-4 rounded-2xl font-black text-2xl shadow bg-white text-sky-700 border-2 border-moko-blue/30 active:scale-95 transition disabled:opacity-50"
-          >
-            {d}
-          </button>
-        ))}
-      </div>
+      <DrumPad
+        pads={PAD_COUNT}
+        lit={lit}
+        disabled={playing || done || input.length >= seq.length || result !== 'idle'}
+        onHit={tapPad}
+      />
 
       <div className="flex justify-center gap-3">
         <button
+          data-testid="drum-back"
           onClick={backspace}
           disabled={playing || input.length === 0}
           className="px-5 py-2 rounded-full bg-gray-100 text-gray-600 font-bold text-sm active:scale-95 transition disabled:opacity-50"
@@ -199,6 +219,7 @@ export default function SoundMemory({
           ⌫ 退一格
         </button>
         <button
+          data-testid="drum-submit"
           onClick={submit}
           disabled={playing || input.length !== seq.length}
           className="px-6 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"

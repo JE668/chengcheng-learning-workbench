@@ -18,6 +18,8 @@ import { useMountEffect } from '@/lib/use-mount-effect';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 import { timeSeed } from '@/lib/ga-engine';
 import { speakPinyin } from '@/lib/speak';
+import { MATCH_THRESHOLD } from '@/lib/pitch-tone';
+import { PitchMeter, type PitchResult } from '@/components/machines/PitchMeter';
 import {
   TONE_BASE_SCORE,
   TONE_BAKE_LEVELS,
@@ -49,6 +51,14 @@ const CONTOURS: Record<number, string> = {
   2: 'M2 15 L26 3',
   3: 'M2 7 Q7 20 26 4',
   4: 'M2 3 L26 15',
+};
+
+/** 音高曲线的形状说法（给孩子的词，不是声调学名） */
+const SHAPE_TEXT: Record<number, string> = {
+  1: '又高又平',
+  2: '往上扬',
+  3: '先降再升',
+  4: '一路往下',
 };
 
 export default function ToneDetective({ onFinish, level }: Props) {
@@ -242,6 +252,24 @@ export default function ToneDetective({ onFinish, level }: Props) {
     }, 1200);
   }
 
+  /** 麦克风测出的音高形状：够像就替孩子预判一个炉子，孩子仍可自己改 */
+  function handlePitch(res: PitchResult | null) {
+    if (phaseRef.current !== 'bake' || feedback) return;
+    if (!res) {
+      setTip('麦克风没听见，用耳朵判断，或者再念一遍～');
+      return;
+    }
+    if (res.similarity < MATCH_THRESHOLD) {
+      setTip('曲线抓得不太清，再念一遍，把声音拖长一点～');
+      return;
+    }
+    const pct = Math.round(res.similarity * 100);
+    setTip(
+      '麦克风听到你的音高' + SHAPE_TEXT[res.tone] + '，很像第 ' + res.tone + ' 声（' + pct + '%）。'
+    );
+    later(() => pick(res.tone), 900);
+  }
+
   const customer = CUSTOMERS[idx % CUSTOMERS.length];
 
   return (
@@ -325,6 +353,14 @@ export default function ToneDetective({ onFinish, level }: Props) {
           >
             🔊
           </button>
+        </div>
+
+        <div className="mb-2">
+          <PitchMeter
+            key={idx}
+            disabled={feedback !== null || phase !== 'bake'}
+            onResult={handlePitch}
+          />
         </div>
 
         <div data-testid="oven-grid" className="grid grid-cols-2 gap-1.5">

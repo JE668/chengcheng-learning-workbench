@@ -45,6 +45,34 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(cards.first()).toHaveAttribute('data-open', '1');
   });
 
+  test('声音记忆 - 四只萌可鼓，敲一只记一只，敲错能退回去', async ({ page }) => {
+    await page.goto('/games/sound-memory?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    const pads = page.locator('[data-testid^="drum-pad-"]');
+    await expect(pads).toHaveCount(4);
+    await expect(page.getByTestId('drum-input')).toContainText('按顺序敲下面的鼓');
+    await expect(page.getByTestId('drum-submit')).toBeDisabled();
+
+    await pads.first().click();
+    await expect(page.getByTestId('drum-input')).not.toContainText('按顺序敲下面的鼓');
+    await page.getByTestId('drum-back').click();
+    await expect(page.getByTestId('drum-input')).toContainText('按顺序敲下面的鼓');
+  });
+
+  test('声调烤炉 - 音高尺拿不到麦克风时退回纯手动', async ({ page }) => {
+    await page.goto('/games/tone-detective?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.getByTestId('pitch-meter')).toBeVisible();
+    await expect(page.getByTestId('pitch-result')).toContainText('还没测');
+
+    // 无头浏览器没有麦克风权限：要么没有接口，要么直接拒绝，两条路都提示手动
+    await page.getByTestId('pitch-start').click();
+    await expect(page.getByTestId('pitch-hint')).toContainText(/麦克风|允许/);
+    await expect(page.getByTestId('oven-1')).toBeEnabled();
+  });
+
   test('识字招牌铺 - 左架偏旁 + 右架部件，刷墨后招牌挂上街', async ({ page }) => {
     await page.goto('/games/hanzi-signshop?seed=777');
     await page.getByRole('button', { name: /开始游戏/ }).click();
@@ -322,7 +350,7 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="burn-count"]')).toHaveAttribute('data-count', '3');
     await expect(page.locator('[data-testid="bread-count"]')).toHaveAttribute('data-count', '0');
     await expect(page.locator('[data-testid="order"]')).toContainText('第 1 炉');
-    expect(await page.locator('[data-tone]').count()).toBe(4);
+    expect(await page.locator('[data-testid^="oven-"][data-tone]').count()).toBe(4);
 
     await page.locator('[data-testid="oven-1"]').click();
     await expect(page.locator('[data-testid="burn-count"]')).toHaveAttribute('data-count', '2');

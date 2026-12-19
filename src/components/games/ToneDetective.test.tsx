@@ -82,7 +82,8 @@ describe('声调烤炉 tone-detective', () => {
     render(<ToneDetective onFinish={vi.fn()} level={LV} />);
     expect(q('burn-count')!.getAttribute('data-count')).toBe(String(cfg.burns));
     expect(q('bread-count')!.getAttribute('data-count')).toBe('0');
-    const ovens = document.querySelectorAll('[data-tone]');
+    // 音高尺的读数也带 data-tone，这里只看四个烤炉
+    const ovens = document.querySelectorAll('[data-testid^="oven-"][data-tone]');
     expect(ovens).toHaveLength(4);
     expect(Array.from(ovens).map((o) => o.getAttribute('data-tone'))).toEqual(['1', '2', '3', '4']);
     expect(q('order')!.textContent).toContain('第 1 炉');
