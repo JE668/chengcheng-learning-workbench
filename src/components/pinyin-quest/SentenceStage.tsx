@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
+import { QuestScene, QuestBar, QUEST_TILE } from './QuestScene';
 import { speakZh, speakPinyin } from '@/lib/speak';
 import { sfxClick, sfxComplete, sfxStar } from '@/lib/sfx';
 import { matchSpoken, spokenHint, type StageReport } from '@/lib/pinyin-quest/rules';
@@ -79,26 +79,22 @@ export default function SentenceStage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            sfxClick();
-            onExit();
-          }}
-          className="rounded-xl px-3 py-2 text-sm font-bold text-violet-700 hover:bg-violet-100"
-        >
-          ← 返回
-        </button>
-        <h2 className="text-base font-black text-violet-900 md:text-lg">小剧场 · {paper.title}</h2>
-        <span className="text-sm font-bold text-gray-500">读句子 20 分</span>
-      </div>
+    <QuestScene tone="mint">
+      <QuestBar
+        onBack={() => {
+          sfxClick();
+          onExit();
+        }}
+        title={'小剧场 · ' + paper.title}
+        right="读句子 20 分"
+      />
 
-      <ClayCard theme="cyan" surface className="p-5">
-        <p className="mb-3 text-sm font-bold text-cyan-800">点任何一个字听它怎么读，读完点麦克风</p>
+      <div className="flex flex-1 flex-col justify-center">
+        <p className="mb-2 text-xs font-black text-white/70">
+          点任何一个字听它怎么读，读完点麦克风
+        </p>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {sentence.chars.map((c, i) => (
             <button
               key={c.hz + i}
@@ -107,22 +103,22 @@ export default function SentenceStage({
                 sfxClick();
                 speakPinyin(c.py, 0, c.hz);
               }}
-              className="flex min-w-[44px] flex-col items-center rounded-2xl bg-white px-2 py-2 shadow-sm transition hover:bg-cyan-50 active:scale-95"
+              className={QUEST_TILE + ' flex min-w-[44px] flex-col items-center px-2 py-1.5'}
             >
-              <span className="text-[11px] font-bold text-cyan-600">{c.py}</span>
-              <span className="text-2xl font-black text-slate-800">{c.hz}</span>
+              <span className="text-[10px] font-bold text-[#8a5a2d]">{c.py}</span>
+              <span className="text-2xl font-black text-[#3a2408]">{c.hz}</span>
             </button>
           ))}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
               sfxClick();
               speakZh(text, 0.5);
             }}
-            className="rounded-xl bg-cyan-600 px-4 py-2 text-sm font-bold text-white shadow"
+            className="rounded-xl bg-gradient-to-b from-cyan-400 to-cyan-600 px-3 py-2 text-xs font-black text-white shadow-[0_3px_0_#0a4a5a] transition active:translate-y-[2px] active:shadow-none"
           >
             🔊 听整句
           </button>
@@ -130,7 +126,7 @@ export default function SentenceStage({
             type="button"
             onClick={readAloud}
             disabled={mic.busy || saved}
-            className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white shadow disabled:opacity-60"
+            className="rounded-xl bg-gradient-to-b from-violet-400 to-violet-600 px-3 py-2 text-xs font-black text-white shadow-[0_3px_0_#4c1d95] transition active:translate-y-[2px] active:shadow-none disabled:opacity-40"
           >
             {mic.busy ? '🎤 正在听…' : '🎤 我来读（自动判对错）'}
           </button>
@@ -141,52 +137,56 @@ export default function SentenceStage({
                 sfxClick();
                 succeed();
               }}
-              className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white shadow"
+              className="rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 px-3 py-2 text-xs font-black text-white shadow-[0_3px_0_#8a5a2d] transition active:translate-y-[2px] active:shadow-none"
             >
               👨‍👩‍👧 家长帮我听：读对了
             </button>
           )}
         </div>
 
-        <p className="mt-3 min-h-[22px] text-sm font-bold text-cyan-800" aria-live="polite">
+        <p className="mt-2 min-h-[20px] text-xs font-black text-white/80" aria-live="polite">
           {hint || '读的时候慢一点，每个字都读清楚'}
         </p>
-        {heard && <p className="text-xs text-gray-500">识别到：{heard}</p>}
-      </ClayCard>
+        {heard && <p className="text-[11px] font-bold text-white/45">识别到：{heard}</p>}
 
-      <ClayCard theme="gradient-mint-emerald" className="mt-4 p-5">
-        <div className="flex items-end justify-center gap-4 text-5xl">
-          {scene.emojis.map((emoji, i) => (
-            <span
-              key={emoji + i}
-              className={
-                active
-                  ? 'inline-block animate-[mokoBounce_1.4s_ease-in-out_infinite]'
-                  : 'inline-block opacity-50'
-              }
-              style={{ animationDelay: i * 0.18 + 's' }}
-            >
-              {emoji}
-            </span>
-          ))}
+        <div className="mt-3 rounded-2xl bg-black/25 p-3 ring-1 ring-white/10">
+          <div className="flex items-end justify-center gap-4 text-5xl">
+            {scene.emojis.map((emoji, i) => (
+              <span
+                key={emoji + i}
+                className={
+                  active
+                    ? 'inline-block animate-[mokoBounce_1.4s_ease-in-out_infinite]'
+                    : 'inline-block opacity-40 grayscale'
+                }
+                style={{ animationDelay: i * 0.18 + 's' }}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-xs font-black text-white/85">
+            {active ? scene.caption : '读对整句，这一幕就上演'}
+          </p>
         </div>
-        <p className="mt-3 text-center text-sm font-bold text-emerald-900">
-          {active ? scene.caption : '读对整句，这一幕就上演'}
-        </p>
-      </ClayCard>
 
-      {saved && (
-        <button
-          type="button"
-          onClick={() => {
-            sfxClick();
-            onExit();
-          }}
-          className="mt-4 w-full rounded-2xl bg-emerald-600 py-3 text-base font-black text-white shadow"
-        >
-          ✓ 完成，回地图
-        </button>
-      )}
-    </div>
+        {saved && (
+          <button
+            type="button"
+            onClick={() => {
+              sfxClick();
+              onExit();
+            }}
+            className="mt-3 w-full rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 py-2.5 text-sm font-black text-white shadow-[0_3px_0_#1a5a3a] transition active:translate-y-[2px] active:shadow-none"
+          >
+            ✓ 完成，回地图
+          </button>
+        )}
+      </div>
+
+      <p className="mt-auto pt-3 text-center text-[11px] font-bold text-white/40">
+        跟读自动判对错 · 麦克风用不了就让家长点「读对了」
+      </p>
+    </QuestScene>
   );
 }

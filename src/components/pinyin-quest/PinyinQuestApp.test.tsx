@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PinyinQuestApp from './PinyinQuestApp';
 import { PAPERS } from '@/lib/pinyin-quest/data';
@@ -87,5 +87,24 @@ describe('拼音闯关首页（闯关机制）', () => {
     expect(screen.getByTestId('quest-gate-1-boss')).not.toBeDisabled();
     expect(screen.getByTestId('quest-mock-1')).not.toBeDisabled();
     expect(screen.getByTestId('quest-level-1')).toHaveAttribute('data-cleared', '0');
+  });
+
+  it('答完一整关会跳到结算页，而不是停在答题界面', async () => {
+    vi.useFakeTimers();
+    try {
+      render(<PinyinQuestApp />);
+      fireEvent.click(screen.getByRole('button', { name: '第 1 关 听辨' }));
+      for (let i = 0; i < 20; i += 1) {
+        const tiles = document.querySelectorAll<HTMLButtonElement>('.grid.grid-cols-2 > button');
+        if (tiles.length > 0 && !tiles[0].disabled) fireEvent.click(tiles[0]);
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(1400);
+        });
+      }
+      expect(screen.getByTestId('quest-result')).toBeInTheDocument();
+      expect(screen.getByText(/答对 \d+\/20 题/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

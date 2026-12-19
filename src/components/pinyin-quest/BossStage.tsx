@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
 import { GaHud } from '@/components/games/GaHud';
+import { QuestScene, QuestBar, QUEST_TILE, QUEST_TILE_RIGHT, QUEST_TILE_WRONG } from './QuestScene';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown } from '@/lib/ga-hook';
 import { speakPinyin } from '@/lib/speak';
@@ -86,23 +86,16 @@ export default function BossStage({
   if (!question) return null;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            sfxClick();
-            onExit();
-          }}
-          className="rounded-xl px-3 py-2 text-sm font-bold text-rose-700 hover:bg-rose-100"
-        >
-          ← 退出擂台
-        </button>
-        <h2 className="text-base font-black text-rose-900 md:text-lg">混淆擂台 · 60 秒</h2>
-        <span className="text-sm font-bold text-gray-500">
-          {idx + 1}/{questions.length}
-        </span>
-      </div>
+    <QuestScene tone="rose">
+      <QuestBar
+        onBack={() => {
+          sfxClick();
+          onExit();
+        }}
+        backLabel="← 退出擂台"
+        title="混淆擂台 · 60 秒"
+        right={idx + 1 + '/' + questions.length}
+      />
 
       <GaHud
         battery={Math.max(0, 10 - idx)}
@@ -110,9 +103,10 @@ export default function BossStage({
         score={correct * 10 + bestCombo * 2}
         streak={combo}
         time={time}
+        tone="dark"
       />
 
-      <ClayCard theme="gradient-pink-rose" className="p-5">
+      <div className="flex flex-1 flex-col justify-center">
         <div className="mb-4 flex items-center gap-3">
           <button
             type="button"
@@ -120,14 +114,14 @@ export default function BossStage({
               sfxClick();
               speakPinyin(question.answer.py, 0, question.answer.han);
             }}
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-3xl shadow-lg active:scale-95"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-rose-400 to-rose-600 text-3xl text-white shadow-[0_4px_0_#7a1a3a] transition active:translate-y-[2px] active:shadow-none"
             aria-label="听一遍"
           >
             🔊
           </button>
           <div>
-            <p className="text-sm font-bold text-rose-800">听清楚了，选哪个音节？</p>
-            <p className="text-xs text-rose-700/70">
+            <p className="text-sm font-black text-white/85">听清楚了，选哪个音节？</p>
+            <p className="text-[11px] font-bold text-white/45">
               连击 x{combo} · 最高 x{bestCombo}
             </p>
           </div>
@@ -143,14 +137,10 @@ export default function BossStage({
                 type="button"
                 disabled={picked !== null}
                 onClick={() => choose(option.py)}
-                className={[
-                  'rounded-3xl bg-white py-4 text-2xl font-black shadow-sm transition',
-                  isAnswer
-                    ? 'text-emerald-700 ring-4 ring-emerald-400'
-                    : isPick
-                      ? 'text-rose-600 ring-4 ring-rose-300'
-                      : 'text-slate-800 hover:bg-rose-50 active:scale-95',
-                ].join(' ')}
+                className={
+                  'py-4 text-2xl font-black ' +
+                  (isAnswer ? QUEST_TILE_RIGHT : isPick ? QUEST_TILE_WRONG : QUEST_TILE)
+                }
               >
                 {option.py}
               </button>
@@ -159,7 +149,7 @@ export default function BossStage({
         </div>
 
         <p
-          className="mt-3 min-h-[20px] text-center text-sm font-bold text-rose-800"
+          className="mt-3 min-h-[20px] text-center text-sm font-black text-white/85"
           aria-live="polite"
         >
           {picked === null
@@ -168,7 +158,11 @@ export default function BossStage({
               ? '对！连击 ×' + (combo + 1)
               : '听错了，正确是 ' + question.answer.py}
         </p>
-      </ClayCard>
-    </div>
+      </div>
+
+      <p className="mt-auto pt-3 text-center text-[11px] font-bold text-white/40">
+        60 秒 15 题 · 连击 x2 起加分 · 听不清就再点一次喇叭
+      </p>
+    </QuestScene>
   );
 }

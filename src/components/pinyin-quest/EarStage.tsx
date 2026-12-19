@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
 import { GaHud } from '@/components/games/GaHud';
+import { QuestScene, QuestBar, QUEST_TILE, QUEST_TILE_RIGHT, QUEST_TILE_WRONG } from './QuestScene';
 import { makeRng } from '@/lib/ga-engine';
 import { speakPinyin } from '@/lib/speak';
 import { sfxCorrect, sfxWrong, sfxClick } from '@/lib/sfx';
@@ -14,6 +14,7 @@ import type { Paper } from '@/lib/pinyin-quest/data';
  *
  * 机制（GA「选择立即影响结果」）：答对 +1 电、答错 −1 电；电量见底仍能继续，
  * 只影响「能不能一直听下去」，不扣分——一年级不要用失败感做阻力。
+ * 视觉：深色舞台 + 奶油立体字卡（与第 34 个之后的游戏同一套）。
  */
 export default function EarStage({
   paper,
@@ -90,25 +91,15 @@ export default function EarStage({
   if (!question) return null;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            sfxClick();
-            onExit();
-          }}
-          className="rounded-xl px-3 py-2 text-sm font-bold text-violet-700 hover:bg-violet-100"
-        >
-          ← 返回
-        </button>
-        <h2 className="text-base font-black text-violet-900 md:text-lg">
-          双胞胎耳力 · {paper.title}
-        </h2>
-        <span className="text-sm font-bold text-gray-500">
-          {idx + 1}/{questions.length}
-        </span>
-      </div>
+    <QuestScene tone="violet">
+      <QuestBar
+        onBack={() => {
+          sfxClick();
+          onExit();
+        }}
+        title={'双胞胎耳力 · ' + paper.title}
+        right={idx + 1 + '/' + questions.length}
+      />
 
       <GaHud
         battery={battery}
@@ -116,24 +107,28 @@ export default function EarStage({
         score={score}
         streak={streak}
         extra={question.kind === 'initial' ? '声母' : '韵母'}
+        tone="dark"
       />
 
-      <ClayCard theme="violet" surface className="p-5 text-center">
-        <p className="mb-1 text-sm font-bold text-violet-700">听一听，点出你听到的那个音</p>
-        <p className="mb-4 text-xs text-gray-500">同一个字，只差一个音，慢慢听</p>
+      <div className="flex flex-1 flex-col justify-center">
+        <p className="text-center text-sm font-black text-white/85">听一听，点出你听到的那个音</p>
+        <p className="mt-0.5 text-center text-[11px] font-bold text-white/45">
+          同一个字，只差一个音，慢慢听
+        </p>
+
         <button
           type="button"
           onClick={() => {
             sfxClick();
             speak(question);
           }}
-          className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-4xl text-white shadow-lg transition active:scale-95"
+          className="mx-auto my-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-b from-violet-400 to-fuchsia-600 text-4xl text-white shadow-[0_4px_0_#4c1d95] transition active:translate-y-[2px] active:shadow-none"
           aria-label="再听一遍"
         >
           🔊
         </button>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {question.cards.map((card) => {
             const isPick = picked === card;
             const isAnswer = picked !== null && card === question.answer;
@@ -143,14 +138,10 @@ export default function EarStage({
                 type="button"
                 onClick={() => choose(card)}
                 disabled={picked !== null}
-                className={[
-                  'flex h-32 items-center justify-center rounded-4xl text-5xl font-black transition',
-                  isAnswer
-                    ? 'bg-emerald-100 text-emerald-700 ring-4 ring-emerald-400'
-                    : isPick
-                      ? 'bg-rose-100 text-rose-600 ring-4 ring-rose-300 animate-[mokoShake_0.4s_ease-in-out]'
-                      : 'bg-white text-violet-800 shadow-md hover:scale-[1.02] active:scale-95',
-                ].join(' ')}
+                className={
+                  'flex h-36 items-center justify-center text-5xl font-black ' +
+                  (isAnswer ? QUEST_TILE_RIGHT : isPick ? QUEST_TILE_WRONG : QUEST_TILE)
+                }
               >
                 {card}
               </button>
@@ -158,20 +149,31 @@ export default function EarStage({
           })}
         </div>
 
-        <p className="mt-4 h-5 text-sm font-bold" aria-live="polite">
+        <p className="mt-3 h-5 text-center text-sm font-black text-white/85" aria-live="polite">
           {picked === null
             ? ' '
             : picked === question.answer
               ? '答对啦！这个音听得很准 ⚡'
               : '差一点～正确答案是 ' + question.answer + '，再听一遍'}
         </p>
-      </ClayCard>
+
+        <div className="mt-4 rounded-2xl bg-black/25 p-3 ring-1 ring-white/10">
+          <p className="text-[11px] font-black text-cyan-200">🎧 小耳朵贴士</p>
+          <p className="mt-1 text-xs font-bold leading-relaxed text-white/80">
+            同一个字只差一个音：先听完再选，不确定就再点一次喇叭。
+          </p>
+        </div>
+      </div>
 
       {battery <= 0 && (
-        <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-700">
+        <p className="mt-2 rounded-xl bg-black/30 px-3 py-2 text-center text-[11px] font-bold text-amber-200">
           电量用完啦，答对还能充回来 —— 继续答就好，不影响成绩。
         </p>
       )}
-    </div>
+
+      <p className="mt-auto pt-3 text-center text-[11px] font-bold text-white/40">
+        答对 +1 电 · 答错 −1 电 · 听错了会再放一遍
+      </p>
+    </QuestScene>
   );
 }

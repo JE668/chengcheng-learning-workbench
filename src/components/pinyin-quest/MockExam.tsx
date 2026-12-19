@@ -12,6 +12,7 @@ import type { Paper } from '@/lib/pinyin-quest/data';
  *
  * 为什么不是「一口气 40 题」：真实比赛就是三段依次进行，孩子需要熟悉
  * 「听完声韵母 → 拼词 → 读句子」的节奏；这里严格照卷面顺序串起来。
+ * 视觉：进度条做成深色 HUD，三段关卡自己带深色舞台，整体不再跳色。
  */
 export default function MockExam({
   paper,
@@ -59,12 +60,12 @@ export default function MockExam({
 
   return (
     <div>
-      <div className="mx-auto mb-3 max-w-2xl">
+      <div className="mb-2 rounded-2xl bg-black/45 p-2.5 ring-1 ring-white/10">
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-700">
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-black text-white/85">
             {label}
           </span>
-          <span className="text-xs font-bold text-gray-500">
+          <span className="text-[11px] font-bold text-white/45">
             {paper.title} · 第 {step + 1}/3 段
           </span>
         </div>
@@ -73,7 +74,7 @@ export default function MockExam({
             <span
               key={s}
               className={
-                'h-1.5 flex-1 rounded-full ' + (i <= step ? 'bg-violet-500' : 'bg-violet-100')
+                'h-1.5 flex-1 rounded-full ' + (i <= step ? 'bg-amber-300' : 'bg-white/15')
               }
             />
           ))}
