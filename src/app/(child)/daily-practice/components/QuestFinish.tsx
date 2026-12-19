@@ -2,6 +2,12 @@
 
 import type { PracticeSubmitResult } from '@/lib/daily-practice';
 import type { StagePlan } from '@/lib/game-rules/daily-stage';
+import {
+  MACHINE_ICON,
+  MACHINE_NAME,
+  machineStats,
+  type MachineReview,
+} from './machines/machine-meta';
 
 /**
  * 🏆 整局结算：六关星星 + 分数 + 复盘 + 最近五次 + 打卡奖励。
@@ -16,6 +22,7 @@ export function QuestFinish({
   score,
   summary,
   recent,
+  machines = [],
   onRetry,
   onHome,
 }: {
@@ -25,10 +32,13 @@ export function QuestFinish({
   score: number;
   summary: string;
   recent: number[];
+  /** 本局每道题的机关操作记录，用来算「机关熟练度」 */
+  machines?: MachineReview[];
   onRetry: () => void;
   onHome: () => void;
 }) {
   const totalStars = stars.reduce((a, b) => a + b, 0);
+  const machineRows = machineStats(machines);
   const failed = result.subjects.filter((s) => s.status === 'failed');
   return (
     <div data-testid="quest-finish" className="space-y-3 pb-4">
@@ -83,6 +93,34 @@ export function QuestFinish({
           })}
         </div>
       </div>
+
+      {machineRows.length > 0 && (
+        <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
+          <p className="mb-2 text-xs font-black text-white/60">机关熟练度</p>
+          <div data-testid="finish-machines" className="grid grid-cols-2 gap-2">
+            {machineRows.map((row) => (
+              <div
+                key={row.kind}
+                data-testid={'machine-stat-' + row.kind}
+                data-first-ok={row.firstOk}
+                data-total={row.total}
+                className="rounded-xl bg-white/5 px-2.5 py-2"
+              >
+                <div className="flex items-center gap-1.5 text-sm font-black text-white">
+                  <span aria-hidden="true">{MACHINE_ICON[row.kind]}</span>
+                  {MACHINE_NAME[row.kind]}
+                </div>
+                <div className="mt-0.5 text-[11px] text-white/60">
+                  一次答对 {row.firstOk}/{row.total} · 平均 {row.avgTries.toFixed(1)} 次
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-white/50">
+            哪个机关「一次答对」最少，明天可以专门练这一类。
+          </p>
+        </div>
+      )}
 
       <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
         <p className="mb-2 text-xs font-black text-white/60">三科打卡</p>

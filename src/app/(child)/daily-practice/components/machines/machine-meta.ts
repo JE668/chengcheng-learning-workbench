@@ -124,6 +124,53 @@ export function wrongIndexOf(question: PracticeQuestion, spelled: string): numbe
   return fallback >= 0 ? fallback : question.answer;
 }
 
+/** 机关图标与名字：结算页的复盘、熟练度都靠这两张表，保证全站叫法一致。 */
+export const MACHINE_ICON: Record<MachineKind, string> = {
+  dial: '🎛️',
+  scale: '⚖️',
+  tone: '🎵',
+  spell: '🧱',
+  grab: '🐰',
+};
+
+export const MACHINE_NAME: Record<MachineKind, string> = {
+  dial: '拨号盘',
+  scale: '天平砝码',
+  tone: '声调轨道',
+  spell: '字母积木',
+  grab: '抓萌可',
+};
+
+export const MACHINE_ORDER: MachineKind[] = ['dial', 'scale', 'tone', 'spell', 'grab'];
+
+/** 结算复盘的一行：这道题用了哪个机关、点了几次、第一次是否就答对、花了多久。 */
+export interface MachineReview {
+  kind: MachineKind;
+  label: string;
+  tries: number;
+  firstOk: boolean;
+  ms: number;
+}
+
+/** 复盘用的短标签：题干压到一行，长题截断加省略号。 */
+export function reviewLabel(question: PracticeQuestion): string {
+  const text = question.prompt.replace(/\s+/g, ' ').trim();
+  return text.length > 14 ? text.slice(0, 13) + '…' : text;
+}
+
+/** 把一局的复盘行按机关归并：哪种机关用得多、哪种一次就过。 */
+export function machineStats(reviews: readonly MachineReview[]) {
+  const stats: { kind: MachineKind; total: number; firstOk: number; avgTries: number }[] = [];
+  for (const kind of MACHINE_ORDER) {
+    const rows = reviews.filter((row) => row.kind === kind);
+    if (rows.length === 0) continue;
+    const firstOk = rows.filter((row) => row.firstOk).length;
+    const tries = rows.reduce((sum, row) => sum + Math.max(1, row.tries), 0);
+    stats.push({ kind, total: rows.length, firstOk, avgTries: tries / rows.length });
+  }
+  return stats;
+}
+
 export const TONE_CURVES = [
   'M6 20 L74 20',
   'M6 30 L74 8',

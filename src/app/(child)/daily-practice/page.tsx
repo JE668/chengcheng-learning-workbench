@@ -16,6 +16,7 @@ import { playTts, prefetchTtsBatch, toEdgeRate } from '@/lib/speak';
 import { useOfflineStore, useUIStore } from '@/lib/stores';
 import type { Praise } from './components/AnswerOptions';
 import { QuestMachine } from './components/machines/QuestMachine';
+import { machineFor, reviewLabel, type MachineReview } from './components/machines/machine-meta';
 import { PracticeCompleted } from './components/PracticeCompleted';
 import { getQuestionSubject } from './components/practice-meta';
 import { QuestFinish } from './components/QuestFinish';
@@ -94,6 +95,8 @@ export default function DailyPracticePage() {
   const firstAnswersRef = useRef<number[]>([]);
   /** 每题从进入页面到第一次点击的耗时，供服务端聚合掌握度。 */
   const responseMsRef = useRef<number[]>([]);
+  /** 每道题的机关复盘（机关种类、点了几次、首答是否答对、首答耗时）；用 state 而不是 ref，渲染时可读 */
+  const [reviews, setReviews] = useState<MachineReview[]>([]);
   const questionStartedAtRef = useRef(0);
   /** 本题是否已首答结算（重选不再扣勇气/加分，只影响通关判定） */
   const settledRef = useRef<boolean[]>([]);
@@ -142,6 +145,15 @@ export default function DailyPracticePage() {
       setSelected(new Array(questions.length).fill(-1));
       firstAnswersRef.current = new Array(questions.length).fill(-1);
       responseMsRef.current = new Array(questions.length).fill(0);
+      setReviews(
+        questions.map((item) => ({
+          kind: machineFor(item),
+          label: reviewLabel(item),
+          tries: 0,
+          firstOk: false,
+          ms: 0,
+        }))
+      );
       settledRef.current = new Array(questions.length).fill(false);
       questionStartedAtRef.current = Date.now();
       statsRef.current.reset();
@@ -281,15 +293,31 @@ export default function DailyPracticePage() {
       if (selected[idx] === q.answer) return;
       const ok = optionIndex === q.answer;
       const wasFirst = (firstAnswersRef.current[idx] ?? -1) === -1;
+      const elapsedMs = wasFirst
+        ? Math.max(
+            0,
+            Math.min(
+              MAX_PRACTICE_RESPONSE_MS,
+              questionStartedAtRef.current ? Date.now() - questionStartedAtRef.current : 0
+            )
+          )
+        : 0;
+      // 机关上每按一次确认 / 放一块字母都算一次尝试，结算页据此做逐题复盘
+      setReviews((prev) =>
+        prev.map((row, i) =>
+          i === idx
+            ? {
+                ...row,
+                tries: row.tries + 1,
+                firstOk: row.firstOk || (wasFirst && ok),
+                ms: row.ms || elapsedMs,
+              }
+            : row
+        )
+      );
       if (wasFirst) {
         firstAnswersRef.current[idx] = optionIndex;
-        responseMsRef.current[idx] = Math.max(
-          0,
-          Math.min(
-            MAX_PRACTICE_RESPONSE_MS,
-            questionStartedAtRef.current ? Date.now() - questionStartedAtRef.current : 0
-          )
-        );
+        responseMsRef.current[idx] = elapsedMs;
       }
       setSelected((prev) => {
         const next = [...prev];
@@ -447,6 +475,13 @@ export default function DailyPracticePage() {
       setSubmitting(false);
     }
   }, [selected, score]);
+
+  /**
+   * 逐题复盘：这道题用了哪个机关、点了几次、第一次是否答对、首答花了多久。
+   * 数据在 choose 里随作答同步维护（state 而非 ref），关卡结算取本关那几道，整局结算取全部。
+   */
+  const machineReviews = (indexes?: number[]): MachineReview[] =>
+    indexes ? indexes.map((i) => reviews[i]).filter(Boolean) : reviews;
 
   // 六关打完 → 自动交卷（交卷后进整局结算）
   useEffect(() => {
@@ -667,6 +702,7 @@ export default function DailyPracticePage() {
             perfect={(stageStars[stageIdx] ?? 0) === 3}
             stageScore={stageScore}
             isLast={stageIdx + 1 >= stages.length}
+            review={machineReviews(stage.indexes)}
             onNext={nextStage}
           />
         )}
@@ -681,6 +717,7 @@ export default function DailyPracticePage() {
                 score={review?.score ?? score}
                 summary={review?.summary ?? '正在整理本局战绩…'}
                 recent={review?.recent ?? []}
+                machines={machineReviews()}
                 onRetry={retryFailed}
                 onHome={() => router.push('/games')}
               />

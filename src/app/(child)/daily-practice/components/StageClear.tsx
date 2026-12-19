@@ -1,5 +1,7 @@
 'use client';
 
+import { MACHINE_ICON, MACHINE_NAME, type MachineReview } from './machines/machine-meta';
+
 /**
  * 🏁 一关结算：星星、本关得分、下一关按钮。
  *
@@ -13,6 +15,7 @@ export function StageClear({
   perfect,
   stageScore,
   isLast,
+  review = [],
   onNext,
 }: {
   stageName: string;
@@ -21,6 +24,8 @@ export function StageClear({
   perfect: boolean;
   stageScore: number;
   isLast: boolean;
+  /** 本关逐题复盘：用了哪个机关、点了几次、第一次是否答对 */
+  review?: MachineReview[];
   onNext: () => void;
 }) {
   return (
@@ -54,6 +59,38 @@ export function StageClear({
       >
         本关得分 +{stageScore}
       </p>
+
+      {review.length > 0 && (
+        <ul data-testid="stage-review" className="mt-4 space-y-1.5 text-left">
+          {review.map((row, i) => (
+            <li
+              key={i}
+              data-testid={'review-row-' + i}
+              data-kind={row.kind}
+              data-first-ok={row.firstOk ? '1' : '0'}
+              data-tries={row.tries}
+              className="flex items-center gap-2 rounded-xl bg-white/5 px-2.5 py-1.5"
+            >
+              <span aria-hidden="true" className="text-base">
+                {MACHINE_ICON[row.kind]}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-xs text-white/80">{row.label}</span>
+              <span
+                className={
+                  'shrink-0 text-[11px] font-black ' +
+                  (row.firstOk ? 'text-emerald-300' : 'text-amber-300')
+                }
+              >
+                {row.firstOk ? '一次对' : MACHINE_NAME[row.kind] + ' ' + row.tries + ' 次'}
+              </span>
+              <span className="shrink-0 text-[11px] tabular-nums text-white/50">
+                {(row.ms / 1000).toFixed(1)}s
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <button
         type="button"
         data-testid="stage-next"
