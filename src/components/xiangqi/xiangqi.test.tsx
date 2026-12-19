@@ -127,6 +127,19 @@ describe('象棋学堂', () => {
     expect(screen.getByTestId('xq-tip')).toHaveAttribute('data-won', 'true');
   });
 
+  it('两步杀看答案时，把黑方的应手和补刀一起讲出来', async () => {
+    const user = userEvent.setup();
+    const puzzle = needPuzzle('che-bing-tui');
+    render(<XiangqiStudio />);
+    await user.click(screen.getByTestId('xq-puzzle-che-bing-tui'));
+    await user.click(screen.getByTestId('xq-answer'));
+    expect(screen.getByTestId('xq-answer-text').textContent).toContain(puzzle.answer);
+    const first = screen.getByTestId('xq-branch-0');
+    expect(first).toHaveAttribute('data-kind', 'reply');
+    expect(first.textContent).toContain('将5进1');
+    expect(screen.getByTestId('xq-branch-1').textContent).toContain('将5平6');
+  });
+
   it('提示和看答案都能展开，重来把盘面复原', async () => {
     const user = userEvent.setup();
     const puzzle = needPuzzle('che-bing');
@@ -137,6 +150,9 @@ describe('象棋学堂', () => {
     expect(screen.getByTestId('xq-hint-text').textContent).toContain(puzzle.hint);
     await user.click(screen.getByTestId('xq-answer'));
     expect(screen.getByTestId('xq-answer-text').textContent).toContain(puzzle.answer);
+    expect(screen.getByTestId('xq-branches')).toBeInTheDocument();
+    expect(screen.getByTestId('xq-branch-0').textContent).toContain('车九进二');
+    expect(screen.getByTestId('xq-branch-0')).toHaveAttribute('data-kind', 'trap');
     await user.click(screen.getByTestId('xq-cell-2-0'));
     await user.click(screen.getByTestId('xq-cell-2-1'));
     await user.click(screen.getByTestId('xq-reset'));

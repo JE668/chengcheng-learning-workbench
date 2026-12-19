@@ -105,4 +105,13 @@ test.describe('象棋学堂', () => {
     await expect(moves).toContainText('车九平五');
     await expect(moves).toContainText('将');
   });
+
+  test('新题看答案会带出分支讲解', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-puzzle-bing-men"]').click();
+    await page.locator('[data-testid="xq-answer"]').click();
+    await expect(page.locator('[data-testid="xq-answer-text"]')).toContainText('兵七平六');
+    await expect(page.locator('[data-testid="xq-branches"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-branch-0"]')).toContainText('车四进一');
+  });
 });

@@ -171,6 +171,23 @@ export default function PuzzleView({
               答案：{puzzle.answer}
             </div>
           ) : null}
+          {answerOpen && puzzle.branches && puzzle.branches.length > 0 ? (
+            <div data-testid="xq-branches" className="flex flex-col gap-1.5">
+              {puzzle.branches.map((b, i) => (
+                <div
+                  key={b.kind + i}
+                  data-testid={'xq-branch-' + i}
+                  data-kind={b.kind}
+                  className="rounded-xl bg-white/10 px-3 py-2 text-xs font-bold leading-relaxed text-white/80 ring-1 ring-white/15"
+                >
+                  <span className={b.kind === 'reply' ? 'text-emerald-300' : 'text-rose-300'}>
+                    {b.kind === 'reply' ? '将走 ' + b.move + '：' : '若 ' + b.move + '：'}
+                  </span>
+                  {b.say}
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"

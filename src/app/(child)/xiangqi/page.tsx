@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import XiangqiStudio from '@/components/xiangqi/XiangqiStudio';
+import { LESSONS, PUZZLES } from '@/lib/xiangqi/lessons';
 
 export const dynamic = 'force-dynamic';
 
+/** 课时和题目数直接从数据里数，避免文案和内容对不上（曾写死过「6 道」）。 */
 export const metadata: Metadata = {
   title: '象棋学堂 · 从走法到杀法',
-  description:
-    '17 课演示 + 6 道杀法题：棋盘走法、记谱读谱、布局开局、中局战术、一步杀与两步杀。进度存在本机。',
+  description: `${LESSONS.length} 课演示 + ${PUZZLES.length} 道杀法题：棋盘走法、记谱读谱、布局开局、中局战术、一步杀与两步杀。进度存在本机。`,
 };
 
 /**

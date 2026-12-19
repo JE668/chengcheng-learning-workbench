@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  allLegalMoves,
   at,
   inBoard,
   isCheckmate,
@@ -91,6 +92,40 @@ describe('xiangqi 课程数据', () => {
     for (const puzzle of PUZZLES) {
       const moves = puzzle.answer.split(' ');
       expect(moves.length).toBe(puzzle.depth === 1 ? 1 : 3);
+    }
+  });
+
+  it('分支讲解写的走法在盘面上真实存在：陷阱杀不掉，应手是黑方真能走的', () => {
+    for (const puzzle of PUZZLES) {
+      const board = parseBoard(puzzle.board);
+      const branches = puzzle.branches ?? [];
+      expect(branches.length, puzzle.id + ' 至少讲一个分支').toBeGreaterThan(0);
+      for (const b of branches) {
+        expect(b.say.length, puzzle.id + ' 的分支要写清后果').toBeGreaterThan(0);
+        expect(b.say).not.toMatch(/TODO|TBD|xxx/i);
+        if (b.kind === 'reply') {
+          expect(puzzle.depth, puzzle.id + ' 一步杀没有应手分支').toBe(2);
+          const first = puzzle.answer.split(' ')[0];
+          const redMove = allLegalMoves(board, 'red').find(
+            (m) => moveToNotation(board, m) === first
+          );
+          expect(redMove, puzzle.id + ' 的正解第一手在盘面上走不出来').toBeTruthy();
+          const after = applyMove(board, redMove!);
+          const replies = allLegalMoves(after, 'black').map((m) => moveToNotation(after, m));
+          expect(replies, puzzle.id + ' 的应手不是黑方能走的').toContain(b.move);
+        } else {
+          const traps = allLegalMoves(board, 'red').filter(
+            (m) => moveToNotation(board, m) === b.move
+          );
+          expect(traps.length, puzzle.id + ' 的陷阱走法在盘面上不合法').toBeGreaterThan(0);
+          for (const trap of traps) {
+            expect(
+              isCheckmate(applyMove(board, trap), 'black'),
+              puzzle.id + ' 的陷阱走法居然将死了'
+            ).toBe(false);
+          }
+        }
+      }
     }
   });
 });
