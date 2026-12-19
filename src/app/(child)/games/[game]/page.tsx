@@ -50,6 +50,7 @@ const gameMap: Record<string, ComponentType<GameProps>> = {
   'number-hop': lazyGame(() => import('@/components/games/NumberHop')),
   'radical-forge': lazyGame(() => import('@/components/games/RadicalForge')),
   'food-chain': lazyGame(() => import('@/components/games/FoodChain')),
+  'light-circuit': lazyGame(() => import('@/components/games/LightCircuit')),
   'parcel-sort': lazyGame(() => import('@/components/games/ParcelSort')),
   'stroke-line': lazyGame(() => import('@/components/games/StrokeLine')),
   'pinyin-eliminate': lazyGame(() => import('@/components/games/PinyinEliminate')),

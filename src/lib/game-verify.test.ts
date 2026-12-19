@@ -97,6 +97,7 @@ import {
   eqConfig,
 } from '@/lib/game-rules/equation-detective';
 import * as Eco from '@/lib/game-rules/food-chain';
+import * as Light from '@/lib/game-rules/light-circuit';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -109,7 +110,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('36 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('37 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'beat-math',
@@ -125,6 +126,7 @@ describe('game-verify 注册表', () => {
       'hanzi-signshop',
       'idiom-duel',
       'letter-adventure',
+      'light-circuit',
       'make-ten',
       'math-challenge',
       'money-shop',
@@ -2301,5 +2303,121 @@ describe('food-chain 重放', () => {
     const r = verifyGameRun('food-chain', SEED, lv, actions, 0);
     expect(r!.correct).toBe(0);
     expect(verifyGameRun('food-chain', SEED, lv, [...actions, ['eat', wrongIdx]], 0)).toBeNull();
+  });
+});
+
+describe('light-circuit 重放', () => {
+  function simScoreLight(seq: { ok: boolean }[]) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Light.CIRCUIT_BASE_SCORE,
+        bonusPerStreak: Light.CIRCUIT_STREAK_BONUS,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 每盏灯都挑「让灯更近一步」的开关，正好 target 下点亮 */
+  function perfectCircuit(seed: number, lv: number) {
+    const rounds = Light.buildCircuitRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      let states = round.puzzle.initial.slice();
+      let guard = 0;
+      while (!Light.isLit(states, round.puzzle.groups) && guard < 20) {
+        guard += 1;
+        const before = Light.distanceToLit(states, round.puzzle.groups);
+        let moved = false;
+        for (let i = 0; i < states.length && !moved; i += 1) {
+          const next = Light.flipSwitch(states, i);
+          if (Light.distanceToLit(next, round.puzzle.groups) < before) {
+            states = next;
+            actions.push(['flip', i]);
+            seq.push({ ok: true });
+            moved = true;
+          }
+        }
+        expect(moved).toBe(true);
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  /** 找一个「拨了也不会更亮」的开关 */
+  function wrongSwitch(round: ReturnType<typeof Light.buildCircuitRun>[number]) {
+    const states = round.puzzle.initial.slice();
+    const before = Light.distanceToLit(states, round.puzzle.groups);
+    for (let i = 0; i < states.length; i += 1) {
+      if (Light.distanceToLit(Light.flipSwitch(states, i), round.puzzle.groups) >= before) return i;
+    }
+    return -1;
+  }
+
+  it('三档全对 = 逐拨分 + 每盏灯完美分 + 剩余电量奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Light.CIRCUIT_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectCircuit(SEED, lv);
+      const r = verifyGameRun('light-circuit', SEED, lv, actions, 0);
+      const expected =
+        simScoreLight(seq) +
+        rounds.length * Light.CIRCUIT_PERFECT_BONUS +
+        (cfg.power - seq.length) * Light.CIRCUIT_WIN_POWER_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一盏灯拨错一下：开关弹回去，少一盏灯的完美分、少一格电', () => {
+    const lv = 2;
+    const cfg = Light.CIRCUIT_LEVELS[lv - 1];
+    const rounds = Light.buildCircuitRun(SEED, lv);
+    const bad = wrongSwitch(rounds[0]);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const good = perfectCircuit(SEED, lv);
+    const patched = [['flip', bad], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('light-circuit', SEED, lv, patched, 0);
+    const expected =
+      simScoreLight(seq) +
+      (rounds.length - 1) * Light.CIRCUIT_PERFECT_BONUS +
+      (cfg.power - seq.length) * Light.CIRCUIT_WIN_POWER_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(good.seq.length);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 非整数 / 未知事件', () => {
+    const lv = 1;
+    const { actions } = perfectCircuit(SEED, lv);
+    expect(verifyGameRun('light-circuit', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('light-circuit', SEED, lv, [['flip', 99]], 0)).toBeNull();
+    expect(verifyGameRun('light-circuit', SEED, lv, [['flip', -1]], 0)).toBeNull();
+    expect(verifyGameRun('light-circuit', SEED, lv, [['flip', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('light-circuit', SEED, lv, [['flip', '1']], 0)).toBeNull();
+    expect(verifyGameRun('light-circuit', SEED, lv, [['switch', 1]], 0)).toBeNull();
+    expect(verifyGameRun('light-circuit', SEED, lv, ['flip'], 0)).toBeNull();
+  });
+
+  it('电量用完后再交一步 → null，且一下都没拨对', () => {
+    const lv = 3;
+    const cfg = Light.CIRCUIT_LEVELS[lv - 1];
+    const rounds = Light.buildCircuitRun(SEED, lv);
+    const bad = wrongSwitch(rounds[0]);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const actions: unknown[] = [];
+    for (let i = 0; i < cfg.power; i += 1) actions.push(['flip', bad]);
+    const r = verifyGameRun('light-circuit', SEED, lv, actions, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(verifyGameRun('light-circuit', SEED, lv, [...actions, ['flip', bad]], 0)).toBeNull();
   });
 });

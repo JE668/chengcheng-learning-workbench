@@ -17,7 +17,7 @@ const stat = (p: Partial<GameStat> = {}): GameStat => ({ best: 0, plays: 0, leve
 const idx = (id: string) => games.findIndex((g) => g.id === id);
 
 describe('冒险地图分层', () => {
-  it('5 个主题区把 36 个游戏全部排进去，不重不漏', () => {
+  it('5 个主题区把 37 个游戏全部排进去，不重不漏', () => {
     const flat = MAP_LAYERS.flatMap((l) => l.gameIds);
     expect(MAP_LAYERS).toHaveLength(5);
     expect(flat).toHaveLength(games.length);

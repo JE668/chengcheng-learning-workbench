@@ -151,7 +151,8 @@ describe('games', () => {
     // 2026-12-18 +word-bake（单词烘焙房：GA 风格听音拼词烘焙）
     // 2026-12-19 +radical-forge（偏旁锻造铺：GA 风格偏旁拼字）
     // 2026-12-19 +food-chain（草原食物链：GA 风格生态链补全）
-    expect(games.length).toBe(36);
+    // 2026-12-19 +light-circuit（电路开关：GA 风格串联/并联电学）
+    expect(games.length).toBe(37);
   });
 
   it('each game should have required fields', () => {

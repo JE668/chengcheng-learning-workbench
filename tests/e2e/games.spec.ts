@@ -890,4 +890,39 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('chain-tip')).toContainText('断链');
     await expect(page.getByTestId('tile-0')).toHaveAttribute('data-used', '0');
   });
+
+  test('电路开关 - 开局灯灭，串联组与并联组各一个', async ({ page }) => {
+    await page.goto('/games/light-circuit?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('power-count')).toHaveAttribute('data-count', '7');
+    await expect(page.getByTestId('lamp-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('bulb')).toHaveAttribute('data-lit', '0');
+    await expect(page.getByTestId('group-0')).toHaveAttribute('data-kind', 'series');
+    await expect(page.getByTestId('group-1')).toHaveAttribute('data-kind', 'parallel');
+    await expect(page.locator('[data-testid^="sw-"]')).toHaveCount(4);
+    await expect(page.getByTestId('light-prompt')).toContainText('最少拨 2 下');
+  });
+
+  test('电路开关 - 拨错开关会弹回去，还白费一格电', async ({ page }) => {
+    await page.goto('/games/light-circuit?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777：串联两个都断开、并联两个都断开；把串联里已经合上的那个断开，灯只会更远
+    await expect(page.getByTestId('sw-0')).toHaveAttribute('data-state', 'on');
+    await page.getByTestId('sw-0').click();
+    await expect(page.getByTestId('power-count')).toHaveAttribute('data-count', '6');
+    await expect(page.getByTestId('sw-0')).toHaveAttribute('data-state', 'on');
+    await expect(page.getByTestId('light-tip')).toContainText('弹回去');
+  });
+
+  test('电路开关 - 串联两个都合上就点亮，一次点亮有奖励', async ({ page }) => {
+    await page.goto('/games/light-circuit?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 700：串联 0/1 都断开、并联 2/3 都合上 —— 只要合上 0、1 就亮
+    await page.getByTestId('sw-0').click();
+    await page.getByTestId('sw-1').click();
+    await expect(page.getByTestId('bulb')).toHaveAttribute('data-lit', '1');
+    await expect(page.getByTestId('light-tip')).toContainText('一次点亮');
+    await expect(page.getByTestId('circuit-note')).toContainText('串联');
+    await expect(page.getByTestId('lamp-count')).toHaveAttribute('data-count', '1');
+  });
 });

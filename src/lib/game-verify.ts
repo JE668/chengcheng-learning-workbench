@@ -34,6 +34,7 @@ import * as Chain from '@/lib/game-rules/production-chain';
 import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Eq from '@/lib/game-rules/equation-detective';
 import * as Eco from '@/lib/game-rules/food-chain';
+import * as Light from '@/lib/game-rules/light-circuit';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as Sentence from '@/lib/game-rules/sentence-builder';
@@ -1145,6 +1146,50 @@ function verifyRadicalForge(
   return t;
 }
 
+function verifyLightCircuit(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Light.normalizeCircuitLevel(level);
+  const cfg = Light.CIRCUIT_LEVELS[lv - 1];
+  const rounds = Light.buildCircuitRun(seed, lv);
+  const t = newTally();
+  let power = cfg.power;
+  let roundIdx = 0;
+  let perfect = true;
+  let states: boolean[] = rounds[0].puzzle.initial.slice();
+  for (const raw of actions) {
+    // 事件只有一种：['flip', 开关下标] —— 拨一个开关，耗一格电
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'flip') throw new InvalidAction();
+    if (power <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= states.length) throw new InvalidAction();
+    power -= 1;
+    const before = Light.distanceToLit(states, round.puzzle.groups);
+    const after = Light.flipSwitch(states, idx);
+    if (Light.distanceToLit(after, round.puzzle.groups) >= before) {
+      // 拨错了：灯没有更接近亮，开关弹回去；这一格电已经花掉。
+      scoreAnswer(t, false, Light.CIRCUIT_BASE_SCORE, Light.CIRCUIT_STREAK_BONUS);
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Light.CIRCUIT_BASE_SCORE, Light.CIRCUIT_STREAK_BONUS);
+    states = after;
+    if (Light.isLit(states, round.puzzle.groups)) {
+      if (perfect) t.score += Light.CIRCUIT_PERFECT_BONUS;
+      roundIdx += 1;
+      perfect = true;
+      if (roundIdx < rounds.length) states = rounds[roundIdx].puzzle.initial.slice();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += power * Light.CIRCUIT_WIN_POWER_BONUS;
+  return t;
+}
+
 function verifyFoodChain(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Eco.normalizeChainLevel(level);
   const cfg = Eco.CHAIN_LEVELS[lv - 1];
@@ -1476,6 +1521,7 @@ const VERIFIERS: Record<
   'decimal-chain': verifyDecimalChain,
   'equation-detective': verifyEquationDetective,
   'food-chain': verifyFoodChain,
+  'light-circuit': verifyLightCircuit,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,
