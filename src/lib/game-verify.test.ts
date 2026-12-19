@@ -2127,7 +2127,10 @@ describe('radical-forge 重放', () => {
       const expected =
         simScoreForge(seq) +
         rounds.length * Forge.FORGE_PERFECT_BONUS +
+        Forge.familyPairs(rounds) * Forge.FORGE_FAMILY_BONUS +
         cfg.ink * Forge.FORGE_WIN_INK_BONUS;
+      // 造题按家族成块，每局至少撞上一次同家族连击。
+      expect(Forge.familyPairs(rounds)).toBeGreaterThanOrEqual(1);
       expect(r).not.toBeNull();
       expect(r!.score).toBe(expected);
       expect(r!.correct).toBe(seq.length);
@@ -2149,6 +2152,7 @@ describe('radical-forge 重放', () => {
     const expected =
       simScoreForge(seq) +
       (rounds.length - 1) * Forge.FORGE_PERFECT_BONUS +
+      Forge.familyPairs(rounds) * Forge.FORGE_FAMILY_BONUS +
       (cfg.ink - 1) * Forge.FORGE_WIN_INK_BONUS;
     expect(r).not.toBeNull();
     expect(r!.score).toBe(expected);

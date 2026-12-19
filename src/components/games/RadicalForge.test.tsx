@@ -14,11 +14,13 @@ vi.mock('@/lib/sfx', () => ({
 import RadicalForge from '@/components/games/RadicalForge';
 import {
   FORGE_BASE_SCORE,
+  FORGE_FAMILY_BONUS,
   FORGE_LEVELS,
   FORGE_PERFECT_BONUS,
   FORGE_STREAK_BONUS,
   FORGE_WIN_INK_BONUS,
   buildForgeRun,
+  familyPairs,
 } from '@/lib/game-rules/radical-forge';
 
 const SEED = 777;
@@ -101,6 +103,24 @@ describe('偏旁锻造铺 radical-forge', () => {
     expect(q('part-0')!.getAttribute('data-used')).toBe('0');
   });
 
+  it('连续两块字坯同一个右半：摆出整个家族，HUD 记同家族连击', () => {
+    render(<RadicalForge onFinish={vi.fn()} level={LV} />);
+    const first = rounds[0];
+    const second = rounds[1];
+    expect(second.target.right).toBe(first.target.right);
+    for (const part of [first.target.left, first.target.right]) {
+      click('part-' + first.rack.indexOf(part));
+    }
+    advance(800);
+    for (const part of [second.target.left, second.target.right]) {
+      click('part-' + second.rack.indexOf(part));
+    }
+    expect(q('family-count')!.getAttribute('data-count')).toBe('1');
+    const note = q('family-note')!;
+    expect(note.textContent).toContain('同一个右半「' + second.target.right + '」');
+    expect(note.textContent).toContain(second.target.char);
+  });
+
   it('取错就废一滴墨，字坯不动，那张卡还能再用', () => {
     render(<RadicalForge onFinish={vi.fn()} level={LV} />);
     const first = rounds[0];
@@ -130,6 +150,7 @@ describe('偏旁锻造铺 radical-forge', () => {
     const expected =
       simScore(Array.from({ length: placed }, () => true)) +
       rounds.length * FORGE_PERFECT_BONUS +
+      familyPairs(rounds) * FORGE_FAMILY_BONUS +
       cfg.ink * FORGE_WIN_INK_BONUS;
     expect(onFinish.mock.calls[0][0]).toBe(expected);
   });

@@ -18,6 +18,7 @@ import { getRecentResults, seedFromUrl } from '@/lib/ga-engine';
 import { beginGameRun, endGameRun, getActiveGameRun, getGameActions } from '@/lib/game-run-client';
 import { playTts } from '@/lib/speak';
 import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
+import { buildScoreTrend } from '@/lib/score-trend';
 
 // 游戏外壳：所有小游戏共用的一层「街机框」。
 //
@@ -260,6 +261,9 @@ export default function GameShell({
     setStarted(true);
   }
 
+  // 复盘条：最近几次 + 本次的涨跌/平均（纯函数，SSR 与客户端同口径）
+  const trend = recent && recent.length > 0 ? buildScoreTrend(recent, score) : null;
+
   return (
     <div className="mx-auto max-w-3xl">
       {/* ── 顶屏：星空 + 萌可 + 标题 ─────────────────────────── */}
@@ -455,7 +459,7 @@ export default function GameShell({
               🏆 历史最高分：{Math.max(getGameBest(gameId), serverBest, score)} 分
             </p>
             {/* 🎮 最近五次成绩：每次挑战的留痕，孩子能看到自己的轨迹 */}
-            {recent && recent.length > 0 && (
+            {recent && recent.length > 0 && trend && (
               <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
                 <span className="text-xs font-bold text-gray-400">最近五次</span>
                 {recent.map((s, i) => (
@@ -471,6 +475,17 @@ export default function GameShell({
                   </span>
                 ))}
               </div>
+            )}
+            {trend && (
+              <p
+                data-testid="score-trend"
+                data-delta={trend.delta === null ? '' : trend.delta}
+                data-avg={trend.avg}
+                data-best={trend.best}
+                className="mb-4 rounded-2xl bg-gray-50 px-4 py-2 text-xs font-bold text-gray-600"
+              >
+                {'📈 ' + trend.summary}
+              </p>
             )}
             <div className="flex justify-center gap-3">
               <button

@@ -828,15 +828,31 @@ test.describe('小游戏 - 街机机制', () => {
   });
 
   test('偏旁锻造铺 - 取错部件废一滴墨，字坯不动', async ({ page }) => {
-    // seed=700 第一块字坯是「情」（忄+青），部件架第一张「日」不是它的任何一半。
+    // seed=700 第一块字坯是「吗」（口+马），部件架第一张「忄」不是它的任何一半。
     await page.goto('/games/radical-forge?seed=700');
     await page.getByRole('button', { name: /开始游戏/ }).click();
     const parts = page.locator('[data-testid^="part-"]');
-    await expect(parts.first()).toHaveAttribute('data-part', '日');
+    await expect(parts.first()).toHaveAttribute('data-part', '忄');
     await parts.first().click();
     await expect(page.getByTestId('ink-count')).toHaveAttribute('data-count', '3');
     await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '0');
     await expect(page.getByTestId('forge-tip')).toContainText('废一滴墨');
     await expect(parts.first()).toHaveAttribute('data-used', '0');
+  });
+
+  test('偏旁锻造铺 - 连续两个字同一个右半，摆出整个青字家族', async ({ page }) => {
+    // seed=777 前两块字坯是「请」（讠+青）与「情」（忄+青）：打完第一块，第二块就是同家族。
+    await page.goto('/games/radical-forge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const rack = page.getByTestId('rack');
+    await rack.getByText('讠', { exact: true }).click();
+    await rack.getByText('青', { exact: true }).click();
+    await expect(page.getByTestId('char-count')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('sign')).toContainText('情');
+    await rack.getByText('忄', { exact: true }).click();
+    await rack.getByText('青', { exact: true }).click();
+    await expect(page.getByTestId('family-count')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('family-note')).toContainText('同一个右半「青」');
+    await expect(page.getByTestId('family-note')).toContainText('清');
   });
 });

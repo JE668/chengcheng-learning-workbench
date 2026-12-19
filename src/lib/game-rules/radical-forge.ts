@@ -97,11 +97,33 @@ export const FORGE_STREAK_BONUS = 2;
 export const FORGE_PERFECT_BONUS = 8;
 /** 全部打完：每剩一滴墨给这么多 */
 export const FORGE_WIN_INK_BONUS = 10;
+/** 同家族连击：连续两个字共用同一个右半（青/马/工/白/元/朱），每对给这么多 */
+export const FORGE_FAMILY_BONUS = 6;
 
 export function normalizeForgeLevel(level?: number): 1 | 2 | 3 {
   const n = Math.floor(Number(level));
   if (!Number.isFinite(n) || n < 1) return 1;
   return (n > 3 ? 3 : n) as 1 | 2 | 3;
+}
+
+/**
+ * 同一个右半的整个家族（认字用）：孩子打出一个字后，
+ * 顺手把「右边一样的还有这些」摆出来，形声字按偏旁归类记得住。
+ */
+export function familyChars(right: string, level?: number): RadicalChar[] {
+  const lv = level === undefined ? 3 : normalizeForgeLevel(level);
+  return RADICAL_CHARS.filter((c) => c.right === right && c.level <= lv).sort(
+    (a, b) => a.level - b.level || a.id.localeCompare(b.id)
+  );
+}
+
+/** 连续两块字坯共用同一个右半的次数（一局全部打完时的「同家族连击」） */
+export function familyPairs(rounds: readonly ForgeRound[]): number {
+  let pairs = 0;
+  for (let i = 1; i < rounds.length; i += 1) {
+    if (rounds[i].target.right === rounds[i - 1].target.right) pairs += 1;
+  }
+  return pairs;
 }
 
 export interface ForgeRound {
@@ -122,8 +144,23 @@ export function buildForgeRun(seed: number, level?: number): ForgeRound[] {
   const lv = normalizeForgeLevel(level);
   const cfg = FORGE_LEVELS[lv - 1];
   const rng = makeRng(seed >>> 0 || 1);
-  const pool = rng.shuffle(RADICAL_CHARS.filter((c) => c.level <= lv));
-  const picked = pool.slice(0, Math.min(cfg.goal, pool.length));
+  const pool = RADICAL_CHARS.filter((c) => c.level <= lv);
+  // 造题顺序：按家族成块取字，让「同家族连击」每局都能真撞上（至少一对）。
+  const families = rng.shuffle(Array.from(new Set(pool.map((c) => c.right))));
+  const picked: RadicalChar[] = [];
+  for (const right of families) {
+    if (picked.length >= cfg.goal) break;
+    const members = rng.shuffle(pool.filter((c) => c.right === right));
+    const room = cfg.goal - picked.length;
+    // 家族里还有第二个字、且装得下，就一次取两个；否则只取一个。
+    const take = Math.min(members.length, room >= 2 ? 2 : 1);
+    picked.push(...members.slice(0, take));
+  }
+  // 兜底：家族不够时（字表极小才会发生）从剩下的字里补。
+  if (picked.length < cfg.goal) {
+    const rest = rng.shuffle(pool.filter((c) => !picked.some((p) => p.id === c.id)));
+    picked.push(...rest.slice(0, cfg.goal - picked.length));
+  }
   return picked.map((target) => {
     const own = new Set([target.left, target.right]);
     const others = rng.shuffle(

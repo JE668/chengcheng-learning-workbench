@@ -139,5 +139,10 @@ describe('GameShell × 萌可同行', () => {
     for (const s of ['10', '20', '30']) {
       expect(screen.getAllByText(s).length).toBeGreaterThan(0);
     }
+    // 复盘条：本次 120 比上一次 30 高 90 分
+    const trend = screen.getByTestId('score-trend');
+    expect(trend.getAttribute('data-delta')).toBe('90');
+    expect(trend.getAttribute('data-best')).toBe('120');
+    expect(trend.textContent).toContain('比上次 +90');
   });
 });

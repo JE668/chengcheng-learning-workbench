@@ -17,11 +17,13 @@ import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 import { timeSeed } from '@/lib/ga-engine';
 import {
   FORGE_BASE_SCORE,
+  FORGE_FAMILY_BONUS,
   FORGE_LEVELS,
   FORGE_PERFECT_BONUS,
   FORGE_STREAK_BONUS,
   FORGE_WIN_INK_BONUS,
   buildForgeRun,
+  familyChars,
   normalizeForgeLevel,
   type ForgeRound,
 } from '@/lib/game-rules/radical-forge';
@@ -61,6 +63,9 @@ export default function RadicalForge({ onFinish, level }: Props) {
   const [forging, setForging] = useState(false);
   const [shake, setShake] = useState<number | null>(null);
   const [tip, setTip] = useState(START_TIP);
+  /** 同家族连击：连上几对、这一对摆出来的家族字（认字彩蛋） */
+  const [familyPairs, setFamilyPairs] = useState(0);
+  const [familyNote, setFamilyNote] = useState<string | null>(null);
   const [pop, setPop] = useState<{ key: number; text: string } | null>(null);
 
   const phaseRef = useRef<Phase>('forge');
@@ -72,6 +77,7 @@ export default function RadicalForge({ onFinish, level }: Props) {
   const forgingRef = useRef(false);
   const perfectRef = useRef(true);
   const popKeyRef = useRef(0);
+  const familyPairsRef = useRef(0);
   const finishedRef = useRef(false);
   const timersRef = useRef<number[]>([]);
 
@@ -121,6 +127,9 @@ export default function RadicalForge({ onFinish, level }: Props) {
     setForging(false);
     setShake(null);
     setPop(null);
+    familyPairsRef.current = 0;
+    setFamilyPairs(0);
+    setFamilyNote(null);
     setTip(START_TIP);
     goPhase('forge');
   }
@@ -198,6 +207,26 @@ export default function RadicalForge({ onFinish, level }: Props) {
     sfxStar();
     forgingRef.current = true;
     setForging(true);
+    // 同家族彩蛋：连续两个字共用一个右半，就把整个家族摆出来认一遍。
+    const prevRound = roundIdxRef.current > 0 ? roundsRef.current[roundIdxRef.current - 1] : null;
+    const sameFamily = prevRound !== null && prevRound.target.right === current.target.right;
+    if (sameFamily) {
+      familyPairsRef.current += 1;
+      setFamilyPairs(familyPairsRef.current);
+      const fam = familyChars(current.target.right, lv);
+      setFamilyNote(
+        '同一个右半「' +
+          current.target.right +
+          '」：' +
+          fam.map((c) => c.char).join('、') +
+          '，它们都是' +
+          current.target.right +
+          '字家族。'
+      );
+      bump('+' + FORGE_FAMILY_BONUS + ' 同家族');
+    } else {
+      setFamilyNote(null);
+    }
     if (perfectRef.current) {
       run.bonus(FORGE_PERFECT_BONUS);
       bump('+' + FORGE_PERFECT_BONUS + ' 完美');
@@ -209,6 +238,7 @@ export default function RadicalForge({ onFinish, level }: Props) {
     if (last) {
       goPhase('won');
       later(() => {
+        run.bonus(familyPairsRef.current * FORGE_FAMILY_BONUS);
         run.bonus(inkRef.current * FORGE_WIN_INK_BONUS);
         finishRun();
       }, 800);
@@ -266,6 +296,11 @@ export default function RadicalForge({ onFinish, level }: Props) {
             </span>
           </div>
           <div className="flex items-center gap-2 text-[11px] font-bold text-amber-100/80">
+            {familyPairs > 0 ? (
+              <span data-testid="family-count" data-count={familyPairs}>
+                🧬 同家族 {familyPairs}
+              </span>
+            ) : null}
             {run.streak >= 2 ? <span data-testid="streak">🔥 连对 {run.streak}</span> : null}
             <span data-testid="char-count" data-count={roundIdx} className="tabular-nums">
               {Math.min(roundIdx + 1, rounds.length)}/{rounds.length}
@@ -309,6 +344,15 @@ export default function RadicalForge({ onFinish, level }: Props) {
             </span>
           </div>
         </div>
+
+        {familyNote ? (
+          <p
+            data-testid="family-note"
+            className="mb-2 rounded-2xl bg-lime-300/15 px-3 py-1.5 text-[11px] font-black leading-snug text-lime-100 ring-1 ring-lime-200/30"
+          >
+            🧬 同家族 ×{familyPairs} · {familyNote}
+          </p>
+        ) : null}
 
         {/* ── 字坯与铁砧 ───────────────────────────────── */}
         <div

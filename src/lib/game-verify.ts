@@ -1136,7 +1136,11 @@ function verifyRadicalForge(
       used.clear();
     }
   }
-  if (roundIdx >= rounds.length) t.score += ink * Forge.FORGE_WIN_INK_BONUS;
+  if (roundIdx >= rounds.length) {
+    // 同家族连击：整局打完才算（中途墨用完不给，与组件一致）。
+    t.score += Forge.familyPairs(rounds) * Forge.FORGE_FAMILY_BONUS;
+    t.score += ink * Forge.FORGE_WIN_INK_BONUS;
+  }
   return t;
 }
 
