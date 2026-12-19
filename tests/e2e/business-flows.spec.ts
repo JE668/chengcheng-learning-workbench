@@ -51,14 +51,21 @@ test.describe('核心业务流程', () => {
       await page.goto('/daily-practice');
       await expect(page.getByText('攻略')).toBeVisible();
 
-      // 3. 验证答题界面存在（daily-practice 一次只显示一题，进度条显示第 X / Y 题）
-      await expect(page.getByText(/第 \d+ \/ \d+ 题/)).toBeVisible();
+      // 3. 关卡图（GA 化后每日一练是 6 关闯关地图，不是平铺题目列表）
+      await expect(page.getByTestId('stage-map')).toBeVisible();
+      await expect(page.getByTestId('stage-card-pinyin')).toBeVisible();
+      await expect(page.getByTestId('stage-card-boss')).toBeVisible();
 
-      // 3.5 闯关轨道 + 电量格（GA 化后的 HUD）：三站轨道可见、题号实时、满格电池
-      await expect(page.getByTestId('quest-rail')).toBeVisible();
-      await expect(page.getByTestId('quest-step')).toContainText(/第 \d+ \/ \d+ 题/);
-      await expect(page.getByTestId('quest-station-chinese')).toBeVisible();
-      await expect(page.getByTestId('battery-cell-0')).toHaveAttribute('data-filled', '1');
+      // 3.5 开始闯关 → HUD 就位：3 点勇气、题号进度、分数从 0 起
+      await page.getByTestId('start-quest').click();
+      await expect(page.getByTestId('quest-hud')).toBeVisible();
+      await expect(page.getByTestId('courage')).toHaveAttribute('data-count', '3');
+      await expect(page.getByTestId('quest-score')).toContainText('0');
+      await expect(page.getByTestId('qdot-0')).toHaveAttribute('data-state', 'current');
+
+      // 3.6 点第一个选项：答对不掉勇气、答错扣 1 点（两种都合法）
+      await page.locator('button.clay-card').first().click();
+      await expect(page.getByTestId('courage')).toHaveAttribute('data-count', /^[23]$/);
 
       // 4. 验证题目卡片渲染
       // `card-moko` 是旧设计系统的类名，ClayCard 迁移后源码里已 0 处使用

@@ -11,6 +11,7 @@ vi.mock('@/lib/speak', () => ({
 vi.mock('@/lib/sfx', () => ({
   sfxComplete: vi.fn(),
   sfxCorrect: vi.fn(),
+  sfxStar: vi.fn(),
   sfxWrong: vi.fn(),
 }));
 
@@ -75,25 +76,33 @@ describe('每日一练提交 · 首次作答证据', () => {
 
     render(<DailyPracticePage />);
 
+    // 先进第一关（闯关模式：关卡图 → 开始闯关）
+    fireEvent.click(await screen.findByTestId('start-quest'));
+
     const wrongOne = await screen.findByRole('button', { name: '3' });
     fireEvent.click(wrongOne);
     fireEvent.click(screen.getByRole('button', { name: '2' }));
-    fireEvent.click(screen.getByRole('button', { name: /下一题/ }));
 
-    const wrongTwo = await screen.findByRole('button', { name: '5' });
+    // 答对后 620ms 自动进下一题
+    const wrongTwo = await screen.findByRole('button', { name: '5' }, { timeout: 3000 });
     fireEvent.click(wrongTwo);
     fireEvent.click(screen.getByRole('button', { name: '4' }));
-    fireEvent.click(screen.getByRole('button', { name: /完成今日一练/ }));
 
-    await waitFor(() => {
-      expect(
-        fetchMock.mock.calls.some(
-          ([url, init]) =>
-            String(url) === '/api/daily-practice' &&
-            (init as RequestInit | undefined)?.method === 'POST'
-        )
-      ).toBe(true);
-    });
+    // 本关（两题）打完 → 单关结算 → 最后一关直接进整局结算并自动交卷
+    fireEvent.click(await screen.findByTestId('stage-next', undefined, { timeout: 3000 }));
+
+    await waitFor(
+      () => {
+        expect(
+          fetchMock.mock.calls.some(
+            ([url, init]) =>
+              String(url) === '/api/daily-practice' &&
+              (init as RequestInit | undefined)?.method === 'POST'
+          )
+        ).toBe(true);
+      },
+      { timeout: 5000 }
+    );
 
     const post = fetchMock.mock.calls.find(
       ([url, init]) =>
@@ -105,5 +114,5 @@ describe('每日一练提交 · 首次作答证据', () => {
     expect(payload.firstAnswers).toEqual([1, 1]);
     expect(payload.responseMs).toHaveLength(2);
     expect(payload.responseMs.every((ms: number) => Number.isInteger(ms) && ms >= 0)).toBe(true);
-  });
+  }, 20000);
 });

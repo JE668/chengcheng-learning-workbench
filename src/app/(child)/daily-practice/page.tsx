@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { GuideModal } from '@/components/GuideModal';
 import { pickMokoLine } from '@/components/study/MokoPraise';
 import type {
@@ -9,16 +10,15 @@ import type {
   PracticeQuestion,
   PracticeSubmitResult,
 } from '@/lib/daily-practice';
-import { sfxComplete, sfxCorrect, sfxWrong } from '@/lib/sfx';
+import { sfxComplete, sfxCorrect, sfxStar, sfxWrong } from '@/lib/sfx';
 import { MAX_PRACTICE_RESPONSE_MS } from '@/lib/mastery';
 import { playTts, prefetchTtsBatch, toEdgeRate } from '@/lib/speak';
 import { useOfflineStore, useUIStore } from '@/lib/stores';
 import { AnswerOptions, type Praise } from './components/AnswerOptions';
-import { CheckInSubmit } from './components/CheckInSubmit';
 import { PracticeCompleted } from './components/PracticeCompleted';
-import { getQuestionMeta, getQuestionSubject } from './components/practice-meta';
-import { QuestRail, type RailStation } from './components/QuestRail';
-import { PracticeResult } from './components/PracticeResult';
+import { getQuestionSubject } from './components/practice-meta';
+import { QuestFinish } from './components/QuestFinish';
+import { QuestHud } from './components/QuestHud';
 import {
   PracticeEmpty,
   PracticeLoadError,
@@ -26,14 +26,17 @@ import {
   PracticeOfflineQueued,
 } from './components/PracticeStates';
 import { QuestionScene } from './components/QuestionScene';
-import { PracticeHud } from './components/PracticeHud';
+import { StageClear } from './components/StageClear';
+import { StageMap } from './components/StageMap';
 import { judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
 import {
-  questPassed,
-  questStations,
-  stationOfSubject,
-  type QuestReplay,
-} from '@/lib/game-rules/daily-quest';
+  RUN_CLEAR_BONUS,
+  STAGE_COURAGE,
+  STAGE_PERFECT_BONUS,
+  buildStages,
+  starsFor,
+} from '@/lib/game-rules/daily-stage';
+import type { QuestReplay } from '@/lib/game-rules/daily-quest';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 import { useTtsMuted } from '@/lib/use-tts-muted';
 import { TtsMuteButton } from '@/components/study/TtsMuteButton';
@@ -50,11 +53,13 @@ async function autoPlay(q?: PracticeQuestion) {
   else if (q.kind === 'mistake' && q.speakText) void playTts(q.speakText, 'zh', { wsRate: 0.7 });
 }
 
+/** 页面阶段：关卡图 → 打关 → 单关结算 → 整局结算 */
+type Phase = 'map' | 'play' | 'clear' | 'finish';
+
 export default function DailyPracticePage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<PracticeDayRecord | null>(null);
-  const [idx, setIdx] = useState(0);
-  const [selected, setSelected] = useState<number[]>([]);
   const [result, setResult] = useState<PracticeSubmitResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -64,31 +69,96 @@ export default function DailyPracticePage() {
   const [hasTimeGlass, setHasTimeGlass] = useState(false);
   /** 加载失败的原因。与「今天没有练习」必须区分开不只显示空状态。 */
   const [loadError, setLoadError] = useState<string | null>(null);
-  /**
-   * 🧸 镇守萌可的答题反馈：
-   * 当前题答对/答错时由三科镇守萌可（爱心/正正/唱唱）出口头禅。
-   * 文案与语音取自同一句（pickMokoLine），保证「听到的=看到的」。
-   */
+  /** 镇守萌可的答题反馈（与语音同源，听到的=看到的） */
   const [praise, setPraise] = useState<Praise | null>(null);
   /** 语音静音开关：与算法页 / 学习模块共用 useTtsMuted（localStorage 持久化）。 */
   const { muted, ready: speechReady, toggleMuted } = useTtsMuted();
+
+  /* ---------------- 🏁 闯关状态机（关卡图 → 打关 → 单关结算 → 整局结算） ---------------- */
+  const [phase, setPhase] = useState<Phase>('map');
+  const [stageIdx, setStageIdx] = useState(0);
+  const [qInStage, setQInStage] = useState(0);
+  const [courage, setCourage] = useState(STAGE_COURAGE);
+  /** 每关星数，0 = 还没通关 */
+  const [stageStars, setStageStars] = useState<number[]>([]);
+  /** 本关勇气用光的重来面板 */
+  const [stageFailed, setStageFailed] = useState(false);
+  const [stageScore, setStageScore] = useState(0);
+  /** 分数飘字 */
+  const [pop, setPop] = useState<string | null>(null);
+
+  /** 每题选择的答案（-1 = 还没答）。提交打卡用最后一次选择。 */
+  const [selected, setSelected] = useState<number[]>([]);
   /** 每题第一次点击的选项；答错后的重选只影响通关，不污染掌握度。 */
   const firstAnswersRef = useRef<number[]>([]);
   /** 每题从进入页面到第一次点击的耗时，供服务端聚合掌握度。 */
   const responseMsRef = useRef<number[]>([]);
   const questionStartedAtRef = useRef(0);
+  /** 本题是否已首答结算（重选不再扣勇气/加分，只影响通关判定） */
+  const settledRef = useRef<boolean[]>([]);
+  /** 本关首答答对数（ref + state 双份：状态机里要立即读到最新值） */
+  const firstCorrectRef = useRef(0);
+  /** 页面内的定时器统一登记，卸载时清掉，避免 setState on unmounted */
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const popTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /* ---------------- 🎮 GA 游戏化状态（电池 / 分数 / 连击 / 复盘） ---------------- */
-  const BATTERY_MAX = 10;
-  const [battery, setBattery] = useState(BATTERY_MAX);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [review, setReview] = useState<{ summary: string; recent: number[]; score: number } | null>(
     null
   );
   const statsRef = useRef(new RunStats());
-  /** 本题是否已首答结算（重选不再扣电/加分，只影响通关判定） */
-  const settledRef = useRef<boolean[]>([]);
+
+  const later = useCallback((fn: () => void, ms: number) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(fn, ms);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (popTimerRef.current) clearTimeout(popTimerRef.current);
+    };
+  }, []);
+
+  // 日期标签纯计算（不用 state + effect：既避开 set-state-in-effect，也不会 SSR/CSR 不一致——
+  // 首帧渲染的是 Loading，日期还没上屏）。
+  const dateLabel = useMemo(() => {
+    const now = new Date();
+    return now.getMonth() + 1 + ' 月 ' + now.getDate() + ' 日';
+  }, []);
+
+  /** 关卡表：新题组 = 6 关 × 3 题；旧存档按学科回退 */
+  const stages = useMemo(() => buildStages(data?.questions ?? []), [data]);
+  const stage = stages[stageIdx];
+  const questionIndex = stage ? stage.indexes[qInStage] : -1;
+  const q: PracticeQuestion | undefined =
+    data && questionIndex >= 0 ? data.questions[questionIndex] : undefined;
+
+  /** 重置一整局的即时账（拉题/换题组/沙漏重置都要走这里） */
+  const resetRunState = useCallback(
+    (questions: PracticeQuestion[], nextStages: ReturnType<typeof buildStages>) => {
+      setSelected(new Array(questions.length).fill(-1));
+      firstAnswersRef.current = new Array(questions.length).fill(-1);
+      responseMsRef.current = new Array(questions.length).fill(0);
+      settledRef.current = new Array(questions.length).fill(false);
+      questionStartedAtRef.current = Date.now();
+      statsRef.current.reset();
+      setScore(0);
+      setStreak(0);
+      setReview(null);
+      setPhase('map');
+      setStageIdx(0);
+      setQInStage(0);
+      setCourage(STAGE_COURAGE);
+      setStageStars(new Array(nextStages.length).fill(0));
+      setStageFailed(false);
+      setStageScore(0);
+      setPop(null);
+      firstCorrectRef.current = 0;
+    },
+    []
+  );
 
   /**
    * 拉取今日练习。
@@ -107,44 +177,29 @@ export default function DailyPracticePage() {
         return;
       }
       setData(payload);
-      // 题组重置/重试后题量可能变化（时光沙漏重置会注入错题），不重置 idx
-      // 会指向越界下标 → 渲染「今天暂时没有练习哦～」的假空态卡死。
-      setIdx(0);
-      setSelected(new Array(payload.questions.length).fill(-1));
-      firstAnswersRef.current = new Array(payload.questions.length).fill(-1);
-      responseMsRef.current = new Array(payload.questions.length).fill(0);
-      questionStartedAtRef.current = Date.now();
-      // 🎮 新一局题目：重置电池/分数/连击/复盘
-      settledRef.current = new Array(payload.questions.length).fill(false);
-      statsRef.current.reset();
-      setBattery(BATTERY_MAX);
-      setScore(0);
-      setStreak(0);
-      setReview(null);
+      resetRunState(payload.questions, buildStages(payload.questions));
     } catch {
       setLoadError('网络好像走神了，请稍后再试');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [resetRunState]);
 
   useUpdateEffect(() => {
     void load();
   }, [load]);
 
-  const q: PracticeQuestion | undefined = data?.questions[idx];
-
-  // 切题即重新计时；上报的是第一次点击前的思考时间，不包含后续重选。
+  // 换题即重新计时；上报的是第一次点击前的思考时间，不包含后续重选。
   useEffect(() => {
     questionStartedAtRef.current = Date.now();
-  }, [idx, data]);
+  }, [questionIndex, data]);
 
   // 切到新题时自动朗读（拼音/英语），不点也能听到。
-  // 但已完成时不要朗读，避免在「已完成」页面后面偷偷播放语音。
+  // 但已完成 / 结算时不要朗读，避免在结算页后面偷偷播放语音。
   useEffect(() => {
     if (!speechReady || muted) return;
-    if (q && !data?.completed && !result) autoPlay(q);
-  }, [q, data?.completed, result, speechReady, muted]);
+    if (q && phase === 'play' && !data?.completed && !result) autoPlay(q);
+  }, [q, phase, data?.completed, result, speechReady, muted]);
 
   // TTS 批量预取：只覆盖与 autoPlay 同口径、会被朗读的动态文本。
   useEffect(() => {
@@ -176,54 +231,61 @@ export default function DailyPracticePage() {
     })();
   }, []);
 
-  const allAnswered =
-    !!data &&
-    selected.length === data.questions.length &&
-    selected.every((answer) => answer !== -1);
+  /** 分数飘字（0.7s 后自动消失） */
+  const flashPop = useCallback((text: string) => {
+    setPop(text);
+    if (popTimerRef.current) clearTimeout(popTimerRef.current);
+    popTimerRef.current = setTimeout(() => setPop(null), 700);
+  }, []);
 
-  /**
-   * 🏁 闯关轨道：把今天的题按三科切成三站，算每站答对数与「是否点亮」。
-   * 口径与 lib/game-rules/daily-quest.ts 完全一致（错题重练不计入通过判定）。
-   */
-  const questItems = (data?.questions ?? []).map((item) => ({
-    answer: item.answer,
-    subject: item.subject,
-    graded: item.kind !== 'mistake',
-  }));
-  const railStations: RailStation[] = questStations(questItems).map((station) => {
-    let correct = 0;
-    let answered = 0;
-    for (const i of station.indexes) {
-      const picked = selected[i];
-      if (picked === undefined || picked === -1) continue;
-      answered += 1;
-      if (picked === questItems[i].answer) correct += 1;
+  /** 进下一关（或整局结束 → 交卷） */
+  const nextStage = useCallback(() => {
+    const isLast = stageIdx + 1 >= stages.length;
+    if (isLast) {
+      setPhase('finish');
+      return;
     }
-    return {
-      key: station.key,
-      name: station.name,
-      icon: station.icon,
-      grad: station.grad,
-      total: station.total,
-      correct,
-      // 整站答完且过 80% 才点亮（只答一半还不算）
-      passed: answered === station.total && questPassed(correct, station.total),
-      current: !!q && stationOfSubject(q.subject) === station.key,
-    };
-  });
+    setStageIdx(stageIdx + 1);
+    setQInStage(0);
+    setCourage(STAGE_COURAGE);
+    setStageScore(0);
+    setPraise(null);
+    setPhase('play');
+    firstCorrectRef.current = 0;
+  }, [stageIdx, stages.length]);
+
+  /** 本关勇气用光：清掉本关三题的选择，重新来（不扣任何东西） */
+  const restartStage = useCallback(() => {
+    if (!stage) return;
+    setSelected((prev) => {
+      const next = [...prev];
+      for (const i of stage.indexes) next[i] = -1;
+      return next;
+    });
+    setStageFailed(false);
+    setQInStage(0);
+    setCourage(STAGE_COURAGE);
+    setStageScore(0);
+    setPraise(null);
+    firstCorrectRef.current = 0;
+    questionStartedAtRef.current = Date.now();
+  }, [stage]);
 
   const choose = useCallback(
     (optionIndex: number) => {
-      if (!q) return;
+      if (!q || !stage || phase !== 'play' || stageFailed) return;
+      const idx = questionIndex;
+      if (idx < 0) return;
       // 已答对的本题锁死，不再重复触发萌可反馈
       if (selected[idx] === q.answer) return;
-      if ((firstAnswersRef.current[idx] ?? -1) === -1) {
+      const ok = optionIndex === q.answer;
+      const wasFirst = (firstAnswersRef.current[idx] ?? -1) === -1;
+      if (wasFirst) {
         firstAnswersRef.current[idx] = optionIndex;
         responseMsRef.current[idx] = Math.max(
           0,
           Math.min(
             MAX_PRACTICE_RESPONSE_MS,
-            // 首帧未跑到计时 effect 时 ref 还是 0，按 0 计（宁可少报，也不上报超时被整批忽略）
             questionStartedAtRef.current ? Date.now() - questionStartedAtRef.current : 0
           )
         );
@@ -234,27 +296,24 @@ export default function DailyPracticePage() {
         return next;
       });
 
-      // 🎮 首次作答即结算一局规则（GA「选择立即影响结果」）：
-      // 答对 +10 分、连击 ≥2 再 +5/连击、回 0.5 格电；答错清连击、扣 1 格电。
-      // 重选只影响通关判定，不重复结算；电量用尽只清奖励、不阻断打卡。
+      // 🎮 首次作答即结算（GA「选择立即影响结果」）：答对 +10 分、连击 ≥2 再 +5/连击；
+      // 答错清连击。重选只影响通关判定，不重复结算。
       if (!settledRef.current[idx]) {
         settledRef.current[idx] = true;
         const { streak: nextStreak, scoreDelta } = judgeAnswer({
-          ok: optionIndex === q.answer ? 'correct' : 'wrong',
+          ok: ok ? 'correct' : 'wrong',
           streak,
         });
         setStreak(nextStreak);
-        if (scoreDelta > 0) setScore((s) => s + scoreDelta);
-        statsRef.current.mark(idx + 1, optionIndex === q.answer, nextStreak);
-        setBattery((b) => {
-          const regen = optionIndex === q.answer ? (nextStreak >= 3 ? 1 : 0.5) : 0;
-          return Math.max(0, Math.min(BATTERY_MAX, b - 1 + regen));
-        });
+        if (scoreDelta > 0) {
+          setScore((s) => s + scoreDelta);
+          setStageScore((v) => v + scoreDelta);
+          flashPop('+' + scoreDelta);
+        }
+        statsRef.current.mark(idx + 1, ok, nextStreak);
       }
 
-      // 文案先取，横幅与语音用同一句（听到的=看到的）。
       const subject = getQuestionSubject(q);
-      const ok = optionIndex === q.answer;
       const text =
         q.kind === 'mistake'
           ? ok
@@ -262,70 +321,75 @@ export default function DailyPracticePage() {
             : '哎呀，捣蛋萌可又溜回来了！再想一想，把它捉住！'
           : pickMokoLine(subject, ok);
       setPraise({ ok, text });
-      // 答题瞬间 SFX 先响；萌可台词稍后再说，避免两路音频叠在一起。
       try {
         if (ok) sfxCorrect();
         else sfxWrong();
-        // 轻触觉反馈（安卓平板支持，iOS Safari 忽略）
         navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
       } catch {}
-      // 静音开关打开时只显示文字横幅，不再朗读反馈台词。
       if (!muted) {
-        setTimeout(() => {
-          // TTS 只读反馈内容本身，不带「萌可名说：」前缀与口头禅收尾
-          //（2026-11-11 用户反馈：听到「爱心萌可说：」冗余）。文字横幅仍显示
-          // 萌可头像与名字，人格陪伴感在视觉侧保留。
-          void playTts(text, 'zh', {
-            wsRate: 0.85,
-            preferStatic: true,
-          });
+        later(() => {
+          void playTts(text, 'zh', { wsRate: 0.85, preferStatic: true });
         }, 350);
       }
+
+      if (ok) {
+        if (wasFirst) firstCorrectRef.current += 1;
+        const answeredCount = qInStage + 1;
+        if (answeredCount >= stage.indexes.length) {
+          // 本关最后一题答对 → 结算本关
+          later(() => {
+            const correct = firstCorrectRef.current;
+            const got = starsFor(correct, stage.indexes.length);
+            const perfect = correct >= stage.indexes.length;
+            setStageStars((prev) => {
+              const next = [...prev];
+              next[stageIdx] = Math.max(next[stageIdx] ?? 0, got);
+              return next;
+            });
+            if (perfect) {
+              setScore((s) => s + STAGE_PERFECT_BONUS);
+              setStageScore((v) => v + STAGE_PERFECT_BONUS);
+              try {
+                sfxStar();
+              } catch {}
+            }
+            setPhase('clear');
+          }, 620);
+        } else {
+          later(() => {
+            setPraise(null);
+            setQInStage(answeredCount);
+          }, 620);
+        }
+        return;
+      }
+
+      // 答错：扣 1 点勇气，扣光就本关重来
+      const nextCourage = courage - 1;
+      setCourage(Math.max(0, nextCourage));
+      if (nextCourage <= 0) {
+        later(() => setStageFailed(true), 700);
+      }
     },
-    // selected 走函数式更新，无需列入依赖；q/idx/streak 变化需重建
-    [q, idx, selected, streak, muted]
+    [
+      q,
+      stage,
+      phase,
+      stageFailed,
+      questionIndex,
+      selected,
+      streak,
+      muted,
+      courage,
+      qInStage,
+      stageIdx,
+      later,
+      flashPop,
+    ]
   );
 
-  const retry = useCallback(() => {
-    if (!data || !result) return;
-    setPraise(null);
-    // 已完成的科自动填对答案（锁定），只清空没过、需要重练的科。
-    setSelected(
-      data.questions.map((question) => {
-        const status = result.subjects.find(
-          (subject) => subject.subject === question.subject
-        )?.status;
-        return status === 'failed' ? -1 : question.answer;
-      })
-    );
-    firstAnswersRef.current = data.questions.map((question, index) => {
-      const status = result.subjects.find(
-        (subject) => subject.subject === question.subject
-      )?.status;
-      const previous = firstAnswersRef.current[index];
-      if (status === 'failed') return -1;
-      return previous >= 0 ? previous : question.answer;
-    });
-    responseMsRef.current = data.questions.map((question, index) => {
-      const status = result.subjects.find(
-        (subject) => subject.subject === question.subject
-      )?.status;
-      return status === 'failed' ? 0 : (responseMsRef.current[index] ?? 0);
-    });
-    questionStartedAtRef.current = Date.now();
-    // 🎮 重练：失败科重新开放首答结算（清 settled 标记），已过的科保持锁定
-    settledRef.current = data.questions.map((question) => {
-      const status = result.subjects.find(
-        (subject) => subject.subject === question.subject
-      )?.status;
-      return status !== 'failed';
-    });
-    setIdx(0);
-    setResult(null);
-  }, [data, result]);
-
   const submit = useCallback(async () => {
-    if (!allAnswered) return;
+    if (selected.some((answer) => answer === -1)) return;
     setSubmitting(true);
     try {
       const response = await fetch('/api/daily-practice', {
@@ -338,10 +402,7 @@ export default function DailyPracticePage() {
         }),
       });
       // ⚠️ 非 2xx / 缺 subjects 的响应（401 会话过期、500 服务端错误）不能进
-      // result 视图——result.subjects.map 会 TypeError 白屏（第四轮 D+E 审查）。
-      // 与 load() 的错误处理同口径：进 loadError 重试页。
-      // json() 也要 catch：500 返回 HTML 错误页时 json() 抛错会被下面的
-      // catch 误判成「离线」入 OfflineSync 队列（网络实际是好的）。
+      // 结算视图——result.subjects.map 会 TypeError 白屏。与 load() 同口径进 loadError。
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload?.subjects) {
         setLoadError(payload?.error || `提交失败（HTTP ${response.status}）`);
@@ -349,10 +410,10 @@ export default function DailyPracticePage() {
       }
       setResult(payload);
       // 🎮 结算本局：分数取**服务端重放值**（payload.quest），客户端即时账只作回退。
-      // 复盘摘要也由重放结果拼出（三站成绩 + 最高连击 + 收工电量），
       // 这样孩子看到的分数与发奖用的分数同源（GA「规则在服务端有第二份执行」）。
       const quest: QuestReplay | undefined = payload.quest;
-      const finalScore = typeof quest?.score === 'number' ? quest.score : score;
+      const replayScore = typeof quest?.score === 'number' ? quest.score : score;
+      const finalScore = replayScore + RUN_CLEAR_BONUS;
       const summary = quest
         ? quest.stations
             .map((s) => s.name + ' ' + s.correct + '/' + s.total + (s.passed ? ' ✅' : ' ❌'))
@@ -364,9 +425,6 @@ export default function DailyPracticePage() {
         : statsRef.current.summary();
       const recent = pushRecentResult('daily-practice', finalScore);
       setReview({ summary, recent, score: finalScore });
-      try {
-        if (summary) console.info('[每日一练] ' + summary);
-      } catch {}
       try {
         if (payload?.completed) sfxComplete();
         else sfxWrong();
@@ -387,46 +445,38 @@ export default function DailyPracticePage() {
     } finally {
       setSubmitting(false);
     }
-  }, [allAnswered, selected, score]);
+  }, [selected, score]);
+
+  // 六关打完 → 自动交卷（交卷后进整局结算）
+  useEffect(() => {
+    if (phase !== 'finish' || result || submitting) return;
+    // 交卷是 effect 的正当副作用（进入结算页即提交），但 submit 内部会 setState，
+    // 规则 react-hooks/set-state-in-effect 会报警；这里与 ExampleVisuals 同口径抑制。
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void submit();
+  }, [phase, result, submitting, submit]);
 
   const resetWithTimeGlass = useCallback(async () => {
-    // ⚠️ 第四轮 D+E 审查：全流程包 try/catch/finally——原实现网络失败时
-    // rejection 未捕获、setLoading(false) 永不执行，页面永久卡在 Loading。
-    // 同时用 resetting 防双击（连点会重复调 /reset、白扣沙漏）。
+    // ⚠️ 全流程包 try/catch/finally——原实现网络失败时 rejection 未捕获、
+    // setLoading(false) 永不执行，页面永久卡在 Loading。用 resetting 防双击。
     if (resetting) return;
     setResetting(true);
     try {
       const response = await fetch('/api/daily-practice/reset', { method: 'POST' });
       const payload = await response.json().catch(() => null);
       if (!payload?.ok) {
-        // 用 toast 替代 alert：不阻塞、不吓到孩子，样式与全站一致。
         useUIStore.getState().showToast(payload?.message || '操作失败', 'error');
         return;
       }
-
       setLoading(true);
       const refreshed = await fetch('/api/daily-practice');
       const nextData = await refreshed.json().catch(() => null);
       if (!refreshed.ok || !nextData || !Array.isArray(nextData.questions)) {
-        // 新题组拉取失败：不拿残缺数据覆盖旧 state（会落假空态），
-        // 提示用户手动刷新即可——沙漏已在服务端扣掉，重进页面会加载新题组。
         useUIStore.getState().showToast('重置成功，但刷新题目失败，请下拉重试', 'error');
         return;
       }
       setData(nextData);
-      setIdx(0);
-      setSelected(new Array(nextData.questions.length).fill(-1));
-      firstAnswersRef.current = new Array(nextData.questions?.length ?? 0).fill(-1);
-      responseMsRef.current = new Array(nextData.questions?.length ?? 0).fill(0);
-      questionStartedAtRef.current = Date.now();
-      // 🎮 沙漏换新题组 = 新一局：重置电池/分数/连击/复盘
-      settledRef.current = new Array(nextData.questions?.length ?? 0).fill(false);
-      statsRef.current.reset();
-      setBattery(BATTERY_MAX);
-      setScore(0);
-      setStreak(0);
-      setReview(null);
-      setLoading(false);
+      resetRunState(nextData.questions, buildStages(nextData.questions));
       setHasTimeGlass(false);
     } catch {
       useUIStore.getState().showToast('网络好像走神了，请稍后再试', 'error');
@@ -434,7 +484,44 @@ export default function DailyPracticePage() {
       setResetting(false);
       setLoading(false);
     }
-  }, [resetting]);
+  }, [resetting, resetRunState]);
+
+  /** 从结算页再闯：只重开没拿星的关 */
+  const retryFailed = useCallback(() => {
+    if (!result) return;
+    const failed = new Set(
+      result.subjects.filter((s) => s.status === 'failed').map((s) => s.subject)
+    );
+    let firstFailed = -1;
+    stages.forEach((s, i) => {
+      if (failed.has(s.subject) && (stageStars[i] ?? 0) === 0 && firstFailed === -1)
+        firstFailed = i;
+    });
+    if (firstFailed === -1) {
+      firstFailed = 0;
+    }
+    const target = stages[firstFailed];
+    setSelected((prev) => {
+      const next = [...prev];
+      for (const i of target.indexes) next[i] = -1;
+      return next;
+    });
+    setStageStars((prev) => {
+      const next = [...prev];
+      stages.forEach((s, i) => {
+        if (failed.has(s.subject)) next[i] = 0;
+      });
+      return next;
+    });
+    setStageIdx(firstFailed);
+    setQInStage(0);
+    setCourage(STAGE_COURAGE);
+    setStageFailed(false);
+    setStageScore(0);
+    firstCorrectRef.current = 0;
+    setResult(null);
+    setPhase('play');
+  }, [result, stages, stageStars]);
 
   if (loading) return <PracticeLoading />;
 
@@ -454,80 +541,157 @@ export default function DailyPracticePage() {
     );
   }
 
-  if (result) return <PracticeResult result={result} review={review} onRetry={retry} />;
-
-  if (!q) return <PracticeEmpty />;
-
-  const meta = getQuestionMeta(q);
-  const total = data?.questions.length ?? 1;
-  const currentAnswered = selected[idx] !== undefined && selected[idx] !== -1;
-  const currentStation = railStations.find((station) => station.current);
+  const answeredAll = data ? !selected.some((answer) => answer === -1) : false;
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-4">
-        <Link href="/home" className="text-sm text-gray-500">
-          ‹ 返回
-        </Link>
-        <div className="flex items-center gap-2">
-          <TtsMuteButton muted={muted} onToggle={toggleMuted} />
-          <GuideModal
-            trigger={
-              <span className="text-sm text-violet-900 font-bold cursor-pointer">📖 攻略</span>
-            }
+    <div className="min-h-[calc(100vh-4rem)] bg-[#170e2b]">
+      <div className="mx-auto max-w-2xl px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <div className="mb-3 flex items-center justify-between">
+          <Link href="/home" className="text-sm text-white/60">
+            ‹ 返回
+          </Link>
+          <div className="flex items-center gap-2">
+            <TtsMuteButton muted={muted} onToggle={toggleMuted} />
+            <GuideModal
+              trigger={
+                <span className="cursor-pointer text-sm font-bold text-white/70">📖 攻略</span>
+              }
+            />
+          </div>
+        </div>
+
+        {phase === 'map' && (
+          <>
+            <StageMap
+              stages={stages}
+              stars={stageStars}
+              currentIndex={stageIdx}
+              streak={data?.practiceStreak ?? 0}
+              dateLabel={dateLabel}
+              onStart={() => {
+                setPhase('play');
+                questionStartedAtRef.current = Date.now();
+              }}
+              onPick={(i) => {
+                setStageIdx(i);
+                setQInStage(0);
+                setCourage(STAGE_COURAGE);
+                setStageScore(0);
+                setStageFailed(false);
+                firstCorrectRef.current = 0;
+                setPhase('play');
+                questionStartedAtRef.current = Date.now();
+              }}
+            />
+            {data?.textbookHint && (
+              <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-center text-xs text-white/60">
+                {data.textbookHint}
+              </div>
+            )}
+          </>
+        )}
+
+        {phase === 'play' && stage && (
+          <>
+            <QuestHud
+              stage={stage}
+              stageIndex={stageIdx}
+              stageCount={stages.length}
+              courage={courage}
+              score={score}
+              streak={streak}
+              qInStage={qInStage}
+              qTotal={stage.indexes.length}
+              pop={pop}
+              onQuit={() => setPhase('map')}
+            />
+
+            {stageFailed ? (
+              <div
+                data-testid="stage-failed"
+                className="rounded-3xl border border-rose-400/40 bg-rose-500/10 p-6 text-center"
+              >
+                <p className="text-3xl">😵‍💫</p>
+                <h3 className="mt-2 text-lg font-black text-white">勇气用光了</h3>
+                <p className="mt-1 text-sm text-white/70">
+                  本关重来一次，题目会重新出；打卡不受影响，也不扣任何东西。
+                </p>
+                <button
+                  type="button"
+                  data-testid="stage-restart"
+                  onClick={restartStage}
+                  className="mt-4 w-full rounded-full bg-gradient-to-r from-rose-400 to-pink-500 py-3 text-base font-black text-white"
+                >
+                  再来一次 ↻
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhase('map')}
+                  className="mt-2 w-full rounded-full bg-white/10 py-2 text-sm font-bold text-white/70"
+                >
+                  先回关卡图
+                </button>
+              </div>
+            ) : q ? (
+              <>
+                <div className="rounded-3xl bg-white/5 p-2.5 ring-1 ring-white/10">
+                  <QuestionScene question={q}>
+                    <AnswerOptions
+                      question={q}
+                      selectedIndex={selected[questionIndex]}
+                      praise={praise}
+                      onChoose={choose}
+                    />
+                  </QuestionScene>
+                </div>
+                <p className="mt-2 text-center text-[11px] leading-relaxed text-white/40">
+                  答错扣 1 点勇气，勇气用光只是本关重来；答对连续 2 题开始加连击分。
+                </p>
+              </>
+            ) : (
+              <PracticeEmpty />
+            )}
+          </>
+        )}
+
+        {phase === 'clear' && stage && (
+          <StageClear
+            stageName={stage.name}
+            stageIcon={stage.icon}
+            stars={stageStars[stageIdx] ?? 1}
+            perfect={(stageStars[stageIdx] ?? 0) === 3}
+            stageScore={stageScore}
+            isLast={stageIdx + 1 >= stages.length}
+            onNext={nextStage}
           />
-        </div>
+        )}
+
+        {phase === 'finish' && (
+          <>
+            {result ? (
+              <QuestFinish
+                result={result}
+                stages={stages}
+                stars={stageStars}
+                score={review?.score ?? score}
+                summary={review?.summary ?? '正在整理本局战绩…'}
+                recent={review?.recent ?? []}
+                onRetry={retryFailed}
+                onHome={() => router.push('/games')}
+              />
+            ) : (
+              <div
+                data-testid="quest-submitting"
+                className="rounded-3xl border border-white/10 bg-white/5 p-6 text-center"
+              >
+                <p className="text-sm font-bold text-white/70">
+                  {submitting || !answeredAll ? '正在把今天的成绩送去城堡…' : '正在结算…'}
+                </p>
+              </div>
+            )}
+          </>
+        )}
       </div>
-
-      <PracticeHud battery={battery} maxBattery={BATTERY_MAX} score={score} streak={streak} />
-
-      <QuestRail stations={railStations} index={idx} total={total} />
-
-      {data?.textbookHint && (
-        <div className="mb-3 rounded-2xl bg-gradient-to-r from-moko-yellow/10 to-moko-orange/10 border border-moko-yellow/20 px-4 py-2 text-sm text-gray-600 text-center">
-          {data.textbookHint}
-        </div>
-      )}
-
-      <div data-testid="quest-kind" className="mb-2 flex items-center gap-2">
-        <span
-          className={
-            'rounded-full bg-gradient-to-r px-2 py-0.5 text-[11px] font-bold text-white ' +
-            meta.grad
-          }
-        >
-          {meta.icon} {meta.label}
-        </span>
-        <span className="text-[11px] text-gray-400">
-          {currentStation?.name ?? ''}站 · 答对 80% 点亮
-        </span>
-      </div>
-
-      <QuestionScene question={q}>
-        <AnswerOptions
-          question={q}
-          selectedIndex={selected[idx]}
-          praise={praise}
-          onChoose={choose}
-        />
-      </QuestionScene>
-
-      <CheckInSubmit
-        index={idx}
-        total={total}
-        currentAnswered={currentAnswered}
-        allAnswered={allAnswered}
-        submitting={submitting}
-        onPrevious={() => {
-          setPraise(null);
-          setIdx((current) => Math.max(0, current - 1));
-        }}
-        onNext={() => {
-          setPraise(null);
-          setIdx((current) => current + 1);
-        }}
-        onSubmit={() => void submit()}
-      />
     </div>
   );
 }
