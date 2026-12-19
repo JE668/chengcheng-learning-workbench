@@ -349,3 +349,33 @@ test.describe('里程碑上报 · 服务端钳制', () => {
     expect(bad.status()).toBe(400);
   });
 });
+
+test.describe('看图说话 - 说话体检', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/home/);
+  });
+
+  test('录音前先摆出体检卡，点开始录音后要么实时听、要么提示权限', async ({ page }) => {
+    await page.goto('/study/talk');
+    await expect(page.locator('h1')).toContainText('看图说话');
+    await expect(page.getByTestId('speech-meter')).toBeVisible();
+    await expect(page.getByTestId('speech-hint')).toContainText('按「开始录音」说 3 句话');
+    await expect(page.getByTestId('speech-seconds')).toContainText('还没录');
+
+    await page.getByRole('button', { name: /开始录音/ }).click();
+    // 有麦克风 → 实时听；没权限 → 提示去授权。两条路都不能把页面卡住
+    await expect(page.getByText(/正在听你说|没能打开麦克风/)).toBeVisible({ timeout: 10000 });
+  });
+});

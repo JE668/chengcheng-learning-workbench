@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
+import { startSpeechTracking, type SpeechTracker } from '@/lib/speech-tracker';
+import type { SpeechStats } from '@/lib/speech-meter';
+import { SpeechMeter } from '@/components/study/SpeechMeter';
 import { ClayCard, ClayButton } from '@/components/design-system';
 
 interface Scene {
@@ -66,9 +69,12 @@ export default function TalkPage() {
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [micError, setMicError] = useState('');
+  const [stats, setStats] = useState<SpeechStats | null>(null);
+  const [live, setLive] = useState<SpeechStats | null>(null);
   const mrRef = useRef<MediaRecorder | null>(null);
   const recPendingRef = useRef(false);
   const chunksRef = useRef<Blob[]>([]);
+  const trackerRef = useRef<SpeechTracker | null>(null);
 
   const scene = SCENES[idx];
 
@@ -90,6 +96,14 @@ export default function TalkPage() {
     };
   }, []);
 
+  // 说话体检的采集器同样要在卸载时收掉，否则 AudioContext 会挂着不放
+  useEffect(() => {
+    return () => {
+      trackerRef.current?.stop();
+      trackerRef.current = null;
+    };
+  }, []);
+
   // blob URL 回收：audioUrl 被替换（换场景）或组件卸载时必须 revoke，
   // 否则那段音频会一直留在内存里。
   useEffect(() => {
@@ -102,6 +116,8 @@ export default function TalkPage() {
     setSaid('');
     setAudioUrl(null);
     setMicError('');
+    setStats(null);
+    setLive(null);
   };
 
   const readExample = () => speakZh(scene.example);
@@ -124,6 +140,12 @@ export default function TalkPage() {
       };
       mr.start();
       mrRef.current = mr;
+      // 同一条流上挂音高采集：录的时候实时画曲线，停下来给三星
+      setStats(null);
+      setLive(null);
+      trackerRef.current = startSpeechTracking(stream, {
+        onFrame: (_hz, s) => setLive(s),
+      });
       setRecording(true);
     } catch {
       setMicError(
@@ -135,6 +157,10 @@ export default function TalkPage() {
   };
   const stopRec = () => {
     mrRef.current?.stop();
+    const result = trackerRef.current?.stop() ?? null;
+    trackerRef.current = null;
+    setLive(null);
+    setStats(result);
     setRecording(false);
     trackActivity('talk');
   };
@@ -201,6 +227,7 @@ export default function TalkPage() {
           )}
         </div>
         {micError && <p className="text-sm text-red-500 mt-2">{micError}</p>}
+        <SpeechMeter stats={stats} live={live} recording={recording} />
       </ClayCard>
 
       <div className="text-center mt-6">
