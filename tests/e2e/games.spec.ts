@@ -1231,8 +1231,17 @@ test.describe('小游戏 - 街机机制', () => {
 
 /** 按住一张牌拖到另一块区域：pointerdown → 移动 → pointerup（触屏与鼠标同一套 Pointer Events） */
 async function dragTo(page: Page, from: string, to: string) {
-  const a = await page.getByTestId(from).boundingBox();
-  const b = await page.getByTestId(to).boundingBox();
+  const fromEl = page.getByTestId(from);
+  const toEl = page.getByTestId(to);
+  // 入场动画（fade-up / 发牌）期间元素可能还是 opacity 0 或高度 0，boundingBox 会返回 null，
+  // CI 上表现为偶发「拖拽两端有一个不在屏幕上」（本机快、跑在 CI 慢机器上更容易撞上）。
+  // 所以先等两端真的可见、滚进视口，再量坐标。
+  await expect(fromEl).toBeVisible();
+  await expect(toEl).toBeVisible();
+  await fromEl.scrollIntoViewIfNeeded();
+  await toEl.scrollIntoViewIfNeeded();
+  const a = await fromEl.boundingBox();
+  const b = await toEl.boundingBox();
   if (!a || !b) throw new Error('拖拽两端有一个不在屏幕上：' + from + ' → ' + to);
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();

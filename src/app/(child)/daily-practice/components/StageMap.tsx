@@ -82,7 +82,7 @@ export function StageMap({
               >
                 {locked ? '🔒' : stage.icon}
               </div>
-              <div className="text-[11px] font-bold text-white/40">第 {i + 1} 关</div>
+              <div className="text-[11px] font-bold text-white/70">第 {i + 1} 关</div>
               <div className="truncate text-sm font-black text-white">{stage.name}</div>
               <div className="truncate text-[11px] text-white/50">{stage.tip}</div>
               <div
@@ -112,7 +112,7 @@ export function StageMap({
       >
         {cleared === 0 ? '开始闯关 ▶' : '继续闯关 ▶'}
       </button>
-      <p className="mt-2 text-center text-[11px] leading-relaxed text-white/40">
+      <p className="mt-2 text-center text-[11px] leading-relaxed text-white/70">
         每关 3 点勇气，答错扣 1 点；勇气用光只是本关重来，不影响打卡。
       </p>
     </div>

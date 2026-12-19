@@ -644,7 +644,7 @@ export default function DailyPracticePage() {
                     />
                   </QuestionScene>
                 </div>
-                <p className="mt-2 text-center text-[11px] leading-relaxed text-white/40">
+                <p className="mt-2 text-center text-[11px] leading-relaxed text-white/70">
                   答错扣 1 点勇气，勇气用光只是本关重来；答对连续 2 题开始加连击分。
                 </p>
               </>
