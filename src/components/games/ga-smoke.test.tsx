@@ -54,6 +54,7 @@ import NumberHop from './NumberHop';
 import RadicalForge from './RadicalForge';
 import FoodChain from './FoodChain';
 import LightCircuit from './LightCircuit';
+import MagnetPoles from './MagnetPoles';
 import TimeTeller from './TimeTeller';
 import WordBake from './WordBake';
 import StrokeLine from './StrokeLine';
@@ -87,6 +88,7 @@ const GAMES: Game[] = [
   { name: 'RadicalForge', Comp: RadicalForge },
   { name: 'FoodChain', Comp: FoodChain },
   { name: 'LightCircuit', Comp: LightCircuit },
+  { name: 'MagnetPoles', Comp: MagnetPoles },
   { name: 'TimeTeller', Comp: TimeTeller },
   { name: 'WordBake', Comp: WordBake },
   { name: 'SudokuIsle', Comp: SudokuIsle },

@@ -153,7 +153,8 @@ describe('games', () => {
     // 2026-12-19 +food-chain（草原食物链：GA 风格生态链补全）
     // 2026-12-19 +light-circuit（电路开关：GA 风格串联/并联电学）
     // 2026-12-19 +time-teller（时间问答：GA 风格事件排序 + 沙漏）
-    expect(games.length).toBe(38);
+    // 2026-12-19 +magnet-poles（磁铁相吸相斥：GA 风格同极相吸/异极相斥）
+    expect(games.length).toBe(39);
   });
 
   it('each game should have required fields', () => {

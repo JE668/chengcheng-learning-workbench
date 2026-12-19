@@ -99,6 +99,7 @@ import {
 } from '@/lib/game-rules/equation-detective';
 import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
+import * as Magnet from '@/lib/game-rules/magnet-poles';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -111,7 +112,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('38 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('39 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'beat-math',
@@ -128,6 +129,7 @@ describe('game-verify 注册表', () => {
       'idiom-duel',
       'letter-adventure',
       'light-circuit',
+      'magnet-poles',
       'make-ten',
       'math-challenge',
       'money-shop',
@@ -2423,6 +2425,129 @@ describe('light-circuit 重放', () => {
     expect(verifyGameRun('light-circuit', SEED, lv, [...actions, ['flip', bad]], 0)).toBeNull();
   });
 });
+describe('magnet-poles 重放', () => {
+  const SEED = 777;
+
+  function simScoreMagnet(seq: { ok: boolean }[]) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Magnet.MAGNET_BASE_SCORE,
+        bonusPerStreak: Magnet.MAGNET_STREAK_BONUS,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 每排都挑「让磁力更近一步」的那一块，正好 target 下摆好 */
+  function perfectMagnet(seed: number, lv: number) {
+    const rounds = Magnet.buildMagnetRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      let states = round.puzzle.initial.slice();
+      let guard = 0;
+      while (!Magnet.allLinked(states, round.puzzle.links) && guard < 20) {
+        guard += 1;
+        const before = Magnet.distanceToLinked(states, round.puzzle.links, round.puzzle.locked);
+        let moved = false;
+        for (let i = 0; i < states.length && !moved; i += 1) {
+          if (round.puzzle.locked.includes(i)) continue;
+          const next = Magnet.flipMagnet(states, i);
+          if (Magnet.distanceToLinked(next, round.puzzle.links, round.puzzle.locked) < before) {
+            states = next;
+            actions.push(['flip', i]);
+            seq.push({ ok: true });
+            moved = true;
+          }
+        }
+        expect(moved).toBe(true);
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  /** 找一个「翻了也不会更近」的磁铁（跳过锁定的那一块） */
+  function wrongMagnet(round: ReturnType<typeof Magnet.buildMagnetRun>[number]) {
+    const states = round.puzzle.initial.slice();
+    const before = Magnet.distanceToLinked(states, round.puzzle.links, round.puzzle.locked);
+    for (let i = 0; i < states.length; i += 1) {
+      if (round.puzzle.locked.includes(i)) continue;
+      const next = Magnet.flipMagnet(states, i);
+      if (Magnet.distanceToLinked(next, round.puzzle.links, round.puzzle.locked) >= before)
+        return i;
+    }
+    return -1;
+  }
+
+  it('三档全对 = 逐翻分 + 每排完美分 + 剩余磁力奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Magnet.MAGNET_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectMagnet(SEED, lv);
+      const r = verifyGameRun('magnet-poles', SEED, lv, actions, 0);
+      const expected =
+        simScoreMagnet(seq) +
+        rounds.length * Magnet.MAGNET_PERFECT_BONUS +
+        (cfg.power - seq.length) * Magnet.MAGNET_WIN_POWER_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一排翻错一下：磁铁弹回去，少一排完美分、少一格磁力', () => {
+    const lv = 2;
+    const cfg = Magnet.MAGNET_LEVELS[lv - 1];
+    const rounds = Magnet.buildMagnetRun(SEED, lv);
+    const bad = wrongMagnet(rounds[0]);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const good = perfectMagnet(SEED, lv);
+    const patched = [['flip', bad], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('magnet-poles', SEED, lv, patched, 0);
+    const expected =
+      simScoreMagnet(seq) +
+      (rounds.length - 1) * Magnet.MAGNET_PERFECT_BONUS +
+      (cfg.power - seq.length) * Magnet.MAGNET_WIN_POWER_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(good.seq.length);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 翻锁定的那块 / 未知事件', () => {
+    const lv = 1;
+    const { actions } = perfectMagnet(SEED, lv);
+    expect(verifyGameRun('magnet-poles', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, [['flip', 99]], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, [['flip', -1]], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, [['flip', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, [['flip', '1']], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, [['flip', 0]], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, [['turn', 1]], 0)).toBeNull();
+    expect(verifyGameRun('magnet-poles', SEED, lv, ['flip'], 0)).toBeNull();
+  });
+
+  it('磁力用完后再交一步 → null，且一下都没翻对', () => {
+    const lv = 3;
+    const cfg = Magnet.MAGNET_LEVELS[lv - 1];
+    const rounds = Magnet.buildMagnetRun(SEED, lv);
+    const bad = wrongMagnet(rounds[0]);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const actions: unknown[] = [];
+    for (let i = 0; i < cfg.power; i += 1) actions.push(['flip', bad]);
+    const r = verifyGameRun('magnet-poles', SEED, lv, actions, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(verifyGameRun('magnet-poles', SEED, lv, [...actions, ['flip', bad]], 0)).toBeNull();
+  });
+});
+
 describe('time-teller 重放', () => {
   const SEED = 777;
 

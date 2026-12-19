@@ -950,4 +950,28 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
     await expect(page.getByTestId('slot-0')).toContainText('背书包上学');
   });
+
+  test('磁铁相吸相斥 - 开局磁力满、第一排三块磁铁和两张关系牌', async ({ page }) => {
+    await page.goto('/games/magnet-poles?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('power-count')).toHaveAttribute('data-count', '7');
+    await expect(page.getByTestId('puzzle-count')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('button[data-testid^="magnet-"]')).toHaveCount(3);
+    await expect(page.locator('[data-testid^="link-"]')).toHaveCount(2);
+    await expect(page.getByTestId('magnet-0')).toHaveAttribute('data-locked', '1');
+    await expect(page.getByTestId('link-0')).toHaveAttribute('data-kind', 'repel');
+    await expect(page.getByTestId('magnet-prompt')).toContainText('最少翻');
+  });
+
+  test('磁铁相吸相斥 - 翻错方向磁铁弹回原位，废掉一格磁力', async ({ page }) => {
+    await page.goto('/games/magnet-poles?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 700 第一排初始 N N S、两张「相吸」牌：翻第 2 块反而更远
+    await expect(page.getByTestId('magnet-1')).toHaveAttribute('data-polarity', 'N');
+    await page.getByTestId('magnet-1').click();
+    await expect(page.getByTestId('power-count')).toHaveAttribute('data-count', '6');
+    await expect(page.getByTestId('magnet-1')).toHaveAttribute('data-polarity', 'N');
+    await expect(page.getByTestId('link-0')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('magnet-tip')).toContainText('弹回');
+  });
 });

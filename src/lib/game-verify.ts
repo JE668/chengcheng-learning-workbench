@@ -35,6 +35,7 @@ import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Eq from '@/lib/game-rules/equation-detective';
 import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
+import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Teller from '@/lib/game-rules/time-teller';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
@@ -1147,6 +1148,52 @@ function verifyRadicalForge(
   return t;
 }
 
+function verifyMagnetPoles(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Magnet.normalizeMagnetLevel(level);
+  const cfg = Magnet.MAGNET_LEVELS[lv - 1];
+  const rounds = Magnet.buildMagnetRun(seed, lv);
+  const t = newTally();
+  let power = cfg.power;
+  let roundIdx = 0;
+  let perfect = true;
+  let states: number[] = rounds[0].puzzle.initial.slice();
+  for (const raw of actions) {
+    // 事件只有一种：['flip', 磁铁下标] —— 翻一块磁铁，耗一格磁力
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'flip') throw new InvalidAction();
+    if (power <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= states.length) throw new InvalidAction();
+    // 锁在台座上的那一块，客户端根本点不动；重放里出现就是伪造。
+    if (round.puzzle.locked.includes(idx)) throw new InvalidAction();
+    power -= 1;
+    const before = Magnet.distanceToLinked(states, round.puzzle.links, round.puzzle.locked);
+    const after = Magnet.flipMagnet(states, idx);
+    if (Magnet.distanceToLinked(after, round.puzzle.links, round.puzzle.locked) >= before) {
+      // 翻错了：磁铁弹回原位，这一格磁力已经花掉。
+      scoreAnswer(t, false, Magnet.MAGNET_BASE_SCORE, Magnet.MAGNET_STREAK_BONUS);
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Magnet.MAGNET_BASE_SCORE, Magnet.MAGNET_STREAK_BONUS);
+    states = after;
+    if (Magnet.allLinked(states, round.puzzle.links)) {
+      if (perfect) t.score += Magnet.MAGNET_PERFECT_BONUS;
+      roundIdx += 1;
+      perfect = true;
+      if (roundIdx < rounds.length) states = rounds[roundIdx].puzzle.initial.slice();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += power * Magnet.MAGNET_WIN_POWER_BONUS;
+  return t;
+}
+
 function verifyLightCircuit(
   seed: number,
   level: number,
@@ -1565,6 +1612,7 @@ const VERIFIERS: Record<
   'equation-detective': verifyEquationDetective,
   'food-chain': verifyFoodChain,
   'light-circuit': verifyLightCircuit,
+  'magnet-poles': verifyMagnetPoles,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,

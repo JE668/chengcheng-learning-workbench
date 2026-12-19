@@ -182,6 +182,7 @@ export const MAP_LAYERS: MapLayer[] = [
     gameIds: [
       'food-chain',
       'light-circuit',
+      'magnet-poles',
       'production-chain',
       'decimal-chain',
       'equation-detective',
