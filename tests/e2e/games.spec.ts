@@ -751,4 +751,66 @@ test.describe('小游戏 - 街机机制', () => {
     await page.reload();
     await expect(page.getByText(/默契 Lv\.4 · 魔法挚友/)).toBeVisible();
   });
+
+  test('句子小火车 - 换设备后档位从台账补回来，开局就是巧匠', async ({ page }) => {
+    // 台账里记着这台孩子已经在第 2 档玩过 9 局、最高 240 分；本机什么都没有。
+    await page.route('**/api/games/stats', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          stats: { 'sentence-train': { best: 240, plays: 9, level: 2 } },
+        }),
+      });
+    });
+    await page.goto('/games/sentence-train');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // 档位按钮的 aria-pressed 就是「当前档位」；换设备后应从台账升到巧匠。
+    await expect(page.getByRole('button', { name: /巧匠/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('sentence-count')).toHaveAttribute('data-count', '0');
+    // 巧匠档 3 张车票，本地没有任何记录时这张票数只能来自台账里的 level。
+    await expect(page.getByTestId('ticket-count')).toHaveAttribute('data-count', '3');
+  });
+
+  test('数轴跳格子 - 摆好站牌、数轴与卡片，青蛙站在 0', async ({ page }) => {
+    await page.goto('/games/number-hop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('hop-count')).toHaveAttribute('data-count', '4');
+    await expect(page.getByTestId('station-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('frog')).toHaveAttribute('data-pos', '0');
+    const cards = page.locator('[data-testid^="card-"]');
+    expect(await cards.count()).toBeGreaterThanOrEqual(3);
+    await expect(page.getByTestId('station')).toContainText('跳到');
+    await expect(page.getByTestId('station')).toContainText('正好落到');
+  });
+
+  test('数轴跳格子 - 跳过头就掉河里，废一次跳数', async ({ page }) => {
+    await page.goto('/games/number-hop?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const stationText = await page.getByTestId('station').innerText();
+    const target = Number(/跳到 (\d+)/.exec(stationText)?.[1]);
+    expect(target).toBeGreaterThan(0);
+    const cards = page.locator('[data-testid^="card-"]');
+    const n = await cards.count();
+    let overshoot = -1;
+    for (let i = 0; i < n; i += 1) {
+      const v = Number(await cards.nth(i).getAttribute('data-value'));
+      if (v > target) {
+        overshoot = i;
+        break;
+      }
+    }
+    expect(overshoot).toBeGreaterThanOrEqual(0);
+    await cards.nth(overshoot).click();
+    await expect(page.getByTestId('hop-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('frog')).toHaveAttribute('data-pos', '0');
+    await expect(page.getByTestId('hop-tip')).toContainText('冲过头');
+    await expect(cards.nth(overshoot)).toHaveAttribute('data-used', '0');
+  });
 });

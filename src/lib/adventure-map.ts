@@ -163,6 +163,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'clock-shop',
       'beat-math',
       'angle-magic',
+      'number-hop',
     ],
   },
   {

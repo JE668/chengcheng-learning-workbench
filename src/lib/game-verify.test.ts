@@ -63,6 +63,7 @@ import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as Money from '@/lib/game-rules/money-shop';
+import * as Hop from '@/lib/game-rules/number-hop';
 import * as Oral from '@/lib/game-rules/oral-master';
 import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
@@ -106,7 +107,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('33 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('34 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'beat-math',
@@ -124,6 +125,7 @@ describe('game-verify 注册表', () => {
       'make-ten',
       'math-challenge',
       'money-shop',
+      'number-hop',
       'oral-master',
       'parcel-sort',
       'pinyin-eliminate',
@@ -1961,5 +1963,125 @@ describe('sentence-train 重放', () => {
     expect(r).not.toBeNull();
     expect(r!.correct).toBe(0);
     expect(verifyGameRun('sentence-train', SEED, lv, [...spent, ['word', wrongIdx]], 0)).toBeNull();
+  });
+});
+
+describe('number-hop 重放', () => {
+  function simScoreHop(seq: { ok: boolean }[], bonus = Hop.HOP_STREAK_BONUS) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Hop.HOP_BASE_SCORE,
+        bonusPerStreak: bonus,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 用不超过 hops 张卡凑到站牌的最短解（返回卡片下标） */
+  function solve(round: { target: number; cards: number[] }, hops: number): number[] {
+    const dfs = (i: number, sum: number, left: number, picked: number[]): number[] | null => {
+      if (sum === round.target) return picked;
+      if (left <= 0 || sum > round.target || i >= round.cards.length) return null;
+      const withCard = dfs(i + 1, sum + round.cards[i], left - 1, picked.concat([i]));
+      if (withCard) return withCard;
+      return dfs(i + 1, sum, left, picked);
+    };
+    const found = dfs(0, 0, hops, []);
+    if (!found) throw new Error('题目应当有解');
+    return found;
+  }
+
+  function perfectHop(seed: number, lv: number) {
+    const cfg = Hop.HOP_LEVELS[lv - 1];
+    const rounds = Hop.buildHopRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      for (const idx of solve(round, cfg.hops)) {
+        actions.push(['hop', idx]);
+        seq.push({ ok: true });
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('三档全对 = 逐跳分 + 每站完美分 + 剩余跳数奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Hop.HOP_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectHop(SEED, lv);
+      const r = verifyGameRun('number-hop', SEED, lv, actions, 0);
+      const expected =
+        simScoreHop(seq) + rounds.length * Hop.HOP_PERFECT_BONUS + cfg.hops * Hop.HOP_WIN_HOP_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一站跳过头一次：废一次跳数，那一站没有完美分', () => {
+    const lv = 2;
+    const cfg = Hop.HOP_LEVELS[lv - 1];
+    const rounds = Hop.buildHopRun(SEED, lv);
+    const good = perfectHop(SEED, lv);
+    const overshootIdx = rounds[0].cards.findIndex((v) => v > rounds[0].target);
+    expect(overshootIdx).toBeGreaterThanOrEqual(0);
+    const patched = [['hop', overshootIdx], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('number-hop', SEED, lv, patched, 0);
+    const expected =
+      simScoreHop(seq) +
+      (rounds.length - 1) * Hop.HOP_PERFECT_BONUS +
+      (cfg.hops - 1) * Hop.HOP_WIN_HOP_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(seq.length - 1);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 非整数 / 未知事件 / 同一张卡用两次', () => {
+    const lv = 3;
+    const { actions } = perfectHop(SEED, lv);
+    expect(verifyGameRun('number-hop', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('number-hop', SEED, lv, [['hop', 99]], 0)).toBeNull();
+    expect(verifyGameRun('number-hop', SEED, lv, [['hop', -1]], 0)).toBeNull();
+    expect(verifyGameRun('number-hop', SEED, lv, [['hop', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('number-hop', SEED, lv, [['hop', '1']], 0)).toBeNull();
+    expect(verifyGameRun('number-hop', SEED, lv, [['leap', 1]], 0)).toBeNull();
+    expect(verifyGameRun('number-hop', SEED, lv, ['hop'], 0)).toBeNull();
+
+    // 同一张卡不能用两次：先跳一张没到站的卡，再点同一张
+    let dup: unknown[] | null = null;
+    for (let s = 1; s <= 300 && !dup; s += 1) {
+      const round = Hop.buildHopRun(s, 1)[0];
+      const idx = round.cards.findIndex((v) => v < round.target);
+      if (idx >= 0)
+        dup = [
+          ['hop', idx],
+          ['hop', idx],
+        ];
+    }
+    expect(dup).not.toBeNull();
+    expect(verifyGameRun('number-hop', 1, 1, dup!, 0)).toBeNull();
+  });
+
+  it('跳数用完后再交一步 → null；全跳过头则一分不得', () => {
+    const lv = 1;
+    const cfg = Hop.HOP_LEVELS[lv - 1];
+    const round = Hop.buildHopRun(SEED, lv)[0];
+    const bad = round.cards.findIndex((v) => v > round.target);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const waste: unknown[] = [];
+    for (let i = 0; i < cfg.hops; i += 1) waste.push(['hop', bad]);
+    const r = verifyGameRun('number-hop', SEED, lv, waste, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(r!.total).toBe(cfg.hops);
+    expect(verifyGameRun('number-hop', SEED, lv, [...waste, ['hop', bad]], 0)).toBeNull();
   });
 });

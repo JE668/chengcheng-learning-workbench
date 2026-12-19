@@ -25,6 +25,7 @@ import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as MathGame from '@/lib/game-rules/math-challenge';
 import * as Money from '@/lib/game-rules/money-shop';
+import * as Hop from '@/lib/game-rules/number-hop';
 import * as Oral from '@/lib/game-rules/oral-master';
 import * as Parcel from '@/lib/game-rules/parcel-sort';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
@@ -1093,6 +1094,46 @@ function verifyCastleDefense(
   return t;
 }
 
+function verifyNumberHop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = Hop.normalizeHopLevel(level);
+  const cfg = Hop.HOP_LEVELS[lv - 1];
+  const rounds = Hop.buildHopRun(seed, lv);
+  const t = newTally();
+  let hops = cfg.hops;
+  let roundIdx = 0;
+  let pos = 0;
+  let perfect = true;
+  const used = new Set<number>();
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'hop') throw new InvalidAction();
+    if (hops <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.cards.length || used.has(idx)) throw new InvalidAction();
+    const next = pos + round.cards[idx];
+    if (next > round.target) {
+      // 跳过头：掉河里，废一次跳数，位置不动，这张卡还能再用。
+      scoreAnswer(t, false, Hop.HOP_BASE_SCORE, Hop.HOP_STREAK_BONUS);
+      hops -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Hop.HOP_BASE_SCORE, Hop.HOP_STREAK_BONUS);
+    used.add(idx);
+    pos = next;
+    if (pos === round.target) {
+      if (perfect) t.score += Hop.HOP_PERFECT_BONUS;
+      roundIdx += 1;
+      pos = 0;
+      perfect = true;
+      used.clear();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += hops * Hop.HOP_WIN_HOP_BONUS;
+  return t;
+}
+
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -1349,6 +1390,7 @@ const VERIFIERS: Record<
   'make-ten': verifyMakeTen,
   'math-challenge': verifyMathChallenge,
   'money-shop': verifyMoneyShop,
+  'number-hop': verifyNumberHop,
   'oral-master': verifyOralMaster,
   'parcel-sort': verifyParcelSort,
   'pinyin-eliminate': verifyPinyinEliminate,
