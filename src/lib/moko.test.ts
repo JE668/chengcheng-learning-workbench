@@ -158,7 +158,9 @@ describe('games', () => {
     // 2026-12-19 +shadow-clock（影子时钟：按时刻和太阳方向拖对影子，蜡烛当容错）
     // 2026-12-19 +tone-slide（声调滑梯：把音节小车停到对的声调台阶）
     // 2026-12-19 +float-sink（浮沉实验：按密度把物体分进浮/沉两个筐）
-    expect(games.length).toBe(43);
+    // 2026-12-19 +shadow-measure（影子测量：按影长比算树高，量错收卷尺）
+    // 2026-12-19 +liquid-layers（液体分层：三层液体里物体停哪两层的交界）
+    expect(games.length).toBe(45);
   });
 
   it('each game should have required fields', () => {

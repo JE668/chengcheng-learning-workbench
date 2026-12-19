@@ -680,9 +680,18 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('adventure-progress')).toContainText('已通关 1');
   });
   test('萌可冒险地图 - 层奖励领了记进台账，换设备后仍是已领', async ({ page }) => {
-    // 第一区 6 关里有 4 关通关 = 六成，够领「拼音勋章」。
+    // 拼音码头现在 7 关（加了声调滑梯），4/7 只有 57%，卡在六成门槛外。
+    // 写全列表而不是写死 4 个：日后这层再加关卡，比例仍然远超六成。
     const stats: Record<string, { best: number; plays: number; level: number }> = {};
-    for (const id of ['pinyin-eliminate', 'pinyin-spell', 'tone-detective', 'letter-adventure']) {
+    for (const id of [
+      'pinyin-eliminate',
+      'pinyin-spell',
+      'tone-detective',
+      'tone-slide',
+      'letter-adventure',
+      'word-chain',
+      'sentence-train',
+    ]) {
       stats[id] = { best: 90, plays: 1, level: 1 };
     }
     await page.route('**/api/games/stats', async (route) => {
@@ -1136,6 +1145,87 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('bin-float')).toHaveAttribute('data-count', '1');
     await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '3');
     await expect(page.getByTestId('float-tip')).toContainText('轻，浮起来');
+  });
+
+  test('影子测量 - 三格卷尺、标杆和树影的数字都摆好', async ({ page }) => {
+    // seed 777 学徒档第一棵：标杆高 1 米、影子 1 米，大树影子 3 米 → 树高 3 米
+    await page.goto('/games/shadow-measure?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.getByTestId('tape-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('round-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('pole')).toHaveAttribute('data-height', '1');
+    await expect(page.getByTestId('pole')).toHaveAttribute('data-shadow', '1');
+    await expect(page.getByTestId('tree')).toHaveAttribute('data-shadow', '3');
+    await expect(page.locator('[data-testid^="card-"]')).toHaveCount(4);
+    await expect(page.getByTestId('tree-slot')).toHaveAttribute('data-filled', '0');
+    const prompt = await page.getByTestId('measure-prompt').innerText();
+    expect(prompt).toContain('大树有多高');
+    await expect(page.getByTestId('measure-result')).toHaveCount(0);
+  });
+
+  test('影子测量 - 贴错数字卡就收回一格卷尺，木牌还是空的', async ({ page }) => {
+    await page.goto('/games/shadow-measure?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 第一棵正确答案是 3 米，卡 0 是 4 米，一定错
+    await page.getByTestId('card-0').click();
+    await page.getByTestId('tree-slot').click();
+
+    await expect(page.getByTestId('tape-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('tree-slot')).toHaveAttribute('data-filled', '0');
+    const tip = await page.getByTestId('measure-tip').innerText();
+    expect(tip).toContain('不对');
+  });
+
+  test('影子测量 - 按住数字卡拖到木牌就贴上', async ({ page }) => {
+    await page.goto('/games/shadow-measure?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await dragTo(page, 'card-2', 'tree-slot');
+
+    await expect(page.getByTestId('tree-slot')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('tape-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('measure-tip')).toContainText('倍');
+  });
+  test('液体分层 - 三层液体与四个停靠位置都摆好', async ({ page }) => {
+    // seed 777 学徒档第一杯：木块 0.6、玻璃弹珠 2.5、泡沫块 0.1
+    await page.goto('/games/liquid-layers?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.getByTestId('drop-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('jar-count')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid^="obj-"]')).toHaveCount(3);
+    await expect(page.getByTestId('obj-0')).toHaveAttribute('data-density', '0.6');
+    for (const id of ['oil-surface', 'oil-water', 'water-honey', 'bottom']) {
+      await expect(page.getByTestId('slot-' + id)).toHaveAttribute('data-count', '0');
+    }
+    const prompt = await page.getByTestId('liquid-prompt').innerText();
+    expect(prompt).toContain('蜂蜜 1.4');
+    await expect(page.getByTestId('liquid-result')).toHaveCount(0);
+  });
+
+  test('液体分层 - 停错位置就漏一格滴管，物体还留在桌上', async ({ page }) => {
+    await page.goto('/games/liquid-layers?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 木块 0.6 比油还轻，该停油面上；放杯底一定错
+    await page.getByTestId('obj-0').click();
+    await page.getByTestId('slot-bottom').click();
+
+    await expect(page.getByTestId('drop-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('obj-0')).toHaveAttribute('data-placed', '0');
+    const tip = await page.getByTestId('liquid-tip').innerText();
+    expect(tip).toContain('不对');
+  });
+
+  test('液体分层 - 按住物体拖到位置上就停住', async ({ page }) => {
+    await page.goto('/games/liquid-layers?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 玻璃弹珠 2.5 比蜂蜜 1.4 重，落杯底
+    await page.getByTestId('liquid-layers').scrollIntoViewIfNeeded();
+    await dragTo(page, 'obj-1', 'slot-bottom');
+
+    await expect(page.getByTestId('slot-bottom')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('obj-1')).toHaveAttribute('data-placed', '1');
+    await expect(page.getByTestId('drop-count')).toHaveAttribute('data-count', '3');
   });
 });
 

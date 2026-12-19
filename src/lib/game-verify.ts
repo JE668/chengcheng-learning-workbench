@@ -39,6 +39,8 @@ import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Antonym from '@/lib/game-rules/antonym-bridge';
 import * as Shadow from '@/lib/game-rules/shadow-clock';
 import * as Float from '@/lib/game-rules/float-sink';
+import * as Measure from '@/lib/game-rules/shadow-measure';
+import * as Liquid from '@/lib/game-rules/liquid-layers';
 import * as Teller from '@/lib/game-rules/time-teller';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
@@ -1230,6 +1232,87 @@ function verifyFloatSink(seed: number, level: number, actions: unknown[], _elaps
   if (roundIdx >= rounds.length) t.score += spill * Float.FLOAT_WIN_SPILL_BONUS;
   return t;
 }
+function verifyShadowMeasure(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Measure.normalizeMeasureLevel(level);
+  const cfg = Measure.MEASURE_LEVELS[lv - 1];
+  const rounds = Measure.buildMeasureRun(seed, lv);
+  const t = newTally();
+  let tapes = cfg.tapes;
+  let roundIdx = 0;
+  let perfect = true;
+  for (const raw of actions) {
+    // 事件只有一种：['place', 数字卡下标] —— 把量出来的树高贴到大树的木牌上
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'place') throw new InvalidAction();
+    if (tapes <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.options.length) throw new InvalidAction();
+    if (round.options[idx] !== round.answer) {
+      // 量错了：卷尺收回一格，数字卡放回台面，孩子还能再量。
+      scoreAnswer(t, false, Measure.MEASURE_BASE_SCORE, Measure.MEASURE_STREAK_BONUS);
+      tapes -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Measure.MEASURE_BASE_SCORE, Measure.MEASURE_STREAK_BONUS);
+    if (perfect) t.score += Measure.MEASURE_PERFECT_BONUS;
+    roundIdx += 1;
+    perfect = true;
+  }
+  if (roundIdx >= rounds.length) t.score += tapes * Measure.MEASURE_WIN_TAPE_BONUS;
+  return t;
+}
+function verifyLiquidLayers(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Liquid.normalizeLiquidLevel(level);
+  const cfg = Liquid.LIQUID_LEVELS[lv - 1];
+  const rounds = Liquid.buildLiquidRun(seed, lv);
+  const t = newTally();
+  let drops = cfg.drops;
+  let roundIdx = 0;
+  let perfect = true;
+  const placed = new Set<number>();
+  const slots: string[] = Liquid.LAYER_SLOTS.map((s) => s.id);
+  for (const raw of actions) {
+    // 事件只有一种：['drop', 物体下标, 停靠位置] —— 物体停在哪两层的交界
+    if (!Array.isArray(raw) || raw.length !== 3 || raw[0] !== 'drop') throw new InvalidAction();
+    if (drops <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    const slot = raw[2];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    if (typeof slot !== 'string' || !slots.includes(slot)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.objects.length) throw new InvalidAction();
+    if (placed.has(idx)) throw new InvalidAction();
+    if (slot !== Liquid.slotOf(round.objects[idx].density)) {
+      // 停错位置：滴管漏一格，物体还在桌上，孩子还能再试。
+      scoreAnswer(t, false, Liquid.LIQUID_BASE_SCORE, Liquid.LIQUID_STREAK_BONUS);
+      drops -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Liquid.LIQUID_BASE_SCORE, Liquid.LIQUID_STREAK_BONUS);
+    placed.add(idx);
+    if (placed.size >= round.objects.length) {
+      if (perfect) t.score += Liquid.LIQUID_PERFECT_BONUS;
+      roundIdx += 1;
+      perfect = true;
+      placed.clear();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += drops * Liquid.LIQUID_WIN_DROP_BONUS;
+  return t;
+}
 function verifyToneSlide(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = ToneSlide.normalizeToneLevel(level);
   const cfg = ToneSlide.TONE_LEVELS[lv - 1];
@@ -1788,6 +1871,8 @@ const VERIFIERS: Record<
   'time-teller': verifyTimeTeller,
   'tone-detective': verifyToneDetective,
   'float-sink': verifyFloatSink,
+  'shadow-measure': verifyShadowMeasure,
+  'liquid-layers': verifyLiquidLayers,
   'tone-slide': verifyToneSlide,
   'typo-detective': verifyTypoDetective,
   'word-bake': verifyWordBake,

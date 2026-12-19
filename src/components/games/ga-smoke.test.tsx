@@ -59,6 +59,8 @@ import AntonymBridge from './AntonymBridge';
 import ShadowClock from './ShadowClock';
 import ToneSlide from './ToneSlide';
 import FloatSink from './FloatSink';
+import ShadowMeasure from './ShadowMeasure';
+import LiquidLayers from './LiquidLayers';
 import TimeTeller from './TimeTeller';
 import WordBake from './WordBake';
 import StrokeLine from './StrokeLine';
@@ -97,6 +99,8 @@ const GAMES: Game[] = [
   { name: 'ShadowClock', Comp: ShadowClock },
   { name: 'ToneSlide', Comp: ToneSlide },
   { name: 'FloatSink', Comp: FloatSink },
+  { name: 'ShadowMeasure', Comp: ShadowMeasure },
+  { name: 'LiquidLayers', Comp: LiquidLayers },
   { name: 'TimeTeller', Comp: TimeTeller },
   { name: 'WordBake', Comp: WordBake },
   { name: 'SudokuIsle', Comp: SudokuIsle },

@@ -104,6 +104,8 @@ import * as Antonym from '@/lib/game-rules/antonym-bridge';
 import * as Shadow from '@/lib/game-rules/shadow-clock';
 import * as ToneSlide from '@/lib/game-rules/tone-slide';
 import * as Float from '@/lib/game-rules/float-sink';
+import * as Measure from '@/lib/game-rules/shadow-measure';
+import * as Liquid from '@/lib/game-rules/liquid-layers';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -116,7 +118,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('43 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('45 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'antonym-bridge',
@@ -135,6 +137,7 @@ describe('game-verify 注册表', () => {
       'idiom-duel',
       'letter-adventure',
       'light-circuit',
+      'liquid-layers',
       'magnet-poles',
       'make-ten',
       'math-challenge',
@@ -149,6 +152,7 @@ describe('game-verify 注册表', () => {
       'schulte',
       'sentence-train',
       'shadow-clock',
+      'shadow-measure',
       'sound-memory',
       'spot-difference',
       'story-fork',
@@ -2640,6 +2644,176 @@ describe('float-sink 重放', () => {
     const spent = verifyGameRun('float-sink', SEED, lv, actions, 0)!;
     expect(spent.correct).toBe(0);
     expect(spent.total).toBe(cfg.spill);
+  });
+});
+describe('shadow-measure 重放', () => {
+  const SEED = 8811;
+
+  function simScoreMeasure(seq: boolean[]) {
+    return simScoreFlags(seq, Measure.MEASURE_BASE_SCORE, Measure.MEASURE_STREAK_BONUS);
+  }
+
+  /** 每棵树都挑出正确那张卡（按 options 里答案的下标） */
+  function perfectMeasure(seed: number, lv: number) {
+    const rounds = Measure.buildMeasureRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) actions.push(['place', round.options.indexOf(round.answer)]);
+    return { rounds, actions, count: rounds.length };
+  }
+
+  it('三档全对 = 逐棵分 + 每棵完美分 + 剩余卷尺奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Measure.MEASURE_LEVELS[lv - 1];
+      const { rounds, actions, count } = perfectMeasure(SEED, lv);
+      const r = verifyGameRun('shadow-measure', SEED, lv, actions, 0);
+      const expected =
+        simScoreMeasure(new Array(count).fill(true)) +
+        rounds.length * Measure.MEASURE_PERFECT_BONUS +
+        cfg.tapes * Measure.MEASURE_WIN_TAPE_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(count);
+      expect(r!.total).toBe(count);
+    }
+  });
+
+  it('第一棵量错一次：那棵没有完美分、卷尺少一格', () => {
+    const lv = 2;
+    const cfg = Measure.MEASURE_LEVELS[lv - 1];
+    const { rounds, actions, count } = perfectMeasure(SEED, lv);
+    const right = rounds[0].options.indexOf(rounds[0].answer);
+    const wrong = right === 0 ? 1 : 0;
+    const all: unknown[] = [['place', wrong], ...actions];
+    const r = verifyGameRun('shadow-measure', SEED, lv, all, 0);
+    const expected =
+      simScoreMeasure([false, ...new Array(count).fill(true)]) +
+      (rounds.length - 1) * Measure.MEASURE_PERFECT_BONUS +
+      (cfg.tapes - 1) * Measure.MEASURE_WIN_TAPE_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(count);
+    expect(r!.total).toBe(count + 1);
+  });
+
+  it('非法流水一律判 null', () => {
+    const lv = 1;
+    const { rounds, actions } = perfectMeasure(SEED, lv);
+    const right = rounds[0].options.indexOf(rounds[0].answer);
+    expect(verifyGameRun('shadow-measure', SEED, lv, [...actions, ['place', right]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-measure', SEED, lv, [['place', 99]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-measure', SEED, lv, [['place', -1]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-measure', SEED, lv, [['place', 0.5]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-measure', SEED, lv, [['place', '0']], 0)).toBeNull();
+    expect(verifyGameRun('shadow-measure', SEED, lv, [['tape', 0]], 0)).toBeNull();
+    expect(verifyGameRun('shadow-measure', SEED, lv, [['place']], 0)).toBeNull();
+  });
+
+  it('卷尺收完再量：判 null，且之前一次都没量对', () => {
+    const lv = 1;
+    const cfg = Measure.MEASURE_LEVELS[lv - 1];
+    const rounds = Measure.buildMeasureRun(SEED, lv);
+    const right = rounds[0].options.indexOf(rounds[0].answer);
+    const wrong = right === 0 ? 1 : 0;
+    const all: unknown[] = [];
+    for (let i = 0; i < cfg.tapes; i += 1) all.push(['place', wrong]);
+    const okRun = verifyGameRun('shadow-measure', SEED, lv, all, 0);
+    expect(okRun).not.toBeNull();
+    expect(okRun!.correct).toBe(0);
+    expect(verifyGameRun('shadow-measure', SEED, lv, [...all, ['place', right]], 0)).toBeNull();
+  });
+});
+describe('liquid-layers 重放', () => {
+  const SEED = 6060;
+
+  function simScoreLiquid(seq: boolean[]) {
+    return simScoreFlags(seq, Liquid.LIQUID_BASE_SCORE, Liquid.LIQUID_STREAK_BONUS);
+  }
+
+  function perfectLiquid(seed: number, lv: number) {
+    const rounds = Liquid.buildLiquidRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) {
+      round.objects.forEach((obj, i) => actions.push(['drop', i, Liquid.slotOf(obj.density)]));
+    }
+    const count = rounds.reduce((n, r) => n + r.objects.length, 0);
+    return { rounds, actions, count };
+  }
+
+  it('三档全对 = 逐物体分 + 每杯完美分 + 剩余滴管奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Liquid.LIQUID_LEVELS[lv - 1];
+      const { rounds, actions, count } = perfectLiquid(SEED, lv);
+      const r = verifyGameRun('liquid-layers', SEED, lv, actions, 0);
+      const expected =
+        simScoreLiquid(new Array(count).fill(true)) +
+        rounds.length * Liquid.LIQUID_PERFECT_BONUS +
+        cfg.drops * Liquid.LIQUID_WIN_DROP_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(count);
+      expect(r!.total).toBe(count);
+    }
+  });
+
+  it('第一杯停错一个：那杯没有完美分、滴管少一格', () => {
+    const lv = 2;
+    const cfg = Liquid.LIQUID_LEVELS[lv - 1];
+    const { rounds, actions, count } = perfectLiquid(SEED, lv);
+    const first = rounds[0];
+    const right = Liquid.slotOf(first.objects[0].density);
+    const wrong = right === 'bottom' ? 'oil-surface' : 'bottom';
+    const all: unknown[] = [['drop', 0, wrong], ...actions];
+    const r = verifyGameRun('liquid-layers', SEED, lv, all, 0);
+    const expected =
+      simScoreLiquid([false, ...new Array(count).fill(true)]) +
+      (rounds.length - 1) * Liquid.LIQUID_PERFECT_BONUS +
+      (cfg.drops - 1) * Liquid.LIQUID_WIN_DROP_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(count);
+    expect(r!.total).toBe(count + 1);
+  });
+
+  it('非法流水一律判 null', () => {
+    const lv = 1;
+    const { rounds, actions } = perfectLiquid(SEED, lv);
+    const right = Liquid.slotOf(rounds[0].objects[0].density);
+    expect(
+      verifyGameRun('liquid-layers', SEED, lv, [...actions, ['drop', 0, right]], 0)
+    ).toBeNull();
+    expect(verifyGameRun('liquid-layers', SEED, lv, [['drop', 99, right]], 0)).toBeNull();
+    expect(verifyGameRun('liquid-layers', SEED, lv, [['drop', -1, right]], 0)).toBeNull();
+    expect(verifyGameRun('liquid-layers', SEED, lv, [['drop', 0.5, right]], 0)).toBeNull();
+    expect(verifyGameRun('liquid-layers', SEED, lv, [['drop', '0', right]], 0)).toBeNull();
+    expect(verifyGameRun('liquid-layers', SEED, lv, [['drop', 0, 'float']], 0)).toBeNull();
+    expect(verifyGameRun('liquid-layers', SEED, lv, [['drop', 0]], 0)).toBeNull();
+    // 同一个物体不能放两次
+    expect(
+      verifyGameRun(
+        'liquid-layers',
+        SEED,
+        lv,
+        [
+          ['drop', 0, right],
+          ['drop', 0, right],
+        ],
+        0
+      )
+    ).toBeNull();
+  });
+
+  it('滴管漏光再放：判 null，且之前一次都没放对', () => {
+    const lv = 1;
+    const cfg = Liquid.LIQUID_LEVELS[lv - 1];
+    const rounds = Liquid.buildLiquidRun(SEED, lv);
+    const right = Liquid.slotOf(rounds[0].objects[0].density);
+    const wrong = right === 'bottom' ? 'oil-surface' : 'bottom';
+    const all: unknown[] = [];
+    for (let i = 0; i < cfg.drops; i += 1) all.push(['drop', 0, wrong]);
+    const okRun = verifyGameRun('liquid-layers', SEED, lv, all, 0);
+    expect(okRun).not.toBeNull();
+    expect(okRun!.correct).toBe(0);
+    expect(verifyGameRun('liquid-layers', SEED, lv, [...all, ['drop', 0, right]], 0)).toBeNull();
   });
 });
 describe('tone-slide 重放', () => {
