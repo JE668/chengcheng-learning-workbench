@@ -1,4 +1,5 @@
 import type { Subject } from '../types';
+import type { QuestReplay } from '../game-rules/daily-quest';
 
 export interface WordItem {
   word: string;
@@ -150,6 +151,8 @@ export interface PracticeSubmitResult {
   milestone?: { mokoKey: string; mokoName: string; img: string };
   /** 本次提交发放的捕捉券数量（每确认一科 1 张，来自 confirm 的今日分支） */
   tickets?: number;
+  /** GA 式服务端重放结果：权威分数/电量/连击 + 三站成绩（见 game-rules/daily-quest.ts） */
+  quest?: QuestReplay;
 }
 
 /* ----------------------------- 抽题工具 ----------------------------- */

@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PracticeQuestion } from '@/lib/daily-practice';
 import { AnswerOptions } from './AnswerOptions';
 import { CheckInSubmit } from './CheckInSubmit';
+import { PracticeHud } from './PracticeHud';
+import { QuestRail } from './QuestRail';
 
 afterEach(cleanup);
 
@@ -84,5 +86,54 @@ describe('每日一练打卡提交组件', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '✅ 完成今日一练' }));
     expect(onSubmit).toHaveBeenCalledOnce();
+  });
+});
+
+describe('每日一练闯关轨道与电量格', () => {
+  it('三站轨道：已过的站打勾、当前站高亮、题号实时', () => {
+    render(
+      <QuestRail
+        index={2}
+        total={7}
+        stations={[
+          {
+            key: 'chinese',
+            name: '语文',
+            icon: '📖',
+            grad: 'from-moko-pink to-moko-rose',
+            total: 3,
+            correct: 3,
+            passed: true,
+            current: false,
+          },
+          {
+            key: 'math',
+            name: '数学',
+            icon: '🔢',
+            grad: 'from-moko-blue to-sky-400',
+            total: 3,
+            correct: 1,
+            passed: false,
+            current: true,
+          },
+        ]}
+      />
+    );
+    expect(screen.getByTestId('quest-step').textContent).toContain('第 3 / 7 题');
+    expect(screen.getByTestId('quest-station-chinese').dataset.state).toBe('passed');
+    expect(screen.getByTestId('quest-station-math').dataset.state).toBe('current');
+    expect(screen.getByTestId('quest-station-chinese').textContent).toContain('3/3');
+    expect(screen.getByTestId('quest-station-chinese').textContent).toContain('✅');
+  });
+
+  it('电量格：10 格电池，半格标 half、空格标 0', () => {
+    render(<PracticeHud battery={7.5} maxBattery={10} score={25} streak={3} />);
+    const cells = screen.getAllByTestId(/^battery-cell-/);
+    expect(cells).toHaveLength(10);
+    expect(cells[6].dataset.filled).toBe('1');
+    expect(cells[7].dataset.filled).toBe('half');
+    expect(cells[9].dataset.filled).toBe('0');
+    expect(screen.getByTestId('practice-score').textContent).toBe('25');
+    expect(screen.getByText('x3')).toBeTruthy();
   });
 });

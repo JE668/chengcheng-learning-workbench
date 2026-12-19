@@ -20,6 +20,38 @@ afterEach(() => {
   localStorage.clear();
 });
 
+const MIXED = [
+  {
+    id: 'py-1',
+    kind: 'pinyin',
+    subject: '语文',
+    prompt: '「妈」的拼音是？',
+    options: ['mā', 'má'],
+    answer: 0,
+    explain: '一声平',
+    audioText: '妈',
+  },
+  {
+    id: 'ma-9',
+    kind: 'math',
+    subject: '数学',
+    prompt: '2 + 3 = ?',
+    options: ['5', '6'],
+    answer: 0,
+    explain: '2 + 3 = 5',
+  },
+  {
+    id: 'en-1',
+    kind: 'english',
+    subject: '英语',
+    prompt: '「苹果」用英语怎么说？',
+    options: ['apple', 'pear'],
+    answer: 0,
+    explain: 'apple',
+    word: 'apple',
+  },
+];
+
 const QUESTIONS = [
   {
     id: 'ma-1-1',
@@ -41,7 +73,7 @@ const QUESTIONS = [
   },
 ];
 
-function stubFetch(postResult?: Record<string, unknown>) {
+function stubFetch(postResult?: Record<string, unknown>, questions: unknown[] = QUESTIONS) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url === '/api/castle/state') {
@@ -55,7 +87,7 @@ function stubFetch(postResult?: Record<string, unknown>) {
       return {
         ok: true,
         status: 200,
-        json: async () => ({ completed: false, questions: QUESTIONS }),
+        json: async () => ({ completed: false, questions }),
       } as Response;
     }
     return {
@@ -131,5 +163,53 @@ describe('每日一练 · 游戏模式（GA 风格）', () => {
     fireEvent.click(screen.getByRole('button', { name: /完成今日一练/ }));
     expect(await screen.findByText(/本局复盘/)).toBeTruthy();
     expect(screen.getByText(/本局得分：25/)).toBeTruthy();
+  });
+
+  it('三站轨道：按学科切站并标出当前站', async () => {
+    stubFetch(undefined, MIXED);
+    render(<DailyPracticePage />);
+    await screen.findByTestId('quest-rail');
+    expect(screen.getByTestId('quest-station-chinese').dataset.state).toBe('current');
+    expect(screen.getByTestId('quest-station-math').dataset.state).toBe('todo');
+    expect(screen.getByTestId('quest-station-english').dataset.state).toBe('todo');
+    expect(screen.getByTestId('quest-step').textContent).toContain('第 1 / 3 题');
+    fireEvent.click(screen.getByRole('button', { name: 'mā' }));
+    fireEvent.click(screen.getByRole('button', { name: /下一题/ }));
+    expect(screen.getByTestId('quest-station-math').dataset.state).toBe('current');
+  });
+
+  it('电池是一格一格的：答错掉一格、答对回半格', async () => {
+    stubFetch();
+    render(<DailyPracticePage />);
+    await screen.findByTestId('practice-hud');
+    expect(screen.getAllByTestId(/^battery-cell-/)).toHaveLength(10);
+    fireEvent.click(await screen.findByRole('button', { name: '8' }));
+    expect(screen.getByTestId('battery-cell-9').dataset.filled).toBe('0');
+    expect(screen.getByTestId('practice-hud').dataset.battery).toBe('9');
+    // 下一题答对：9 - 1 + 0.5 = 8.5，第 9 格（下标 8）是半格
+    fireEvent.click(screen.getByRole('button', { name: /下一题/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '7' }));
+    expect(screen.getByTestId('battery-cell-8').dataset.filled).toBe('half');
+  });
+
+  it('交卷分数取服务端重放值（payload.quest.score），客户端即时账只作回退', async () => {
+    stubFetch({
+      completed: false,
+      subjects: [{ subject: '数学', correct: 2, total: 2, status: 'passed' }],
+      quest: {
+        score: 999,
+        maxStreak: 2,
+        battery: 8,
+        stations: [{ name: '数学', correct: 2, total: 2, passed: true }],
+      },
+    });
+    render(<DailyPracticePage />);
+    fireEvent.click(await screen.findByRole('button', { name: '7' }));
+    fireEvent.click(screen.getByRole('button', { name: /下一题/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '7' }));
+    fireEvent.click(screen.getByRole('button', { name: /完成今日一练/ }));
+    expect(await screen.findByText(/本局得分：999/)).toBeTruthy();
+    // 复盘摘要由服务端三站成绩拼出，不再用客户端 RunStats
+    expect(screen.getByText(/数学 2\/2 ✅/)).toBeTruthy();
   });
 });

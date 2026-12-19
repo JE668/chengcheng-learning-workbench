@@ -54,6 +54,12 @@ test.describe('核心业务流程', () => {
       // 3. 验证答题界面存在（daily-practice 一次只显示一题，进度条显示第 X / Y 题）
       await expect(page.getByText(/第 \d+ \/ \d+ 题/)).toBeVisible();
 
+      // 3.5 闯关轨道 + 电量格（GA 化后的 HUD）：三站轨道可见、题号实时、满格电池
+      await expect(page.getByTestId('quest-rail')).toBeVisible();
+      await expect(page.getByTestId('quest-step')).toContainText(/第 \d+ \/ \d+ 题/);
+      await expect(page.getByTestId('quest-station-chinese')).toBeVisible();
+      await expect(page.getByTestId('battery-cell-0')).toHaveAttribute('data-filled', '1');
+
       // 4. 验证题目卡片渲染
       // `card-moko` 是旧设计系统的类名，ClayCard 迁移后源码里已 0 处使用
       // （只剩 globals.css 的白名单）。ClayCard 的基类是 `clay-card`。

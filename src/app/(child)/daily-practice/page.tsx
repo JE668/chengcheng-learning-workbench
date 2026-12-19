@@ -17,7 +17,7 @@ import { AnswerOptions, type Praise } from './components/AnswerOptions';
 import { CheckInSubmit } from './components/CheckInSubmit';
 import { PracticeCompleted } from './components/PracticeCompleted';
 import { getQuestionMeta, getQuestionSubject } from './components/practice-meta';
-import { PracticeProgress } from './components/PracticeProgress';
+import { QuestRail, type RailStation } from './components/QuestRail';
 import { PracticeResult } from './components/PracticeResult';
 import {
   PracticeEmpty,
@@ -28,6 +28,12 @@ import {
 import { QuestionScene } from './components/QuestionScene';
 import { PracticeHud } from './components/PracticeHud';
 import { judgeAnswer, RunStats, pushRecentResult } from '@/lib/ga-engine';
+import {
+  questPassed,
+  questStations,
+  stationOfSubject,
+  type QuestReplay,
+} from '@/lib/game-rules/daily-quest';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 import { useTtsMuted } from '@/lib/use-tts-muted';
 import { TtsMuteButton } from '@/components/study/TtsMuteButton';
@@ -175,6 +181,37 @@ export default function DailyPracticePage() {
     selected.length === data.questions.length &&
     selected.every((answer) => answer !== -1);
 
+  /**
+   * 🏁 闯关轨道：把今天的题按三科切成三站，算每站答对数与「是否点亮」。
+   * 口径与 lib/game-rules/daily-quest.ts 完全一致（错题重练不计入通过判定）。
+   */
+  const questItems = (data?.questions ?? []).map((item) => ({
+    answer: item.answer,
+    subject: item.subject,
+    graded: item.kind !== 'mistake',
+  }));
+  const railStations: RailStation[] = questStations(questItems).map((station) => {
+    let correct = 0;
+    let answered = 0;
+    for (const i of station.indexes) {
+      const picked = selected[i];
+      if (picked === undefined || picked === -1) continue;
+      answered += 1;
+      if (picked === questItems[i].answer) correct += 1;
+    }
+    return {
+      key: station.key,
+      name: station.name,
+      icon: station.icon,
+      grad: station.grad,
+      total: station.total,
+      correct,
+      // 整站答完且过 80% 才点亮（只答一半还不算）
+      passed: answered === station.total && questPassed(correct, station.total),
+      current: !!q && stationOfSubject(q.subject) === station.key,
+    };
+  });
+
   const choose = useCallback(
     (optionIndex: number) => {
       if (!q) return;
@@ -311,10 +348,22 @@ export default function DailyPracticePage() {
         return;
       }
       setResult(payload);
-      // 🎮 结算本局：复盘摘要 + 写入最近五次成绩（GA 结算页理念）
-      const summary = statsRef.current.summary();
-      const recent = pushRecentResult('daily-practice', score);
-      setReview({ summary, recent, score });
+      // 🎮 结算本局：分数取**服务端重放值**（payload.quest），客户端即时账只作回退。
+      // 复盘摘要也由重放结果拼出（三站成绩 + 最高连击 + 收工电量），
+      // 这样孩子看到的分数与发奖用的分数同源（GA「规则在服务端有第二份执行」）。
+      const quest: QuestReplay | undefined = payload.quest;
+      const finalScore = typeof quest?.score === 'number' ? quest.score : score;
+      const summary = quest
+        ? quest.stations
+            .map((s) => s.name + ' ' + s.correct + '/' + s.total + (s.passed ? ' ✅' : ' ❌'))
+            .join(' · ') +
+          '；最高连击 x' +
+          quest.maxStreak +
+          '；收工时电量 ' +
+          quest.battery
+        : statsRef.current.summary();
+      const recent = pushRecentResult('daily-practice', finalScore);
+      setReview({ summary, recent, score: finalScore });
       try {
         if (summary) console.info('[每日一练] ' + summary);
       } catch {}
@@ -412,6 +461,7 @@ export default function DailyPracticePage() {
   const meta = getQuestionMeta(q);
   const total = data?.questions.length ?? 1;
   const currentAnswered = selected[idx] !== undefined && selected[idx] !== -1;
+  const currentStation = railStations.find((station) => station.current);
 
   return (
     <div className="max-w-2xl mx-auto p-6">
@@ -431,13 +481,27 @@ export default function DailyPracticePage() {
 
       <PracticeHud battery={battery} maxBattery={BATTERY_MAX} score={score} streak={streak} />
 
-      <PracticeProgress meta={meta} index={idx} total={total} />
+      <QuestRail stations={railStations} index={idx} total={total} />
 
       {data?.textbookHint && (
         <div className="mb-3 rounded-2xl bg-gradient-to-r from-moko-yellow/10 to-moko-orange/10 border border-moko-yellow/20 px-4 py-2 text-sm text-gray-600 text-center">
           {data.textbookHint}
         </div>
       )}
+
+      <div data-testid="quest-kind" className="mb-2 flex items-center gap-2">
+        <span
+          className={
+            'rounded-full bg-gradient-to-r px-2 py-0.5 text-[11px] font-bold text-white ' +
+            meta.grad
+          }
+        >
+          {meta.icon} {meta.label}
+        </span>
+        <span className="text-[11px] text-gray-400">
+          {currentStation?.name ?? ''}站 · 答对 80% 点亮
+        </span>
+      </div>
 
       <QuestionScene question={q}>
         <AnswerOptions

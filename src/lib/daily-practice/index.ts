@@ -20,6 +20,8 @@ import type {
 
 // 导入所有生成器
 import { passThreshold, DAILY_CORE_MODULE, shuffle } from './types';
+// GA 式服务端重放：与页面即时 HUD 共用同一份纯规则（见 game-rules/daily-quest.ts 文件头）
+import { replayQuest } from '../game-rules/daily-quest';
 
 import {
   genProverbQ,
@@ -450,12 +452,25 @@ export async function submitPractice(
   const rewards =
     newlyMokos.length > 0 ? { mokos: newlyMokos, sunlight: sunlightGain, prosperity } : undefined;
 
+  // 交卷后把整局按题序重放一遍：分数/电量/连击/三站成绩都由纯规则算出，
+  // 客户端那份即时账只是「第一遍」，服务端这份是权威值（GA「规则在服务端有第二份执行」）。
+  const quest = replayQuest(
+    answers,
+    questions.map((item) => ({
+      answer: item.answer,
+      subject: item.subject,
+      // 错题重练不计入通过判定，与上面 subjects 循环同口径
+      graded: item.kind !== 'mistake',
+    }))
+  );
+
   return {
     ok: true,
     correct: correctTotal,
     total: gradedTotal, // 与 correct 同口径（非错题），见上方 gradedTotal 注释
     completed: allDone,
     subjects,
+    quest,
     practiceStreak,
     rewards,
     milestone,
