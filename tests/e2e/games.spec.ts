@@ -813,4 +813,30 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('hop-tip')).toContainText('冲过头');
     await expect(cards.nth(overshoot)).toHaveAttribute('data-used', '0');
   });
+
+  test('偏旁锻造铺 - 摆好招牌、空字坯与部件架', async ({ page }) => {
+    await page.goto('/games/radical-forge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('ink-count')).toHaveAttribute('data-count', '4');
+    await expect(page.getByTestId('char-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '0');
+    const parts = page.locator('[data-testid^="part-"]');
+    await expect(parts).toHaveCount(4);
+    await expect(page.getByTestId('sign')).toContainText('先放偏旁');
+    await expect(page.getByTestId('forge-tip')).toContainText('偏旁');
+  });
+
+  test('偏旁锻造铺 - 取错部件废一滴墨，字坯不动', async ({ page }) => {
+    // seed=700 第一块字坯是「情」（忄+青），部件架第一张「日」不是它的任何一半。
+    await page.goto('/games/radical-forge?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const parts = page.locator('[data-testid^="part-"]');
+    await expect(parts.first()).toHaveAttribute('data-part', '日');
+    await parts.first().click();
+    await expect(page.getByTestId('ink-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('forge-tip')).toContainText('废一滴墨');
+    await expect(parts.first()).toHaveAttribute('data-used', '0');
+  });
 });

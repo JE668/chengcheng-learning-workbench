@@ -144,13 +144,16 @@ describe('萌可冒险地图', () => {
     await waitFor(() => expect(screen.getByTestId('layer-2').dataset.unlocked).toBe('1'));
     expect(screen.getByTestId('level-' + idx(MAP_LAYERS[1].gameIds[2])).dataset.locked).toBe('0');
     expect(screen.getByTestId('layer-3').dataset.unlocked).toBe('0');
-    expect(screen.getByTestId('layer-3').textContent).toContain('还要再通关 3 关');
+    const needWords = Math.ceil(MAP_LAYERS[1].gameIds.length * 0.6);
+    expect(screen.getByTestId('layer-3').textContent).toContain('还要再通关 ' + needWords + ' 关');
   });
 
   it('两层都通关够了，只剩繁荣度不够时提示还差多少', async () => {
     mockCastle(10);
     MAP_LAYERS.slice(0, 2).forEach((layer) =>
-      layer.gameIds.slice(0, 3).forEach((id) => markCleared(id, 30, 1))
+      layer.gameIds
+        .slice(0, Math.ceil(layer.gameIds.length * 0.6))
+        .forEach((id) => markCleared(id, 30, 1))
     );
     render(<AdventurePage />);
     await waitFor(() => expect(screen.getByTestId('layer-3').dataset.unlocked).toBe('0'));

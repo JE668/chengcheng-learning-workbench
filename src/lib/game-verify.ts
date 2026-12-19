@@ -33,6 +33,7 @@ import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Chain from '@/lib/game-rules/production-chain';
 import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Eq from '@/lib/game-rules/equation-detective';
+import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as Sentence from '@/lib/game-rules/sentence-builder';
 import * as SoundMem from '@/lib/game-rules/sound-memory';
@@ -1094,6 +1095,51 @@ function verifyCastleDefense(
   return t;
 }
 
+function verifyRadicalForge(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Forge.normalizeForgeLevel(level);
+  const cfg = Forge.FORGE_LEVELS[lv - 1];
+  const rounds = Forge.buildForgeRun(seed, lv);
+  const t = newTally();
+  let ink = cfg.ink;
+  let roundIdx = 0;
+  let slot = 0;
+  let perfect = true;
+  const used = new Set<number>();
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'part') throw new InvalidAction();
+    if (ink <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.rack.length || used.has(idx)) throw new InvalidAction();
+    const want = slot === 0 ? round.target.left : round.target.right;
+    if (round.rack[idx] !== want) {
+      // 部件取错：废一滴墨，字坯重打，这张卡还能再用。
+      scoreAnswer(t, false, Forge.FORGE_BASE_SCORE, Forge.FORGE_STREAK_BONUS);
+      ink -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Forge.FORGE_BASE_SCORE, Forge.FORGE_STREAK_BONUS);
+    used.add(idx);
+    slot += 1;
+    if (slot >= 2) {
+      if (perfect) t.score += Forge.FORGE_PERFECT_BONUS;
+      roundIdx += 1;
+      slot = 0;
+      perfect = true;
+      used.clear();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += ink * Forge.FORGE_WIN_INK_BONUS;
+  return t;
+}
+
 function verifyNumberHop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Hop.normalizeHopLevel(level);
   const cfg = Hop.HOP_LEVELS[lv - 1];
@@ -1396,6 +1442,7 @@ const VERIFIERS: Record<
   'pinyin-eliminate': verifyPinyinEliminate,
   'pinyin-spell': verifyPinyinSpell,
   'production-chain': verifyProductionChain,
+  'radical-forge': verifyRadicalForge,
   schulte: verifySchulte,
   'sentence-train': verifySentenceTrain,
   'sound-memory': verifySoundMemory,

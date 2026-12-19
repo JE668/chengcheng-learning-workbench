@@ -51,6 +51,7 @@ import ClockShop from './ClockShop';
 import ParcelSort from './ParcelSort';
 import SentenceTrain from './SentenceTrain';
 import NumberHop from './NumberHop';
+import RadicalForge from './RadicalForge';
 import WordBake from './WordBake';
 import StrokeLine from './StrokeLine';
 import SudokuIsle from './SudokuIsle';
@@ -80,6 +81,7 @@ const GAMES: Game[] = [
   { name: 'ParcelSort', Comp: ParcelSort },
   { name: 'SentenceTrain', Comp: SentenceTrain },
   { name: 'NumberHop', Comp: NumberHop },
+  { name: 'RadicalForge', Comp: RadicalForge },
   { name: 'WordBake', Comp: WordBake },
   { name: 'SudokuIsle', Comp: SudokuIsle },
   { name: 'TypoDetective', Comp: TypoDetective },

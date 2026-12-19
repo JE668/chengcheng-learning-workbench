@@ -66,6 +66,7 @@ import * as Money from '@/lib/game-rules/money-shop';
 import * as Hop from '@/lib/game-rules/number-hop';
 import * as Oral from '@/lib/game-rules/oral-master';
 import * as Parcel from '@/lib/game-rules/parcel-sort';
+import * as Forge from '@/lib/game-rules/radical-forge';
 import * as PinyinElim from '@/lib/game-rules/pinyin-eliminate';
 import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Sentence from '@/lib/game-rules/sentence-builder';
@@ -107,7 +108,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('34 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('35 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'beat-math',
@@ -131,6 +132,7 @@ describe('game-verify 注册表', () => {
       'pinyin-eliminate',
       'pinyin-spell',
       'production-chain',
+      'radical-forge',
       'schulte',
       'sentence-train',
       'sound-memory',
@@ -2083,5 +2085,118 @@ describe('number-hop 重放', () => {
     expect(r!.correct).toBe(0);
     expect(r!.total).toBe(cfg.hops);
     expect(verifyGameRun('number-hop', SEED, lv, [...waste, ['hop', bad]], 0)).toBeNull();
+  });
+});
+
+describe('radical-forge 重放', () => {
+  function simScoreForge(seq: { ok: boolean }[], bonus = Forge.FORGE_STREAK_BONUS) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Forge.FORGE_BASE_SCORE,
+        bonusPerStreak: bonus,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  function perfectForge(seed: number, lv: number) {
+    const rounds = Forge.buildForgeRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      for (const part of [round.target.left, round.target.right]) {
+        const idx = round.rack.indexOf(part);
+        actions.push(['part', idx]);
+        seq.push({ ok: true });
+      }
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('三档全对 = 逐部件分 + 每字完美分 + 剩余墨汁奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Forge.FORGE_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectForge(SEED, lv);
+      const r = verifyGameRun('radical-forge', SEED, lv, actions, 0);
+      const expected =
+        simScoreForge(seq) +
+        rounds.length * Forge.FORGE_PERFECT_BONUS +
+        cfg.ink * Forge.FORGE_WIN_INK_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一个字取错一次：废一滴墨，那个字没有完美分', () => {
+    const lv = 2;
+    const cfg = Forge.FORGE_LEVELS[lv - 1];
+    const rounds = Forge.buildForgeRun(SEED, lv);
+    const good = perfectForge(SEED, lv);
+    const own = [rounds[0].target.left, rounds[0].target.right];
+    const wrongIdx = rounds[0].rack.findIndex((p) => !own.includes(p));
+    expect(wrongIdx).toBeGreaterThanOrEqual(0);
+    const patched = [['part', wrongIdx], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('radical-forge', SEED, lv, patched, 0);
+    const expected =
+      simScoreForge(seq) +
+      (rounds.length - 1) * Forge.FORGE_PERFECT_BONUS +
+      (cfg.ink - 1) * Forge.FORGE_WIN_INK_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(seq.length - 1);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 非整数 / 未知事件 / 同一张卡用两次', () => {
+    const lv = 3;
+    const { actions } = perfectForge(SEED, lv);
+    expect(verifyGameRun('radical-forge', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('radical-forge', SEED, lv, [['part', 99]], 0)).toBeNull();
+    expect(verifyGameRun('radical-forge', SEED, lv, [['part', -1]], 0)).toBeNull();
+    expect(verifyGameRun('radical-forge', SEED, lv, [['part', 0.5]], 0)).toBeNull();
+    expect(verifyGameRun('radical-forge', SEED, lv, [['part', '0']], 0)).toBeNull();
+    expect(verifyGameRun('radical-forge', SEED, lv, [['forge', 0]], 0)).toBeNull();
+    expect(verifyGameRun('radical-forge', SEED, lv, ['part'], 0)).toBeNull();
+
+    // 同一张卡不能用两次：放对左半后再点同一张
+    const round = Forge.buildForgeRun(SEED, lv)[0];
+    const leftIdx = round.rack.indexOf(round.target.left);
+    expect(leftIdx).toBeGreaterThanOrEqual(0);
+    expect(
+      verifyGameRun(
+        'radical-forge',
+        SEED,
+        lv,
+        [
+          ['part', leftIdx],
+          ['part', leftIdx],
+        ],
+        0
+      )
+    ).toBeNull();
+  });
+
+  it('墨汁用完后再交一步 → null；全部取错则一分不得', () => {
+    const lv = 1;
+    const cfg = Forge.FORGE_LEVELS[lv - 1];
+    const round = Forge.buildForgeRun(SEED, lv)[0];
+    const own = [round.target.left, round.target.right];
+    const bad = round.rack.findIndex((p) => !own.includes(p));
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const waste: unknown[] = [];
+    for (let i = 0; i < cfg.ink; i += 1) waste.push(['part', bad]);
+    const r = verifyGameRun('radical-forge', SEED, lv, waste, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(r!.total).toBe(cfg.ink);
+    expect(verifyGameRun('radical-forge', SEED, lv, [...waste, ['part', bad]], 0)).toBeNull();
   });
 });

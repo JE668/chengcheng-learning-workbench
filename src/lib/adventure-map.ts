@@ -145,9 +145,16 @@ export const MAP_LAYERS: MapLayer[] = [
   {
     id: 'words',
     title: '字词集市',
-    subtitle: '认字、书写与听音取词',
+    subtitle: '认字、偏旁拼字与听音取词',
     prosperity: 10,
-    gameIds: ['character-match', 'hanzi-signshop', 'stroke-line', 'word-match', 'word-bake'],
+    gameIds: [
+      'character-match',
+      'hanzi-signshop',
+      'stroke-line',
+      'word-match',
+      'word-bake',
+      'radical-forge',
+    ],
   },
   {
     id: 'numbers',

@@ -58,7 +58,9 @@ describe('buildAdventureReport', () => {
     expect(r.layers[0].claimed).toBe(true);
     expect(r.layers[0].rewardTitle).toBe('拼音勋章');
     expect(r.layers[1].claimed).toBe(false);
-    expect(r.layers[1].remaining).toBe(3); // 字词集市 5 关，六成 = ceil(3) 关，还差 3 关
+    // 字词集市 N 关，六成 = ceil(N*0.6) 关，一关没过就还差这么多
+    const needWords = Math.ceil(MAP_LAYERS[1].gameIds.length * 0.6);
+    expect(r.layers[1].remaining).toBe(needWords);
   });
 
   it('繁荣度取非负整数，脏数据不会让进度条变负', () => {
