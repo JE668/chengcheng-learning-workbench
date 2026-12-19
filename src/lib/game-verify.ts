@@ -36,6 +36,7 @@ import * as Eq from '@/lib/game-rules/equation-detective';
 import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
 import * as Magnet from '@/lib/game-rules/magnet-poles';
+import * as Antonym from '@/lib/game-rules/antonym-bridge';
 import * as Teller from '@/lib/game-rules/time-teller';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
@@ -1148,6 +1149,43 @@ function verifyRadicalForge(
   return t;
 }
 
+function verifyAntonymBridge(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = Antonym.normalizeBridgeLevel(level);
+  const cfg = Antonym.BRIDGE_LEVELS[lv - 1];
+  const rounds = Antonym.buildBridgeRun(seed, lv);
+  const t = newTally();
+  let planks = cfg.planks;
+  let roundIdx = 0;
+  let perfect = true;
+  for (const raw of actions) {
+    // 事件只有一种：['drop', 木牌下标] —— 把木料台上那张牌拖到桥板上
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'drop') throw new InvalidAction();
+    if (planks <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.options.length) throw new InvalidAction();
+    if (round.options[idx] !== round.pair.right) {
+      // 拖错了：桥板裂一道缝，这块木料已经用掉，木牌还在台上。
+      scoreAnswer(t, false, Antonym.BRIDGE_BASE_SCORE, Antonym.BRIDGE_STREAK_BONUS);
+      planks -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Antonym.BRIDGE_BASE_SCORE, Antonym.BRIDGE_STREAK_BONUS);
+    if (perfect) t.score += Antonym.BRIDGE_PERFECT_BONUS;
+    roundIdx += 1;
+    perfect = true;
+  }
+  if (roundIdx >= rounds.length) t.score += planks * Antonym.BRIDGE_WIN_PLANK_BONUS;
+  return t;
+}
+
 function verifyMagnetPoles(
   seed: number,
   level: number,
@@ -1613,6 +1651,7 @@ const VERIFIERS: Record<
   'food-chain': verifyFoodChain,
   'light-circuit': verifyLightCircuit,
   'magnet-poles': verifyMagnetPoles,
+  'antonym-bridge': verifyAntonymBridge,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,

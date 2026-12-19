@@ -100,6 +100,7 @@ import {
 import * as Eco from '@/lib/game-rules/food-chain';
 import * as Light from '@/lib/game-rules/light-circuit';
 import * as Magnet from '@/lib/game-rules/magnet-poles';
+import * as Antonym from '@/lib/game-rules/antonym-bridge';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -112,9 +113,10 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('39 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('40 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
+      'antonym-bridge',
       'beat-math',
       'castle-defense',
       'character-match',
@@ -2425,6 +2427,108 @@ describe('light-circuit 重放', () => {
     expect(verifyGameRun('light-circuit', SEED, lv, [...actions, ['flip', bad]], 0)).toBeNull();
   });
 });
+describe('antonym-bridge 重放', () => {
+  const SEED = 777;
+
+  function simScoreBridge(seq: { ok: boolean }[]) {
+    let score = 0;
+    let streak = 0;
+    for (const step of seq) {
+      const r = judgeAnswer({
+        ok: step.ok ? 'correct' : 'wrong',
+        streak,
+        base: Antonym.BRIDGE_BASE_SCORE,
+        bonusPerStreak: Antonym.BRIDGE_STREAK_BONUS,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  function answerIndex(round: ReturnType<typeof Antonym.buildBridgeRun>[number]) {
+    return round.options.indexOf(round.pair.right);
+  }
+
+  function wrongIndex(round: ReturnType<typeof Antonym.buildBridgeRun>[number]) {
+    return round.options.findIndex((o) => o !== round.pair.right);
+  }
+
+  function perfectBridge(seed: number, lv: number) {
+    const rounds = Antonym.buildBridgeRun(seed, lv);
+    const actions: unknown[] = [];
+    const seq: { ok: boolean }[] = [];
+    for (const round of rounds) {
+      actions.push(['drop', answerIndex(round)]);
+      seq.push({ ok: true });
+    }
+    return { rounds, actions, seq };
+  }
+
+  it('三档全对 = 逐桥分 + 每座桥完美分 + 剩余木料奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Antonym.BRIDGE_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectBridge(SEED, lv);
+      const r = verifyGameRun('antonym-bridge', SEED, lv, actions, 0);
+      // 搭对一座桥不耗木料，只有拖错才耗
+      const wrong = seq.filter((s) => !s.ok).length;
+      const expected =
+        simScoreBridge(seq) +
+        rounds.length * Antonym.BRIDGE_PERFECT_BONUS +
+        (cfg.planks - wrong) * Antonym.BRIDGE_WIN_PLANK_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一座桥拖错一次：少一座桥的完美分、少一块木料', () => {
+    const lv = 2;
+    const cfg = Antonym.BRIDGE_LEVELS[lv - 1];
+    const rounds = Antonym.buildBridgeRun(SEED, lv);
+    const bad = wrongIndex(rounds[0]);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const good = perfectBridge(SEED, lv);
+    const actions = [['drop', bad], ...good.actions];
+    const seq = [{ ok: false }, ...good.seq];
+    const r = verifyGameRun('antonym-bridge', SEED, lv, actions, 0);
+    const expected =
+      simScoreBridge(seq) +
+      (rounds.length - 1) * Antonym.BRIDGE_PERFECT_BONUS +
+      (cfg.planks - 1) * Antonym.BRIDGE_WIN_PLANK_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(good.seq.length);
+  });
+
+  it('非法流水一律 null：通关后多交 / 越界 / 非整数 / 未知事件', () => {
+    const lv = 1;
+    const { actions } = perfectBridge(SEED, lv);
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [['drop', 99]], 0)).toBeNull();
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [['drop', -1]], 0)).toBeNull();
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [['drop', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [['drop', '1']], 0)).toBeNull();
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [['drag', 1]], 0)).toBeNull();
+    expect(verifyGameRun('antonym-bridge', SEED, lv, ['drop'], 0)).toBeNull();
+  });
+
+  it('木料用完后再拖一步 → null，且一座桥都没搭好', () => {
+    const lv = 3;
+    const cfg = Antonym.BRIDGE_LEVELS[lv - 1];
+    const rounds = Antonym.buildBridgeRun(SEED, lv);
+    const bad = wrongIndex(rounds[0]);
+    expect(bad).toBeGreaterThanOrEqual(0);
+    const actions: unknown[] = [];
+    for (let i = 0; i < cfg.planks; i += 1) actions.push(['drop', bad]);
+    const r = verifyGameRun('antonym-bridge', SEED, lv, actions, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(verifyGameRun('antonym-bridge', SEED, lv, [...actions, ['drop', bad]], 0)).toBeNull();
+  });
+});
+
 describe('magnet-poles 重放', () => {
   const SEED = 777;
 

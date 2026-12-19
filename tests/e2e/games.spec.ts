@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // 游戏改版（数字传送带 / 翻牌记忆）的端到端护栏：
 // 单测只能验证组件内部状态，真实浏览器里还要确认舞台渲染、首帧确定性、
@@ -974,4 +974,49 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('link-0')).toHaveAttribute('data-ok', '1');
     await expect(page.getByTestId('magnet-tip')).toContainText('弹回');
   });
+  test('反义词搭桥 - 按住木牌拖到桥板上，拖错了桥板裂一道缝', async ({ page }) => {
+    await page.goto('/games/antonym-bridge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('plank-count')).toHaveAttribute('data-count', '4');
+    await expect(page.getByTestId('bridge-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('plank')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('plank')).toContainText('放这里');
+    await expect(page.getByTestId('left-word')).toHaveAttribute('data-word', '早');
+    await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(4);
+    // seed 777：左岸「早」，木料是 假/晚/关/暗 → tile-0「假」拖过去必错
+    await dragTo(page, 'tile-0', 'plank');
+    await expect(page.getByTestId('plank-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('plank')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('tile-0')).toHaveAttribute('data-used', '0');
+    await expect(page.getByTestId('bridge-tip')).toContainText('裂了一道缝');
+  });
+
+  test('反义词搭桥 - 拖对了桥接通，不方便拖也能先点木牌再点桥板', async ({ page }) => {
+    await page.goto('/games/antonym-bridge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // tile-1「晚」是「早」的反义词
+    await dragTo(page, 'tile-1', 'plank');
+    await expect(page.getByTestId('plank')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('plank')).toContainText('晚');
+    await expect(page.getByTestId('tile-1')).toHaveAttribute('data-used', '1');
+    await expect(page.getByTestId('bridge-tip')).toContainText('接通');
+    await expect(page.getByTestId('bridge-count')).toHaveAttribute('data-count', '1');
+    // 第二座桥（冷 → 热）走点选降级路径：先点木牌选中，再点桥板放上去
+    await page.getByTestId('tile-0').click();
+    await expect(page.getByTestId('tile-0')).toHaveAttribute('data-selected', '1');
+    await page.getByTestId('plank').click();
+    await expect(page.getByTestId('plank')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('plank')).toContainText('热');
+  });
 });
+
+/** 按住一张牌拖到另一块区域：pointerdown → 移动 → pointerup（触屏与鼠标同一套 Pointer Events） */
+async function dragTo(page: Page, from: string, to: string) {
+  const a = await page.getByTestId(from).boundingBox();
+  const b = await page.getByTestId(to).boundingBox();
+  if (!a || !b) throw new Error('拖拽两端有一个不在屏幕上：' + from + ' → ' + to);
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+}

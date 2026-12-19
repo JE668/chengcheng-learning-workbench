@@ -154,6 +154,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'word-match',
       'word-bake',
       'radical-forge',
+      'antonym-bridge',
     ],
   },
   {
