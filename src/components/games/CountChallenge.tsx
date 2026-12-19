@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import { CountBoard } from '@/components/machines/CountBoard';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -46,10 +47,11 @@ export default function CountChallenge({
     if (!done && ga.battery <= 0) finish();
   }, [ga.battery, done, finish]);
 
-  function submit() {
-    if (done || input.trim() === '') return;
-    recordGameAction(Number(input));
-    const ok = Number(input) === round.count;
+  /** 数数机关直接给出「数到几」，跳数题仍然是输入框，两条路共用同一套判定。 */
+  function submitValue(value: number) {
+    if (done) return;
+    recordGameAction(value);
+    const ok = value === round.count;
     setLastOk(ok);
     try {
       if (ok) sfxCorrect();
@@ -69,6 +71,11 @@ export default function CountChallenge({
     setIdx(idx + 1);
   }
 
+  function submit() {
+    if (input.trim() === '') return;
+    submitValue(Number(input));
+  }
+
   return (
     <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
       <GaHud
@@ -81,11 +88,10 @@ export default function CountChallenge({
       />
       <p className="text-xl font-bold text-violet-900 mb-4">{round.prompt}</p>
       {round.type === 'count' && (
-        <div className="flex flex-wrap justify-center gap-2 mb-6 text-3xl">
-          {/* 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限 12）。 */}
-          {Array.from({ length: round.count }, (_, i) => (
-            <span key={i}>⭐</span>
-          ))}
+        // 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限 12）。
+        // key 用 idx：换题时机关复位，上一题数过的星星不会带过来。
+        <div className="mb-6">
+          <CountBoard key={idx} count={round.count} disabled={done} onCommit={submitValue} />
         </div>
       )}
       {round.type === 'skip' && (
@@ -96,23 +102,25 @@ export default function CountChallenge({
           <span className="text-rose-600">?</span>
         </div>
       )}
-      <div className="flex justify-center gap-3">
-        <input
-          type="number"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && submit()}
-          className="w-32 text-center text-3xl font-black rounded-2xl border-4 border-moko-pink py-2"
-          placeholder="?"
-          aria-label="答案"
-        />
-        <button
-          onClick={submit}
-          className="px-8 py-3 bg-gradient-to-r from-moko-purple to-moko-violet text-white text-xl font-extrabold rounded-full shadow hover:scale-105 transition"
-        >
-          提交
-        </button>
-      </div>
+      {round.type === 'skip' && (
+        <div className="flex justify-center gap-3">
+          <input
+            type="number"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && submit()}
+            className="w-32 text-center text-3xl font-black rounded-2xl border-4 border-moko-pink py-2"
+            placeholder="?"
+            aria-label="答案"
+          />
+          <button
+            onClick={submit}
+            className="px-8 py-3 bg-gradient-to-r from-moko-purple to-moko-violet text-white text-xl font-extrabold rounded-full shadow hover:scale-105 transition"
+          >
+            提交
+          </button>
+        </div>
+      )}
       {lastOk !== null && (
         <p className={`mt-3 text-base font-bold ${lastOk ? 'text-green-600' : 'text-red-500'}`}>
           {lastOk ? '✅ 答对啦，电量回了一点' : '再数一遍试试～'}

@@ -5,6 +5,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import { DialMachine } from '@/components/machines/DialMachine';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { Rng, Q, makeProblem, LEVEL_TIME, BATTERY } from '@/lib/game-rules/make-ten';
@@ -46,11 +47,14 @@ export default function MakeTen({
   // 首帧必须确定性（SSR 一致性）：先用固定种子出题，挂载后再换成 URL 种子/时间种子。
   const [q, setQ] = useState<Q>(() => makeProblem(makeRng(baseSeed), lv));
   const [done, setDone] = useState(false);
+  // 每答一题换一次 key，把拨号盘拨回中间位置（机关复位）。
+  const [round, setRound] = useState(0);
   const ga = useGaRun({ gameId: 'make-ten', onFinish, maxBattery: BATTERY });
 
   useEffect(() => {
     rngRef.current = makeRng(getGameSeed('make-ten') ?? Date.now() >>> 0);
     setQ(makeProblem(rngRef.current, lv));
+    setRound(0);
   }, [lv]);
 
   const finish = useCallback(() => {
@@ -77,6 +81,7 @@ export default function MakeTen({
     } catch {}
     ga.answer(ok);
     setQ(makeProblem(rngRef.current, lv));
+    setRound((r) => r + 1);
   }
 
   const hint =
@@ -108,17 +113,14 @@ export default function MakeTen({
         </div>
       )}
       <div className="text-4xl md:text-5xl font-black text-violet-900 mb-6 py-3">{q.text}</div>
-      <div className="grid grid-cols-4 gap-3">
-        {q.choices.map((c) => (
-          <button
-            key={c}
-            onClick={() => pick(c)}
-            className="py-4 rounded-2xl bg-gradient-to-r from-moko-yellow to-moko-gold text-white text-3xl font-black shadow hover:scale-105 active:scale-95 transition"
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      {/* 拨号盘替代四宫格：孩子要把答案算出来再拨到刻度上，不能靠认按钮位置蒙。 */}
+      <DialMachine
+        key={round}
+        options={q.choices.map(String)}
+        variant="light"
+        locked={done}
+        onChoose={(index) => pick(q.choices[index])}
+      />
       {ga.lowBattery && (
         <p className="mt-3 text-sm font-bold text-rose-600">🪫 电量用完了，本局结算</p>
       )}

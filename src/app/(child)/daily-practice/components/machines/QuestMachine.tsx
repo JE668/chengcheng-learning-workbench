@@ -5,7 +5,7 @@ import { MokoPraiseBanner } from '@/components/study/MokoPraise';
 import type { PracticeQuestion } from '@/lib/daily-practice';
 import { AnswerOptions, type Praise } from '../AnswerOptions';
 import { getQuestionSubject } from '../practice-meta';
-import { DialMachine } from './DialMachine';
+import { DialMachine } from '@/components/machines/DialMachine';
 import { GrabMachine } from './GrabMachine';
 import { machineFor, machineHint, type MachineKind } from './machine-meta';
 import { ScaleMachine } from './ScaleMachine';
@@ -59,7 +59,7 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
   const body = (() => {
     switch (kind) {
       case 'dial':
-        return <DialMachine question={question} locked={locked} onChoose={onChoose} />;
+        return <DialMachine options={question.options} locked={locked} onChoose={onChoose} />;
       case 'scale':
         return <ScaleMachine question={question} locked={locked} onChoose={onChoose} />;
       case 'tone':
