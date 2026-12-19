@@ -9,6 +9,7 @@ vi.mock('@/lib/speak', () => ({
 }));
 
 vi.mock('@/lib/sfx', () => ({
+  sfxClick: vi.fn(),
   sfxComplete: vi.fn(),
   sfxCorrect: vi.fn(),
   sfxStar: vi.fn(),
@@ -84,9 +85,13 @@ async function startQuest() {
   await screen.findByTestId('quest-hud');
 }
 
-/** 答当前题：option 文案（'1' 对 / '2' 错） */
+/**
+ * 答当前题：数字题现在是拨号盘机关（'1' 对 / '2' 错）——
+ * 先把指针拨到该刻度，再按「确认拨号」。
+ */
 async function answer(text: string) {
-  fireEvent.click(await screen.findByRole('button', { name: text }));
+  fireEvent.click(await screen.findByRole('button', { name: '拨到 ' + text }));
+  fireEvent.click(await screen.findByTestId('dial-confirm'));
 }
 
 describe('每日一练 · 闯关模式（GA 风格）', () => {

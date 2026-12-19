@@ -14,7 +14,8 @@ import { sfxComplete, sfxCorrect, sfxStar, sfxWrong } from '@/lib/sfx';
 import { MAX_PRACTICE_RESPONSE_MS } from '@/lib/mastery';
 import { playTts, prefetchTtsBatch, toEdgeRate } from '@/lib/speak';
 import { useOfflineStore, useUIStore } from '@/lib/stores';
-import { AnswerOptions, type Praise } from './components/AnswerOptions';
+import type { Praise } from './components/AnswerOptions';
+import { QuestMachine } from './components/machines/QuestMachine';
 import { PracticeCompleted } from './components/PracticeCompleted';
 import { getQuestionSubject } from './components/practice-meta';
 import { QuestFinish } from './components/QuestFinish';
@@ -636,7 +637,10 @@ export default function DailyPracticePage() {
               <>
                 <div className="rounded-3xl bg-white/5 p-2.5 ring-1 ring-white/10">
                   <QuestionScene question={q}>
-                    <AnswerOptions
+                    <QuestMachine
+                      // 换题或本题被重选时重挂：机关回到初始位（拨盘回中间、字母槽清空），
+                      // 「换成按钮选」也不会一路带到下一题。
+                      key={q.id + '|' + String(selected[questionIndex] ?? 'init')}
                       question={q}
                       selectedIndex={selected[questionIndex]}
                       praise={praise}
@@ -645,7 +649,8 @@ export default function DailyPracticePage() {
                   </QuestionScene>
                 </div>
                 <p className="mt-2 text-center text-[11px] leading-relaxed text-white/70">
-                  答错扣 1 点勇气，勇气用光只是本关重来；答对连续 2 题开始加连击分。
+                  每道题都是一个机关：自己动手算出答案，才算过关。答错扣 1
+                  点勇气，勇气用光只是本关重来。
                 </p>
               </>
             ) : (

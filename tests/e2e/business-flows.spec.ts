@@ -51,10 +51,14 @@ test.describe('核心业务流程', () => {
       await page.goto('/daily-practice');
       await expect(page.getByText('攻略')).toBeVisible();
 
-      // 3. 关卡图（GA 化后每日一练是 6 关闯关地图，不是平铺题目列表）
+      // 3. 关卡图（GA 化后每日一练是闯关地图，不是平铺题目列表）
+      //    关卡 key 跟着题组走：新题组是 pinyin/words/... 六关，旧题组按学科切成 legacy-N，
+      //    所以这里只断言「有地图 + 第一关是当前关」，不把 key 写死。
       await expect(page.getByTestId('stage-map')).toBeVisible();
-      await expect(page.getByTestId('stage-card-pinyin')).toBeVisible();
-      await expect(page.getByTestId('stage-card-boss')).toBeVisible();
+      const stageCards = page.locator('[data-testid^="stage-card-"]');
+      await expect(stageCards.first()).toBeVisible();
+      await expect(stageCards.first()).toHaveAttribute('data-state', 'current');
+      await expect(stageCards).not.toHaveCount(0);
 
       // 3.5 开始闯关 → HUD 就位：3 点勇气、题号进度、分数从 0 起
       await page.getByTestId('start-quest').click();
@@ -63,14 +67,20 @@ test.describe('核心业务流程', () => {
       await expect(page.getByTestId('quest-score')).toContainText('0');
       await expect(page.getByTestId('qdot-0')).toHaveAttribute('data-state', 'current');
 
-      // 3.6 点第一个选项：答对不掉勇气、答错扣 1 点（两种都合法）
+      // 3.6 机关化：当前题按题型派发拨号盘 / 天平 / 声调轨道 / 字母积木 / 抓萌可，
+      // 孩子要自己操作机关算出答案，页面上不再直接摆四个选项。
+      await expect(page.getByTestId('machine-hint')).toBeVisible();
+      await expect(page.locator('[data-testid^="machine-"]').first()).toBeVisible();
+
+      // 3.7 不会玩可降级成按钮选：降级后四宫格仍在，点第一个选项答对不掉勇气、答错扣 1 点
+      await page.getByTestId('machine-fallback').click();
       await page.locator('button.clay-card').first().click();
       await expect(page.getByTestId('courage')).toHaveAttribute('data-count', /^[23]$/);
 
-      // 4. 验证题目卡片渲染
-      // `card-moko` 是旧设计系统的类名，ClayCard 迁移后源码里已 0 处使用
-      // （只剩 globals.css 的白名单）。ClayCard 的基类是 `clay-card`。
-      await expect(page.locator('.clay-card').first()).toBeVisible();
+      // 4. 答完之后页面仍在闯关里：HUD 在、机关在（机关按「题号 + 当前选择」重挂，
+      //    所以答错会弹回复位、答对会直接换成下一题的机关，不会停在旧按钮上）。
+      await expect(page.getByTestId('quest-hud')).toBeVisible();
+      await expect(page.locator('[data-testid^="machine-"]').first()).toBeVisible();
     });
 
     test('每日一练 - 错题复习模式', async ({ page }) => {

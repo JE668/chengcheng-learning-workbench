@@ -9,6 +9,7 @@ vi.mock('@/lib/speak', () => ({
 }));
 
 vi.mock('@/lib/sfx', () => ({
+  sfxClick: vi.fn(),
   sfxComplete: vi.fn(),
   sfxCorrect: vi.fn(),
   sfxStar: vi.fn(),
@@ -19,6 +20,12 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+/** 拨号盘机关：把指针拨到 value 对应的刻度再确认。 */
+async function dial(value: string, timeout = 1000) {
+  fireEvent.click(await screen.findByRole('button', { name: '拨到 ' + value }, { timeout }));
+  fireEvent.click(await screen.findByTestId('dial-confirm'));
+}
 
 describe('每日一练提交 · 首次作答证据', () => {
   it('错后重选仍上报第一次选项与对应耗时', async () => {
@@ -79,14 +86,13 @@ describe('每日一练提交 · 首次作答证据', () => {
     // 先进第一关（闯关模式：关卡图 → 开始闯关）
     fireEvent.click(await screen.findByTestId('start-quest'));
 
-    const wrongOne = await screen.findByRole('button', { name: '3' });
-    fireEvent.click(wrongOne);
-    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    // 数字题走拨号盘机关：先拨到刻度，再按确认
+    await dial('3');
+    await dial('2');
 
     // 答对后 620ms 自动进下一题
-    const wrongTwo = await screen.findByRole('button', { name: '5' }, { timeout: 3000 });
-    fireEvent.click(wrongTwo);
-    fireEvent.click(screen.getByRole('button', { name: '4' }));
+    await dial('5', 3000);
+    await dial('4');
 
     // 本关（两题）打完 → 单关结算 → 最后一关直接进整局结算并自动交卷
     fireEvent.click(await screen.findByTestId('stage-next', undefined, { timeout: 3000 }));
