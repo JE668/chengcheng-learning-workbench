@@ -1239,3 +1239,63 @@ async function dragTo(page: Page, from: string, to: string) {
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
   await page.mouse.up();
 }
+
+test.describe('成长册', () => {
+  // 成长册在 (child) 路由组里，没登录会被布局重定向到 /login，所以先登 cara/0000。
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+  });
+
+  test('成长册 - 台账成绩摊成卡片，最近五次画成柱，能按学科筛', async ({ page }) => {
+    // 台账接口用 route 拦下来：走页面真实的「本机 ⊕ 服务端」合并链路，只把数据源固定住。
+    await page.route('**/api/games/stats', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          stats: {
+            'math-challenge': { best: 92, plays: 6, level: 3 },
+            'word-match': { best: 70, plays: 2, level: 1 },
+          },
+          recent: { 'math-challenge': [40, 60, 92] },
+        }),
+      });
+    });
+    // 入口在游戏乐园页上，先点进去（顺便验证这条链接没写错）
+    await page.goto('/games');
+    await page.getByTestId('growth-entry').click();
+    await expect(page).toHaveURL(/\/growth$/);
+    await expect(page.getByTestId('growth-loading')).toHaveCount(0);
+
+    const card = page.locator('[data-testid="growth-row"][data-game-id="math-challenge"]');
+    await expect(card).toHaveAttribute('data-trend', 'up');
+    await expect(card).toContainText('比上次高 32 分');
+    await expect(card).toContainText('第 3 档');
+    const bars = card.locator('[data-testid="growth-spark"] [data-filled]');
+    await expect(bars).toHaveCount(5);
+    // 台账只回了三次，后两格是空位
+    await expect(bars.nth(2)).toHaveAttribute('data-filled', '1');
+    await expect(bars.nth(4)).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('growth-played')).toHaveText(/^2\/\d+$/);
+
+    await page.getByTestId('growth-only-played').click();
+    await expect(page.getByTestId('growth-only-played')).toHaveAttribute('data-active', '1');
+    await expect(page.getByTestId('growth-row')).toHaveCount(2);
+
+    await page.getByTestId('growth-chip-数学').click();
+    await expect(page.getByTestId('growth-row')).toHaveCount(1);
+    await expect(card).toHaveAttribute('data-trend', 'up');
+  });
+});

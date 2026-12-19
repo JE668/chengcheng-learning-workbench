@@ -58,6 +58,10 @@ const ROUTE_BUDGET_KB = {
   // （萌可教练 + 电量/连击），实测 745KB —— 与 /home 740、/castle 750 同一档。
   // 预算按实测 +4% 取整：775KB。
   '/study/mistake-quest': 775,
+  // 成长册（2026-12-19 新增）：客户端组件读 localStorage + /api/games/stats，
+  // 但公共壳与 /games 同源，实测 747KB —— 与 /home 748、/castle 758 同一档。
+  // 预算按实测 +4% 取整：780KB。
+  '/growth': 780,
 };
 
 /** 学习 Hub 与三科页共用同一套大体积模块（实测 1697~1703）。 */

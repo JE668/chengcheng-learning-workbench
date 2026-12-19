@@ -63,6 +63,21 @@ export default function GamesPage() {
           </Link>
         ))}
       <Link
+        href="/growth"
+        data-testid="growth-entry"
+        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg hover:scale-[1.02] transition"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-lg font-black">📒 成长册</div>
+            <div className="text-sm opacity-90">
+              每个游戏练了几局、最高多少分、最近五次有没有进步
+            </div>
+          </div>
+          <div className="text-3xl">➡️</div>
+        </div>
+      </Link>
+      <Link
         href="/games/adventure"
         className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-moko-purple to-moko-violet text-white shadow-lg hover:scale-[1.02] transition"
       >
