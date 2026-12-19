@@ -102,6 +102,7 @@ import * as Light from '@/lib/game-rules/light-circuit';
 import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Antonym from '@/lib/game-rules/antonym-bridge';
 import * as Shadow from '@/lib/game-rules/shadow-clock';
+import * as ToneSlide from '@/lib/game-rules/tone-slide';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -114,7 +115,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('41 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('42 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'antonym-bridge',
@@ -153,6 +154,7 @@ describe('game-verify 注册表', () => {
       'stroke-line',
       'time-teller',
       'tone-detective',
+      'tone-slide',
       'typo-detective',
       'word-bake',
       'word-chain',
@@ -2475,7 +2477,9 @@ describe('shadow-clock 重放', () => {
       const { rounds, actions, seq } = perfectShadow(SEED, lv);
       const r = verifyGameRun('shadow-clock', SEED, lv, actions, 0);
       const expected =
-        simScoreShadow(seq) + rounds.length * Shadow.SHADOW_PERFECT_BONUS + cfg.candles * Shadow.SHADOW_WIN_CANDLE_BONUS;
+        simScoreShadow(seq) +
+        rounds.length * Shadow.SHADOW_PERFECT_BONUS +
+        cfg.candles * Shadow.SHADOW_WIN_CANDLE_BONUS;
       expect(r).not.toBeNull();
       expect(r!.score).toBe(expected);
       expect(r!.correct).toBe(seq.length);
@@ -2527,10 +2531,86 @@ describe('shadow-clock 重放', () => {
     const actions: unknown[] = [];
     for (let i = 0; i < cfg.candles; i += 1) actions.push(['place', bad]);
     expect(verifyGameRun('shadow-clock', SEED, lv, actions, 0)).not.toBeNull();
-    expect(verifyGameRun('shadow-clock', SEED, lv, [...actions, ['place', answerIdx(rounds[0])]], 0)).toBeNull();
+    expect(
+      verifyGameRun('shadow-clock', SEED, lv, [...actions, ['place', answerIdx(rounds[0])]], 0)
+    ).toBeNull();
     const spent = verifyGameRun('shadow-clock', SEED, lv, actions, 0)!;
     expect(spent.correct).toBe(0);
     expect(spent.total).toBe(cfg.candles);
+  });
+});
+describe('tone-slide 重放', () => {
+  const SEED = 4242;
+
+  function simScoreTone(seq: boolean[]) {
+    return simScoreFlags(seq, ToneSlide.TONE_BASE_SCORE, ToneSlide.TONE_STREAK_BONUS);
+  }
+
+  function perfectTone(seed: number, lv: number) {
+    const rounds = ToneSlide.buildToneRun(seed, lv);
+    const actions: unknown[] = rounds.map((round) => ['slide', round.card.tone]);
+    return { rounds, actions, seq: rounds.map(() => true) };
+  }
+
+  it('三档全对 = 逐趟分 + 每趟完美分 + 剩余滑梯油奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = ToneSlide.TONE_LEVELS[lv - 1];
+      const { rounds, actions, seq } = perfectTone(SEED, lv);
+      const r = verifyGameRun('tone-slide', SEED, lv, actions, 0);
+      const expected =
+        simScoreTone(seq) +
+        rounds.length * ToneSlide.TONE_PERFECT_BONUS +
+        cfg.lube * ToneSlide.TONE_WIN_LUBE_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(seq.length);
+      expect(r!.total).toBe(seq.length);
+    }
+  });
+
+  it('第一趟停错台阶：少一次完美分、少一格油', () => {
+    const lv = 2;
+    const cfg = ToneSlide.TONE_LEVELS[lv - 1];
+    const { rounds, actions, seq } = perfectTone(SEED, lv);
+    const wrongTone = rounds[0].card.tone === 1 ? 2 : 1;
+    const all: unknown[] = [['slide', wrongTone], ...actions];
+    const r = verifyGameRun('tone-slide', SEED, lv, all, 0);
+    const expected =
+      simScoreTone([false, ...seq]) +
+      (rounds.length - 1) * ToneSlide.TONE_PERFECT_BONUS +
+      (cfg.lube - 1) * ToneSlide.TONE_WIN_LUBE_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(rounds.length);
+    expect(r!.total).toBe(rounds.length + 1);
+  });
+
+  it('非法流水一律判 null', () => {
+    const lv = 1;
+    const { actions } = perfectTone(SEED, lv);
+    expect(verifyGameRun('tone-slide', SEED, lv, [...actions, ['slide', 1]], 0)).toBeNull();
+    expect(verifyGameRun('tone-slide', SEED, lv, [['slide', 0]], 0)).toBeNull();
+    expect(verifyGameRun('tone-slide', SEED, lv, [['slide', 5]], 0)).toBeNull();
+    expect(verifyGameRun('tone-slide', SEED, lv, [['slide', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('tone-slide', SEED, lv, [['slide', '1']], 0)).toBeNull();
+    expect(verifyGameRun('tone-slide', SEED, lv, [['jump', 1]], 0)).toBeNull();
+    expect(verifyGameRun('tone-slide', SEED, lv, [['slide']], 0)).toBeNull();
+  });
+
+  it('油用完再交一步就判 null', () => {
+    const lv = 1;
+    const cfg = ToneSlide.TONE_LEVELS[lv - 1];
+    const rounds = ToneSlide.buildToneRun(SEED, lv);
+    const wrongTone = rounds[0].card.tone === 1 ? 2 : 1;
+    const actions: unknown[] = [];
+    for (let i = 0; i < cfg.lube; i += 1) actions.push(['slide', wrongTone]);
+    expect(verifyGameRun('tone-slide', SEED, lv, actions, 0)).not.toBeNull();
+    expect(
+      verifyGameRun('tone-slide', SEED, lv, [...actions, ['slide', rounds[0].card.tone]], 0)
+    ).toBeNull();
+    const spent = verifyGameRun('tone-slide', SEED, lv, actions, 0)!;
+    expect(spent.correct).toBe(0);
+    expect(spent.total).toBe(cfg.lube);
   });
 });
 describe('antonym-bridge 重放', () => {

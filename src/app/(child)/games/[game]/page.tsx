@@ -55,6 +55,7 @@ const gameMap: Record<string, ComponentType<GameProps>> = {
   'magnet-poles': lazyGame(() => import('@/components/games/MagnetPoles')),
   'antonym-bridge': lazyGame(() => import('@/components/games/AntonymBridge')),
   'shadow-clock': lazyGame(() => import('@/components/games/ShadowClock')),
+  'tone-slide': lazyGame(() => import('@/components/games/ToneSlide')),
   'parcel-sort': lazyGame(() => import('@/components/games/ParcelSort')),
   'stroke-line': lazyGame(() => import('@/components/games/StrokeLine')),
   'pinyin-eliminate': lazyGame(() => import('@/components/games/PinyinEliminate')),

@@ -57,6 +57,7 @@ import LightCircuit from './LightCircuit';
 import MagnetPoles from './MagnetPoles';
 import AntonymBridge from './AntonymBridge';
 import ShadowClock from './ShadowClock';
+import ToneSlide from './ToneSlide';
 import TimeTeller from './TimeTeller';
 import WordBake from './WordBake';
 import StrokeLine from './StrokeLine';
@@ -93,6 +94,7 @@ const GAMES: Game[] = [
   { name: 'MagnetPoles', Comp: MagnetPoles },
   { name: 'AntonymBridge', Comp: AntonymBridge },
   { name: 'ShadowClock', Comp: ShadowClock },
+  { name: 'ToneSlide', Comp: ToneSlide },
   { name: 'TimeTeller', Comp: TimeTeller },
   { name: 'WordBake', Comp: WordBake },
   { name: 'SudokuIsle', Comp: SudokuIsle },

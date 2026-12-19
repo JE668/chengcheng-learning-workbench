@@ -137,6 +137,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'pinyin-eliminate',
       'pinyin-spell',
       'tone-detective',
+      'tone-slide',
       'letter-adventure',
       'word-chain',
       'sentence-train',

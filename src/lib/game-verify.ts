@@ -48,6 +48,7 @@ import * as Sudoku from '@/lib/game-rules/sudoku-isle';
 import * as Spot from '@/lib/game-rules/spot-difference';
 import * as Stroke from '@/lib/game-rules/stroke-line';
 import * as Tone from '@/lib/game-rules/tone-detective';
+import * as ToneSlide from '@/lib/game-rules/tone-slide';
 import * as Typo from '@/lib/game-rules/typo-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
@@ -1188,6 +1189,37 @@ function verifyShadowClock(
   if (roundIdx >= rounds.length) t.score += candles * Shadow.SHADOW_WIN_CANDLE_BONUS;
   return t;
 }
+function verifyToneSlide(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = ToneSlide.normalizeToneLevel(level);
+  const cfg = ToneSlide.TONE_LEVELS[lv - 1];
+  const rounds = ToneSlide.buildToneRun(seed, lv);
+  const t = newTally();
+  let lube = cfg.lube;
+  let roundIdx = 0;
+  let perfect = true;
+  for (const raw of actions) {
+    // 事件只有一种：['slide', 声调 1..4] —— 把音节小车停到滑梯的某一级台阶
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'slide') throw new InvalidAction();
+    if (lube <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const tone = raw[1];
+    if (typeof tone !== 'number' || !Number.isInteger(tone)) throw new InvalidAction();
+    if (tone < 1 || tone > 4) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (tone !== round.card.tone) {
+      // 停错台阶：滑梯油少一格，小车退回起点，孩子还能再试。
+      scoreAnswer(t, false, ToneSlide.TONE_BASE_SCORE, ToneSlide.TONE_STREAK_BONUS);
+      lube -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, ToneSlide.TONE_BASE_SCORE, ToneSlide.TONE_STREAK_BONUS);
+    if (perfect) t.score += ToneSlide.TONE_PERFECT_BONUS;
+    roundIdx += 1;
+    perfect = true;
+  }
+  if (roundIdx >= rounds.length) t.score += lube * ToneSlide.TONE_WIN_LUBE_BONUS;
+  return t;
+}
 function verifyAntonymBridge(
   seed: number,
   level: number,
@@ -1714,6 +1746,7 @@ const VERIFIERS: Record<
   'stroke-line': verifyStrokeLine,
   'time-teller': verifyTimeTeller,
   'tone-detective': verifyToneDetective,
+  'tone-slide': verifyToneSlide,
   'typo-detective': verifyTypoDetective,
   'word-bake': verifyWordBake,
   'word-chain': verifyWordChain,

@@ -1056,6 +1056,43 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '1');
     await expect(page.getByTestId('char-count')).toHaveAttribute('data-count', '1');
   });
+
+  test('声调滑梯 - 四级台阶、三格油，题目里没有拼音', async ({ page }) => {
+    // seed 777 学徒档第一趟是「马儿」里的「马」（第三声）
+    await page.goto('/games/tone-slide?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.getByTestId('lube-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('tone-count')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid^="step-"]')).toHaveCount(4);
+    const prompt = await page.getByTestId('tone-prompt').innerText();
+    expect(prompt).toContain('马儿');
+    expect(prompt).toContain('「马」');
+    expect(prompt).not.toContain('ma');
+    await expect(page.getByTestId('tone-result')).toHaveCount(0);
+  });
+
+  test('声调滑梯 - 停错台阶漏一格油，小车还在起点', async ({ page }) => {
+    await page.goto('/games/tone-slide?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 第一趟是第三声，停到第一级台阶一定错
+    await page.getByTestId('step-1').click();
+
+    await expect(page.getByTestId('lube-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('tone-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('step-1')).toHaveAttribute('data-landed', '0');
+    await expect(page.getByTestId('tone-tip')).toContainText('这一级不对');
+  });
+
+  test('声调滑梯 - 按住小车拖到对的台阶上', async ({ page }) => {
+    await page.goto('/games/tone-slide?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await dragTo(page, 'car', 'step-3');
+
+    await expect(page.getByTestId('step-3')).toHaveAttribute('data-landed', '1');
+    await expect(page.getByTestId('tone-tip')).toContainText('停对了');
+    await expect(page.getByTestId('lube-count')).toHaveAttribute('data-count', '3');
+  });
 });
 
 /** 按住一张牌拖到另一块区域：pointerdown → 移动 → pointerup（触屏与鼠标同一套 Pointer Events） */
