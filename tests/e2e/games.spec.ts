@@ -855,4 +855,39 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('family-note')).toContainText('同一个右半「青」');
     await expect(page.getByTestId('family-note')).toContainText('清');
   });
+  test('草原食物链 - 摆好提示卡、起点槽位与生物卡', async ({ page }) => {
+    await page.goto('/games/food-chain?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('energy-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('chain-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('tile-0')).toHaveAttribute('data-step', 'sun');
+    await expect(page.getByTestId('hint')).toContainText('草');
+    await expect(page.getByTestId('hint')).toContainText('青蛙');
+    await expect(page.getByTestId('chain-tip')).toContainText('谁吃谁');
+  });
+
+  test('草原食物链 - 接对一环往前一格，整链接通给出科普', async ({ page }) => {
+    await page.goto('/games/food-chain?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const rack = page.getByTestId('rack');
+    await rack.getByText('毛毛虫', { exact: true }).click();
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('chain-tip')).toContainText('再找下一环');
+    await rack.getByText('小鸟', { exact: true }).click();
+    await expect(page.getByTestId('chain-tip')).toContainText('一次都没断');
+    await expect(page.getByTestId('eco-note')).toContainText('树叶');
+    await expect(page.getByTestId('chain-count')).toHaveAttribute('data-count', '1');
+  });
+
+  test('草原食物链 - 接错一环就断链，那张卡还能再用', async ({ page }) => {
+    await page.goto('/games/food-chain?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await page.getByTestId('tile-0').click();
+    await expect(page.getByTestId('energy-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('chain-tip')).toContainText('断链');
+    await expect(page.getByTestId('tile-0')).toHaveAttribute('data-used', '0');
+  });
 });

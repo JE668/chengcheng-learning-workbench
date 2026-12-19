@@ -176,9 +176,10 @@ export const MAP_LAYERS: MapLayer[] = [
   {
     id: 'cases',
     title: '案卷与工厂街',
-    subtitle: '位值进阶、查案与推理',
+    subtitle: '位值进阶、查案推理与生态',
     prosperity: 45,
     gameIds: [
+      'food-chain',
       'production-chain',
       'decimal-chain',
       'equation-detective',

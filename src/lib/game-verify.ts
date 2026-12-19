@@ -33,6 +33,7 @@ import * as PinyinSpell from '@/lib/game-rules/pinyin-spell';
 import * as Chain from '@/lib/game-rules/production-chain';
 import * as Dec from '@/lib/game-rules/decimal-chain';
 import * as Eq from '@/lib/game-rules/equation-detective';
+import * as Eco from '@/lib/game-rules/food-chain';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
 import * as Sentence from '@/lib/game-rules/sentence-builder';
@@ -1144,6 +1145,46 @@ function verifyRadicalForge(
   return t;
 }
 
+function verifyFoodChain(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = Eco.normalizeChainLevel(level);
+  const cfg = Eco.CHAIN_LEVELS[lv - 1];
+  const rounds = Eco.buildChainRun(seed, lv);
+  const t = newTally();
+  let energy = cfg.energy;
+  let roundIdx = 0;
+  /** 起点卡已经挂在第一环上，孩子从第二环开始接 */
+  let pos = 1;
+  let perfect = true;
+  const used = new Set<number>();
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'eat') throw new InvalidAction();
+    if (energy <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.rack.length || used.has(idx)) throw new InvalidAction();
+    if (round.rack[idx] !== round.chain.steps[pos].id) {
+      // 接错一环：流失一格能量，这一环不动，这张卡还能再用。
+      scoreAnswer(t, false, Eco.CHAIN_BASE_SCORE, Eco.CHAIN_STREAK_BONUS);
+      energy -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Eco.CHAIN_BASE_SCORE, Eco.CHAIN_STREAK_BONUS);
+    used.add(idx);
+    pos += 1;
+    if (pos >= round.chain.steps.length) {
+      if (perfect) t.score += Eco.CHAIN_PERFECT_BONUS;
+      roundIdx += 1;
+      pos = 1;
+      perfect = true;
+      used.clear();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += energy * Eco.CHAIN_WIN_ENERGY_BONUS;
+  return t;
+}
+
 function verifyNumberHop(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Hop.normalizeHopLevel(level);
   const cfg = Hop.HOP_LEVELS[lv - 1];
@@ -1434,6 +1475,7 @@ const VERIFIERS: Record<
   'courtroom-reaction': verifyCourtroomReaction,
   'decimal-chain': verifyDecimalChain,
   'equation-detective': verifyEquationDetective,
+  'food-chain': verifyFoodChain,
   'hanzi-signshop': verifyHanziSignshop,
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,

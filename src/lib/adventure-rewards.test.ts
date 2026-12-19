@@ -57,10 +57,12 @@ describe('冒险地图层奖励', () => {
   });
 
   it('层没开门就算通关够也领不到', () => {
-    const stats = clearFirst('cases', 5);
+    const layer = MAP_LAYERS.find((l) => l.id === 'cases')!;
+    const need = Math.ceil(layer.gameIds.length * LAYER_UNLOCK_RATIO);
+    const stats = clearFirst('cases', need);
     const list = layerRewardStatuses(layerStatuses(stats, 0), []);
     const cases = list.find((r) => r.id === 'cases')!;
-    expect(cases.cleared).toBe(5);
+    expect(cases.cleared).toBe(need);
     expect(cases.remaining).toBe(0);
     expect(cases.unlocked).toBe(false);
     expect(cases.claimable).toBe(false);
