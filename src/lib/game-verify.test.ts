@@ -103,6 +103,7 @@ import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Antonym from '@/lib/game-rules/antonym-bridge';
 import * as Shadow from '@/lib/game-rules/shadow-clock';
 import * as ToneSlide from '@/lib/game-rules/tone-slide';
+import * as Float from '@/lib/game-rules/float-sink';
 function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): number {
   let streak = 0;
   let score = 0;
@@ -115,7 +116,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('42 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('43 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'antonym-bridge',
@@ -128,6 +129,7 @@ describe('game-verify 注册表', () => {
       'courtroom-reaction',
       'decimal-chain',
       'equation-detective',
+      'float-sink',
       'food-chain',
       'hanzi-signshop',
       'idiom-duel',
@@ -2537,6 +2539,107 @@ describe('shadow-clock 重放', () => {
     const spent = verifyGameRun('shadow-clock', SEED, lv, actions, 0)!;
     expect(spent.correct).toBe(0);
     expect(spent.total).toBe(cfg.candles);
+  });
+});
+describe('float-sink 重放', () => {
+  const SEED = 5150;
+
+  function simScoreFloat(seq: boolean[]) {
+    return simScoreFlags(seq, Float.FLOAT_BASE_SCORE, Float.FLOAT_STREAK_BONUS);
+  }
+
+  function perfectFloat(seed: number, lv: number) {
+    const rounds = Float.buildFloatRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) {
+      round.objects.forEach((obj, i) => actions.push(['drop', i, Float.sideOf(obj, round.liquid)]));
+    }
+    const count = rounds.reduce((n, r) => n + r.objects.length, 0);
+    return { rounds, actions, count };
+  }
+
+  it('三档全对 = 逐物体分 + 每轮完美分 + 剩余水奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = Float.FLOAT_LEVELS[lv - 1];
+      const { rounds, actions, count } = perfectFloat(SEED, lv);
+      const r = verifyGameRun('float-sink', SEED, lv, actions, 0);
+      const expected =
+        simScoreFloat(new Array(count).fill(true)) +
+        rounds.length * Float.FLOAT_PERFECT_BONUS +
+        cfg.spill * Float.FLOAT_WIN_SPILL_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(count);
+      expect(r!.total).toBe(count);
+    }
+  });
+
+  it('第一轮放错一个：那轮没有完美分、水少一格', () => {
+    const lv = 2;
+    const cfg = Float.FLOAT_LEVELS[lv - 1];
+    const { rounds, actions, count } = perfectFloat(SEED, lv);
+    const first = rounds[0];
+    const wrongBin = Float.sideOf(first.objects[0], first.liquid) === 'float' ? 'sink' : 'float';
+    const all: unknown[] = [['drop', 0, wrongBin], ...actions];
+    const r = verifyGameRun('float-sink', SEED, lv, all, 0);
+    const expected =
+      simScoreFloat([false, ...new Array(count).fill(true)]) +
+      (rounds.length - 1) * Float.FLOAT_PERFECT_BONUS +
+      (cfg.spill - 1) * Float.FLOAT_WIN_SPILL_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(count);
+    expect(r!.total).toBe(count + 1);
+  });
+
+  it('非法流水一律判 null', () => {
+    const lv = 1;
+    const { rounds, actions } = perfectFloat(SEED, lv);
+    const first = rounds[0];
+    const bin = Float.sideOf(first.objects[0], first.liquid);
+    expect(verifyGameRun('float-sink', SEED, lv, [...actions, ['drop', 0, bin]], 0)).toBeNull();
+    expect(verifyGameRun('float-sink', SEED, lv, [['drop', 99, 'float']], 0)).toBeNull();
+    expect(verifyGameRun('float-sink', SEED, lv, [['drop', -1, 'float']], 0)).toBeNull();
+    expect(verifyGameRun('float-sink', SEED, lv, [['drop', 1.5, 'float']], 0)).toBeNull();
+    expect(verifyGameRun('float-sink', SEED, lv, [['drop', '0', 'float']], 0)).toBeNull();
+    expect(verifyGameRun('float-sink', SEED, lv, [['drop', 0, 'up']], 0)).toBeNull();
+    expect(verifyGameRun('float-sink', SEED, lv, [['drop', 0]], 0)).toBeNull();
+    // 同一个物体不能放两次（放对了就已经进筐）
+    expect(
+      verifyGameRun(
+        'float-sink',
+        SEED,
+        lv,
+        [
+          ['drop', 0, bin],
+          ['drop', 0, bin],
+        ],
+        0
+      )
+    ).toBeNull();
+  });
+
+  it('水漏光再交一步就判 null', () => {
+    const lv = 1;
+    const cfg = Float.FLOAT_LEVELS[lv - 1];
+    const rounds = Float.buildFloatRun(SEED, lv);
+    const first = rounds[0];
+    const wrongBin = Float.sideOf(first.objects[0], first.liquid) === 'float' ? 'sink' : 'float';
+    const actions: unknown[] = [];
+    for (let i = 0; i < cfg.spill; i += 1) actions.push(['drop', 0, wrongBin]);
+    expect(verifyGameRun('float-sink', SEED, lv, actions, 0)).not.toBeNull();
+    expect(
+      verifyGameRun(
+        'float-sink',
+        SEED,
+        lv,
+        [...actions, ['drop', 0, Float.sideOf(first.objects[0], first.liquid)]],
+        0
+      )
+    ).toBeNull();
+    const spent = verifyGameRun('float-sink', SEED, lv, actions, 0)!;
+    expect(spent.correct).toBe(0);
+    expect(spent.total).toBe(cfg.spill);
   });
 });
 describe('tone-slide 重放', () => {

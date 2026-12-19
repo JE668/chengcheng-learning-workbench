@@ -186,6 +186,7 @@ export const MAP_LAYERS: MapLayer[] = [
       'light-circuit',
       'magnet-poles',
       'shadow-clock',
+      'float-sink',
       'production-chain',
       'decimal-chain',
       'equation-detective',

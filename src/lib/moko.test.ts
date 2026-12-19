@@ -156,7 +156,9 @@ describe('games', () => {
     // 2026-12-19 +magnet-poles（磁铁相吸相斥：GA 风格同极相吸/异极相斥）
     // 2026-12-19 +antonym-bridge（反义词搭桥：把反义词拖到桥板上接通河桥）
     // 2026-12-19 +shadow-clock（影子时钟：按时刻和太阳方向拖对影子，蜡烛当容错）
-    expect(games.length).toBe(42);
+    // 2026-12-19 +tone-slide（声调滑梯：把音节小车停到对的声调台阶）
+    // 2026-12-19 +float-sink（浮沉实验：按密度把物体分进浮/沉两个筐）
+    expect(games.length).toBe(43);
   });
 
   it('each game should have required fields', () => {

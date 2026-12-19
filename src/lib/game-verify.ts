@@ -38,6 +38,7 @@ import * as Light from '@/lib/game-rules/light-circuit';
 import * as Magnet from '@/lib/game-rules/magnet-poles';
 import * as Antonym from '@/lib/game-rules/antonym-bridge';
 import * as Shadow from '@/lib/game-rules/shadow-clock';
+import * as Float from '@/lib/game-rules/float-sink';
 import * as Teller from '@/lib/game-rules/time-teller';
 import * as Forge from '@/lib/game-rules/radical-forge';
 import * as Schulte from '@/lib/game-rules/schulte';
@@ -1189,6 +1190,46 @@ function verifyShadowClock(
   if (roundIdx >= rounds.length) t.score += candles * Shadow.SHADOW_WIN_CANDLE_BONUS;
   return t;
 }
+function verifyFloatSink(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
+  const lv = Float.normalizeFloatLevel(level);
+  const cfg = Float.FLOAT_LEVELS[lv - 1];
+  const rounds = Float.buildFloatRun(seed, lv);
+  const t = newTally();
+  let spill = cfg.spill;
+  let roundIdx = 0;
+  let perfect = true;
+  const placed = new Set<number>();
+  for (const raw of actions) {
+    // 事件只有一种：['drop', 物体下标, 'float' | 'sink'] —— 把物体卡放进浮/沉筐
+    if (!Array.isArray(raw) || raw.length !== 3 || raw[0] !== 'drop') throw new InvalidAction();
+    if (spill <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    const bin = raw[2];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    if (bin !== 'float' && bin !== 'sink') throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.objects.length) throw new InvalidAction();
+    if (placed.has(idx)) throw new InvalidAction();
+    const want = Float.sideOf(round.objects[idx], round.liquid);
+    if (bin !== want) {
+      // 放错筐：水漏一格，卡还留在桌上，孩子还能再试。
+      scoreAnswer(t, false, Float.FLOAT_BASE_SCORE, Float.FLOAT_STREAK_BONUS);
+      spill -= 1;
+      perfect = false;
+      continue;
+    }
+    scoreAnswer(t, true, Float.FLOAT_BASE_SCORE, Float.FLOAT_STREAK_BONUS);
+    placed.add(idx);
+    if (placed.size >= round.objects.length) {
+      if (perfect) t.score += Float.FLOAT_PERFECT_BONUS;
+      roundIdx += 1;
+      perfect = true;
+      placed.clear();
+    }
+  }
+  if (roundIdx >= rounds.length) t.score += spill * Float.FLOAT_WIN_SPILL_BONUS;
+  return t;
+}
 function verifyToneSlide(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = ToneSlide.normalizeToneLevel(level);
   const cfg = ToneSlide.TONE_LEVELS[lv - 1];
@@ -1746,6 +1787,7 @@ const VERIFIERS: Record<
   'stroke-line': verifyStrokeLine,
   'time-teller': verifyTimeTeller,
   'tone-detective': verifyToneDetective,
+  'float-sink': verifyFloatSink,
   'tone-slide': verifyToneSlide,
   'typo-detective': verifyTypoDetective,
   'word-bake': verifyWordBake,

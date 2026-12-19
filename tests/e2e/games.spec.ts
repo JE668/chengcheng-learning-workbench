@@ -1093,6 +1093,50 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('tone-tip')).toContainText('停对了');
     await expect(page.getByTestId('lube-count')).toHaveAttribute('data-count', '3');
   });
+
+  test('浮沉实验 - 三格水、第一盆是清水，物体卡上都写着密度', async ({ page }) => {
+    // seed 777 学徒档第一盆：清水 1，木块 0.6 / 冰块 0.9 / 橡皮 1.2
+    await page.goto('/games/float-sink?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('round-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('liquid')).toHaveAttribute('data-density', '1');
+    await expect(page.locator('[data-testid^="obj-"]')).toHaveCount(3);
+    await expect(page.getByTestId('obj-0')).toHaveAttribute('data-density', '0.6');
+    await expect(page.getByTestId('bin-float')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('bin-sink')).toHaveAttribute('data-count', '0');
+    const prompt = await page.getByTestId('float-prompt').innerText();
+    expect(prompt).toContain('清水');
+    expect(prompt).toContain('比它轻的浮');
+    await expect(page.getByTestId('float-result')).toHaveCount(0);
+  });
+
+  test('浮沉实验 - 木块放进沉筐就漏一格水，卡还留在桌上', async ({ page }) => {
+    await page.goto('/games/float-sink?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 木块 0.6 比清水 1 轻，放进「沉下去」一定错
+    await page.getByTestId('obj-0').click();
+    await page.getByTestId('bin-sink').click();
+
+    await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('obj-0')).toHaveAttribute('data-placed', '0');
+    await expect(page.getByTestId('bin-sink')).toHaveAttribute('data-count', '0');
+    const tip = await page.getByTestId('float-tip').innerText();
+    expect(tip).toContain('不对');
+    expect(tip).toContain('0.6');
+  });
+
+  test('浮沉实验 - 按住物体卡拖进浮筐就落位', async ({ page }) => {
+    await page.goto('/games/float-sink?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await dragTo(page, 'obj-0', 'bin-float');
+
+    await expect(page.getByTestId('obj-0')).toHaveAttribute('data-placed', '1');
+    await expect(page.getByTestId('bin-float')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('float-tip')).toContainText('轻，浮起来');
+  });
 });
 
 /** 按住一张牌拖到另一块区域：pointerdown → 移动 → pointerup（触屏与鼠标同一套 Pointer Events） */
