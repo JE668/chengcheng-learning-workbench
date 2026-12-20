@@ -24,7 +24,7 @@ export default function LessonView({
   onBack,
 }: {
   lesson: Lesson;
-  onDone: () => void;
+  onDone: (hand: boolean) => void;
   onBack: () => void;
 }) {
   const [step, setStep] = useState(0);
@@ -232,7 +232,7 @@ export default function LessonView({
                 className={QUEST_BTN + ' py-2'}
                 onClick={() => {
                   sfxStar();
-                  onDone();
+                  onDone(hand);
                 }}
               >
                 学会了 ✓

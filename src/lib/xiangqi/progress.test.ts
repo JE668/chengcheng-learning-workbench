@@ -7,6 +7,7 @@ import {
   emptyProgress,
   getProgressServerSnapshot,
   getProgressSnapshot,
+  handCount,
   loadProgress,
   markLessonDone,
   markPuzzleSolved,
@@ -31,7 +32,7 @@ describe('xiangqi progress', () => {
     markPuzzleSolved('che-bing');
     const raw = window.localStorage.getItem(STORAGE_KEY);
     expect(raw).toBeTruthy();
-    expect(loadProgress()).toEqual({ lessons: ['board-map'], puzzles: ['che-bing'] });
+    expect(loadProgress()).toEqual({ lessons: ['board-map'], puzzles: ['che-bing'], hands: [] });
     expect(doneCount(getProgressSnapshot())).toBe(2);
   });
 
@@ -39,6 +40,25 @@ describe('xiangqi progress', () => {
     markLessonDone('board-map');
     markLessonDone('board-map');
     expect(getProgressSnapshot().lessons).toEqual(['board-map']);
+  });
+
+  it('亲手走通的单独记一张表，看答案只算看过', () => {
+    markLessonDone('rook', true);
+    markLessonDone('knight-leg');
+    markPuzzleSolved('che-bing', true);
+    markPuzzleSolved('shuang-che');
+    expect(getProgressSnapshot().lessons).toEqual(['rook', 'knight-leg']);
+    expect(getProgressSnapshot().hands).toEqual(['rook', 'che-bing']);
+    expect(handCount(getProgressSnapshot())).toBe(2);
+    expect(loadProgress().hands).toEqual(['rook', 'che-bing']);
+  });
+
+  it('老数据没有 hands 也能读，退化成「都算看答案」', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ lessons: ['rook'], puzzles: ['che-bing'] })
+    );
+    expect(loadProgress()).toEqual({ lessons: ['rook'], puzzles: ['che-bing'], hands: [] });
   });
 
   it('订阅者会收到变更通知', () => {
@@ -59,7 +79,7 @@ describe('xiangqi progress', () => {
       STORAGE_KEY,
       JSON.stringify({ lessons: ['rook', 3, null], puzzles: 'x' })
     );
-    expect(loadProgress()).toEqual({ lessons: ['rook'], puzzles: [] });
+    expect(loadProgress()).toEqual({ lessons: ['rook'], puzzles: [], hands: [] });
   });
 
   it('resetProgress 清空存储与快照', () => {

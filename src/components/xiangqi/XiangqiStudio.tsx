@@ -13,6 +13,7 @@ import {
   doneCount,
   getProgressServerSnapshot,
   getProgressSnapshot,
+  handCount,
   markLessonDone,
   markPuzzleSolved,
   subscribeProgress,
@@ -48,8 +49,8 @@ export default function XiangqiStudio() {
             key={lesson.id}
             lesson={lesson}
             onBack={() => setOpen(null)}
-            onDone={() => {
-              markLessonDone(lesson.id);
+            onDone={(hand) => {
+              markLessonDone(lesson.id, hand);
               setOpen(null);
             }}
           />
@@ -64,7 +65,7 @@ export default function XiangqiStudio() {
             key={puzzle.id}
             puzzle={puzzle}
             onBack={() => setOpen(null)}
-            onSolved={() => markPuzzleSolved(puzzle.id)}
+            onSolved={(hand) => markPuzzleSolved(puzzle.id, hand)}
           />
         </QuestScene>
       );
@@ -75,8 +76,16 @@ export default function XiangqiStudio() {
     <QuestScene tone="amber" testid="xq-studio">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-base font-black md:text-lg">🀄 象棋学堂</h2>
-        <span className="rounded-xl bg-black/25 px-2 py-1 text-xs font-black tabular-nums text-white/70">
-          {doneCount(progress)} / {LESSONS.length + PUZZLES.length}
+        <span className="flex items-center gap-1.5">
+          <span className="rounded-xl bg-black/25 px-2 py-1 text-xs font-black tabular-nums text-white/70">
+            {doneCount(progress)} / {LESSONS.length + PUZZLES.length}
+          </span>
+          <span
+            data-testid="xq-hands"
+            className="rounded-xl bg-black/25 px-2 py-1 text-xs font-black tabular-nums text-[#ffe9a8]"
+          >
+            亲手 {handCount(progress)}
+          </span>
         </span>
       </div>
       <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
@@ -114,12 +123,14 @@ export default function XiangqiStudio() {
         <div data-testid="xq-guide" className="mb-2 flex gap-2 overflow-x-auto pb-1">
           {PIECE_GUIDE.map((g) => {
             const learned = progress.lessons.includes(g.lessonId);
+            const hand = progress.hands.includes(g.lessonId);
             return (
               <button
                 key={g.key}
                 type="button"
                 data-testid={'xq-guide-' + g.key}
                 data-done={learned ? 'true' : 'false'}
+                data-hand={hand ? 'true' : 'false'}
                 onClick={() => {
                   sfxClick();
                   setOpen({ kind: 'lesson', id: g.lessonId });
@@ -132,7 +143,7 @@ export default function XiangqiStudio() {
                   </span>
                   <span className="truncate text-xs font-black text-white/90">
                     {g.name}
-                    {learned ? ' ✓' : ''}
+                    {learned ? (hand ? ' ✓✓' : ' ✓') : ''}
                   </span>
                 </div>
                 <span className="text-[11px] font-bold leading-snug text-white/65">{g.move}</span>
@@ -144,12 +155,14 @@ export default function XiangqiStudio() {
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {lessonsOf(unit).map((l) => {
           const learned = progress.lessons.includes(l.id);
+          const hand = progress.hands.includes(l.id);
           return (
             <button
               key={l.id}
               type="button"
               data-testid={'xq-item-' + l.id}
               data-done={learned ? 'true' : 'false'}
+              data-hand={hand ? 'true' : 'false'}
               onClick={() => {
                 sfxClick();
                 setOpen({ kind: 'lesson', id: l.id });
@@ -159,7 +172,7 @@ export default function XiangqiStudio() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-black">{l.title}</span>
                 <span className="shrink-0 rounded-lg bg-black/10 px-1.5 py-0.5 text-[10px] font-black text-[#7a4a1d]">
-                  {learned ? '已学会 ✓' : l.tag}
+                  {learned ? (hand ? '亲手 ✓✓' : '看答案 ✓') : l.tag}
                 </span>
               </div>
               <span className="text-xs font-bold leading-relaxed text-[#5a3a1a]">{l.summary}</span>
@@ -171,12 +184,14 @@ export default function XiangqiStudio() {
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {PUZZLES.map((p) => {
           const solved = progress.puzzles.includes(p.id);
+          const hand = progress.hands.includes(p.id);
           return (
             <button
               key={p.id}
               type="button"
               data-testid={'xq-puzzle-' + p.id}
               data-done={solved ? 'true' : 'false'}
+              data-hand={hand ? 'true' : 'false'}
               onClick={() => {
                 sfxClick();
                 setOpen({ kind: 'puzzle', id: p.id });
@@ -191,7 +206,7 @@ export default function XiangqiStudio() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-black">{p.title}</span>
                 <span className="shrink-0 rounded-lg bg-black/15 px-1.5 py-0.5 text-[10px] font-black">
-                  {solved ? '已解出 ✓' : p.tag}
+                  {solved ? (hand ? '亲手 ✓✓' : '看答案 ✓') : p.tag}
                 </span>
               </div>
               <span className="text-xs font-bold leading-relaxed opacity-80">{p.summary}</span>

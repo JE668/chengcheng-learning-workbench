@@ -93,8 +93,10 @@ describe('象棋学堂', () => {
     expect(screen.getByTestId('xq-takeaway').textContent).toContain(lesson.takeaway);
     await user.click(screen.getByTestId('xq-done'));
     expect(screen.getByTestId('xq-item-' + lesson.id)).toHaveAttribute('data-done', 'true');
-    expect(screen.getByTestId('xq-item-' + lesson.id).textContent).toContain('已学会');
+    expect(screen.getByTestId('xq-item-' + lesson.id)).toHaveAttribute('data-hand', 'false');
+    expect(screen.getByTestId('xq-item-' + lesson.id).textContent).toContain('看答案');
     expect(screen.getByText('1 / ' + TOTAL)).toBeInTheDocument();
+    expect(screen.getByTestId('xq-hands').textContent).toContain('亲手 0');
   });
 
   it('最后一步亲手走：点错只提醒不动盘面，点对了给「你亲手走对了」', async () => {
@@ -143,6 +145,34 @@ describe('象棋学堂', () => {
     expect(screen.getByTestId('xq-takeaway').textContent).toContain(lesson.takeaway);
     await user.click(screen.getByTestId('xq-done'));
     expect(screen.getByTestId('xq-item-' + lesson.id)).toHaveAttribute('data-done', 'true');
+    expect(screen.getByTestId('xq-item-' + lesson.id)).toHaveAttribute('data-hand', 'true');
+    expect(screen.getByTestId('xq-item-' + lesson.id).textContent).toContain('亲手');
+    expect(screen.getByTestId('xq-hands').textContent).toContain('亲手 1');
+  });
+
+  it('杀法题：亲手解出记「亲手」，先看答案再解只记「看答案」', async () => {
+    const user = userEvent.setup();
+    render(<XiangqiStudio />);
+
+    await user.click(screen.getByTestId('xq-puzzle-che-bing'));
+    await user.click(screen.getByTestId('xq-cell-2-0'));
+    await user.click(screen.getByTestId('xq-cell-2-4'));
+    await user.click(screen.getByRole('button', { name: '← 返回' }));
+    expect(screen.getByTestId('xq-puzzle-che-bing')).toHaveAttribute('data-hand', 'true');
+    expect(screen.getByTestId('xq-puzzle-che-bing').textContent).toContain('亲手');
+
+    const p = needPuzzle('ma-hou-pao');
+    const mate = firstMate(parseBoard(p.board));
+    if (!mate) throw new Error('这题应该有一手杀');
+    await user.click(screen.getByTestId('xq-puzzle-ma-hou-pao'));
+    await user.click(screen.getByTestId('xq-answer'));
+    await user.click(screen.getByTestId('xq-cell-' + mate.from.r + '-' + mate.from.c));
+    await user.click(screen.getByTestId('xq-cell-' + mate.to.r + '-' + mate.to.c));
+    await user.click(screen.getByRole('button', { name: '← 返回' }));
+    expect(screen.getByTestId('xq-puzzle-ma-hou-pao')).toHaveAttribute('data-done', 'true');
+    expect(screen.getByTestId('xq-puzzle-ma-hou-pao')).toHaveAttribute('data-hand', 'false');
+    expect(screen.getByTestId('xq-puzzle-ma-hou-pao').textContent).toContain('看答案');
+    expect(screen.getByTestId('xq-hands').textContent).toContain('亲手 1');
   });
 
   it('一步杀：点红车看到绿点，点中路就绝杀并记账', async () => {

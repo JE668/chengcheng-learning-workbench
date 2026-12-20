@@ -83,6 +83,12 @@ test.describe('象棋学堂', () => {
       'data-done',
       'true'
     );
+    // 看答案学会的不算亲手
+    await expect(page.locator('[' + 'data-testid="' + id + '"]')).toHaveAttribute(
+      'data-hand',
+      'false'
+    );
+    await expect(page.locator('[data-testid="xq-hands"]')).toContainText('亲手 0');
     await page.reload();
     await expect(page.locator('[' + 'data-testid="' + id + '"]')).toHaveAttribute(
       'data-done',
@@ -116,6 +122,9 @@ test.describe('象棋学堂', () => {
     await expect(page.locator('[data-testid="xq-takeaway"]')).toContainText('车 = 横竖直线');
     await page.locator('[data-testid="xq-done"]').click();
     await expect(page.locator('[data-testid="xq-item-rook"]')).toHaveAttribute('data-done', 'true');
+    await expect(page.locator('[data-testid="xq-item-rook"]')).toHaveAttribute('data-hand', 'true');
+    await expect(page.locator('[data-testid="xq-item-rook"]')).toContainText('亲手');
+    await expect(page.locator('[data-testid="xq-hands"]')).toContainText('亲手 1');
   });
 
   test('一步杀：点车看到绿点，点中路就绝杀', async ({ page }) => {

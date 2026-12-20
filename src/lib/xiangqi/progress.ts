@@ -11,10 +11,12 @@ export interface XiangqiProgress {
   lessons: string[];
   /** 已解出的杀法题（Puzzle.id） */
   puzzles: string[];
+  /** 自己走通、没点过「看答案」的课/题 id —— 和「看完了」分开记 */
+  hands: string[];
 }
 
 export function emptyProgress(): XiangqiProgress {
-  return { lessons: [], puzzles: [] };
+  return { lessons: [], puzzles: [], hands: [] };
 }
 
 /** 往一张表里加一条（已存在就不动，保持原顺序，孩子看到的是「按看的顺序排」）。 */
@@ -30,7 +32,11 @@ export function loadProgress(): XiangqiProgress {
     const parsed = JSON.parse(raw) as Partial<XiangqiProgress>;
     const pick = (v: unknown): string[] =>
       Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-    return { lessons: pick(parsed.lessons), puzzles: pick(parsed.puzzles) };
+    return {
+      lessons: pick(parsed.lessons),
+      puzzles: pick(parsed.puzzles),
+      hands: pick(parsed.hands),
+    };
   } catch {
     return emptyProgress();
   }
@@ -94,18 +100,31 @@ function commit(next: XiangqiProgress) {
   for (const listener of listeners) listener();
 }
 
-export function markLessonDone(id: string): void {
-  commit({ ...snapshot, lessons: addDone(snapshot.lessons, id) });
+export function markLessonDone(id: string, hand = false): void {
+  commit({
+    ...snapshot,
+    lessons: addDone(snapshot.lessons, id),
+    hands: hand ? addDone(snapshot.hands, id) : snapshot.hands,
+  });
 }
 
-export function markPuzzleSolved(id: string): void {
-  commit({ ...snapshot, puzzles: addDone(snapshot.puzzles, id) });
+export function markPuzzleSolved(id: string, hand = false): void {
+  commit({
+    ...snapshot,
+    puzzles: addDone(snapshot.puzzles, id),
+    hands: hand ? addDone(snapshot.hands, id) : snapshot.hands,
+  });
 }
 
 export function resetProgress(): void {
   clearProgress();
   snapshot = emptyProgress();
   for (const listener of listeners) listener();
+}
+
+/** 亲手走通的课/题数量（不含看答案的）。 */
+export function handCount(progress: XiangqiProgress): number {
+  return progress.hands.length;
 }
 
 export function doneCount(progress: XiangqiProgress): number {

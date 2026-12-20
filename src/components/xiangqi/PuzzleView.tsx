@@ -29,7 +29,7 @@ export default function PuzzleView({
   onBack,
 }: {
   puzzle: Puzzle;
-  onSolved: () => void;
+  onSolved: (hand: boolean) => void;
   onBack: () => void;
 }) {
   const start = useMemo(() => parseBoard(puzzle.board), [puzzle]);
@@ -84,7 +84,7 @@ export default function PuzzleView({
       setWon(true);
       sfxStar();
       setTip('绝杀！' + puzzle.summary);
-      onSolved();
+      onSolved(!answerOpen);
       return;
     }
     sfxCorrect();
@@ -110,6 +110,8 @@ export default function PuzzleView({
     setLines([]);
     setWon(false);
     setTries(0);
+    setAnswerOpen(false);
+    setHintOpen(false);
     setTip('重来一遍：先点一枚红子。');
   }
 
