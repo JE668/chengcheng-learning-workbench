@@ -2,6 +2,50 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { games, mokoChars } from '@/lib/moko';
 import GamesCatalog from './GamesCatalog';
+import QuestEntry from './QuestEntry';
+
+const ENTRIES = [
+  {
+    href: '/growth',
+    testid: 'growth-entry',
+    icon: '📒',
+    title: '成长册',
+    sub: '练了几局、有没有进步',
+    bg: 'from-emerald-700 to-emerald-800',
+  },
+  {
+    href: '/games/adventure',
+    testid: 'adventure-entry',
+    icon: '🗺️',
+    title: '冒险地图',
+    sub: '沿路闯关，解锁城堡',
+    bg: 'from-violet-700 to-purple-800',
+  },
+  {
+    href: '/story',
+    testid: 'story-entry',
+    icon: '📜',
+    title: '萌可剧情',
+    sub: '一集一集接回萌可',
+    bg: 'from-amber-700 to-orange-800',
+  },
+  {
+    href: '/pinyin-quest',
+    testid: 'pinyin-entry',
+    icon: '🎧',
+    title: '拼音闯关',
+    sub: '听辨 · 拼词 · 擂台',
+    bg: 'from-violet-700 to-fuchsia-800',
+  },
+  {
+    href: '/xiangqi',
+    testid: 'xiangqi-entry',
+    icon: '🀄',
+    title: '象棋学堂',
+    sub: '走法 · 记谱 · 杀法',
+    bg: 'from-red-800 to-rose-900',
+  },
+];
 
 export default function GamesPage() {
   // 交给客户端的只有可序列化数据：头像在这里拼好，客户端组件不用碰 mokoChars
@@ -72,86 +116,42 @@ export default function GamesPage() {
             </div>
           </Link>
         ))}
-      <Link
-        href="/games/quest"
-        data-testid="quest-entry"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-lg hover:scale-[1.02] transition"
+      <section
+        data-testid="games-entries"
+        aria-label="专区入口"
+        className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3"
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-lg font-black">🧭 今日三关</div>
-            <div className="text-sm opacity-90">三科各一关，接着跑；跑完三关盖一枚徽章</div>
-          </div>
-          <div className="text-3xl">➡️</div>
-        </div>
-      </Link>
-      <Link
-        href="/growth"
-        data-testid="growth-entry"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg hover:scale-[1.02] transition"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-lg font-black">📒 成长册</div>
-            <div className="text-sm opacity-90">
-              每个游戏练了几局、最高多少分、最近五次有没有进步
-            </div>
-          </div>
-          <div className="text-3xl">➡️</div>
-        </div>
-      </Link>
-      <Link
-        href="/games/adventure"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-moko-purple to-moko-violet text-white shadow-lg hover:scale-[1.02] transition"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-lg font-black">🗺️ 萌可冒险地图</div>
-            <div className="text-sm opacity-90">沿路闯关，城堡越繁荣解锁越多关卡！</div>
-          </div>
-          <div className="text-3xl">➡️</div>
-        </div>
-      </Link>
-      <Link
-        href="/story"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-lg hover:scale-[1.02] transition"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-lg font-black">📜 萌可剧情 · 捕捉萌可</div>
-            <div className="text-sm opacity-90">跟着乐美公主的故事，一集一集把萌可接回城堡！</div>
-          </div>
-          <div className="text-3xl">➡️</div>
-        </div>
-      </Link>
-      <Link
-        href="/pinyin-quest"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-lg hover:scale-[1.02] transition"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-lg font-black">🎧 拼音闯关 · 五关大冒险</div>
-            <div className="text-sm opacity-90">
-              五关三门：听辨、拼词、擂台，三扇门各拿一星开下一关
-            </div>
-          </div>
-          <div className="text-3xl">➡️</div>
-        </div>
-      </Link>
-      <Link
-        href="/xiangqi"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-red-700 to-amber-600 text-white shadow-lg hover:scale-[1.02] transition"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-lg font-black">🀄 象棋学堂 · 从走法到杀法</div>
-            <div className="text-sm opacity-90">
-              走法、记谱、开局、战术、杀法，一步一步摆给你看，再自己上手解
-            </div>
-          </div>
-          <div className="text-3xl">➡️</div>
-        </div>
-      </Link>
+        <QuestEntry />
+        {ENTRIES.map((e) => (
+          <Link
+            key={e.href}
+            href={e.href}
+            data-testid={e.testid}
+            className={
+              'group relative flex min-h-[6.25rem] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-white shadow-lg ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:shadow-xl ' +
+              e.bg
+            }
+          >
+            <span className="flex items-center justify-between">
+              <span className="text-2xl" aria-hidden>
+                {e.icon}
+              </span>
+              <span
+                aria-hidden
+                className="text-sm font-black transition group-hover:translate-x-0.5"
+              >
+                →
+              </span>
+            </span>
+            <span className="mt-2 block">
+              <span className="block text-base font-black leading-tight">{e.title}</span>
+              <span className="mt-1 block text-[11px] font-bold leading-snug text-white">
+                {e.sub}
+              </span>
+            </span>
+          </Link>
+        ))}
+      </section>
       <GamesCatalog games={catalog} />
     </div>
   );

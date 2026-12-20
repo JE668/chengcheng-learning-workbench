@@ -155,4 +155,56 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     await expect(toggle).toHaveAttribute('data-active', '0');
     await expect(cards).toHaveCount(45);
   });
+
+  test('专区入口收成宫格；今日三关入口带实时进度', async ({ page }) => {
+    await page.goto('/games');
+    const grid = page.getByTestId('games-entries');
+    await expect(grid).toBeVisible();
+    for (const id of [
+      'quest-entry',
+      'growth-entry',
+      'adventure-entry',
+      'story-entry',
+      'pinyin-entry',
+      'xiangqi-entry',
+    ]) {
+      await expect(page.getByTestId(id)).toBeVisible();
+    }
+    await expect(page.getByTestId('quest-entry-progress')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('quest-entry-line')).toHaveText('三科各一关，跑完盖徽章');
+
+    // 只跑了一站：点亮一颗并写今日 1/3
+    const day = await page.evaluate(() => {
+      const d = new Date();
+      const p = (n: number) => String(n).padStart(2, '0');
+      const key = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      window.localStorage.setItem(
+        'cc:quest:v1',
+        JSON.stringify({ days: { [key]: [0] }, badges: [] })
+      );
+      return key;
+    });
+    expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await page.reload();
+    await expect(page.getByTestId('quest-entry-progress')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('quest-entry-dot-0')).toHaveAttribute('data-done', '1');
+    await expect(page.getByTestId('quest-entry-dot-1')).toHaveAttribute('data-done', '0');
+    await expect(page.getByTestId('quest-entry-line')).toHaveText('今日 1/3 · 接着跑');
+
+    // 三站全跑完
+    await page.evaluate((k) => {
+      window.localStorage.setItem(
+        'cc:quest:v1',
+        JSON.stringify({ days: { [k]: [0, 1, 2] }, badges: [k] })
+      );
+    }, day);
+    await page.reload();
+    await expect(page.getByTestId('quest-entry-progress')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('quest-entry-line')).toHaveText('今日三关跑完了 ✓');
+
+    // 入口点进去还是那条路线
+    await page.getByTestId('quest-entry').click();
+    await expect(page).toHaveURL(/\/games\/quest/);
+    await expect(page.getByTestId('quest-stage-0')).toBeVisible();
+  });
 });
