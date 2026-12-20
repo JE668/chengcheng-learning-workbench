@@ -177,4 +177,48 @@ test.describe('象棋学堂', () => {
     await expect(page.locator('[data-testid="xq-branches"]')).toBeVisible();
     await expect(page.locator('[data-testid="xq-branch-0"]')).toContainText('车四进一');
   });
+
+  test('残局：帅封中路车下去将死，赢下记成亲手', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-endgame-card-endgame-rook"]').click();
+    await expect(page.locator('[data-testid="xq-eg-moves"]')).toHaveAttribute('data-moves', '0');
+    await expect(page.locator('[data-testid="xq-eg-goal"]')).toContainText('8');
+    await page.locator('[data-testid="xq-cell-9-5"]').click();
+    await page.locator('[data-testid="xq-cell-9-4"]').click();
+    await expect(page.locator('[data-testid="xq-eg-moves"]')).toHaveAttribute('data-moves', '1');
+    await expect(page.locator('[data-testid="xq-eg-tip"]')).toContainText('萌可应');
+    await page.locator('[data-testid="xq-cell-9-0"]').click();
+    await page.locator('[data-testid="xq-cell-9-3"]').click();
+    await expect(page.locator('[data-testid="xq-eg-win"]')).toContainText('将死');
+    await page.locator('[data-testid="xq-eg-back"]').click();
+    await expect(page.locator('[data-testid="xq-endgame-card-endgame-rook"]')).toHaveAttribute(
+      'data-done',
+      'true'
+    );
+    await expect(page.locator('[data-testid="xq-endgame-card-endgame-rook"]')).toHaveAttribute(
+      'data-hand',
+      'true'
+    );
+    await expect(page.locator('[data-testid="xq-hands"]')).toContainText('亲手 1');
+  });
+
+  test('残局：点过提示再赢只算学会，不记亲手', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-endgame-card-endgame-rook"]').click();
+    await page.locator('[data-testid="xq-eg-hint"]').click();
+    await expect(page.locator('[data-testid="xq-eg-tip"]')).toContainText('帅站在五路');
+    await page.locator('[data-testid="xq-cell-9-4"]').click();
+    await page.locator('[data-testid="xq-cell-9-0"]').click();
+    await page.locator('[data-testid="xq-cell-9-3"]').click();
+    await expect(page.locator('[data-testid="xq-eg-win"]')).toContainText('点过提示');
+    await page.locator('[data-testid="xq-eg-back"]').click();
+    await expect(page.locator('[data-testid="xq-endgame-card-endgame-rook"]')).toHaveAttribute(
+      'data-done',
+      'true'
+    );
+    await expect(page.locator('[data-testid="xq-endgame-card-endgame-rook"]')).toHaveAttribute(
+      'data-hand',
+      'false'
+    );
+  });
 });

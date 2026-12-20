@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { applyMove, legalMoves, parseBoard } from '@/lib/xiangqi/board';
 import { LESSONS, PUZZLES, lessonsOf, puzzleById } from '@/lib/xiangqi/lessons';
 import { blackReply, firstMate } from '@/lib/xiangqi/puzzle-session';
+import { ENDGAMES } from '@/lib/xiangqi/endgames';
 import { resetProgress } from '@/lib/xiangqi/progress';
 import XiangqiStudio from './XiangqiStudio';
 
@@ -16,7 +17,7 @@ vi.mock('@/lib/sfx', () => ({
   sfxBadge: vi.fn(),
 }));
 
-const TOTAL = LESSONS.length + PUZZLES.length;
+const TOTAL = LESSONS.length + PUZZLES.length + ENDGAMES.length;
 
 function needPuzzle(id: string) {
   const found = puzzleById(id);
@@ -259,5 +260,17 @@ describe('象棋学堂', () => {
     expect(screen.getByTestId('xq-cell-2-0')).toHaveAttribute('data-piece', 'redR');
     expect(screen.getByTestId('xq-cell-2-1')).toHaveAttribute('data-piece', 'none');
     expect(screen.getByTestId('xq-tries').textContent).toContain('试了 0 手');
+  });
+
+  it('首页有和萌可下残局的三个关卡，点进去就是棋盘', async () => {
+    const user = userEvent.setup();
+    render(<XiangqiStudio />);
+    expect(ENDGAMES.length).toBe(3);
+    for (const e of ENDGAMES) {
+      expect(screen.getByTestId('xq-endgame-card-' + e.id)).toHaveAttribute('data-done', 'false');
+    }
+    await user.click(screen.getByTestId('xq-endgame-card-' + ENDGAMES[0].id));
+    expect(screen.getByTestId('xq-endgame')).toBeInTheDocument();
+    expect(screen.getByTestId('xq-eg-moves')).toHaveAttribute('data-moves', '0');
   });
 });

@@ -18,12 +18,15 @@ import {
   markPuzzleSolved,
   subscribeProgress,
 } from '@/lib/xiangqi/progress';
+import { ENDGAMES, endgameById } from '@/lib/xiangqi/endgames';
 import { sfxClick } from '@/lib/sfx';
 import { QuestScene } from '@/components/pinyin-quest/QuestScene';
+import EndgameView from './EndgameView';
 import LessonView from './LessonView';
 import PuzzleView from './PuzzleView';
 
-type Open = { kind: 'lesson'; id: string } | { kind: 'puzzle'; id: string };
+type Open =
+  { kind: 'lesson'; id: string } | { kind: 'puzzle'; id: string } | { kind: 'endgame'; id: string };
 
 /**
  * 象棋学堂首页：五个单元 tab + 课表 + 杀法闯关。
@@ -70,6 +73,23 @@ export default function XiangqiStudio() {
         </QuestScene>
       );
     }
+
+    const eg = open.kind === 'endgame' ? endgameById(open.id) : undefined;
+    if (eg) {
+      const idx = ENDGAMES.findIndex((e) => e.id === eg.id);
+      const next = ENDGAMES[idx + 1];
+      return (
+        <QuestScene tone="amber" testid="xq-studio">
+          <EndgameView
+            key={eg.id}
+            endgame={eg}
+            onBack={() => setOpen(null)}
+            onWin={(hand) => markPuzzleSolved(eg.id, hand)}
+            onNext={next ? () => setOpen({ kind: 'endgame', id: next.id }) : undefined}
+          />
+        </QuestScene>
+      );
+    }
   }
 
   return (
@@ -78,7 +98,7 @@ export default function XiangqiStudio() {
         <h2 className="text-base font-black md:text-lg">🀄 象棋学堂</h2>
         <span className="flex items-center gap-1.5">
           <span className="rounded-xl bg-black/25 px-2 py-1 text-xs font-black tabular-nums text-white/70">
-            {doneCount(progress)} / {LESSONS.length + PUZZLES.length}
+            {doneCount(progress)} / {LESSONS.length + PUZZLES.length + ENDGAMES.length}
           </span>
           <span
             data-testid="xq-hands"
@@ -210,6 +230,41 @@ export default function XiangqiStudio() {
                 </span>
               </div>
               <span className="text-xs font-bold leading-relaxed opacity-80">{p.summary}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mb-1 mt-3 text-xs font-black text-white/70">🐲 和萌可下残局</div>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {ENDGAMES.map((e) => {
+          const won = progress.puzzles.includes(e.id);
+          const hand = progress.hands.includes(e.id);
+          return (
+            <button
+              key={e.id}
+              type="button"
+              data-testid={'xq-endgame-card-' + e.id}
+              data-done={won ? 'true' : 'false'}
+              data-hand={hand ? 'true' : 'false'}
+              onClick={() => {
+                sfxClick();
+                setOpen({ kind: 'endgame', id: e.id });
+              }}
+              className={
+                'flex flex-col gap-1 rounded-2xl p-3 text-left shadow-[0_4px_0_rgba(0,0,0,0.35)] transition active:translate-y-[2px] active:shadow-none ' +
+                (won
+                  ? 'bg-emerald-100 text-emerald-950'
+                  : 'bg-white/10 text-white/85 ring-1 ring-white/20')
+              }
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-black">{e.title}</span>
+                <span className="shrink-0 rounded-lg bg-black/15 px-1.5 py-0.5 text-[10px] font-black">
+                  {won ? (hand ? '亲手 ✓✓' : '看提示 ✓') : e.tag}
+                </span>
+              </div>
+              <span className="text-xs font-bold leading-relaxed opacity-80">{e.desc}</span>
+              <span className="text-[10px] font-bold opacity-60">上限 {e.goal} 步 · 你执红</span>
             </button>
           );
         })}
