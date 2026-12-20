@@ -1,5 +1,6 @@
 import { mokoCollection, mokoCollectionByName } from './moko-collection';
 import type { MokoChar } from './types';
+import { buildAutoQuiz, buildAutoStory, hashStr, seededShuffle } from './story-quiz';
 
 /** 单个剧情章节（捕捉一只萌可） */
 export interface StoryChapter {
@@ -10,6 +11,8 @@ export interface StoryChapter {
   emoji: string;
   gradient: string; // tailwind 渐变类，用于卡片主题色
   scene: string; // 副标题 / 场景
+  /** 故事系列（分组用）：主线归 guide，图鉴远征按图鉴 category */
+  category?: StoryCategory;
   /** 先完成对应学习模块（≥1 星）才解锁本集剧情；不设置则默认只受线性推进解锁 */
   module?: StoryChapterModuleReq;
   paragraphs: string[]; // 剧情文字（适合一年级孩子）
@@ -26,6 +29,8 @@ export interface StoryQuiz {
   type?: 'recall' | 'math' | 'logic' | 'chinese' | 'english' | 'identify';
   /** 解题提示（如算式过程），可选；前端可读给孩子听 */
   explain?: string;
+  /** 题型标签（复盘 / 成长册按类统计用） */
+  tag?: string;
 }
 
 /** 解锁条件：先完成某学习模块（拿到 ≥1 星）才能读/捕捉这一集。不设置则默认只受线性推进解锁。 */
@@ -139,6 +144,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['爱心光波', '勇气相机', '甜心铃铛', '万能钥匙'],
       answer: 0,
       type: 'recall',
+      tag: '故事理解',
     },
   },
   {
@@ -161,6 +167,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['7', '12', '9', '10'],
       answer: 1,
       type: 'math',
+      tag: '表内乘法',
     },
   },
   {
@@ -183,6 +190,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['/æ/ (啊)', '/e/ (额)', '/i/ (依)', '/o/ (哦)'],
       answer: 0,
       type: 'english',
+      tag: '字母发音',
     },
   },
   {
@@ -204,6 +212,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['5', '6', '4', '3'],
       answer: 1,
       type: 'math',
+      tag: '表内乘法',
     },
   },
   {
@@ -225,6 +234,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['1', '2', '3', '4'],
       answer: 1,
       type: 'math',
+      tag: '平均分',
     },
   },
   {
@@ -246,6 +256,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['5', '6', '7', '4'],
       answer: 0,
       type: 'math',
+      tag: '连减',
     },
   },
   {
@@ -267,6 +278,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['2', '3', '4', '5'],
       answer: 1,
       type: 'math',
+      tag: '表内乘法',
     },
   },
   {
@@ -288,6 +300,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['55', '65', '54', '66'],
       answer: 1,
       type: 'math',
+      tag: '两位数进位加',
     },
   },
   {
@@ -309,6 +322,7 @@ export const HERO_CHAPTERS: StoryChapter[] = [
       options: ['15', '20', '25', '10'],
       answer: 1,
       type: 'math',
+      tag: '表内乘法',
     },
   },
 ];
@@ -327,145 +341,10 @@ const HERO_CHAPTERS_Q = HERO_CHAPTERS.map((c) =>
  * 这样「看完所有剧情」=「集齐整个图鉴」。
  * ------------------------------------------------------------------ */
 
-// 确定性洗牌：用章节 key 当种子，保证服务端校验与孩子端渲染的选项顺序完全一致
-function hashStr(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-function seededShuffle<T>(arr: T[], seed: number): T[] {
-  const a = arr.slice();
-  let s = seed >>> 0;
-  for (let i = a.length - 1; i > 0; i--) {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    const j = s % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-// 确定性伪随机数工厂（LCG）：由固定种子派生一串在 [0,1) 间的"随机"数。
-// 用于自动章节的学科出题，保证前端渲染与服务端校验拿到同一道题、同一选项顺序。
-function seededRng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-// 在 [min, max]（含）内取一个确定性随机整数；n > 1 时均匀分布，n <= 1 恒返回 min。
-function seededInt(rng: () => number, min: number, max: number): number {
-  const n = max - min + 1;
-  return n > 1 ? min + Math.floor(rng() * n) : min;
-}
-
 // 对题目选项做确定性洗牌，避免正确项总在 A（孩子会瞎猜第一个）；种子来自章节 id，保证服务端/客户端一致
 function shuffleQuiz(q: StoryQuiz, seedStr: string): StoryQuiz {
   const opts = seededShuffle(q.options, hashStr(seedStr));
-  return { q: q.q, options: opts, answer: opts.indexOf(q.options[q.answer]) };
-}
-
-// 给图鉴远征章节自动出一道题：根据分类生成不同类型的题目。
-// childId 可选：传入时混入种子——多娃家庭里每个孩子遇到**不同的题**
-//（防止二宝照抄大宝背好的答案）；不传保持全局题（向后兼容既有调用方）。
-function buildAutoQuiz(m: MokoChar, childId?: number): StoryQuiz {
-  const seed =
-    childId != null ? (hashStr(m.key) ^ Math.imul(childId, 0x9e3779b1)) >>> 0 : hashStr(m.key);
-  const rng = seededRng(seed);
-
-  // 结合萌可主题物出题，让应用题贴合当前捕捉的萌可
-  const ITEM: Record<string, string> = {
-    royal: '魔法星星',
-    guide: '小星星',
-    mo: '魔方块',
-    key: '金钥匙',
-    jewel: '宝石',
-    sweetie: '小甜点',
-    star: '流星',
-    princess: '小皇冠',
-    prince: '小宝剑',
-    villain: '恶作剧',
-    legend: '幸运星',
-  };
-  const item = ITEM[m.category] ?? '小星星';
-
-  // 挖 1/6 的概率出一道「找萌可」识别题，给低龄孩子留点轻松的题
-  if (seededInt(rng, 0, 5) === 0) {
-    const pool = mokoCollection.map((x) => x.name).filter((n) => n !== m.name);
-    const distractors = seededShuffle(pool, seed).slice(0, 3);
-    const options = seededShuffle([m.name, ...distractors], seed ^ 0x9e3779b9);
-    return {
-      q: `这一集，程程遇到了哪只${CAT_LABEL[m.category] ?? '萌可'}？`,
-      options,
-      answer: options.indexOf(m.name),
-      type: 'identify',
-    };
-  }
-
-  // ---- 确定性数学应用题：加 / 减 / 乘法表 / 比大小（一年级难度，可适当加大） ----
-  const kind = seededInt(rng, 0, 3); // 0 加 / 1 减 / 2 乘法表 / 3 比大小
-  let a = 0,
-    b = 0,
-    ans = 0,
-    q = '',
-    explain = '';
-
-  if (kind === 0) {
-    // 两位数加法（不进位偏多，结果 ≤ 50）
-    a = seededInt(rng, 10, 25);
-    b = seededInt(rng, 5, 25);
-    ans = a + b;
-    q = `${m.name}有 ${a} 个${item}，又得到 ${b} 个，一共有多少个${item}？`;
-    explain = `${a} + ${b} = ${ans}`;
-  } else if (kind === 1) {
-    // 两位数减法（结果为正，孩子未学负数）
-    a = seededInt(rng, 20, 50);
-    b = seededInt(rng, 5, a - 1);
-    ans = a - b;
-    q = `${m.name}有 ${a} 个${item}，送给程程 ${b} 个，还剩多少个${item}？`;
-    explain = `${a} − ${b} = ${ans}`;
-  } else if (kind === 2) {
-    // 乘法口诀表（2~5 的小九九，力所能及）
-    a = seededInt(rng, 2, 5);
-    b = seededInt(rng, 2, 5);
-    ans = a * b;
-    q = `${m.name}把${item}摆了 ${a} 排，每排 ${b} 个，一共多少个？`;
-    explain = `${a} × ${b} = ${ans}`;
-  } else {
-    // 比大小：两位数比较
-    let first: number, second: number;
-    do {
-      first = seededInt(rng, 10, 50);
-      second = seededInt(rng, 10, 50);
-    } while (first === second);
-    ans = first > second ? first : second;
-    q = `${m.name}捡到两个数：${first} 和 ${second}，哪个更大？`;
-    explain = first > second ? `${first} > ${second}` : `${second} > ${first}`;
-  }
-
-  // 确定性生成 4 个不含负数的选项（答案 + 3 个干扰值），并打乱顺序
-  const set = new Set<number>([ans]);
-  let guard = 0;
-  while (set.size < 4 && guard++ < 40) {
-    const d = ans + seededInt(rng, -8, 8);
-    if (d >= 0) set.add(d);
-  }
-  const optionNums = shuffledNums([...set], rng);
-  const options = optionNums.map(String);
-  return { q, options, answer: options.indexOf(String(ans)), type: 'math', explain };
-}
-
-// 确定性打乱数字数组（避免正确项总在固定位置）
-function shuffledNums(nums: number[], rng: () => number): number[] {
-  const a = nums.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = seededInt(rng, 0, i);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+  return { ...q, options: opts, answer: opts.indexOf(q.options[q.answer]) };
 }
 
 function buildAutoChapter(m: MokoChar, idx: number): StoryChapter {
@@ -473,7 +352,6 @@ function buildAutoChapter(m: MokoChar, idx: number): StoryChapter {
   const label = CAT_LABEL[cat] ?? '萌可';
   const titles = CAT_TITLE[cat] ?? ['奇遇'];
   const title = titles[idx % titles.length];
-  const theme = CAT_THEME[cat] ?? '快乐学习';
   const rawTip = CAT_TIP[cat] ?? `和${m.name}做朋友，每天都有新惊喜～`;
   // 让 tip 带上萌可名字，每只萌可的 tip 不再一模一样
   const tip = `${m.name}说：${rawTip}`;
@@ -485,10 +363,8 @@ function buildAutoChapter(m: MokoChar, idx: number): StoryChapter {
     emoji: m.emoji,
     gradient: CAT_GRADIENT[cat] ?? 'from-moko-pink to-moko-rose',
     scene: `图鉴远征 · ${label}`,
-    paragraphs: [
-      `萌可王国又迎来了一位新朋友——${m.name}！`,
-      `${m.name}笑眯眯地说：「${m.line}」程程跟着${m.name}一起${theme}，学到了不少新本领。`,
-    ],
+    category: cat as StoryCategory,
+    paragraphs: buildAutoStory(m).paragraphs,
     tip,
     quiz: buildAutoQuiz(m),
   };
@@ -512,6 +388,20 @@ export const storyChapters: StoryChapter[] = [...HERO_CHAPTERS_Q, ...autoChapter
  */
 export type StorySummary = Omit<StoryChapter, 'paragraphs' | 'tip' | 'quiz'>;
 
+/** 故事系列（分组用）：主线故事归到 guide，图鉴远征按图鉴里的 category 归类 */
+export type StoryCategory =
+  | 'guide'
+  | 'royal'
+  | 'mo'
+  | 'key'
+  | 'jewel'
+  | 'sweetie'
+  | 'star'
+  | 'princess'
+  | 'prince'
+  | 'legend'
+  | 'villain';
+
 export const storySummaries: StorySummary[] = storyChapters.map((c) => ({
   id: c.id,
   title: c.title,
@@ -521,6 +411,7 @@ export const storySummaries: StorySummary[] = storyChapters.map((c) => ({
   gradient: c.gradient,
   scene: c.scene,
   module: c.module,
+  category: (c.category ?? 'guide') as StoryCategory,
 }));
 
 /** 把章节里的萌可名字解析成数据集中真实的 key（用于写入 moko_owned） */

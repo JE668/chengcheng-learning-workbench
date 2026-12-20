@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
           options: chapter.quiz.options,
           type: chapter.quiz.type ?? null,
           explain: chapter.quiz.explain ?? null,
+          tag: chapter.quiz.tag ?? null,
         }
       : null,
   });

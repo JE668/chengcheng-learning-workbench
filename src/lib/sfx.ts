@@ -92,3 +92,13 @@ export function sfxBadge() {
   notes.forEach((f, i) => tone(f, i * 0.09, 0.2, 'triangle', 0.17));
   tone(1567.98, 0.5, 0.4, 'sine', 0.12);
 }
+
+/** 星光阵四块水晶的音高（C5 / E5 / G5 / C6），比普通点击更清亮 */
+export const PAD_FREQS = [523.25, 659.25, 783.99, 1046.5] as const;
+
+/** 点亮一块星光水晶：清亮的一声（按 pad 0..3 取音高，超出范围取模） */
+export function sfxPad(pad: number) {
+  const i = ((Math.trunc(pad) % PAD_FREQS.length) + PAD_FREQS.length) % PAD_FREQS.length;
+  tone(PAD_FREQS[i], 0, 0.24, 'sine', 0.2);
+  tone(PAD_FREQS[i] * 2, 0, 0.1, 'triangle', 0.05);
+}

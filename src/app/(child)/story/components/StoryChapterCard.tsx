@@ -14,7 +14,7 @@ interface Chapter {
   mokoName: string;
   paragraphs?: string[];
   tip?: string;
-  quiz?: { q: string; options: string[] };
+  quiz?: { q: string; options: string[]; tag?: string };
 }
 
 /** 锁定章节卡（按集数或模块绑定未达成而锁） */
@@ -77,7 +77,7 @@ export function StoryReadingPanel({
   isQuiz: boolean;
   isNarrating: boolean;
   readPara: number;
-  quiz: { q: string; options: string[] } | undefined;
+  quiz: { q: string; options: string[]; tag?: string } | undefined;
   quizSpeaking: boolean;
   quizWrongFor: boolean;
   quizRightFor: boolean;
@@ -118,6 +118,14 @@ export function StoryReadingPanel({
             {quizSpeaking && (
               <span className="inline-flex items-center gap-1 rounded-full bg-moko-violet/10 text-violet-900 text-xs font-bold px-2 py-0.5">
                 🔊 正在读题…
+              </span>
+            )}
+            {quiz.tag && (
+              <span
+                data-testid="story-quiz-tag"
+                className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-bold text-violet-900/70"
+              >
+                🧩 {quiz.tag}
               </span>
             )}
             <button

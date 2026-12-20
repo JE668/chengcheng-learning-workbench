@@ -9,6 +9,11 @@ import { playTtsEnd, prefetchStaticAudio } from '@/lib/speak';
 import { CaptureMoment, type CapturePayload } from '@/components/CaptureMoment';
 import { useOfflineStore } from '@/lib/stores';
 import { ClayCard } from '@/components/design-system';
+import Image from 'next/image';
+import Link from 'next/link';
+import { recordTagMisses } from '@/lib/game-tags-log';
+import { grantCaptureBond } from '@/lib/moko-house-bond';
+import { groupBySeries, seriesState } from './components/story-groups';
 
 import { StoryHeader } from './components/StoryHeader';
 import { BedtimeOverlay } from './components/BedtimeMode';
@@ -31,7 +36,7 @@ type Chapter = StorySummary & Partial<StoryChapterBody>;
 interface StoryChapterBody {
   paragraphs: string[];
   tip?: string;
-  quiz?: { q: string; options: string[] };
+  quiz?: { q: string; options: string[]; tag?: string };
 }
 
 export default function StoryClient({ summaries }: { summaries: StorySummary[] }) {
@@ -65,7 +70,11 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
    * 远征章节每个孩子各出一版；主线章节服务端返回同一题。
    * 取不到时渲染层回退到全局 c.quiz（旧库/接口异常都不影响答题）。
    */
-  const [childQuiz, setChildQuiz] = useState<Record<string, { q: string; options: string[] }>>({});
+  const [childQuiz, setChildQuiz] = useState<
+    Record<string, { q: string; options: string[]; tag?: string }>
+  >({});
+  /** 这一集的小问答题试了几次（每次答错 +1，捕捉成功时显示在复盘里） */
+  const wrongRef = useRef<Record<string, number>>({});
 
   /**
    * 章节正文（段落 / 提示 / 小问题）不打进首屏客户端包：
@@ -88,7 +97,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
         const j = (await r.json()) as {
           paragraphs?: unknown;
           tip?: unknown;
-          quiz?: { q?: unknown; options?: unknown } | null;
+          quiz?: { q?: unknown; options?: unknown; tag?: unknown } | null;
         };
         if (!Array.isArray(j.paragraphs)) return null;
         const body: StoryChapterBody = {
@@ -96,7 +105,11 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
           tip: typeof j.tip === 'string' ? j.tip : undefined,
           quiz:
             j.quiz && typeof j.quiz.q === 'string' && Array.isArray(j.quiz.options)
-              ? { q: j.quiz.q, options: j.quiz.options as string[] }
+              ? {
+                  q: j.quiz.q,
+                  options: j.quiz.options as string[],
+                  tag: typeof j.quiz.tag === 'string' ? j.quiz.tag : undefined,
+                }
               : undefined,
         };
         bodiesRef.current = { ...bodiesRef.current, [id]: body };
@@ -118,9 +131,14 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
     try {
       const r = await fetch(`/api/story/quiz?chapterId=${encodeURIComponent(chapterId)}`);
       if (!r.ok) return;
-      const j = (await r.json()) as { chapterId?: string; q?: string; options?: string[] };
+      const j = (await r.json()) as {
+        chapterId?: string;
+        q?: string;
+        options?: string[];
+        tag?: string;
+      };
       if (j.chapterId && j.q && Array.isArray(j.options)) {
-        setChildQuiz((m) => ({ ...m, [chapterId]: { q: j.q!, options: j.options! } }));
+        setChildQuiz((m) => ({ ...m, [chapterId]: { q: j.q!, options: j.options!, tag: j.tag } }));
       }
     } catch {
       /* 网络失败：渲染层回退全局 quiz */
@@ -397,6 +415,11 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
         setQuizRightFor(c.id);
         playTtsEnd('答对啦！真棒！', 'zh', { wsRate: 0.85, pauseMs: 120 });
       } else if (j.code === 'wrong') {
+        const qz = childQuiz[c.id] ?? bodiesRef.current[c.id]?.quiz;
+        wrongRef.current[c.id] = (wrongRef.current[c.id] ?? 0) + 1;
+        if (qz?.tag) {
+          recordTagMisses('story-capture', [{ q: 1, ok: false, tag: qz.tag, ms: 0, streak: 0 }]);
+        }
         setQuizWrongFor(c.id);
         playTtsEnd('再想想看，选另一个试试吧～', 'zh', { wsRate: 0.85, pauseMs: 120 });
       } else {
@@ -423,11 +446,18 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
         // 组装捕捉演出数据（优先用轻量集合里的真实口头禅/图片，缺失回退 emoji）
         const nm = j.mokoName as string;
         const entry = mokoCollectionByName[nm];
+        const missed = wrongRef.current[chapterId] ?? 0;
+        const capQuiz = childQuiz[chapterId] ?? bodiesRef.current[chapterId]?.quiz;
+        if (entry?.key) grantCaptureBond(entry.key);
+        delete wrongRef.current[chapterId];
         setJustCaught({
           name: nm,
           img: entry?.img || mokoImgByName[nm] || '',
           emoji: entry?.emoji || '✨',
           line: entry?.line,
+          chapterId,
+          missed,
+          tag: capQuiz?.tag,
         });
         setToast(`🎉 捕捉到${j.mokoName}啦！去看看图鉴吧～`);
         setActive(null);
@@ -465,6 +495,75 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
     return <StoryLoading loadErr={loadErr} onRetry={load} />;
   }
 
+  function renderChapter(c: Chapter, i: number) {
+    const isCaptured = progress ? progress.captured.includes(c.id) : false;
+    const isRead = readSet.has(c.id);
+    const isQuiz = quizSet.has(c.id);
+    const isNext = progress ? i === progress.nextIndex : false;
+    const isLocked = progress ? i > progress.nextIndex : false;
+    const mod = moduleInfo(c);
+    const lockedByModule = mod ? !mod.done : false;
+    const img = mokoImgByName[c.mokoName];
+    const open = active === c.id;
+    const isNarrating = narrating === c.id;
+    const body = bodies[c.id];
+    const view: Chapter = body ? { ...c, ...body } : c;
+
+    if (isLocked || lockedByModule) {
+      return <StoryChapterLocked key={c.id} index={i} chapter={c} mod={mod} />;
+    }
+
+    return (
+      <ClayCard key={c.id} theme={chapterTheme(c.gradient)} className="p-5">
+        <StoryChapterHeader
+          chapter={c}
+          index={i}
+          img={img}
+          isCaptured={isCaptured}
+          isRead={isRead}
+          isQuiz={isQuiz}
+        />
+
+        <StoryReadingPanel
+          chapter={view}
+          open={open}
+          isRead={isRead}
+          isQuiz={isQuiz}
+          isNarrating={isNarrating}
+          readPara={readPara}
+          quiz={childQuiz[c.id] ?? body?.quiz}
+          quizSpeaking={quizSpeaking}
+          quizWrongFor={quizWrongFor === c.id}
+          quizRightFor={quizRightFor === c.id}
+          onSpeakQuiz={() => speakQuiz(c)}
+          onAnswer={(k) => void answerQuiz(c, k)}
+          onSpeakOne={(text) => void speakOne(text)}
+        />
+
+        <StoryChapterActions
+          chapter={view}
+          index={i}
+          open={open}
+          isRead={isRead}
+          isQuiz={isQuiz}
+          isCaptured={isCaptured}
+          isNext={isNext}
+          isNarrating={isNarrating}
+          capturing={capturing}
+          tickets={progress ? progress.tickets : 0}
+          onToggle={() => void toggleOpen(c)}
+          onNarrate={() => void startNarration(c)}
+          onCapture={() => void capture(c.id)}
+        />
+      </ClayCard>
+    );
+  }
+
+  const nextChapter =
+    progress.nextIndex >= 0 && progress.nextIndex < summaries.length
+      ? summaries[progress.nextIndex]
+      : null;
+
   return (
     <div className="max-w-3xl mx-auto pb-28">
       <StoryHeader
@@ -496,71 +595,159 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
         </div>
       )}
 
-      <div className="space-y-5">
-        {summaries.map((c, i) => {
-          const isCaptured = progress.captured.includes(c.id);
-          const isRead = readSet.has(c.id);
-          const isQuiz = quizSet.has(c.id);
-          const isNext = i === progress.nextIndex;
-          const isLocked = i > progress.nextIndex;
-          const mod = moduleInfo(c);
-          const lockedByModule = mod ? !mod.done : false;
-          const img = mokoImgByName[c.mokoName];
-          const open = active === c.id;
-          const isNarrating = narrating === c.id;
-          const body = bodies[c.id];
-          const view: Chapter = body ? { ...c, ...body } : c;
-
-          if (isLocked || lockedByModule) {
-            return <StoryChapterLocked key={c.id} index={i} chapter={c} mod={mod} />;
-          }
-
+      {/* 🎯 下一只待捕捉（置顶）：不用翻整本书，一眼看到现在该读哪一集 */}
+      {nextChapter &&
+        (() => {
+          const nextMod = moduleInfo(nextChapter);
+          const nextLocked = nextMod ? !nextMod.done : false;
+          const nextImg = mokoImgByName[nextChapter.mokoName];
+          const nextOpen = active === nextChapter.id;
           return (
-            <ClayCard key={c.id} theme={chapterTheme(c.gradient)} className="p-5">
-              <StoryChapterHeader
-                chapter={c}
-                index={i}
-                img={img}
-                isCaptured={isCaptured}
-                isRead={isRead}
-                isQuiz={isQuiz}
-              />
+            <section
+              data-testid="story-next"
+              className="mb-6 rounded-3xl p-5 bg-gradient-to-br from-violet-700 to-purple-800 text-white shadow-xl ring-2 ring-white/40"
+            >
+              <p className="text-xs font-bold text-amber-100">
+                🎯 下一只待捕捉 · 第 {progress.nextIndex + 1} 集
+              </p>
+              <div className="mt-3 flex items-center gap-4">
+                <div className="h-16 w-16 shrink-0 rounded-2xl bg-white/90 flex items-center justify-center overflow-hidden">
+                  {nextImg ? (
+                    <Image
+                      src={nextImg}
+                      alt={nextChapter.mokoName}
+                      width={64}
+                      height={64}
+                      className="h-16 w-16 object-contain"
+                    />
+                  ) : (
+                    <span className="text-4xl">{nextChapter.emoji}</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-black">{nextChapter.title}</p>
+                  <p className="text-sm text-violet-50">
+                    读完故事、答对题、点亮四块星光，就能捕捉 {nextChapter.mokoName}。
+                  </p>
+                  <p className="mt-1 text-xs font-bold text-amber-100">
+                    已捕捉 {progress.captured.length} / {progress.total}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {nextLocked && nextMod ? (
+                  <Link
+                    href={nextMod.href}
+                    data-testid="story-next-study"
+                    className="rounded-2xl px-4 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
+                  >
+                    先去「{nextMod.label}」拿一颗⭐
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="story-next-open"
+                    onClick={() => void toggleOpen(nextChapter)}
+                    className="rounded-2xl px-5 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
+                  >
+                    {nextOpen ? '收起这一集' : '读这一集'}
+                  </button>
+                )}
+                <span className="self-center text-xs font-bold text-amber-100">
+                  捕捉券还有 {progress.tickets} 张
+                </span>
+              </div>
+            </section>
+          );
+        })()}
 
-              <StoryReadingPanel
-                chapter={view}
-                open={open}
-                isRead={isRead}
-                isQuiz={isQuiz}
-                isNarrating={isNarrating}
-                readPara={readPara}
-                quiz={childQuiz[c.id] ?? body?.quiz}
-                quizSpeaking={quizSpeaking}
-                quizWrongFor={quizWrongFor === c.id}
-                quizRightFor={quizRightFor === c.id}
-                onSpeakQuiz={() => speakQuiz(c)}
-                onAnswer={(k) => void answerQuiz(c, k)}
-                onSpeakOne={(text) => void speakOne(text)}
-              />
-
-              <StoryChapterActions
-                chapter={view}
-                index={i}
-                open={open}
-                isRead={isRead}
-                isQuiz={isQuiz}
-                isCaptured={isCaptured}
-                isNext={isNext}
-                isNarrating={isNarrating}
-                capturing={capturing}
-                tickets={progress.tickets}
-                onToggle={() => void toggleOpen(c)}
-                onNarrate={() => void startNarration(c)}
-                onCapture={() => void capture(c.id)}
-              />
-            </ClayCard>
+      {/* 📚 按系列分组：组头显示这个系列捉到几只，还没轮到的系列折叠起来 */}
+      <div data-testid="story-groups" className="space-y-6">
+        {groupBySeries(summaries, progress.captured, (s) => s.id).map((g) => {
+          const firstIdx = g.items[0]?.index ?? 0;
+          const state = seriesState(g, progress.nextIndex, firstIdx);
+          const stateText =
+            state === 'done' ? '✅ 全捕捉' : state === 'active' ? '🔥 正在捕捉' : '🔒 还没轮到';
+          const head = (
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">{g.icon}</span>
+              <h2 className="text-lg font-black text-violet-900">{g.label}</h2>
+              <span
+                data-testid={'story-series-count-' + g.cat}
+                className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-violet-900/70 ring-1 ring-violet-200"
+              >
+                已捕捉 {g.captured} / {g.items.length}
+              </span>
+              <span className="ml-auto text-xs font-bold text-violet-900/60">{stateText}</span>
+            </div>
+          );
+          if (state === 'locked') {
+            return (
+              <details
+                key={g.cat}
+                data-testid={'story-series-' + g.cat}
+                data-state={state}
+                className="rounded-2xl bg-white/60 p-3 ring-1 ring-violet-100"
+              >
+                <summary className="cursor-pointer list-none">{head}</summary>
+                <div className="mt-3 space-y-4">
+                  {g.items.map(({ item: c, index: i }) => renderChapter(c, i))}
+                </div>
+              </details>
+            );
+          }
+          return (
+            <section key={g.cat} data-testid={'story-series-' + g.cat} data-state={state}>
+              <div className="mb-3">{head}</div>
+              <div className="space-y-4">
+                {g.items.map(({ item: c, index: i }) => renderChapter(c, i))}
+              </div>
+            </section>
           );
         })}
       </div>
+
+      {/* 🖼️ 已捕捉的萌可折成图鉴网格，不跟还在路上的章节抢位置 */}
+      {progress.captured.length > 0 && (
+        <details
+          data-testid="story-collection"
+          className="mt-8 rounded-3xl bg-white/70 p-4 ring-1 ring-violet-100"
+        >
+          <summary className="cursor-pointer font-black text-violet-900">
+            🖼️ 已捕捉的萌可（{progress.captured.length} 只）
+          </summary>
+          <div className="mt-3 grid grid-cols-4 sm:grid-cols-6 gap-3">
+            {progress.captured.map((id) => {
+              const c = summaries.find((s) => s.id === id);
+              if (!c) return null;
+              const img = mokoImgByName[c.mokoName];
+              return (
+                <div
+                  key={id}
+                  className="flex flex-col items-center rounded-2xl bg-white p-2 shadow-sm"
+                >
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={c.mokoName}
+                      width={48}
+                      height={48}
+                      className="h-12 w-12 object-contain"
+                    />
+                  ) : (
+                    <span className="flex h-12 w-12 items-center justify-center text-3xl">
+                      {c.emoji}
+                    </span>
+                  )}
+                  <span className="mt-1 text-center text-[11px] font-bold leading-tight text-violet-900">
+                    {c.mokoName}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
 
       {progress.allDone && <StoryAllDone total={progress.total} />}
 

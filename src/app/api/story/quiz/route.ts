@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
     q: quiz.q,
     options: quiz.options,
     type: quiz.type ?? null,
+    tag: quiz.tag ?? null,
   });
 }
 

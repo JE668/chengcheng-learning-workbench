@@ -23,7 +23,7 @@ export default function WeeklyFocus({
   allGameIds = [],
   weakest = {},
 }: {
-  titleOf?: (id: string) => string;
+  titleOf?: (id: string) => string | undefined;
   /** subjectOf：游戏 id → 学科（同样由成长册传入） */
   subjectOf?: (id: string) => string | undefined;
   allGameIds?: string[];
@@ -47,6 +47,15 @@ export default function WeeklyFocus({
 
   const touched = new Set(coverage.games);
   const untouched = allGameIds.filter((id) => !touched.has(id));
+  // 故事答题（story-capture）也会落错题流水，但它不是 /games 里的游戏，不参与覆盖计数
+  const touchedGames =
+    allGameIds.length > 0
+      ? allGameIds.filter((id) => touched.has(id)).length
+      : coverage.games.length;
+  const titleFor = (id: string) =>
+    (titleOf ? titleOf(id) : undefined) ?? (id === 'story-capture' ? '捕捉萌可' : id);
+  const linkFor = (id: string, tag: string) =>
+    id === 'story-capture' ? '/story' : canFocus(id) ? focusLink(id, tag) : '/games/' + id;
 
   // 按学科数一数：这周碰过几个、总共几个（偏科就看这一排）
   const subjectRows = SUBJECT_ORDER.map((name) => {
@@ -109,14 +118,14 @@ export default function WeeklyFocus({
               <div className="min-w-0">
                 <p className="truncate text-xs font-black text-[#3d1d5c]">
                   <span className="mr-1">{MEDALS[i] ?? '·'}</span>
-                  {titleOf ? titleOf(r.gameId) : r.gameId} · {r.tag}
+                  {titleFor(r.gameId)} · {r.tag}
                 </p>
                 <p className="mt-0.5 text-[11px] font-bold text-gray-500">
                   错了 {r.wrong} 次 · 摊在 {r.days} 局里
                 </p>
               </div>
               <Link
-                href={canFocus(r.gameId) ? focusLink(r.gameId, r.tag) : '/games/' + r.gameId}
+                href={linkFor(r.gameId, r.tag)}
                 data-testid={'weekly-focus-go-' + i}
                 className="shrink-0 rounded-full bg-rose-500 px-3 py-1.5 text-[11px] font-black text-white shadow transition hover:brightness-110"
               >
@@ -130,12 +139,12 @@ export default function WeeklyFocus({
         <div
           className="mt-3 border-t border-rose-100 pt-2.5"
           data-testid="weekly-focus-coverage"
-          data-games={coverage.games.length}
+          data-games={touchedGames}
           data-tags={coverage.tags.length}
           data-untouched={untouched.length}
         >
           <p className="text-[11px] font-bold text-gray-500">
-            这周摸过 <b className="text-[#3d1d5c]">{coverage.games.length}</b> 个游戏、
+            这周摸过 <b className="text-[#3d1d5c]">{touchedGames}</b> 个游戏、
             <b className="text-[#3d1d5c]">{coverage.tags.length}</b> 类题型；还有
             <b className="text-[#3d1d5c]"> {untouched.length} </b>个游戏没碰过。
           </p>
@@ -186,7 +195,7 @@ export default function WeeklyFocus({
                     data-testid={'weekly-focus-open-' + i}
                     className="inline-block rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-rose-500 ring-1 ring-rose-200 transition hover:bg-rose-50"
                   >
-                    {titleOf ? titleOf(id) : id} →
+                    {titleFor(id)} →
                   </Link>
                 </li>
               ))}

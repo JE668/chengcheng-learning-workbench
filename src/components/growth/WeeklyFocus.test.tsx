@@ -138,3 +138,35 @@ describe('成长册 · 偏科提示', () => {
     expect(screen.getByTestId('weekly-focus-skew-go').textContent).toContain('去挑一关');
   });
 });
+
+// 故事答题（捕捉萌可）也落错题流水：行里给中文名与 /story 直达，但不冒充 /games 里的游戏。
+describe('成长册 · 故事答题的错题回流', () => {
+  it('story-capture 显示「捕捉萌可」，直达 /story，不计入 /games 覆盖数', () => {
+    const now = Date.now();
+    recordTagMisses(
+      'story-capture',
+      [ans(false, '偏旁'), ans(false, '偏旁'), ans(false, '偏旁')],
+      now
+    );
+    recordTagMisses('tone-detective', [ans(false, '第 3 声')], now);
+    render(
+      <WeeklyFocus
+        titleOf={(id) => (id === 'tone-detective' ? '声调烤炉' : undefined)}
+        allGameIds={['tone-detective', 'word-bake']}
+      />
+    );
+    const first = screen.getByTestId('weekly-focus-0');
+    expect(first.getAttribute('data-game')).toBe('story-capture');
+    expect(first.getAttribute('data-tag')).toBe('偏旁');
+    expect(first.textContent).toContain('捕捉萌可 · 偏旁');
+    expect(screen.getByTestId('weekly-focus-go-0').getAttribute('href')).toBe('/story');
+    // second row still works for a real game
+    expect(screen.getByTestId('weekly-focus-go-1').getAttribute('href')).toBe(
+      '/games/tone-detective?focus=' + encodeURIComponent('第 3 声')
+    );
+    const cov = screen.getByTestId('weekly-focus-coverage');
+    expect(cov.getAttribute('data-games')).toBe('1');
+    expect(cov.getAttribute('data-untouched')).toBe('1');
+    expect(cov.textContent).toContain('没碰过');
+  });
+});
