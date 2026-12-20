@@ -99,6 +99,12 @@ const nextConfig = {
 
     return [
       {
+        // 拼音音素库（2026-12-20 P2）：URL 带 ?v=<内容版本>（见 pinyin-bank.ts），内容变了 URL 才变，
+        // 所以可以一年 immutable：点第二次朗读时浏览器/Service Worker 直接命中，不再回源校验。
+        source: '/audio/pinyin/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/:path*',
         headers: [
           { key: 'X-DNS-Prefetch-Control', value: 'on' },

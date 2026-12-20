@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { safeJson } from '@/lib/safe-json';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
-import { synthesizeForBatch, VOICE_EDGE, ttsCacheKey, ttsCache, TTS_CACHE_MAX } from '../_lib';
+import {
+  synthesizeForBatch,
+  VOICE_EDGE,
+  ttsCacheKey,
+  ttsCache,
+  TTS_CACHE_MAX,
+  readTtsDiskCache,
+  writeTtsDiskCache,
+} from '../_lib';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -78,6 +86,18 @@ export async function POST(req: NextRequest) {
     try {
       let data = ttsCache.get(key)?.data;
       if (!data) {
+        // 内存未命中 → 磁盘缓存（2026-12-20 P1，与单接口共用）
+        const disk = readTtsDiskCache(key);
+        if (disk) {
+          data = disk.data;
+          ttsCache.set(key, disk);
+          if (ttsCache.size > TTS_CACHE_MAX) {
+            const first = ttsCache.keys().next().value;
+            if (first) ttsCache.delete(first);
+          }
+        }
+      }
+      if (!data) {
         // 批量预取走「排队让路」入口：实时播放（单接口）在队头优先，
         // 预取永远排在任何等待发声的孩子之后。
         data = await synthesizeForBatch(text, voice, rate);
@@ -85,6 +105,7 @@ export async function POST(req: NextRequest) {
         const type =
           data.length > 4 && data[0] === 0x52 && data[1] === 0x49 ? 'audio/wav' : 'audio/mpeg';
         ttsCache.set(key, { data, type });
+        writeTtsDiskCache(key, data, type);
         if (ttsCache.size > TTS_CACHE_MAX) {
           const first = ttsCache.keys().next().value;
           if (first) ttsCache.delete(first);

@@ -7,6 +7,7 @@ import {
   hanReading,
   parsePinyin,
   pinyinBankKeys,
+  pinyinBankRev,
   pinyinClipUrl,
   resolvePinyinClip,
 } from './pinyin-bank';
@@ -87,7 +88,8 @@ describe('拼音单音节音素库 · 资产', () => {
     }
     expect(missing).toEqual([]);
     expect(tiny).toEqual([]);
-    expect(pinyinClipUrl('ma3')).toBe('/audio/pinyin/ma3.mp3');
+    expect(pinyinBankRev()).toMatch(/^[0-9a-f]{8}$/);
+    expect(pinyinClipUrl('ma3')).toBe('/audio/pinyin/ma3.mp3?v=' + pinyinBankRev());
   });
 
   it('四声都有：ma / ba / shi / yi 的 1-4 声全在库里', () => {

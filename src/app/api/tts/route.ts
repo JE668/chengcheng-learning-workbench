@@ -21,7 +21,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { safeJson } from '@/lib/safe-json';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
-import { VOICE_EDGE, ttsCache, TTS_CACHE_MAX, ttsCacheKey, synthesizeWithEdgeTTS } from './_lib';
+import {
+  VOICE_EDGE,
+  ttsCache,
+  TTS_CACHE_MAX,
+  ttsCacheKey,
+  synthesizeWithEdgeTTS,
+  readTtsDiskCache,
+  writeTtsDiskCache,
+} from './_lib';
 import { serverLog } from '@/lib/server-log';
 
 export const runtime = 'nodejs';
@@ -82,6 +90,20 @@ export async function POST(req: NextRequest) {
     });
   }
 
+  // 内存未命中 → 查磁盘缓存（2026-12-20 P1）：进程重启 / 部署后已合成过的仍能秒回
+  const onDisk = readTtsDiskCache(cacheKey);
+  if (onDisk) {
+    ttsCache.set(cacheKey, onDisk);
+    return new NextResponse(new Uint8Array(onDisk.data), {
+      status: 200,
+      headers: {
+        'Content-Type': onDisk.type,
+        'Cache-Control': 'public, max-age=86400',
+        'X-TTS-Cache': 'DISK',
+      },
+    });
+  }
+
   try {
     const data = await synthesizeWithEdgeTTS(text, voice, r);
     // ⑦号升级后合成可能来自 kokoro 备胎（WAV）而非 edge（MP3）——
@@ -89,6 +111,7 @@ export async function POST(req: NextRequest) {
     const type =
       data.length > 4 && data[0] === 0x52 && data[1] === 0x49 ? 'audio/wav' : 'audio/mpeg';
     ttsCache.set(cacheKey, { data, type });
+    writeTtsDiskCache(cacheKey, data, type);
     if (ttsCache.size > TTS_CACHE_MAX) {
       const first = ttsCache.keys().next().value;
       if (first) ttsCache.delete(first);

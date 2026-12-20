@@ -25,7 +25,7 @@
 依赖：/usr/bin/python3 里要有 edge_tts、pypinyin、numpy（本机已装），以及 ffmpeg。
 注意：edge-tts 是在线免费接口，仅构建期批量用；生成后的 mp3 进仓库，运行时不联网。
 """
-import argparse, asyncio, collections, json, os, re, subprocess, sys, tempfile, time
+import argparse, asyncio, collections, hashlib, json, os, re, subprocess, sys, tempfile, time
 import numpy as np
 from pypinyin import pinyin, Style
 from pypinyin.constants import PINYIN_DICT, PHRASES_DICT
@@ -190,6 +190,20 @@ async def generate_key(key, cands, sem, tmpdir, force):
     return key, 'miss', ','.join(tried) or 'no-candidate'
 
 
+def bank_revision(keys):
+    """内容版本号（8 位 hex）：清单里的 key + 每条 mp3 的字节摘要。音频被重新生成 → 版本变 → URL 的 ?v= 变。"""
+    h = hashlib.sha1()
+    for k in keys:
+        h.update(k.encode())
+        p = os.path.join(OUT_DIR, k + '.mp3')
+        try:
+            with open(p, 'rb') as f:
+                h.update(hashlib.sha256(f.read()).digest()[:8])
+        except OSError:
+            h.update(b'-')
+    return h.hexdigest()[:8]
+
+
 def write_han_reading():
     """给「tone=0 且音节不带调」的旧调用点用：汉字默认读音 → 音节+声调。"""
     files = [
@@ -278,7 +292,8 @@ async def main():
     if (not args.only and not args.limit) or args.refresh:
         os.makedirs(os.path.dirname(BANK_JSON), exist_ok=True)
         with open(BANK_JSON, 'w', encoding='utf-8') as f:
-            json.dump({'keys': ' '.join(sorted(manifest))}, f, ensure_ascii=False, indent=0)
+            ks = sorted(manifest)
+            json.dump({'rev': bank_revision(ks), 'keys': ' '.join(ks)}, f, ensure_ascii=False, indent=0)
         n = write_han_reading()
         print('han readings:', n)
     gen = sum(1 for r in results if r[1] == 'gen')

@@ -11,6 +11,8 @@ import bank from './pinyin-bank.json';
 import hanTable from './pinyin-han-reading.json';
 
 const BANK_KEYS = new Set<string>((bank.keys as string).split(' ').filter(Boolean));
+/** 内容版本（8 位 hex，生成器按全部 mp3 的摘要算出）：音频一变 URL 的 ?v= 就变，配合 immutable 缓存头。 */
+const BANK_REV = (bank as { rev?: string }).rev || '';
 const HAN_READING = hanTable as Record<string, string>;
 
 /** 带调元音 → [无调字母, 声调]。ü/ǖǘǚǜ 统一记作 v（与 pypinyin 的 TONE3 键风格一致）。 */
@@ -80,8 +82,12 @@ export function pinyinBankKeys(): string[] {
   return Array.from(BANK_KEYS);
 }
 
+export function pinyinBankRev(): string {
+  return BANK_REV;
+}
+
 export function pinyinClipUrl(key: string): string {
-  return '/audio/pinyin/' + key + '.mp3';
+  return '/audio/pinyin/' + key + '.mp3' + (BANK_REV ? '?v=' + BANK_REV : '');
 }
 
 /** 查一个汉字的默认读音（音节+声调），供 tone=0 的旧调用点推断声调。 */

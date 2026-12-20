@@ -7,8 +7,9 @@
  * 需要的语义（单进程串行协议），也顺带让单接口与批接口共享缓存命中。
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { serverLog } from '@/lib/server-log';
 
 export const VOICE_EDGE: Record<string, string> = {
@@ -25,6 +26,46 @@ export const TTS_CACHE_MAX = 500;
 
 export function ttsCacheKey(text: string, lang: string, rate: string): string {
   return `${lang}|${rate}|${text}`;
+}
+
+// ─── 磁盘缓存（2026-12-20 P1）─────────────────────────────────────────────
+// 内存缓存（Map，最多 500 条）在进程重启 / 部署后清空，重新合成又要走 Python
+// 进程 + 上游 edge-tts，首播延迟 1-3 秒。这里把合成结果按 cacheKey 的 sha256
+// 前 32 位落到磁盘（默认 <cwd>/.tts-cache，可用 TTS_DISK_CACHE_DIR 重定向到
+// 容器挂载卷），重启后仍能秒回；单接口与批接口共用同一套读写。
+export function ttsDiskCacheDir(): string {
+  return process.env.TTS_DISK_CACHE_DIR || join(process.cwd(), '.tts-cache');
+}
+
+function ttsDiskPath(key: string, ext: 'mp3' | 'wav'): string {
+  const hash = createHash('sha256').update(key).digest('hex').slice(0, 32);
+  return join(ttsDiskCacheDir(), hash.slice(0, 2), hash + '.' + ext);
+}
+
+export function readTtsDiskCache(key: string): { data: Buffer; type: string } | null {
+  for (const ext of ['mp3', 'wav'] as const) {
+    const file = ttsDiskPath(key, ext);
+    if (!existsSync(file)) continue;
+    try {
+      const data = readFileSync(file);
+      if (data.length > 0) return { data, type: ext === 'wav' ? 'audio/wav' : 'audio/mpeg' };
+    } catch {
+      // 坏文件当作未命中，后面会重新合成并覆盖
+    }
+  }
+  return null;
+}
+
+export function writeTtsDiskCache(key: string, data: Buffer, type: string): void {
+  try {
+    const file = ttsDiskPath(key, type.includes('wav') ? 'wav' : 'mp3');
+    mkdirSync(dirname(file), { recursive: true });
+    const tmp = file + '.tmp-' + process.pid + '-' + Date.now();
+    writeFileSync(tmp, data);
+    renameSync(tmp, file); // 原子替换：并发读到的不可能是半截文件
+  } catch (e) {
+    serverLog.warn('tts.disk_cache_write_failed', { component: 'tts', err: e });
+  }
 }
 
 // 持久化 Python TTS 进程（避免每次请求启动 Python）
