@@ -15,6 +15,9 @@
  */
 
 import { playTts } from './tts/runtime/playback';
+import { cancelTts } from './tts/runtime/playback';
+import { playPinyinClip } from './tts/runtime/audio-player';
+import { resolvePinyinClip } from './tts/pinyin-bank';
 
 export { calibrateRate, toEdgeRate } from './tts/runtime/browser-platform';
 export { prefetchTts, prefetchTtsBatch } from './tts/runtime/audio-cache';
@@ -23,20 +26,37 @@ export { cancelTts, playTts, playTtsEnd, playTtsWithResult } from './tts/runtime
 export { warmupVoices } from './tts/runtime/voice-policy';
 
 /**
- * 拼音以「同音汉字」形式（如 bà→爸）交给 zh-CN 嗓音读，音节和声调都正确。
- * 整体语速偏慢，适配一年级小朋友跟读。
+ * 拼音朗读（2026-12-20 起走单音节音素库）：
+ *   resolvePinyinClip 先算出「音节+声调」（如 ma3 / nv4），直接播
+ *   public/audio/pinyin/ma3.mp3 —— 不再让 TTS 猜多音字，声调也 100% 确定。
+ *   库里没有的组合（极少数语气词 / 轻声）才回退旧做法：把借音汉字交给 playTts。
+ * 语速已在生成时放慢（edge-tts rate=-25%），播放时不再改 playbackRate。
  */
+/** 整体语速偏慢，适配一年级小朋友跟读。 */
 export function speakZh(text: string, rate = 0.55) {
   void playTts(text, 'zh', { wsRate: rate, pitch: 1.1 });
 }
 
-export function speakEn(text: string, rate = 0.55) {
-  void playTts(text, 'en', { wsRate: rate, pitch: 1.05 });
+export function speakPinyin(syllable: string, tone = 0, han?: string) {
+  const key = resolvePinyinClip(syllable, tone, han);
+  if (key) {
+    cancelTts();
+    void playPinyinClip(key, 700).then((ok) => {
+      if (!ok) speakPinyinByHan(syllable, han);
+    });
+    return;
+  }
+  speakPinyinByHan(syllable, han);
 }
 
-export function speakPinyin(syllable: string, _tone = 0, han?: string) {
+/** 旧的回退方案：借音汉字（声调与音节都交给 TTS，只有音素库缺条目时才用）。 */
+function speakPinyinByHan(syllable: string, han?: string) {
   const text = han && /[\u4e00-\u9fff]/.test(han) ? han : syllable;
   void playTts(text, 'zh', { wsRate: 0.45, pitch: 1.15, pauseMs: 700 });
+}
+
+export function speakEn(text: string, rate = 0.55) {
+  void playTts(text, 'en', { wsRate: rate, pitch: 1.05 });
 }
 
 const PRAISES = [

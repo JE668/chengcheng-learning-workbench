@@ -44,24 +44,24 @@ const CHUNKS_DIR = '.next/static/chunks';
  */
 const ROUTE_BUDGET_KB = {
   '/': 570,
-  '/home': 760,
-  '/daily-practice': 660,
-  '/castle': 770,
+  '/home': 770,
+  '/daily-practice': 675,
+  '/castle': 785,
   '/login': 585,
   '/mistakes': 600,
   // 游戏页 2026-12-15 起把 16 个游戏组件改成按需懒加载：page chunk 74.9KB → 12.7KB，
   // 首屏（修正采集器漏算 page chunk 之后）663.6KB → 605.5KB。预算按改动后 +4% 设定。
   // 若有人把游戏改回静态 import，/games/[game] 会回到 ~664KB，超过 630KB 直接红。
   '/games': 620,
-  '/games/[game]': 630,
+  '/games/[game]': 640,
   // 错题闯关（2026-12-16 新增）：除学习页的公共壳外还带 MokoCoach/moko-bond/ga-hook
   // （萌可教练 + 电量/连击），实测 745KB —— 与 /home 740、/castle 750 同一档。
   // 预算按实测 +4% 取整：775KB。
-  '/study/mistake-quest': 775,
+  '/study/mistake-quest': 785,
   // 成长册（2026-12-19 新增）：客户端组件读 localStorage + /api/games/stats，
   // 但公共壳与 /games 同源，实测 747KB —— 与 /home 748、/castle 758 同一档。
   // 预算按实测 +4% 取整：780KB。
-  '/growth': 780,
+  '/growth': 795,
 };
 
 /** 学习 Hub 与三科页共用同一套大体积模块（实测 1697~1703）。 */
@@ -81,6 +81,10 @@ const STUDY_ROUTES = ['/study', '/study/chinese', '/study/math', '/study/english
  * 2026-12-20 上调到 3900KB：复盘标签铺到 15 个游戏、?focus= 练习局、成长册「这周最该练的 3 类」（game-focus / game-tags-log / WeeklyFocus）之后实测 3768KB，离 3800KB 只剩 32KB，再补一张卡片就会红。同样是代码量兜底，首屏仍由 ROUTE_BUDGET_KB 守。
  */
 const TOTAL_BUDGET_KB = 3900;
+// 2026-12-20 TTS 升级 P0：speak.ts 引入拼音单音节音素库（pinyin-bank.json 键表 7KB + 汉字读音表 12.7KB，
+// 随公共 chunk 进首屏）以换取拼音发音准确。实测 /home 768、/daily-practice 667、/castle 778、/games/[game] 632、
+// /study/mistake-quest 781、/growth 791，对应六条首屏预算上调 10~15KB（760→770、660→675、770→785、
+// 630→640、775→785、780→795），其余路由未动。
 
 function fail(lines) {
   for (const line of lines) console.error(line);

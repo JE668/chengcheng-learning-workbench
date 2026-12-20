@@ -2,6 +2,7 @@
 
 import { toEdgeRate, type SpeechLanguage } from './browser-platform';
 import { discardCachedBlob, getCachedBlob, persistTtsBlob } from './audio-cache';
+import { pinyinClipUrl } from '../pinyin-bank';
 
 /**
  * 当前在播/在途的音频。为什么需要：每次 new Audio() 都是独立元素，
@@ -181,6 +182,48 @@ export function playLocalAudio(
       resolve(false);
     }
   });
+}
+
+/**
+ * 按 URL 直接播一条静态音频（拼音单音节音素库用）。
+ * 命中/播完返回 true；404 / 解码失败 / 8 秒内没播完返回 false（调用方回退旧方案）。
+ * 与 playLocalAudio 共用 adoptAudio / releaseAudio：新的一段会停掉上一段，
+ * 切题时 stopActiveAudio() 也能把它停掉并让 Promise 落地。
+ */
+export function playStaticAudioUrl(url: string, pauseMs = 0): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !('Audio' in window)) {
+      resolve(false);
+      return;
+    }
+    try {
+      const audio = new Audio(url);
+      audio.preload = 'auto';
+      let settled = false;
+      let failTimer: ReturnType<typeof setTimeout> | null = null;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (failTimer) clearTimeout(failTimer);
+        releaseAudio(audio);
+        if (!ok) audio.removeAttribute('src');
+        if (ok && pauseMs > 0) setTimeout(() => resolve(true), pauseMs);
+        else resolve(ok);
+      };
+      adoptAudio(audio, () => done(false));
+      failTimer = setTimeout(() => done(false), 8000);
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.play().catch(() => done(false));
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+/** 播一条拼音单音节音素（key 形如 ma1 / nv3）。 */
+export function playPinyinClip(key: string, pauseMs = 0): Promise<boolean> {
+  return playStaticAudioUrl(pinyinClipUrl(key), pauseMs);
 }
 
 let audioUnlocked = false;

@@ -14,7 +14,7 @@
  *
  * CI（precheck）与本脚本同源：内容一变清单变，校验自动红。
  */
-import { existsSync, statSync, readdirSync } from 'node:fs';
+import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractAudioManifest, audioFileName } from './audio-manifest.mjs';
@@ -54,6 +54,23 @@ for (const lang of ['zh', 'en']) {
   }
 }
 
+// 拼音单音节音素库（2026-12-20 P0）：src/lib/tts/pinyin-bank.json 的每个 key 必须有落盘 mp3。
+// 这张表是 speakPinyin 的直查表——表里有、文件缺，孩子点朗读就会静默降级回借音汉字。
+let pyMissing = 0, pyEmpty = 0, pySize = 0, pyCount = 0;
+const bankPath = join(ROOT, 'src', 'lib', 'tts', 'pinyin-bank.json');
+if (existsSync(bankPath)) {
+  const keys = String(JSON.parse(readFileSync(bankPath, 'utf8')).keys || '').split(' ').filter(Boolean);
+  pyCount = keys.length;
+  for (const key of keys) {
+    const file = join(audioRoot, 'pinyin', key + '.mp3');
+    if (!existsSync(file)) { pyMissing++; continue; }
+    const size = statSync(file).size;
+    if (size < 1024) pyEmpty++;
+    pySize += size;
+  }
+  console.log(`拼音音素库：${pyCount} 条，${(pySize / 1024 / 1024).toFixed(1)} MB`);
+}
+
 // 落盘多余文件检测（清单外的孤儿）：不报错（旧内容残留无害），只提示
 let orphans = 0;
 for (const lang of ['zh', 'en']) {
@@ -68,8 +85,9 @@ for (const lang of ['zh', 'en']) {
 console.log(`清单：zh ${manifest.zh.length} + en ${manifest.en.length} 条`);
 console.log(`落盘目录：${audioRoot}`);
 console.log(`总体积：${(totalSize / 1024 / 1024).toFixed(1)} MB`);
-if (missing || empty) {
+if (missing || empty || pyMissing || pyEmpty) {
   console.log(`\n❌ 缺失 ${missing} 个，疑似空文件 ${empty} 个：`);
+  if (pyMissing || pyEmpty) console.log(`拼音音素库：缺失 ${pyMissing} 个，疑似空文件 ${pyEmpty} 个（重跑 /usr/bin/python3 scripts/gen-pinyin-audio.py）`);
   misses.forEach((m) => console.log('  ' + m));
   console.log('\n修复：node scripts/gen-audio.mjs（增量只补缺失的）');
   process.exit(1);
