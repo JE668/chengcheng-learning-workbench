@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { Recap } from '@/lib/game-recap';
 
 /**
@@ -11,9 +12,15 @@ import type { Recap } from '@/lib/game-recap';
 export default function GameRecap({
   recap,
   className = '',
+  focusTag = null,
+  focusHref = null,
 }: {
   recap: Pick<Recap, 'lines'> | null;
   className?: string;
+  /** 这一局最常错的题型（来自 Recap.weakTag） */
+  focusTag?: string | null;
+  /** 「只练这一类」的练习局入口；null = 这个游戏没法重排题目 */
+  focusHref?: string | null;
 }) {
   if (!recap || !recap.lines.length) return null;
   return (
@@ -39,6 +46,16 @@ export default function GameRecap({
           </li>
         ))}
       </ul>
+      {focusTag && focusHref && (
+        <Link
+          href={focusHref}
+          data-testid="ga-recap-focus"
+          data-tag={focusTag}
+          className="mt-2 inline-flex items-center gap-1 rounded-full bg-rose-500 px-3 py-1.5 text-xs font-black text-white shadow-sm transition hover:bg-rose-600"
+        >
+          🎯 再来一局只练「{focusTag}」
+        </Link>
+      )}
     </div>
   );
 }

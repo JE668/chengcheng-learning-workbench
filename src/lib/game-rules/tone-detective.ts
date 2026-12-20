@@ -8,6 +8,7 @@
  * ⚠️ 纯函数 / 常量，禁止 React / DOM / 副作用 —— 服务端重放会直接调用。
  */
 import { makeRng } from '@/lib/ga-engine';
+import { focusFirst } from '@/lib/game-focus';
 
 export type Rng = ReturnType<typeof makeRng>;
 
@@ -130,14 +131,14 @@ export interface ToneBakeRound {
   orderLine: string;
 }
 
-export function buildToneBakeRun(seed: number, level?: number): ToneBakeRound[] {
+export function buildToneBakeRun(seed: number, level?: number, focus?: string): ToneBakeRound[] {
   const lv = normalizeToneLevel(level);
   const cfg = TONE_BAKE_LEVELS[lv - 1];
   const rng = makeRng(seed >>> 0 || 1);
   // 入门先把 mā/má/mǎ 这类同音干扰拿掉（听错和没记住分不开），
   // 进阶以上再放回来，专练同音辨调。
   const pool = lv >= 2 ? POOL : POOL.filter((w) => w.syl !== 'ma' || w.tone === 1);
-  return rng
+  const rounds = rng
     .shuffle(pool)
     .slice(0, cfg.goal)
     .map((word, i) => ({
@@ -145,6 +146,7 @@ export function buildToneBakeRun(seed: number, level?: number): ToneBakeRound[] 
       word,
       orderLine: '第 ' + (i + 1) + ' 炉：听一听这个字，把面团放进第几声的烤炉。',
     }));
+  return focusFirst(rounds, focus ?? '', (r) => toneTag(r.word));
 }
 
 /** 全部字表（供测试检查 id 唯一 / 声调与调号一致）。 */

@@ -25,7 +25,9 @@ import {
   buildHopRun,
   normalizeHopLevel,
   type HopRound,
+  hopTag,
 } from '@/lib/game-rules/number-hop';
+import { readFocusTag } from '@/lib/game-focus';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -51,7 +53,9 @@ export default function NumberHop({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<HopRound[]>(() => buildHopRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<HopRound[]>(() =>
+    buildHopRun(PREVIEW_SEED, lv, readFocusTag())
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [pos, setPos] = useState(0);
   const [used, setUsed] = useState<number[]>([]);
@@ -104,7 +108,7 @@ export default function NumberHop({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildHopRun(seed, lv);
+    const next = buildHopRun(seed, lv, readFocusTag());
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -159,7 +163,7 @@ export default function NumberHop({ onFinish, level }: Props) {
     const next = posRef.current + step;
     recordGameAction(['hop', idx]);
     if (next > current.target) {
-      run.answer(false);
+      run.answer(false, hopTag(current));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -178,7 +182,7 @@ export default function NumberHop({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, hopTag(current));
     sfxCorrect();
     bump('+' + gained);
     usedRef.current = usedRef.current.concat([idx]);

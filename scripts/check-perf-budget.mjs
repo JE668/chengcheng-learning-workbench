@@ -78,8 +78,9 @@ const STUDY_ROUTES = ['/study', '/study/chinese', '/study/math', '/study/english
  * 小组件都会红。这仍是「代码量失控」的兜底，不是首屏指标 —— 真正的首屏
  * 回归由上面的 ROUTE_BUDGET_KB 守（本轮未动，`/daily-practice` 647/660、
  * `/games/[game]` 仍按懒加载后的实测口径）。
+ * 2026-12-20 上调到 3900KB：复盘标签铺到 15 个游戏、?focus= 练习局、成长册「这周最该练的 3 类」（game-focus / game-tags-log / WeeklyFocus）之后实测 3768KB，离 3800KB 只剩 32KB，再补一张卡片就会红。同样是代码量兜底，首屏仍由 ROUTE_BUDGET_KB 守。
  */
-const TOTAL_BUDGET_KB = 3800;
+const TOTAL_BUDGET_KB = 3900;
 
 function fail(lines) {
   for (const line of lines) console.error(line);

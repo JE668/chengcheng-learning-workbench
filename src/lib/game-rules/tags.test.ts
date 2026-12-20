@@ -9,6 +9,11 @@ import { balanceTag, type BalanceRound } from './compare-balance';
 import { defenseTag, type DefenseQuestion } from './castle-defense';
 import { idiomTag, type IdiomRound } from './idiom-duel';
 import { spellTag, type Q } from './pinyin-spell';
+import { kindTag, type Q as TenQ } from './make-ten';
+import { countTag } from './count-challenge';
+import { angleTag } from './angle-magic';
+import { radicalTag, type SignWord } from './hanzi-signshop';
+import { hopTag } from './number-hop';
 
 // 复盘里的「薄弱题型」靠这些标签聚合。标签必须短、稳定、孩子看得懂，
 // 且同一类题在任何一档都落到同一个标签上（否则复盘会碎成十几行）。
@@ -78,6 +83,38 @@ describe('game-rules: 复盘题型标签', () => {
     expect(spellTag(mk(2))).toBe('第 3 声');
   });
 
+  it('凑十阵按题型分五种', () => {
+    const mk = (kind: TenQ['kind']) => ({ kind }) as TenQ;
+    expect(kindTag(mk('compose'))).toBe('凑十法');
+    expect(kindTag(mk('break'))).toBe('破十法');
+    expect(kindTag(mk('carry'))).toBe('进位加');
+    expect(kindTag(mk('borrow'))).toBe('退位减');
+    expect(kindTag(mk('mixed'))).toBe('混合');
+  });
+
+  it('数数按一个一个数 / 跳着数分', () => {
+    expect(countTag({ type: 'count' })).toBe('一个一个数');
+    expect(countTag({ type: 'skip' })).toBe('跳着数');
+  });
+
+  it('量角按锐角/直角/钝角分', () => {
+    expect(angleTag({ target: 30 })).toBe('锐角');
+    expect(angleTag({ target: 90 })).toBe('直角');
+    expect(angleTag({ target: 150 })).toBe('钝角');
+  });
+
+  it('汉字招牌按考哪个偏旁分', () => {
+    expect(radicalTag({ left: 'water' } as SignWord)).toBe('三点水');
+    expect(radicalTag({ left: 'heart' } as SignWord)).toBe('竖心旁');
+    expect(radicalTag({ left: 'no-such' } as SignWord)).toBe('偏旁');
+  });
+
+  it('青蛙跳按站牌范围分', () => {
+    expect(hopTag({ target: 8 })).toBe('十以内');
+    expect(hopTag({ target: 17 })).toBe('二十以内');
+    expect(hopTag({ target: 33 })).toBe('更大的数');
+  });
+
   it('标签都不长，复盘一行放得下', () => {
     const all = [
       targetTag(10),
@@ -90,6 +127,11 @@ describe('game-rules: 复盘题型标签', () => {
       defenseTag({ text: '84 ÷ 6 = ?' } as DefenseQuestion),
       idiomTag({ word: { blank: 1 } } as IdiomRound),
       spellTag({ t: 3 } as Q),
+      kindTag({ kind: 'mixed' } as TenQ),
+      countTag({ type: 'skip' }),
+      angleTag({ target: 90 }),
+      radicalTag({ left: 'heart' } as SignWord),
+      hopTag({ target: 33 }),
     ];
     for (const t of all) {
       expect(t.length).toBeLessThanOrEqual(8);

@@ -23,6 +23,7 @@ import { loadRecap } from '@/lib/game-recap';
 import GameRecap from '@/components/games/GameRecap';
 import Link from 'next/link';
 import { markQuestStage } from '@/lib/game-quest';
+import { canFocus, focusLink, readFocusTag } from '@/lib/game-focus';
 
 // 游戏外壳：所有小游戏共用的一层「街机框」。
 //
@@ -69,6 +70,10 @@ export default function GameShell({
   const [recent, setRecent] = useState<number[] | null>(null);
   /** 📋 上一局的复盘（由 useGaRun.finish 落盘，结算页读出来） */
   const [recapLines, setRecapLines] = useState<string[]>([]);
+  /** 上一局最常错的题型（复盘里的 weakTag），用来给「只练这一类」铺路 */
+  const [recapTag, setRecapTag] = useState<string | null>(null);
+  /** 🎯 练习局：URL 带 ?focus=<题型> 进来，只练这一类、不计分 */
+  const [focusTag, setFocusTag] = useState('');
   /**
    * 服务端台账里的历史最高分（跨设备）：localStorage 只覆盖本机，
    * 换台设备进来时这里才是真纪录；0 = 还没读到 / 服务端没有记录。
@@ -85,6 +90,8 @@ export default function GameShell({
   const moko = mokoChars[mokoKey] || mokoChars.lemei;
   const maxLevels = levels?.length ?? 1;
   const mission = games.find((g) => g.id === gameId)?.mission ?? '';
+  /** 练习局：不发种子、不记难度、不发积分，只在本机留痕。 */
+  const practice = focusTag !== '';
   const bond = bondStatus(bondXp);
 
   // 五彩纸屑粒子：用 useMemo 算一次随机参数，避免每帧重算（purity 规则）
@@ -121,6 +128,8 @@ export default function GameShell({
   // 不直接在渲染里读 localStorage，否则 SSR 与客户端首帧会不一致。
   useMountEffect(() => {
     setBondXp(getMokoBond(mokoKey).xp);
+    // 🎯 「只练这一类」从 URL 进来：读一次，之后整局都是练习局。
+    setFocusTag(readFocusTag());
   });
 
   // 与镇守萌可的默契值同样只在挂载后读（localStorage 是客户端专属）。
@@ -157,33 +166,42 @@ export default function GameShell({
     setFinished(true);
     setStarted(false);
     // 📋 复盘先读出来：useGaRun.finish 在调 onFinish 之前就已经落盘
-    setRecapLines(loadRecap(gameId)?.lines ?? []);
+    const recap = loadRecap(gameId);
+    setRecapLines(recap?.lines ?? []);
+    setRecapTag(recap?.weakTag ?? null);
     // 🧭 今日三关：赢一局就记一站（记在结算开头，早退分支也漏不了）
-    if (quest) markQuestStage(quest.day, quest.index);
-    // 依据本次成绩调整下一局的难度档位（发挥好升档、退步降档）。
-    setLevel(recordGameResult(gameId, finalScore, maxLevels));
+    if (quest && !practice) markQuestStage(quest.day, quest.index);
+    // 依据本次成绩调整下一局的难度档位（发挥好升档、退步降档）。练习局不动档位。
+    if (!practice) setLevel(recordGameResult(gameId, finalScore, maxLevels));
     // 这一局的 settled 记录刚写进台账：作废统计缓存，冒险地图下次打开重拉。
     invalidateGameStatsCache();
     // 🎮 刷新「最近五次成绩」复盘条：本机刚落库的那一次 + 台账里的历史（换设备也不空）
-    void loadMergedRecentScores(gameId)
-      .then(setRecent)
-      .catch(() => setRecent(getRecentResults(gameId)));
+    if (!practice)
+      void loadMergedRecentScores(gameId)
+        .then(setRecent)
+        .catch(() => setRecent(getRecentResults(gameId)));
     // 💞 和镇守萌可的默契：每局都会成长，升级时在台词里告诉孩子。
-    const bondUpdate = addMokoBond(mokoKey, bondXpForScore(finalScore));
-    setBondGain({
-      gained: bondUpdate.gained,
-      after: bondUpdate.after,
-      leveledUp: bondUpdate.leveledUp,
-    });
-    setBondXp(bondUpdate.after.xp);
+    // 练习局不攒默契：默契是「一起闯关」攒的，练习不算闯关。
+    const bondUpdate = practice
+      ? { gained: 0, after: bond, leveledUp: false }
+      : addMokoBond(mokoKey, bondXpForScore(finalScore));
+    if (!practice) {
+      setBondGain({
+        gained: bondUpdate.gained,
+        after: bondUpdate.after,
+        leveledUp: bondUpdate.leveledUp,
+      });
+      setBondXp(bondUpdate.after.xp);
+    }
     // 🧸 镇守萌可收官台词：按成绩给三档情绪（破纪录/不错/再接再厉）。
     // 结算页文案与语音同源；这里不 await，结算卡先出来、语音随后到。
     const best = Math.max(getGameBest(gameId), serverBest);
     const mood =
       finalScore > 0 && finalScore >= best ? 'record' : finalScore > 0 ? 'good' : 'tryagain';
     const m = mokoChars[mokoKey] || mokoChars.lemei;
-    const mokoLine =
-      mood === 'record'
+    const mokoLine = practice
+      ? `${m.name}说：这一局只练「${focusTag}」，练稳了再回正式关！`
+      : mood === 'record'
         ? `${m.name}说：哇！${finalScore} 分是新纪录！${m.line}`
         : mood === 'good'
           ? `${m.name}说：${finalScore} 分真不错，我们下次挑战更高！`
@@ -198,6 +216,12 @@ export default function GameShell({
     void Promise.resolve(playTts(spokenLine, 'zh', { wsRate: 0.85 }));
     // 🎲 服务端权威判分：客户端只交「哪一局 + 作答流水」，分数由服务端用开局种子重放算出
     // （POST /api/games/run 发种子 → 这里 POST /api/games/run/finish）。
+    if (practice) {
+      // 练习局不进台账：不发积分，也不改难度。
+      setMsg('练习局 · 只练「' + focusTag + '」，不计分');
+      onScore?.();
+      return;
+    }
     const run = getActiveGameRun();
     if (!run || run.gameId !== gameId) {
       // 没有服务端台账（离线 / 单测直接挂载）：只在本机留痕。
@@ -245,6 +269,14 @@ export default function GameShell({
     try {
       sfxClick();
     } catch {}
+    if (practice) {
+      // 练习局不领台账：题目顺序由 ?focus= 重排过，跟服务端重放的原序对不上。
+      endGameRun();
+      startingRef.current = false;
+      setStarting(false);
+      setStarted(true);
+      return;
+    }
     try {
       const urlSeed = seedFromUrl();
       const res = await fetch('/api/games/run', {
@@ -319,6 +351,15 @@ export default function GameShell({
               <p className="mt-1 inline-block max-w-full line-clamp-2 rounded-xl bg-black/25 px-3 py-1 text-xs font-bold text-white/75">
                 {moko.name}：{moko.line}
               </p>
+              {practice && (
+                <p
+                  data-testid="ga-practice"
+                  data-tag={focusTag}
+                  className="mt-1 inline-block rounded-full bg-emerald-300/20 px-3 py-0.5 text-[11px] font-black text-emerald-200 ring-1 ring-emerald-300/40"
+                >
+                  {'🎯 练习局 · 只练「' + focusTag + '」 · 不计分'}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -501,7 +542,11 @@ export default function GameShell({
               </p>
             )}
             {/* 📋 这局复盘：慢题 / 连击断点 / 薄弱题型 */}
-            <GameRecap recap={{ lines: recapLines }} />
+            <GameRecap
+              recap={{ lines: recapLines }}
+              focusTag={recapTag}
+              focusHref={recapTag && canFocus(gameId) ? focusLink(gameId, recapTag) : null}
+            />
             <div className="flex flex-wrap justify-center gap-3">
               {quest && (
                 <Link
@@ -520,6 +565,7 @@ export default function GameShell({
                   setMokoMsg('');
                   setBondGain(null);
                   setRecapLines([]);
+                  setRecapTag(null);
                   void startRun(level);
                 }}
                 className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"

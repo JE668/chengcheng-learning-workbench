@@ -7,6 +7,7 @@
  * 纯函数，不得引入 React / DOM / Math.random / Date：服务端要用同一个种子重放判分。
  */
 import { makeRng } from '@/lib/ga-engine';
+import { focusFirst } from '@/lib/game-focus';
 
 export interface HopLevelConfig {
   name: string;
@@ -82,7 +83,7 @@ export interface HopRound {
  * 造题思路：先把站牌数字拆成 2~3 张卡的和（保证一定有解、且跳数够），
  * 再从 1..maxStep 里挑几张「本局用不上」的干扰卡一起洗牌。
  */
-export function buildHopRun(seed: number, level?: number): HopRound[] {
+export function buildHopRun(seed: number, level?: number, focus?: string): HopRound[] {
   const lv = normalizeHopLevel(level);
   const cfg = HOP_LEVELS[lv - 1];
   const rng = makeRng(seed >>> 0 || 1);
@@ -113,5 +114,13 @@ export function buildHopRun(seed: number, level?: number): HopRound[] {
       prompt: '从 0 跳到 ' + target + '：卡片只能用一次，正好落到 ' + target + ' 才进下一站。',
     });
   }
-  return rounds;
+  return focusFirst(rounds, focus ?? '', hopTag);
+}
+
+/** 复盘用题型标签：站牌数字落在哪个范围。 */
+export function hopTag(round: { target: number }): string {
+  const t = round.target;
+  if (t <= 10) return '十以内';
+  if (t <= 20) return '二十以内';
+  return '更大的数';
 }

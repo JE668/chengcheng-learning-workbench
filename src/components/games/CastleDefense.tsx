@@ -27,6 +27,7 @@ import {
   type DefenseWave,
   defenseTag,
 } from '@/lib/game-rules/castle-defense';
+import { readFocusTag } from '@/lib/game-focus';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -51,7 +52,9 @@ export default function CastleDefense({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [waves, setWaves] = useState<DefenseWave[]>(() => buildDefenseRun(PREVIEW_SEED, lv));
+  const [waves, setWaves] = useState<DefenseWave[]>(() =>
+    buildDefenseRun(PREVIEW_SEED, lv, readFocusTag())
+  );
   const [idx, setIdx] = useState(0);
   const [walls, setWalls] = useState(cfg.walls);
   const [phase, setPhase] = useState<Phase>('play');
@@ -100,7 +103,7 @@ export default function CastleDefense({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildDefenseRun(seed, lv);
+    const next = buildDefenseRun(seed, lv, readFocusTag());
     wavesRef.current = next;
     idxRef.current = 0;
     wallsRef.current = cfg.walls;

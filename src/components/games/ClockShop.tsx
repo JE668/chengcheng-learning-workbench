@@ -18,6 +18,7 @@ import {
   type ClockRound,
   clockTag,
 } from '@/lib/game-rules/clock-shop';
+import { readFocusTag } from '@/lib/game-focus';
 
 /** 首帧/无种子时的占位局（固定种子，保证 SSR 与客户端首帧一致）。 */
 const PREVIEW_SEED = 20261218;
@@ -112,7 +113,9 @@ export function ClockShop({ onFinish, level }: ClockShopProps) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ClockRound[]>(() => buildClockRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ClockRound[]>(() =>
+    buildClockRun(PREVIEW_SEED, lv, readFocusTag())
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>('work');
   const [hearts, setHearts] = useState(cfg.hearts);
@@ -147,7 +150,7 @@ export function ClockShop({ onFinish, level }: ClockShopProps) {
   useMountEffect(() => {
     finishedRef.current = false;
     const seed = getGameSeed('clock-shop') ?? timeSeed();
-    setRounds(buildClockRun(seed, lv));
+    setRounds(buildClockRun(seed, lv, readFocusTag()));
     setRoundIdx(0);
     roundIdxRef.current = 0;
     setHearts(cfg.hearts);

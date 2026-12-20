@@ -9,7 +9,7 @@ import GameStage from './GameStage';
 import { DialMachine } from '@/components/machines/DialMachine';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-import { Rng, Q, makeProblem, LEVEL_TIME, BATTERY } from '@/lib/game-rules/make-ten';
+import { Rng, Q, makeProblem, LEVEL_TIME, BATTERY, kindTag } from '@/lib/game-rules/make-ten';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 function TenFrame({ filled }: { filled: number }) {
@@ -80,7 +80,7 @@ export default function MakeTen({
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok);
+    ga.answer(ok, kindTag(q));
     setQ(makeProblem(rngRef.current, lv));
     setRound((r) => r + 1);
   }

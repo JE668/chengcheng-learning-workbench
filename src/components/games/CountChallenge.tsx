@@ -9,7 +9,7 @@ import { CountBoard } from '@/components/machines/CountBoard';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-import { Rng, makeRound, TIME, TOTAL, BATTERY } from '@/lib/game-rules/count-challenge';
+import { Rng, makeRound, TIME, TOTAL, BATTERY, countTag } from '@/lib/game-rules/count-challenge';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 export default function CountChallenge({
@@ -59,7 +59,7 @@ export default function CountChallenge({
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok);
+    ga.answer(ok, countTag(round));
     if (idx + 1 >= TOTAL) {
       finish();
       return;

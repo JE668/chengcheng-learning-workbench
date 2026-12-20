@@ -36,4 +36,28 @@ test.describe('成长册 × 薄弱画像', () => {
     await expect(page.getByTestId('weakness-top-0')).toContainText('计算挑战');
     await expect(page.getByTestId('weakness-top-0')).toContainText('回第 1 档');
   });
+
+  test('这周的错题会排成「最该练的三类」，点进去就是只练这一类', async ({ page }) => {
+    await page.evaluate(() => {
+      const now = Date.now();
+      window.localStorage.setItem(
+        'cc:gaTagMiss:v1',
+        JSON.stringify([
+          { gameId: 'tone-detective', tag: '第 3 声', wrong: 3, at: now },
+          { gameId: 'number-hop', tag: '十以内', wrong: 1, at: now - 86400000 },
+        ])
+      );
+    });
+    await page.goto('/growth');
+    await expect(page.getByTestId('weekly-focus')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('weekly-focus-0')).toContainText('声调烤炉');
+    await expect(page.getByTestId('weekly-focus-0')).toContainText('第 3 声');
+    await expect(page.getByTestId('weekly-focus-0')).toContainText('错了 3 次');
+    await expect(page.getByTestId('weekly-focus-go-0')).toHaveAttribute(
+      'href',
+      '/games/tone-detective?focus=' + encodeURIComponent('第 3 声')
+    );
+    await page.getByTestId('weekly-focus-go-0').click();
+    await expect(page.getByTestId('ga-practice')).toContainText('只练「第 3 声」');
+  });
 });

@@ -8,6 +8,7 @@
  * ⚠️ 不要在这里引入 React / DOM / 有副作用的模块 —— 服务端会直接调用这些函数。
  */
 import { makeRng } from '@/lib/ga-engine';
+import { focusFirst } from '@/lib/game-focus';
 
 /** 1 元 = 100 分。所有金额都用「分」的整数表示，避免浮点误差。 */
 export const FEN_PER_YUAN = 100;
@@ -164,7 +165,7 @@ export function normalizeMoneyLevel(level: number): 1 | 2 | 3 {
  * 按种子生成一局的订单序列。同一 seed 永远出同一批订单（可复盘、可服务端重放）。
  * 同一局内不重复同一个商品，避免连续两单都是糖果。
  */
-export function buildMoneyRun(seed: number, level: number): MoneyRound[] {
+export function buildMoneyRun(seed: number, level: number, focus?: string): MoneyRound[] {
   const lv = normalizeMoneyLevel(level);
   const cfg = MONEY_LEVELS[lv - 1];
   const rng = makeRng(seed >>> 0 || 1);
@@ -184,7 +185,7 @@ export function buildMoneyRun(seed: number, level: number): MoneyRound[] {
       cfg.coinLimit === 'free' ? 99 : cfg.coinLimit === 'plus1' ? optimal + 1 : optimal;
     rounds.push({ good, price: good.price, paid, change, optimal, maxCoins });
   }
-  return rounds;
+  return focusFirst(rounds, focus ?? '', moneyTag);
 }
 
 /** 一单的营业额（分），用于结算页展示。 */

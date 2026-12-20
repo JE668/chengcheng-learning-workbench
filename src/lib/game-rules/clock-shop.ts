@@ -8,6 +8,7 @@
  * ⚠️ 不要在这里引入 React / DOM / 有副作用的模块 —— 服务端会直接调用这些函数。
  */
 import { makeRng } from '@/lib/ga-engine';
+import { focusFirst } from '@/lib/game-focus';
 
 const DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
@@ -130,7 +131,7 @@ export function normalizeClockLevel(level: number): 1 | 2 | 3 {
  * 按种子生成一局的报修单。同一 seed 永远出同一批时刻（可复盘、可服务端重放）。
  * 同一局内每个钟点只出现一次，避免连着两块都是三点半。
  */
-export function buildClockRun(seed: number, level: number): ClockRound[] {
+export function buildClockRun(seed: number, level: number, focus?: string): ClockRound[] {
   const lv = normalizeClockLevel(level);
   const cfg = CLOCK_LEVELS[lv - 1];
   const rng = makeRng(seed >>> 0 || 1);
@@ -147,7 +148,7 @@ export function buildClockRun(seed: number, level: number): ClockRound[] {
     usedHours.add(item.hour);
     picked.push(item);
   }
-  return picked.map((p) => ({
+  const rounds: ClockRound[] = picked.map((p) => ({
     hour: p.hour,
     minute: p.minute,
     spoken: spokenTime(p.hour, p.minute),
@@ -157,6 +158,7 @@ export function buildClockRun(seed: number, level: number): ClockRound[] {
     expectedMinuteDeg: minuteHandDeg(p.minute),
     tolerance: cfg.tolerance,
   }));
+  return focusFirst(rounds, focus ?? '', clockTag);
 }
 
 /** 复盘用的题型标签：整点 / 半点 / 几时几分。 */

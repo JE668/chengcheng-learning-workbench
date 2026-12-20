@@ -1,4 +1,5 @@
 import { makeRng } from '@/lib/ga-engine';
+import { focusFirst } from '@/lib/game-focus';
 
 /**
  * 口算守城（castle-defense）纯规则层。
@@ -144,7 +145,7 @@ export function defenseOrderLine(id: number, monster: string): string {
   return '第 ' + id + ' 波：' + monster + ' 冲过来了，算出口算，点对的炮位把它轰回去。';
 }
 
-export function buildDefenseRun(seed: number, level?: number): DefenseWave[] {
+export function buildDefenseRun(seed: number, level?: number, focus?: string): DefenseWave[] {
   const cfg = defenseConfig(level);
   const rng = makeRng(seed >>> 0 || 1);
   const waves: DefenseWave[] = [];
@@ -168,7 +169,7 @@ export function buildDefenseRun(seed: number, level?: number): DefenseWave[] {
       orderLine: defenseOrderLine(id, monster),
     });
   }
-  return waves;
+  return focusFirst(waves, focus ?? '', (w) => defenseTag(w.question));
 }
 
 /** 复盘用的题型标签：从题面看出这是哪一类算式。 */

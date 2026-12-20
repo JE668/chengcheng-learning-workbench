@@ -18,6 +18,7 @@ import {
   type MoneyRound,
   moneyTag,
 } from '@/lib/game-rules/money-shop';
+import { readFocusTag } from '@/lib/game-focus';
 
 /** 首帧/无种子时的占位局（固定种子，保证 SSR 与客户端首帧一致）。 */
 const PREVIEW_SEED = 20261218;
@@ -82,7 +83,9 @@ export default function MoneyShop({ onFinish, level = 1 }: MoneyShopProps) {
   });
 
   // 渲染用 state（首帧用固定种子的占位局；挂载后换成 URL / 服务端种子）
-  const [rounds, setRounds] = useState<MoneyRound[]>(() => buildMoneyRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<MoneyRound[]>(() =>
+    buildMoneyRun(PREVIEW_SEED, lv, readFocusTag())
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>('serve');
   const [purse, setPurse] = useState<number[]>([]);
@@ -250,7 +253,7 @@ export default function MoneyShop({ onFinish, level = 1 }: MoneyShopProps) {
   useMountEffect(() => {
     finishedRef.current = false;
     const seed = getGameSeed('money-shop') ?? timeSeed();
-    const next = buildMoneyRun(seed, lv);
+    const next = buildMoneyRun(seed, lv, readFocusTag());
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;

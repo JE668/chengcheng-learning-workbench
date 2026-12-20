@@ -23,6 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { judgeAnswer, pushRecentResult, RunStats } from './ga-engine';
 import { emitGaPulse, MOKO_BLESS_BATTERY, MOKO_CHARGE_MAX, subscribeGaPulse } from './ga-pulse';
 import { buildRecap, Recap, saveRecap } from './game-recap';
+import { recordTagMisses } from './game-tags-log';
 
 export interface GaRunOptions {
   /** 成绩归属（最近五次成绩的 localStorage 键后缀，与游戏 id 一致） */
@@ -163,6 +164,8 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
       pushRecentResult(gameId, final);
       // 📋 本局复盘落盘：结算页（GameShell/游戏自己的结算面板）读出来给孩子看
       saveRecap(gameId, buildRecap(statsRef.current.answers));
+      // 📌 顺手把错题按题型记进本周流水，成长册据此排出「最该练的 3 类」
+      recordTagMisses(gameId, statsRef.current.answers);
       onFinishRef.current(final);
     },
     [gameId]

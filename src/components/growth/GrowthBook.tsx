@@ -23,6 +23,7 @@ import { loadWeakTags } from '@/lib/game-recap';
 import { mergeRecentScores } from '@/lib/game-progress';
 import type { GameStat } from '@/lib/adventure-map';
 import WeaknessMap from '@/components/growth/WeaknessMap';
+import WeeklyFocus from '@/components/growth/WeeklyFocus';
 import {
   RECENT_LIMIT,
   buildGrowthRows,
@@ -196,6 +197,8 @@ export default function GrowthBook() {
               </p>
             </div>
           </div>
+
+          <WeeklyFocus titleOf={(id) => games.find((g) => g.id === id)?.title ?? id} />
 
           <WeaknessMap stats={stats} recent={recent} weakTags={weakTags} subject={subject} />
 

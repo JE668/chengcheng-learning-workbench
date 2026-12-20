@@ -41,3 +41,8 @@ export function makeRound(rng: Rng, level: number): Round {
 export const TIME: Record<number, number> = { 1: 100, 2: 90, 3: 80 };
 export const TOTAL = 10;
 export const BATTERY = 10;
+
+/** 复盘用题型标签：一个一个数，还是跳着数（每次加 2/3/4/5）。 */
+export function countTag(round: { type: 'count' | 'skip' }): string {
+  return round.type === 'skip' ? '跳着数' : '一个一个数';
+}

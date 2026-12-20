@@ -8,6 +8,7 @@
  * ⚠️ 不要在这里引入 React / DOM / 有副作用的模块 —— 服务端会直接调用这些函数。
  */
 import { makeRng } from '@/lib/ga-engine';
+import { focusFirst } from '@/lib/game-focus';
 
 export interface LeftPart {
   id: string;
@@ -460,7 +461,7 @@ export function normalizeHanziLevel(level: number): 1 | 2 | 3 {
  * 按种子生成一局订单：先定顾客顺序，再给每位顾客配小货架选项。
  * 选项里始终包含正确答案，且不会出现重复项；同一 seed + level 在任何端得到同一盘。
  */
-export function buildShopRun(seed: number, level: number): ShopRound[] {
+export function buildShopRun(seed: number, level: number, focus?: string): ShopRound[] {
   const lv = normalizeHanziLevel(level);
   const cfg = HANZI_LEVELS[lv - 1];
   const rng = makeRng(seed >>> 0 || 1);
@@ -478,7 +479,7 @@ export function buildShopRun(seed: number, level: number): ShopRound[] {
   const poolLeftIds = Array.from(new Set(pool.map((w) => w.left)));
   const poolRightIds = Array.from(new Set(pool.map((w) => w.right)));
 
-  return sequence.map((word) => {
+  const rounds: ShopRound[] = sequence.map((word) => {
     const correctLeft = LEFT_MAP[word.left];
     const correctRight = RIGHT_MAP[word.right];
 
@@ -507,4 +508,10 @@ export function buildShopRun(seed: number, level: number): ShopRound[] {
       rightOptions: rng.shuffle([correctRight, ...rightDistractors]),
     };
   });
+  return focusFirst(rounds, focus ?? '', (r) => radicalTag(r.word));
+}
+
+/** 复盘用题型标签：这一单考的是哪个偏旁（左件管意思）。 */
+export function radicalTag(word: SignWord): string {
+  return leftPart(word.left)?.name ?? '偏旁';
 }

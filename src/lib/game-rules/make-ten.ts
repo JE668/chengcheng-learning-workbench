@@ -103,3 +103,16 @@ export function makeProblem(rng: Rng, lv: number): Q {
 
 export const LEVEL_TIME = [80, 75, 70, 65, 60];
 export const BATTERY = 10;
+
+/** 复盘用题型标签：五种题各叫一个名字，错了要能点名是哪一种。 */
+const KIND_TAG: Record<Q['kind'], string> = {
+  compose: '凑十法',
+  break: '破十法',
+  carry: '进位加',
+  borrow: '退位减',
+  mixed: '混合',
+};
+
+export function kindTag(q: Q): string {
+  return KIND_TAG[q.kind] ?? '凑十法';
+}

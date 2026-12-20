@@ -9,7 +9,7 @@ import { Protractor } from '@/components/machines/Protractor';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-import { ROUNDS, TOL, BATTERY, Round, makeRounds } from '@/lib/game-rules/angle-magic';
+import { ROUNDS, TOL, BATTERY, Round, makeRounds, angleTag } from '@/lib/game-rules/angle-magic';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 角度魔法：拖动光线对准靶角度，发射流星箭。
@@ -64,7 +64,7 @@ export default function AngleMagic({
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok);
+    ga.answer(ok, angleTag({ target }));
     // 精度奖励：5° 内 +20，10° 内 +10（连击奖励仍由 judgeAnswer 给）
     if (diff <= tol.great) ga.bonus(20);
     else if (diff <= tol.good) ga.bonus(10);

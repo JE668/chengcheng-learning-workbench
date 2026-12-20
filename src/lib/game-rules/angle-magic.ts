@@ -19,3 +19,11 @@ export function makeRounds(rng: ReturnType<typeof makeRng>, total: number): Roun
   const pool = rng.shuffle(TARGETS);
   return Array.from({ length: total }, (_, i) => ({ target: pool[i % pool.length] }));
 }
+
+/** 复盘用题型标签：目标角是锐角、直角还是钝角。 */
+export function angleTag(round: { target: number }): string {
+  const t = round.target;
+  if (t < 90) return '锐角';
+  if (t === 90) return '直角';
+  return '钝角';
+}

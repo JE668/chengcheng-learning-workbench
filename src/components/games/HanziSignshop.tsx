@@ -17,7 +17,9 @@ import {
   normalizeHanziLevel,
   rightPart,
   type ShopRound,
+  radicalTag,
 } from '@/lib/game-rules/hanzi-signshop';
+import { readFocusTag } from '@/lib/game-focus';
 
 /** 首帧/无种子时的占位局（固定种子，保证 SSR 与客户端首帧一致）。 */
 const PREVIEW_SEED = 20261213;
@@ -87,7 +89,9 @@ export default function HanziSignshop({ onFinish, level = 1 }: HanziSignshopProp
   });
 
   // 渲染用的 state（首帧用固定种子的占位局；挂载后换成 URL / 服务端种子）
-  const [rounds, setRounds] = useState<ShopRound[]>(() => buildShopRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ShopRound[]>(() =>
+    buildShopRun(PREVIEW_SEED, lv, readFocusTag())
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>('choose');
   const [pickedLeft, setPickedLeft] = useState<string | null>(null);
@@ -130,12 +134,18 @@ export default function HanziSignshop({ onFinish, level = 1 }: HanziSignshopProp
     setPatiencePct(100);
   }
 
+  /** 复盘用题型标签：拿当前这一单的偏旁，错单和成单都带上。 */
+  function currentRadicalTag(): string {
+    const r = roundsRef.current[roundIdxRef.current];
+    return r ? radicalTag(r.word) : '偏旁';
+  }
+
   /** 答错 / 超时的统一出口：记一次流水 + 熄一盏灯笼；灯笼归零即收摊。 */
   function applyWrong(action: unknown[], text: string, kind: FeedbackKind) {
     if (phaseRef.current !== 'choose') return;
     goPhase('wrong');
     recordGameAction(action);
-    run.answer(false);
+    run.answer(false, currentRadicalTag());
     try {
       sfxWrong();
       if (typeof navigator.vibrate === 'function') navigator.vibrate([40, 40, 40]);
@@ -210,7 +220,7 @@ export default function HanziSignshop({ onFinish, level = 1 }: HanziSignshopProp
     recordGameAction([L, R]);
     if (L === word.left && R === word.right) {
       goPhase('ok');
-      const delta = run.answer(true);
+      const delta = run.answer(true, currentRadicalTag());
       popSeqRef.current += 1;
       setPop({ delta, key: popSeqRef.current });
       try {
@@ -291,7 +301,7 @@ export default function HanziSignshop({ onFinish, level = 1 }: HanziSignshopProp
   useMountEffect(() => {
     finishedRef.current = false;
     const seed = getGameSeed('hanzi-signshop') ?? timeSeed();
-    const next = buildShopRun(seed, lv);
+    const next = buildShopRun(seed, lv, readFocusTag());
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;

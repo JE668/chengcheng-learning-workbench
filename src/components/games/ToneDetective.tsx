@@ -32,6 +32,7 @@ import {
   type ToneBakeRound,
   toneTag,
 } from '@/lib/game-rules/tone-detective';
+import { readFocusTag } from '@/lib/game-focus';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -74,7 +75,9 @@ export default function ToneDetective({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ToneBakeRound[]>(() => buildToneBakeRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ToneBakeRound[]>(() =>
+    buildToneBakeRun(PREVIEW_SEED, lv, readFocusTag())
+  );
   const [idx, setIdx] = useState(0);
   const [burns, setBurns] = useState(cfg.burns);
   const [phase, setPhase] = useState<Phase>('bake');
@@ -131,7 +134,7 @@ export default function ToneDetective({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildToneBakeRun(seed, lv);
+    const next = buildToneBakeRun(seed, lv, readFocusTag());
     roundsRef.current = next;
     setRounds(next);
     idxRef.current = 0;
