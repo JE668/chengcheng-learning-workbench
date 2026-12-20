@@ -145,4 +145,29 @@ describe('GameShell × 萌可同行', () => {
     expect(trend.getAttribute('data-best')).toBe('120');
     expect(trend.textContent).toContain('比上次 +90');
   });
+
+  it('结算页展示上一局的复盘（慢题 / 连击 / 薄弱题型）', async () => {
+    // useGaRun.finish 在调 onFinish 之前就把复盘落了盘，这里直接摆一份进去，
+    // 验证 GameShell 会把它读出来并渲染成面板。
+    localStorage.setItem(
+      'cc:gaRecap:v1:math-challenge',
+      JSON.stringify({
+        total: 8,
+        correct: 6,
+        avgMs: 3000,
+        lines: ['对了 6/8，平均每题 3.0 秒。', '第 7 题卡了 9.0 秒，先跳过它、回头再想会更快。'],
+        slowest: { q: 7, ms: 9000 },
+        breakAt: null,
+        weakTag: null,
+      })
+    );
+    renderShell();
+    fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    fireEvent.click(screen.getByText('交卷'));
+    await waitFor(() => expect(screen.getByTestId('ga-recap')).toBeTruthy());
+    const box = screen.getByTestId('ga-recap');
+    expect(box.getAttribute('data-lines')).toBe('2');
+    expect(box.textContent).toContain('第 7 题卡了 9.0 秒');
+  });
 });

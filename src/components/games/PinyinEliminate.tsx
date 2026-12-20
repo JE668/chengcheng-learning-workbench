@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -84,8 +85,9 @@ export default function PinyinEliminate({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-4 md:p-6">
+    <GameStage className="p-4 md:p-6">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
@@ -111,6 +113,6 @@ export default function PinyinEliminate({
           </button>
         ))}
       </div>
-    </div>
+    </GameStage>
   );
 }

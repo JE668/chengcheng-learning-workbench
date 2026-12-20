@@ -63,6 +63,19 @@ export default function GamesPage() {
           </Link>
         ))}
       <Link
+        href="/games/quest"
+        data-testid="quest-entry"
+        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-lg hover:scale-[1.02] transition"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-lg font-black">🧭 今日三关</div>
+            <div className="text-sm opacity-90">三科各一关，接着跑；跑完三关盖一枚徽章</div>
+          </div>
+          <div className="text-3xl">➡️</div>
+        </div>
+      </Link>
+      <Link
         href="/growth"
         data-testid="growth-entry"
         className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg hover:scale-[1.02] transition"

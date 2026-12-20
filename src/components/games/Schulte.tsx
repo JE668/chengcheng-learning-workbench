@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -118,17 +119,18 @@ export default function Schulte({
     String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0');
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
         streak={ga.streak}
         extra={'下一个 ' + next}
       />
-      <div className="mb-3 font-bold text-violet-900">⏱️ {fmt}</div>
-      <p className="text-lg text-gray-600 mb-4">
-        按顺序点出 <span className="font-extrabold text-sky-700">1 → {size * size}</span>
+      <div className="mb-3 font-bold text-amber-100">⏱️ {fmt}</div>
+      <p className="text-lg text-white/75 mb-4">
+        按顺序点出 <span className="font-extrabold text-sky-300">1 → {size * size}</span>
         ，越快越好！
       </p>
       <div
@@ -159,14 +161,14 @@ export default function Schulte({
       <div className="mt-4 flex items-center justify-center gap-3">
         <button
           onClick={restart}
-          className="px-5 py-2 rounded-full bg-moko-violet/10 text-violet-900 font-bold hover:bg-moko-violet/20 active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-violet/10 text-amber-100 font-bold hover:bg-white/20 active:scale-95 transition"
         >
           🔀 换一批
         </button>
       </div>
       {mistakes > 0 && (
-        <p className="text-sm text-gray-500 mt-3">点错 {mistakes} 次（会扣一点分）</p>
+        <p className="text-sm text-white/60 mt-3">点错 {mistakes} 次（会扣一点分）</p>
       )}
-    </div>
+    </GameStage>
   );
 }

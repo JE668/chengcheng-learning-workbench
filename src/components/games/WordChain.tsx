@@ -5,6 +5,7 @@ import { speakZh } from '@/lib/speak';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -70,19 +71,20 @@ export default function WordChain({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
         streak={ga.streak}
         time={time}
       />
-      <p className="text-lg text-gray-600 mb-2">
+      <p className="text-lg text-white/75 mb-2">
         词语接龙：下一个词要以「
-        <span className="font-extrabold text-sky-700">{lastChar(q.prompt)}</span>」开头
+        <span className="font-extrabold text-sky-300">{lastChar(q.prompt)}</span>」开头
       </p>
-      <div className="text-4xl md:text-5xl font-black text-violet-900 mb-2 py-3">{q.prompt}</div>
+      <div className="text-4xl md:text-5xl font-black text-amber-100 mb-2 py-3">{q.prompt}</div>
       <button onClick={() => speakZh(q.prompt, 0.8)} className="mb-5 text-2xl" aria-label="朗读">
         🔊
       </button>
@@ -97,7 +99,7 @@ export default function WordChain({
                 feedback && w === q.correct
                   ? 'bg-emerald-600 text-white'
                   : feedback && !feedback.ok && w !== q.correct
-                    ? 'bg-gray-200 text-gray-600'
+                    ? 'bg-white/15 text-white/70'
                     : 'bg-gradient-to-r from-moko-purple to-moko-violet text-white hover:scale-105'
               }`}
             >
@@ -118,15 +120,17 @@ export default function WordChain({
         type="button"
         data-testid="machine-fallback"
         onClick={() => setPlain((v) => !v)}
-        className="mt-3 text-xs font-bold text-gray-500 underline"
+        className="mt-3 text-xs font-bold text-white/60 underline"
       >
         {plain ? '回到接龙挂钩' : '不会玩这个机关？换成按钮选'}
       </button>
       {feedback && (
-        <p className={`text-lg font-bold mt-3 ${feedback.ok ? 'text-green-600' : 'text-red-500'}`}>
+        <p
+          className={`text-lg font-bold mt-3 ${feedback.ok ? 'text-emerald-300' : 'text-rose-300'}`}
+        >
           {feedback.ok ? '✅ 接对啦！' : `正确接龙：${q.correct}`}
         </p>
       )}
-    </div>
+    </GameStage>
   );
 }

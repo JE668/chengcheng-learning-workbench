@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -75,8 +76,9 @@ export default function LetterAdventure({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
@@ -84,13 +86,13 @@ export default function LetterAdventure({
         time={time}
         extra={idx + 1 + '/' + total}
       />
-      <p className="text-gray-600 mb-4">找出空缺的字母</p>
-      <div className="flex justify-center gap-2 md:gap-4 mb-8 text-3xl md:text-5xl font-black text-violet-900">
+      <p className="text-white/75 mb-4">找出空缺的字母</p>
+      <div className="flex justify-center gap-2 md:gap-4 mb-8 text-3xl md:text-5xl font-black text-amber-100">
         {round.seq.map((c, i) => (
           <div
             key={i}
             className={`w-14 h-14 md:w-20 md:h-20 rounded-xl flex items-center justify-center shadow ${
-              i === round.hiddenAt ? 'bg-pink-600 text-white' : 'bg-yellow-100'
+              i === round.hiddenAt ? 'bg-pink-600 text-white' : 'bg-yellow-100 text-violet-900'
             }`}
           >
             {i === round.hiddenAt ? '?' : c}
@@ -121,10 +123,10 @@ export default function LetterAdventure({
         type="button"
         data-testid="machine-fallback"
         onClick={() => setPlain((v) => !v)}
-        className="mt-3 text-xs font-bold text-gray-500 underline"
+        className="mt-3 text-xs font-bold text-white/60 underline"
       >
         {plain ? '回到字母转盘' : '不会玩这个机关？换成按钮选'}
       </button>
-    </div>
+    </GameStage>
   );
 }

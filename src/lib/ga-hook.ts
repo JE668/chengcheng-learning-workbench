@@ -22,6 +22,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { judgeAnswer, pushRecentResult, RunStats } from './ga-engine';
 import { emitGaPulse, MOKO_BLESS_BATTERY, MOKO_CHARGE_MAX, subscribeGaPulse } from './ga-pulse';
+import { buildRecap, Recap, saveRecap } from './game-recap';
 
 export interface GaRunOptions {
   /** 成绩归属（最近五次成绩的 localStorage 键后缀，与游戏 id 一致） */
@@ -47,14 +48,16 @@ export interface GaRun {
   charge: number;
   /** 消耗满格能量回复 MOKO_BLESS_BATTERY 电量；能量不足或已结算返回 false */
   bless: () => boolean;
-  /** 记录一次作答，返回本次得分增量 */
-  answer: (ok: boolean) => number;
+  /** 记录一次作答（tag 可选：进位/声调/反义词…，用于结算页复盘），返回本次得分增量 */
+  answer: (ok: boolean, tag?: string) => number;
   /** 把额外奖励分计入本局（如「剩余时间奖励」） */
   bonus: (extra: number) => void;
   /** 结算（幂等）：写最近五次 + 打复盘日志 + 回调 onFinish */
   finish: (extraScore?: number) => void;
-  /** 本局复盘摘要（结算页展示） */
+  /** 本局复盘摘要（一行文案） */
   summary: () => string;
+  /** 本局结构化复盘（慢题/连击断点/薄弱题型） */
+  recap: () => Recap;
   /** 最近五次成绩（旧→新） */
   recent: () => number[];
   /** 是否已结算 */
@@ -86,7 +89,7 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
   }, [opts.onFinish]);
 
   const answer = useCallback(
-    (ok: boolean): number => {
+    (ok: boolean, tag?: string): number => {
       const r = judgeAnswer({
         ok: ok ? 'correct' : 'wrong',
         streak: streakRef.current,
@@ -97,7 +100,7 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
       scoreRef.current += r.scoreDelta;
       setStreak(r.streak);
       setScore(scoreRef.current);
-      statsRef.current.mark(statsRef.current.total + 1, ok, r.streak);
+      statsRef.current.mark(statsRef.current.total + 1, ok, r.streak, tag);
       if (ok) {
         chargeRef.current = Math.min(MOKO_CHARGE_MAX, chargeRef.current + 1);
         setCharge(chargeRef.current);
@@ -158,12 +161,15 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
       const summary = statsRef.current.summary();
       if (summary) console.info('[' + gameId + '] ' + summary);
       pushRecentResult(gameId, final);
+      // 📋 本局复盘落盘：结算页（GameShell/游戏自己的结算面板）读出来给孩子看
+      saveRecap(gameId, buildRecap(statsRef.current.answers));
       onFinishRef.current(final);
     },
     [gameId]
   );
 
   const summary = useCallback(() => statsRef.current.summary(), []);
+  const recap = useCallback(() => buildRecap(statsRef.current.answers), []);
   const recent = useCallback(() => getRecentFor(gameId), [gameId]);
   const isFinished = useCallback(() => finishedRef.current, []);
 
@@ -192,6 +198,7 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
     bonus,
     finish,
     summary,
+    recap,
     recent,
     isFinished,
     reset,

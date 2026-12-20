@@ -19,6 +19,10 @@ import { beginGameRun, endGameRun, getActiveGameRun, getGameActions } from '@/li
 import { playTts } from '@/lib/speak';
 import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 import { buildScoreTrend } from '@/lib/score-trend';
+import { loadRecap } from '@/lib/game-recap';
+import GameRecap from '@/components/games/GameRecap';
+import Link from 'next/link';
+import { markQuestStage } from '@/lib/game-quest';
 
 // 游戏外壳：所有小游戏共用的一层「街机框」。
 //
@@ -36,6 +40,7 @@ export default function GameShell({
   levels,
   children,
   onScore,
+  quest,
 }: {
   gameId: string;
   title: string;
@@ -47,6 +52,8 @@ export default function GameShell({
     level: number;
   }) => React.ReactNode;
   onScore?: () => void;
+  /** 从「今日三关」进来时带上：结算时把这一站记进当天的路线进度 */
+  quest?: { day: string; index: number } | null;
 }) {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -60,6 +67,8 @@ export default function GameShell({
   const [level, setLevel] = useState(1);
   /** 🎮 GA 风格：结算页展示最近五次成绩（last-five-results），null=无记录 */
   const [recent, setRecent] = useState<number[] | null>(null);
+  /** 📋 上一局的复盘（由 useGaRun.finish 落盘，结算页读出来） */
+  const [recapLines, setRecapLines] = useState<string[]>([]);
   /**
    * 服务端台账里的历史最高分（跨设备）：localStorage 只覆盖本机，
    * 换台设备进来时这里才是真纪录；0 = 还没读到 / 服务端没有记录。
@@ -147,6 +156,10 @@ export default function GameShell({
     } catch {}
     setFinished(true);
     setStarted(false);
+    // 📋 复盘先读出来：useGaRun.finish 在调 onFinish 之前就已经落盘
+    setRecapLines(loadRecap(gameId)?.lines ?? []);
+    // 🧭 今日三关：赢一局就记一站（记在结算开头，早退分支也漏不了）
+    if (quest) markQuestStage(quest.day, quest.index);
     // 依据本次成绩调整下一局的难度档位（发挥好升档、退步降档）。
     setLevel(recordGameResult(gameId, finalScore, maxLevels));
     // 这一局的 settled 记录刚写进台账：作废统计缓存，冒险地图下次打开重拉。
@@ -487,7 +500,18 @@ export default function GameShell({
                 {'📈 ' + trend.summary}
               </p>
             )}
-            <div className="flex justify-center gap-3">
+            {/* 📋 这局复盘：慢题 / 连击断点 / 薄弱题型 */}
+            <GameRecap recap={{ lines: recapLines }} />
+            <div className="flex flex-wrap justify-center gap-3">
+              {quest && (
+                <Link
+                  href={'/games/quest?day=' + quest.day}
+                  data-testid="quest-back"
+                  className="tap rounded-full bg-emerald-700 px-6 py-3 font-bold text-white shadow transition hover:scale-105"
+                >
+                  🧭 回今日路线
+                </Link>
+              )}
               <button
                 onClick={() => {
                   setFinished(false);
@@ -495,6 +519,7 @@ export default function GameShell({
                   setMsg('');
                   setMokoMsg('');
                   setBondGain(null);
+                  setRecapLines([]);
                   void startRun(level);
                 }}
                 className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"

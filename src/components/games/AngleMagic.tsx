@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { Protractor } from '@/components/machines/Protractor';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
@@ -76,15 +77,16 @@ export default function AngleMagic({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
         streak={ga.streak}
         extra={idx + 1 + '/' + total}
       />
-      <div className="mb-4 font-bold text-violet-900">目标角度：{target}°</div>
+      <div className="mb-4 font-bold text-amber-100">目标角度：{target}°</div>
       <Protractor angle={angle} onChange={setAngle} disabled={done} />
       <button
         onClick={shoot}
@@ -94,7 +96,7 @@ export default function AngleMagic({
       </button>
       {last && (
         <p
-          className={`mt-3 text-base font-bold ${last.pts > 0 ? 'text-green-600' : 'text-red-500'}`}
+          className={`mt-3 text-base font-bold ${last.pts > 0 ? 'text-emerald-300' : 'text-rose-300'}`}
         >
           差 {last.diff}°{' '}
           {last.diff <= tol.great
@@ -106,6 +108,6 @@ export default function AngleMagic({
                 : '· 再近一点'}
         </p>
       )}
-    </div>
+    </GameStage>
   );
 }

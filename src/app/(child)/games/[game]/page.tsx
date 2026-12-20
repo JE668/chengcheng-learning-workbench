@@ -2,7 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import type { ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
+import { useMountEffect } from '@/lib/use-mount-effect';
 import GameShell from '@/components/GameShell';
 import { games } from '@/lib/moko';
 
@@ -82,12 +83,29 @@ const gameMap: Record<string, ComponentType<GameProps>> = {
 
 export default function GamePage() {
   const { game } = useParams<{ game: string }>();
+  // 🧭 今日三关进来时带 ?quest=<下标>&day=<日期>。
+  // 不用 useSearchParams：它会让整页变成需要 Suspense 的动态渲染，
+  // 这里只是结算页多一个按钮，挂载后从地址栏读一次就够了。
+  const [quest, setQuest] = useState<{ day: string; index: number } | null>(null);
+  useMountEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const day = sp.get('day');
+    const idx = Number(sp.get('quest'));
+    if (day && sp.has('quest') && Number.isInteger(idx) && idx >= 0) setQuest({ day, index: idx });
+  });
+
   const info = games.find((g) => g.id === game);
   const Component = gameMap[game];
   if (!info || !Component) return <div className="text-center py-20 text-gray-500">游戏不存在</div>;
 
   return (
-    <GameShell gameId={info.id} title={info.title} mokoKey={info.mokoKey} levels={info.levels}>
+    <GameShell
+      gameId={info.id}
+      title={info.title}
+      mokoKey={info.mokoKey}
+      levels={info.levels}
+      quest={quest}
+    >
       {({ onFinish, level }) => <Component onFinish={onFinish} level={level} />}
     </GameShell>
   );

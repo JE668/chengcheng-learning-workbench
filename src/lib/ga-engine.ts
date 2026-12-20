@@ -109,6 +109,8 @@ export interface RunAnswer {
   /** 答对该题用时（毫秒） */
   ms: number;
   streak: number;
+  /** 题型标签（可选）：进位 / 声调 / 反义词… */
+  tag?: string;
 }
 
 /**
@@ -124,9 +126,9 @@ export class RunStats {
     this.t0 = Date.now();
   }
 
-  mark(q: number, ok: boolean, streak: number) {
+  mark(q: number, ok: boolean, streak: number, tag?: string) {
     const now = Date.now();
-    this.answers.push({ q, ok, ms: Math.max(0, now - this.t0), streak });
+    this.answers.push({ q, ok, ms: Math.max(0, now - this.t0), streak, tag });
     this.t0 = now;
   }
 

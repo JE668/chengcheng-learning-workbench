@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { CountBoard } from '@/components/machines/CountBoard';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
@@ -77,8 +78,9 @@ export default function CountChallenge({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
@@ -86,7 +88,7 @@ export default function CountChallenge({
         time={time}
         extra={idx + 1 + '/' + TOTAL}
       />
-      <p className="text-xl font-bold text-violet-900 mb-4">{round.prompt}</p>
+      <p className="text-xl font-bold text-amber-100 mb-4">{round.prompt}</p>
       {round.type === 'count' && (
         // 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限 12）。
         // key 用 idx：换题时机关复位，上一题数过的星星不会带过来。
@@ -95,11 +97,11 @@ export default function CountChallenge({
         </div>
       )}
       {round.type === 'skip' && (
-        <div className="text-3xl font-black text-amber-700 mb-6 flex justify-center gap-3">
+        <div className="text-3xl font-black text-amber-200 mb-6 flex justify-center gap-3">
           {round.seq.slice(0, -1).map((n, i) => (
             <span key={i}>{n}</span>
           ))}
-          <span className="text-rose-600">?</span>
+          <span className="text-rose-300">?</span>
         </div>
       )}
       {round.type === 'skip' && (
@@ -109,7 +111,7 @@ export default function CountChallenge({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
-            className="w-32 text-center text-3xl font-black rounded-2xl border-4 border-moko-pink py-2"
+            className="w-32 text-center text-3xl font-black rounded-2xl border-4 border-moko-pink bg-white/10 py-2 text-white"
             placeholder="?"
             aria-label="答案"
           />
@@ -122,10 +124,10 @@ export default function CountChallenge({
         </div>
       )}
       {lastOk !== null && (
-        <p className={`mt-3 text-base font-bold ${lastOk ? 'text-green-600' : 'text-red-500'}`}>
+        <p className={`mt-3 text-base font-bold ${lastOk ? 'text-emerald-300' : 'text-rose-300'}`}>
           {lastOk ? '✅ 答对啦，电量回了一点' : '再数一遍试试～'}
         </p>
       )}
-    </div>
+    </GameStage>
   );
 }

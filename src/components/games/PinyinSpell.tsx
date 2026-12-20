@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { speakPinyin } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
@@ -65,16 +66,17 @@ export default function PinyinSpell({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
         streak={ga.streak}
         time={time}
       />
-      <p className="text-base text-gray-500 mb-3">声母 ＋ 韵母(带声调) ＝ 拼出一个音节</p>
-      <div className="text-3xl md:text-4xl font-black text-violet-900 mb-2 py-3">
+      <p className="text-base text-white/60 mb-3">声母 ＋ 韵母(带声调) ＝ 拼出一个音节</p>
+      <div className="text-3xl md:text-4xl font-black text-amber-100 mb-2 py-3">
         {q.init} ＋ {q.toneFinal} ＝ ?
       </div>
       <button
@@ -109,13 +111,13 @@ export default function PinyinSpell({
         type="button"
         data-testid="machine-fallback"
         onClick={() => setPlain((v) => !v)}
-        className="mt-3 text-xs font-bold text-gray-500 underline"
+        className="mt-3 text-xs font-bold text-white/60 underline"
       >
         {plain ? '回到拼音积木' : '不会玩这个机关？换成按钮选'}
       </button>
       {ga.lowBattery && (
-        <p className="mt-3 text-sm font-bold text-rose-600">🪫 电量用完了，本局结算</p>
+        <p className="mt-3 text-sm font-bold text-rose-300">🪫 电量用完了，本局结算</p>
       )}
-    </div>
+    </GameStage>
   );
 }

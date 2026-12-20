@@ -5,6 +5,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
+import GameStage from './GameStage';
 import { DialMachine } from '@/components/machines/DialMachine';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -14,14 +15,14 @@ import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 function TenFrame({ filled }: { filled: number }) {
   const cells = Array.from({ length: 10 }, (_, i) => i < filled);
   return (
-    <div className="inline-grid grid-cols-5 gap-1.5 bg-blue-50 rounded-2xl p-3">
+    <div className="inline-grid grid-cols-5 gap-1.5 bg-white/10 rounded-2xl p-3">
       {cells.map((on, i) => (
         <div
           key={i}
           className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-lg transition-all duration-300 ${
             on
               ? 'bg-sky-700 text-white scale-100'
-              : 'border-2 border-dashed border-gray-300 text-gray-500'
+              : 'border-2 border-dashed border-white/30 text-white/60'
           }`}
         >
           {on ? '●' : ''}
@@ -96,15 +97,16 @@ export default function MakeTen({
             : '混合运算：加加减减两步走';
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-6 text-center">
+    <GameStage className="p-6 text-center">
       <GaHud
+        tone="dark"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
         streak={ga.streak}
         time={time}
       />
-      <p className="text-base text-gray-500 mb-3">{hint}</p>
+      <p className="text-base text-white/60 mb-3">{hint}</p>
       {q.frames.length > 0 && (
         <div className="flex flex-wrap justify-center gap-3 mb-5">
           {q.frames.map((f, i) => (
@@ -112,18 +114,18 @@ export default function MakeTen({
           ))}
         </div>
       )}
-      <div className="text-4xl md:text-5xl font-black text-violet-900 mb-6 py-3">{q.text}</div>
+      <div className="text-4xl md:text-5xl font-black text-amber-100 mb-6 py-3">{q.text}</div>
       {/* 拨号盘替代四宫格：孩子要把答案算出来再拨到刻度上，不能靠认按钮位置蒙。 */}
       <DialMachine
         key={round}
         options={q.choices.map(String)}
-        variant="light"
+        variant="dark"
         locked={done}
         onChoose={(index) => pick(q.choices[index])}
       />
       {ga.lowBattery && (
-        <p className="mt-3 text-sm font-bold text-rose-600">🪫 电量用完了，本局结算</p>
+        <p className="mt-3 text-sm font-bold text-rose-300">🪫 电量用完了，本局结算</p>
       )}
-    </div>
+    </GameStage>
   );
 }
