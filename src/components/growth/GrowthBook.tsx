@@ -19,6 +19,7 @@ import {
   loadMergedGameStats,
   readLocalGameStats,
 } from '@/lib/game-stats-client';
+import { loadWeakTags } from '@/lib/game-recap';
 import { mergeRecentScores } from '@/lib/game-progress';
 import type { GameStat } from '@/lib/adventure-map';
 import WeaknessMap from '@/components/growth/WeaknessMap';
@@ -73,6 +74,7 @@ export default function GrowthBook() {
   const [ready, setReady] = useState(false);
   const [stats, setStats] = useState<Record<string, GameStat>>({});
   const [recent, setRecent] = useState<Record<string, number[]>>({});
+  const [weakTags, setWeakTags] = useState<Record<string, string>>({});
   const [subject, setSubject] = useState('all');
   const [onlyPlayed, setOnlyPlayed] = useState(false);
 
@@ -87,6 +89,7 @@ export default function GrowthBook() {
       for (const g of games) localRecent[g.id] = getRecentResults(g.id);
       setStats(localStats);
       setRecent(localRecent);
+      setWeakTags(loadWeakTags(games.map((g) => g.id)));
       setReady(true);
 
       let serverStats: Record<string, GameStat> | null = null;
@@ -194,7 +197,7 @@ export default function GrowthBook() {
             </div>
           </div>
 
-          <WeaknessMap stats={stats} recent={recent} subject={subject} />
+          <WeaknessMap stats={stats} recent={recent} weakTags={weakTags} subject={subject} />
 
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {chips.map((c) => (

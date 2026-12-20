@@ -43,4 +43,12 @@ describe('成长册 × 薄弱画像', () => {
     expect(screen.queryByTestId('weakness-row-数学')).toBeNull();
     expect(screen.getByTestId('weakness-top-0').textContent).toContain('单词烘焙房');
   });
+
+  it('最近一局常错的题型挂在最该补的那一条上', () => {
+    render(<WeaknessMap stats={STATS} recent={RECENT} weakTags={{ 'math-challenge': '凑 10' }} />);
+    expect(screen.getByTestId('weakness-tag-0').textContent).toContain('常错：凑 10');
+    expect(screen.getByTestId('weakness-tile-math-challenge').getAttribute('title')).toContain(
+      '凑 10'
+    );
+  });
 });

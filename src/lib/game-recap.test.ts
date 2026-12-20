@@ -1,5 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { buildRecap, loadRecap, recapSummary, saveRecap, RecapAnswer } from '@/lib/game-recap';
+import {
+  buildRecap,
+  loadRecap,
+  loadWeakTags,
+  recapSummary,
+  saveRecap,
+  RecapAnswer,
+} from '@/lib/game-recap';
 
 function ans(q: number, ok: boolean, ms: number, streak: number, tag?: string): RecapAnswer {
   return { q, ok, ms, streak, tag };
@@ -98,5 +105,24 @@ describe('复盘落盘 saveRecap / loadRecap', () => {
   it('summary 把几行拼成一句', () => {
     const r = buildRecap([ans(1, false, 900, 0), ans(2, true, 900, 1)]);
     expect(recapSummary(r)).toBe(r.lines.join(' '));
+  });
+});
+
+describe('薄弱题型批量读', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('只收集真的留了薄弱题型的游戏', () => {
+    saveRecap(
+      'tone-detective',
+      buildRecap([
+        ans(1, false, 900, 0, '第 3 声'),
+        ans(2, false, 900, 0, '第 3 声'),
+        ans(3, true, 900, 1),
+      ])
+    );
+    saveRecap('clock-shop', buildRecap([ans(1, true, 900, 1), ans(2, true, 900, 2)]));
+    expect(loadWeakTags(['tone-detective', 'clock-shop', 'nothing-here'])).toEqual({
+      'tone-detective': '第 3 声',
+    });
   });
 });

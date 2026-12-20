@@ -168,3 +168,13 @@ export function loadRecap(gameId: string): Recap | null {
     return null;
   }
 }
+
+/** 批量读出每个游戏最近一局的薄弱题型（没有就跳过）。成长册用。 */
+export function loadWeakTags(ids: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const id of ids) {
+    const tag = loadRecap(id)?.weakTag;
+    if (tag) out[id] = tag;
+  }
+  return out;
+}

@@ -29,10 +29,12 @@ const LEGEND: WeakBand[] = ['strong', 'ok', 'weak', 'veryWeak', 'untried'];
 export default function WeaknessMap({
   stats,
   recent,
+  weakTags = {},
   subject = 'all',
 }: {
   stats: Record<string, GameStat>;
   recent: Record<string, number[]>;
+  weakTags?: Record<string, string>;
   subject?: string;
 }) {
   const rows = useMemo<WeakRow[]>(
@@ -47,9 +49,10 @@ export default function WeaknessMap({
           plays: stat?.plays ?? 0,
           level: stat?.level ?? 1,
           recent: recent[g.id] ?? [],
+          weakTag: weakTags[g.id],
         });
       }),
-    [stats, recent]
+    [stats, recent, weakTags]
   );
 
   const shown = useMemo(
@@ -94,6 +97,14 @@ export default function WeaknessMap({
                   <span className="mt-0.5 block text-[11px] font-bold text-gray-600">
                     {r.reason}
                   </span>
+                  {r.weakTag ? (
+                    <span
+                      data-testid={'weakness-tag-' + i}
+                      className="mt-1 inline-block rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-600 ring-1 ring-rose-200"
+                    >
+                      常错：{r.weakTag}
+                    </span>
+                  ) : null}
                 </span>
               </Link>
             </li>
@@ -119,7 +130,7 @@ export default function WeaknessMap({
                   data-testid={'weakness-tile-' + r.gameId}
                   data-band={r.band}
                   data-score={r.score}
-                  title={r.reason}
+                  title={r.weakTag ? r.reason + ' 常错：' + r.weakTag : r.reason}
                   className={
                     'rounded-lg px-2 py-1 text-[11px] font-bold transition hover:scale-105 ' +
                     BAND_STYLE[r.band]

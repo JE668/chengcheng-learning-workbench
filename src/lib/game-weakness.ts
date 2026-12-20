@@ -19,6 +19,8 @@ export interface WeakInput {
   level: number;
   /** 最近五次成绩，旧 → 新 */
   recent: number[];
+  /** 最近一局复盘里最常错的题型（没有就不传） */
+  weakTag?: string;
 }
 
 export interface WeakRow extends WeakInput {
