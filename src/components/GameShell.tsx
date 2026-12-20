@@ -24,6 +24,7 @@ import GameRecap from '@/components/games/GameRecap';
 import Link from 'next/link';
 import { markQuestStage } from '@/lib/game-quest';
 import { canFocus, focusLink, readFocusTag } from '@/lib/game-focus';
+import { focusLine, lastFocusRun, recordFocusRun, type FocusRun } from '@/lib/game-focus-log';
 
 // 游戏外壳：所有小游戏共用的一层「街机框」。
 //
@@ -74,6 +75,8 @@ export default function GameShell({
   const [recapTag, setRecapTag] = useState<string | null>(null);
   /** 🎯 练习局：URL 带 ?focus=<题型> 进来，只练这一类、不计分 */
   const [focusTag, setFocusTag] = useState('');
+  /** 这一类上一次练到几题（练习局留痕，首帧 null，挂载后补） */
+  const [focusLast, setFocusLast] = useState<FocusRun | null>(null);
   /**
    * 服务端台账里的历史最高分（跨设备）：localStorage 只覆盖本机，
    * 换台设备进来时这里才是真纪录；0 = 还没读到 / 服务端没有记录。
@@ -129,7 +132,9 @@ export default function GameShell({
   useMountEffect(() => {
     setBondXp(getMokoBond(mokoKey).xp);
     // 🎯 「只练这一类」从 URL 进来：读一次，之后整局都是练习局。
-    setFocusTag(readFocusTag());
+    const tag = readFocusTag();
+    setFocusTag(tag);
+    if (tag) setFocusLast(lastFocusRun(gameId, tag));
   });
 
   // 与镇守萌可的默契值同样只在挂载后读（localStorage 是客户端专属）。
@@ -217,8 +222,15 @@ export default function GameShell({
     // 🎲 服务端权威判分：客户端只交「哪一局 + 作答流水」，分数由服务端用开局种子重放算出
     // （POST /api/games/run 发种子 → 这里 POST /api/games/run/finish）。
     if (practice) {
-      // 练习局不进台账：不发积分，也不改难度。
-      setMsg('练习局 · 只练「' + focusTag + '」，不计分');
+      // 练习局不进台账：不发积分，也不改难度；只把「这一类这次对几题」留在本机。
+      const prev = lastFocusRun(gameId, focusTag);
+      const total = recap?.total ?? 0;
+      const correct = recap?.correct ?? 0;
+      if (total > 0) {
+        const saved = recordFocusRun(gameId, focusTag, correct, total);
+        if (saved) setFocusLast(saved);
+      }
+      setMsg(focusLine(focusTag, prev, correct, total));
       onScore?.();
       return;
     }
@@ -358,6 +370,14 @@ export default function GameShell({
                   className="mt-1 inline-block rounded-full bg-emerald-300/20 px-3 py-0.5 text-[11px] font-black text-emerald-200 ring-1 ring-emerald-300/40"
                 >
                   {'🎯 练习局 · 只练「' + focusTag + '」 · 不计分'}
+                  {focusLast && (
+                    <span
+                      data-testid="ga-practice-last"
+                      className="ml-2 rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-black text-white/80"
+                    >
+                      {'上次 ' + focusLast.correct + '/' + focusLast.total}
+                    </span>
+                  )}
                 </p>
               )}
             </div>

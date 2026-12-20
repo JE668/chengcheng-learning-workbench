@@ -27,6 +27,7 @@ import {
   sudokuBox,
   type SudokuPuzzle,
 } from '@/lib/game-rules/sudoku-isle';
+import { sudokuCellTag } from '@/lib/game-rules/miss-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -159,7 +160,8 @@ export default function SudokuIsle({ onFinish, level }: Props) {
     const col = idx % p.size;
     recordGameAction(['cell', row, col, value]);
     if (p.solution[idx] !== value) {
-      run.answer(false);
+      // 失误点维度：填错的是哪一宫
+      run.answer(false, sudokuCellTag(row, col, p.size, p.boxRows, p.boxCols));
       sfxWrong();
       vibrate();
       perfectRef.current = false;

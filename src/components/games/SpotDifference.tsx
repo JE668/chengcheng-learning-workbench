@@ -9,6 +9,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { TOTAL_ROUNDS, BATTERY, Rng, Round, makeRound } from '@/lib/game-rules/spot-difference';
+import { panelTag } from '@/lib/game-rules/miss-tags';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 找不同：左右两幅图只有一处不同。
@@ -61,7 +62,7 @@ export default function SpotDifference({
     recordGameAction(i);
     if (i === r.diff) {
       setFound(true);
-      ga.answer(true);
+      ga.answer(true, panelTag(panel));
       try {
         sfxCorrect();
         navigator.vibrate?.(30);
@@ -78,7 +79,8 @@ export default function SpotDifference({
       }, 1200);
     } else {
       setMistakes((m) => m + 1);
-      ga.answer(false);
+      // 失误点维度：看错的是哪一边
+      ga.answer(false, panelTag(panel));
       setShake({ panel, i });
       try {
         sfxWrong();

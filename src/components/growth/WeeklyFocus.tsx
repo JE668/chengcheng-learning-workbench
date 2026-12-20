@@ -13,12 +13,18 @@ import { useMountEffect } from '@/lib/use-mount-effect';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
+/** 学科固定顺序：偏科提示要稳，不能随游戏表顺序变 */
+const SUBJECT_ORDER = ['语文', '数学', '英语', '科学', '专注'];
+
 /** titleOf：游戏 id → 中文名（由成长册传入，免得这个组件自己再拉一份 47 个游戏的元数据） */
 export default function WeeklyFocus({
   titleOf,
+  subjectOf,
   allGameIds = [],
 }: {
   titleOf?: (id: string) => string;
+  /** subjectOf：游戏 id → 学科（同样由成长册传入） */
+  subjectOf?: (id: string) => string | undefined;
   allGameIds?: string[];
 }) {
   const [rows, setRows] = useState<WeeklyTag[]>([]);
@@ -38,6 +44,37 @@ export default function WeeklyFocus({
 
   const touched = new Set(coverage.games);
   const untouched = allGameIds.filter((id) => !touched.has(id));
+
+  // 按学科数一数：这周碰过几个、总共几个（偏科就看这一排）
+  const subjectRows = SUBJECT_ORDER.map((name) => {
+    const ids = allGameIds.filter((id) => subjectOf?.(id) === name);
+    return { name, total: ids.length, touched: ids.filter((id) => touched.has(id)).length };
+  }).filter((s) => s.total > 0);
+  const skew = (() => {
+    if (subjectRows.length < 2) return null;
+    const sorted = [...subjectRows].sort((a, b) => a.touched - b.touched || b.total - a.total);
+    const worst = sorted[0];
+    const best = sorted[sorted.length - 1];
+    if (best.touched === 0) return null;
+    if (worst.touched === 0) {
+      return { worst, text: worst.name + ' 这周一个都没碰，去玩一个 ' + worst.name + ' 的？' };
+    }
+    if (best.touched >= worst.touched * 2) {
+      return {
+        worst,
+        text:
+          best.name +
+          ' 碰了 ' +
+          best.touched +
+          ' 个、' +
+          worst.name +
+          ' 只碰了 ' +
+          worst.touched +
+          ' 个 —— 有点偏，换一科试试。',
+      };
+    }
+    return null;
+  })();
 
   return (
     <div
@@ -97,6 +134,36 @@ export default function WeeklyFocus({
             <b className="text-[#3d1d5c]">{coverage.tags.length}</b> 类题型；还有
             <b className="text-[#3d1d5c]"> {untouched.length} </b>个游戏没碰过。
           </p>
+          {subjectRows.length > 0 ? (
+            <ul className="mt-2 flex flex-wrap gap-1.5" data-testid="weekly-focus-subjects">
+              {subjectRows.map((s, i) => (
+                <li
+                  key={s.name}
+                  data-testid={'weekly-focus-subject-' + i}
+                  data-subject={s.name}
+                  data-touched={s.touched}
+                  data-total={s.total}
+                  className={
+                    'rounded-full px-2 py-0.5 text-[10px] font-black ' +
+                    (s.touched === 0
+                      ? 'bg-white text-gray-400 ring-1 ring-gray-200'
+                      : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200')
+                  }
+                >
+                  {s.name} {s.touched}/{s.total}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {skew ? (
+            <p
+              className="mt-2 text-[11px] font-bold text-[#3d5a80]"
+              data-testid="weekly-focus-skew"
+              data-subject={skew.worst.name}
+            >
+              ⚖️ {skew.text}
+            </p>
+          ) : null}
           {untouched.length > 0 ? (
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
               {untouched.slice(0, 3).map((id, i) => (

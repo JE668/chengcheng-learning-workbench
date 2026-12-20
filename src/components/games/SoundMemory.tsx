@@ -19,6 +19,7 @@ import { playDrum } from '@/lib/drum';
 import { DrumPad } from '@/components/machines/DrumPad';
 
 import { TOTAL_ROUNDS, BATTERY, PAD_COUNT, Rng, makeSeq } from '@/lib/game-rules/sound-memory';
+import { beatMissTag } from '@/lib/game-rules/miss-tags';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 const PAD_FACES = ['🐰', '🐻', '🐼', '🦊'];
@@ -120,7 +121,8 @@ export default function SoundMemory({
     } catch {
       /* 忽略 */
     }
-    ga.answer(ok);
+    // 失误点维度：从第几拍开始记错
+    ga.answer(ok, beatMissTag(seq, input));
     if (ok) {
       praise();
       setTimeout(() => {

@@ -9,6 +9,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { PAIRS, TIME, BATTERY, Card, makeDeck } from '@/lib/game-rules/pinyin-eliminate';
+import { pinyinToneTag } from '@/lib/game-rules/miss-tags';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
 // 拼音消消乐：翻牌找同音（记忆 + 拼音复现）。
@@ -69,7 +70,8 @@ export default function PinyinEliminate({
       else sfxWrong();
       navigator.vibrate?.(isMatch ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(isMatch);
+    // 失误点维度：翻错的那一对属于哪一声，复盘就点哪一声
+    ga.answer(isMatch, pinyinToneTag(cards[a].text));
     setTimeout(
       () => {
         setCards((prev) =>

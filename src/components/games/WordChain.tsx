@@ -10,6 +10,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { lastChar, Q, makeQuestion, LEVEL_TIME, BATTERY } from '@/lib/game-rules/word-chain';
+import { chainHeadTag } from '@/lib/game-rules/miss-tags';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 import { CharHook } from '@/components/machines/CharHook';
 
@@ -63,7 +64,8 @@ export default function WordChain({
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok);
+    // 失误点维度：接不上的是哪个尾字
+    ga.answer(ok, chainHeadTag(q));
     setTimeout(() => {
       setFeedback(null);
       setQ(makeQuestion(rngRef.current, q.prompt));

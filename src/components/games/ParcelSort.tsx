@@ -30,6 +30,7 @@ import {
   type BinId,
   type ParcelBatch,
 } from '@/lib/game-rules/parcel-sort';
+import { binMissTag } from '@/lib/game-rules/miss-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -209,7 +210,7 @@ export default function ParcelSort({ onFinish, level }: Props) {
       }
       return;
     }
-    run.answer(false);
+    run.answer(false, binMissTag(target.name));
     loseTape('这件的分区不对，白贴一卷胶带。接着往下扫。');
   }
 
@@ -251,7 +252,7 @@ export default function ParcelSort({ onFinish, level }: Props) {
       return;
     }
     cleanRef.current = false;
-    run.answer(false);
+    run.answer(false, binMissTag(BINS.find((b) => b.id === binId)?.name ?? ''));
     loseTape('放错箱子了，这件还能重新放，但胶带少了一卷。');
   }
 

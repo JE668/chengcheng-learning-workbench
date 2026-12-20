@@ -27,6 +27,7 @@ vi.mock('@/lib/game-difficulty', () => ({
 import GameShell from '@/components/GameShell';
 import { recordGameResult } from '@/lib/game-difficulty';
 import { saveRecap } from '@/lib/game-recap';
+import { focusRunCount, lastFocusRun, recordFocusRun } from '@/lib/game-focus-log';
 
 // 🎯 练习局：URL 带 ?focus=<题型> 进来，只练这一类 —— 不领服务端种子、不记难度、不发积分。
 const LEVELS = [{ name: '入门', tag: '声调' }];
@@ -77,7 +78,9 @@ describe('GameShell × 只练这一类', () => {
     fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
     await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
     fireEvent.click(screen.getByText('交卷'));
-    const want = '练习局 · 只练「' + TAG + '」，不计分';
+    // 顶栏徽标也含「只练「第 3 声」」，所以要连着后半句一起匹配
+    const want = '练习局 · 只练「' + TAG + '」，这一局没答完';
+    await waitFor(() => expect(screen.getByText((t) => t.includes(want))).toBeTruthy());
     await waitFor(() => expect(screen.getByText((t) => t.includes(want))).toBeTruthy());
     expect(vi.mocked(recordGameResult)).not.toHaveBeenCalled();
     expect(runCalls()).toBe(0);
@@ -115,5 +118,31 @@ describe('GameShell × 只练这一类', () => {
     expect(back.getAttribute('href')).toBe('/games/tone-detective');
     expect(back.textContent).toContain('回正式关');
     expect(screen.getByText('🔁 再练一次')).toBeTruthy();
+  });
+});
+
+// 练习局成绩留痕：顶栏报上次成绩，结算说这次比上次多几题，并把这一次记下来。
+describe('GameShell × 练习局成绩留痕', () => {
+  it('顶栏报上一次的成绩，结算说这次多几题', async () => {
+    saveRecap('tone-detective', {
+      total: 8,
+      correct: 5,
+      avgMs: 2000,
+      lines: ['这一档有点难，回上一档多练两局再来。'],
+      slowest: null,
+      breakAt: null,
+      weakTag: TAG,
+    });
+    recordFocusRun('tone-detective', TAG, 2, 8, Date.now() - 86400000);
+    renderShell();
+    await waitFor(() => expect(screen.getByTestId('ga-practice-last')).toBeTruthy());
+    expect(screen.getByTestId('ga-practice-last').textContent).toContain('上次 2/8');
+    fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    fireEvent.click(screen.getByText('交卷'));
+    const want = '比上次 2/8 多 3 题';
+    await waitFor(() => expect(screen.getByText((t) => t.includes(want))).toBeTruthy());
+    expect(lastFocusRun('tone-detective', TAG)?.correct).toBe(5);
+    expect(focusRunCount('tone-detective', TAG)).toBe(2);
   });
 });

@@ -68,3 +68,65 @@ describe('成长册 · 这周最该练的三类', () => {
     expect(screen.queryByTestId('weekly-focus-coverage')).toBeNull();
   });
 });
+
+// 偏科提示：按学科数一数这周碰过几个，偏了就点名。
+const SUBJ: Record<string, string> = {
+  'math-challenge': '数学',
+  'number-hop': '数学',
+  'tone-detective': '语文',
+  'word-bake': '英语',
+};
+const subjOf = (id: string) => SUBJ[id];
+
+describe('成长册 · 偏科提示', () => {
+  it('有整科没碰过就点名', () => {
+    recordTagMisses('math-challenge', [ans(false, '凑 10')], Date.now());
+    render(
+      <WeeklyFocus
+        titleOf={(id) => id}
+        subjectOf={subjOf}
+        allGameIds={['math-challenge', 'number-hop', 'tone-detective', 'word-bake']}
+      />
+    );
+    expect(screen.getByTestId('weekly-focus-subject-0').getAttribute('data-subject')).toBe('语文');
+    expect(screen.getByTestId('weekly-focus-subject-0').getAttribute('data-touched')).toBe('0');
+    expect(screen.getByTestId('weekly-focus-subject-1').getAttribute('data-touched')).toBe('1');
+    expect(screen.getByTestId('weekly-focus-subject-1').getAttribute('data-total')).toBe('2');
+    const skew = screen.getByTestId('weekly-focus-skew');
+    expect(skew.getAttribute('data-subject')).toBe('语文');
+    expect(skew.textContent).toContain('语文 这周一个都没碰');
+  });
+
+  it('练得还算均衡就不啰嗦', () => {
+    recordTagMisses('math-challenge', [ans(false, '凑 10')], Date.now());
+    recordTagMisses('tone-detective', [ans(false, '第 3 声')], Date.now());
+    render(
+      <WeeklyFocus
+        titleOf={(id) => id}
+        subjectOf={subjOf}
+        allGameIds={['math-challenge', 'number-hop', 'tone-detective']}
+      />
+    );
+    expect(screen.getByTestId('weekly-focus-subjects')).toBeTruthy();
+    expect(screen.getByTestId('weekly-focus-subject-1')).toBeTruthy();
+    expect(screen.queryByTestId('weekly-focus-subject-2')).toBeNull();
+    expect(screen.queryByTestId('weekly-focus-skew')).toBeNull();
+  });
+
+  it('一科练得比另一科多一倍，提醒换一科', () => {
+    const now = Date.now();
+    recordTagMisses('math-challenge', [ans(false, '凑 10'), ans(false, '凑 20')], now);
+    recordTagMisses('number-hop', [ans(false, '十以内')], now);
+    recordTagMisses('tone-detective', [ans(false, '第 3 声')], now);
+    render(
+      <WeeklyFocus
+        titleOf={(id) => id}
+        subjectOf={subjOf}
+        allGameIds={['math-challenge', 'number-hop', 'tone-detective']}
+      />
+    );
+    const skew = screen.getByTestId('weekly-focus-skew');
+    expect(skew.getAttribute('data-subject')).toBe('语文');
+    expect(skew.textContent).toContain('有点偏');
+  });
+});

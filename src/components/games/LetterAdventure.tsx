@@ -9,6 +9,7 @@ import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { Round, makeRound, MODE, TOTAL, TIME, BATTERY } from '@/lib/game-rules/letter-adventure';
+import { letterCaseTag } from '@/lib/game-rules/miss-tags';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 import { LetterWheel } from '@/components/machines/LetterWheel';
 
@@ -64,7 +65,8 @@ export default function LetterAdventure({
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok);
+    // 失误点维度：大小写混着练最容易乱
+    ga.answer(ok, letterCaseTag(round.answer));
     if (idx + 1 >= total) {
       // 剩余时间奖励：答完全部题时把秒数折成分数（GA 的「越稳越快越值」）。
       ga.finish(time);
