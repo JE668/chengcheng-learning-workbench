@@ -69,6 +69,7 @@ test.describe('乐园目录 · 筛选与搜索', () => {
           { gameId: 'math-challenge', correct: 5, total: 5, score: 88, at: 1300 },
         ])
       );
+      window.localStorage.setItem('cc:gaRecent:v1:math-challenge', JSON.stringify([40, 60, 88]));
     });
     await page.reload();
 
@@ -77,6 +78,13 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     await expect(page.getByTestId('games-recent-math-challenge')).toHaveCount(1);
     await expect(page.getByTestId('games-recent-math-challenge')).toContainText('上次 88 分');
     await expect(page.getByTestId('games-recent-tone-detective')).toContainText('上次 60 分');
+    // 抓了最近五次成绩的游戏在卡片里带小柱条，没有记录的就不画
+    const spark = page.getByTestId('games-recent-math-challenge').getByTestId('recent-spark');
+    await expect(spark).toBeVisible();
+    await expect(spark).toHaveAttribute('data-count', '3');
+    await expect(
+      page.getByTestId('games-recent-tone-detective').getByTestId('recent-spark')
+    ).toHaveCount(0);
     await expect(page.getByTestId('games-recent-story-capture')).toHaveCount(0);
 
     // 一筛选就收起，回到「全部」又回来
@@ -89,5 +97,62 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     await page.getByTestId('games-recent-math-challenge').click();
     await expect(page).toHaveURL(/\/games\/math-challenge/);
     await expect(page.getByRole('button', { name: /开始游戏/ })).toBeVisible();
+  });
+
+  test('「今天先练这个」取这周错得最多的一类，一按直达练习局', async ({ page }) => {
+    await page.goto('/games');
+    await expect(page.getByTestId('today-pick')).toHaveCount(0);
+    await page.evaluate(() => {
+      window.localStorage.setItem(
+        'cc:gaTagMiss:v1',
+        JSON.stringify([{ gameId: 'tone-detective', tag: '第 3 声', wrong: 3, at: Date.now() }])
+      );
+    });
+    await page.reload();
+    const pick = page.getByTestId('today-pick');
+    await expect(pick).toBeVisible();
+    await expect(pick).toContainText('声调烤炉 · 第 3 声');
+    await expect(pick).toContainText('这周错了 3 次');
+    const go = page.getByTestId('today-pick-go');
+    await expect(go).toContainText('去练这一类');
+    await expect(go).toHaveAttribute(
+      'href',
+      '/games/tone-detective?focus=' + encodeURIComponent('第 3 声')
+    );
+    await go.click();
+    await expect(page).toHaveURL(/\/games\/tone-detective\?focus=/);
+    await expect(page.getByTestId('ga-practice')).toHaveAttribute('data-tag', '第 3 声');
+  });
+
+  test('没玩过：只看还没玩过的关，能和学科叠加，再点关掉', async ({ page }) => {
+    await page.goto('/games');
+    await page.evaluate(() => {
+      window.localStorage.setItem(
+        'cc:gaRunLog:v1',
+        JSON.stringify([
+          { gameId: 'math-challenge', correct: 2, total: 5, score: 40, at: 1000 },
+          { gameId: 'tone-detective', correct: 4, total: 5, score: 60, at: 1200 },
+        ])
+      );
+    });
+    await page.reload();
+    const cards = page.locator('[data-testid^="games-card-"]');
+    const toggle = page.getByTestId('games-unplayed');
+    await expect(toggle).toContainText('没玩过');
+    await expect(toggle).toContainText('43');
+    await expect(toggle).toHaveAttribute('data-active', '0');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('data-active', '1');
+    await expect(cards).toHaveCount(43);
+    await expect(page.getByTestId('games-card-math-challenge')).toHaveCount(0);
+    await expect(page.getByTestId('games-card-tone-detective')).toHaveCount(0);
+    await expect(page.getByTestId('games-recent')).toHaveCount(0);
+    await page.getByTestId('games-chip-数学').click();
+    await expect(cards).toHaveCount(15);
+    await expect(page.getByTestId('games-card-math-challenge')).toHaveCount(0);
+    await page.getByTestId('games-chip-全部').click();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('data-active', '0');
+    await expect(cards).toHaveCount(45);
   });
 });

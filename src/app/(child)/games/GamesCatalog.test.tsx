@@ -174,3 +174,66 @@ describe('乐园目录 · 接着玩', () => {
     expect(screen.queryByTestId('games-recent')).toBeNull();
   });
 });
+
+describe('乐园目录 · 接着玩的小柱条与没玩过', () => {
+  it('接着玩卡片带最近五次柱条，没有记录的游戏不画', () => {
+    window.localStorage.setItem(
+      RUN_LOG_KEY,
+      JSON.stringify([
+        { gameId: 'math-challenge', correct: 5, total: 5, score: 88, at: 1300 },
+        { gameId: 'tone-detective', correct: 4, total: 5, score: 60, at: 1200 },
+      ])
+    );
+    window.localStorage.setItem('cc:gaRecent:v1:math-challenge', JSON.stringify([40, 60, 88]));
+    render(<GamesCatalog games={LIST} />);
+    const mathCard = screen.getByTestId('games-recent-math-challenge');
+    const spark = within(mathCard).getByTestId('recent-spark');
+    expect(spark.getAttribute('data-count')).toBe('3');
+    expect(within(mathCard).getByTestId('recent-spark-bar-2').getAttribute('data-score')).toBe(
+      '88'
+    );
+    expect(
+      within(screen.getByTestId('games-recent-tone-detective')).queryByTestId('recent-spark')
+    ).toBeNull();
+  });
+
+  it('没玩过：闯关流水与难度档位都算玩过，叠加学科、全部玩过给提示，清除筛选能还原', () => {
+    window.localStorage.setItem(
+      RUN_LOG_KEY,
+      JSON.stringify([
+        { gameId: 'math-challenge', correct: 2, total: 5, score: 40, at: 1000 },
+        { gameId: 'tone-detective', correct: 4, total: 5, score: 60, at: 1200 },
+      ])
+    );
+    // sudoku-isle 没进流水，但难度档位记了 2 局：同样算玩过
+    window.localStorage.setItem(
+      'cc:gameDiff:v1:sudoku-isle',
+      JSON.stringify({ level: 1, avg: 60, plays: 2 })
+    );
+    render(<GamesCatalog games={LIST} />);
+    const toggle = screen.getByTestId('games-unplayed');
+    expect(toggle.textContent).toContain('没玩过');
+    expect(toggle.textContent).toContain('2');
+    expect(toggle.getAttribute('data-active')).toBe('0');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('data-active')).toBe('1');
+    expect(cards().map((c) => c.getAttribute('data-testid'))).toEqual([
+      'games-card-word-bake',
+      'games-card-light-circuit',
+    ]);
+    // 数学 3 个全玩过：空态换成「这一边都玩过了」
+    fireEvent.click(screen.getByTestId('games-chip-数学'));
+    expect(cards().length).toBe(0);
+    expect(screen.getByTestId('games-empty').textContent).toContain('这一边都玩过了');
+    expect(screen.getByTestId('games-empty').textContent).not.toContain('没找到匹配的游戏');
+    // 清除筛选把没玩过开关也一起关掉
+    fireEvent.click(screen.getByTestId('games-reset'));
+    expect(cards().length).toBe(5);
+    expect(screen.getByTestId('games-unplayed').getAttribute('data-active')).toBe('0');
+    expect(screen.getByTestId('games-chip-全部').getAttribute('data-active')).toBe('1');
+    fireEvent.click(screen.getByTestId('games-unplayed'));
+    expect(cards().length).toBe(2);
+    fireEvent.click(screen.getByTestId('games-unplayed'));
+    expect(cards().length).toBe(5);
+  });
+});

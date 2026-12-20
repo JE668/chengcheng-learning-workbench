@@ -6,6 +6,9 @@ import {
   normalizeQuery,
   recentPlayed,
   subjectCounts,
+  STORY_CAPTURE_ID,
+  tagPracticeHref,
+  titleForGame,
   type CatalogGame,
 } from './game-catalog';
 
@@ -121,5 +124,53 @@ describe('乐园目录 · 接着玩', () => {
     ]);
     expect(recentPlayed(entries, LIST, 0)).toEqual([]);
     expect(recentPlayed([], LIST, 4)).toEqual([]);
+  });
+});
+
+describe('乐园目录 · 没玩过', () => {
+  const played = new Set(['math-challenge']);
+
+  it('开了没玩过开关才跳过已玩的', () => {
+    const opts = { unplayedOnly: true, played };
+    expect(filterCatalog(LIST, '全部', '', opts).map((x) => x.id)).toEqual([
+      'sudoku-isle',
+      'tone-detective',
+      'word-bake',
+    ]);
+    expect(filterCatalog(LIST, '全部', '', { unplayedOnly: false, played }).length).toBe(4);
+    expect(filterCatalog(LIST, '全部', '', { unplayedOnly: true }).length).toBe(4);
+  });
+
+  it('和学科 / 关键词叠加', () => {
+    const opts = { unplayedOnly: true, played };
+    expect(filterCatalog(LIST, '数学', '', opts).map((x) => x.id)).toEqual(['sudoku-isle']);
+    expect(filterCatalog(LIST, '全部', '声调', opts).map((x) => x.id)).toEqual(['tone-detective']);
+    expect(filterCatalog(LIST, '数学', '挑战', opts)).toEqual([]);
+  });
+});
+
+describe('乐园目录 · 今天先练这个的落点', () => {
+  it('能在练习局重排题目的游戏带上 focus 参数', () => {
+    expect(tagPracticeHref('tone-detective', '第 3 声')).toEqual({
+      href: '/games/tone-detective?focus=' + encodeURIComponent('第 3 声'),
+      focused: true,
+    });
+  });
+
+  it('故事答题去故事题练习页', () => {
+    expect(tagPracticeHref(STORY_CAPTURE_ID, '表内乘法')).toEqual({
+      href: '/story/practice?tag=' + encodeURIComponent('表内乘法'),
+      focused: true,
+    });
+  });
+
+  it('不能重排题目的游戏退回那一关本身', () => {
+    expect(tagPracticeHref('schulte', '专注')).toEqual({ href: '/games/schulte', focused: false });
+  });
+
+  it('按 id 找标题，故事答题给中文名，不认识的退回 id', () => {
+    expect(titleForGame(LIST, 'sudoku-isle')).toBe('数独小岛');
+    expect(titleForGame(LIST, STORY_CAPTURE_ID)).toBe('捕捉萌可');
+    expect(titleForGame(LIST, 'ghost-game')).toBe('ghost-game');
   });
 });
