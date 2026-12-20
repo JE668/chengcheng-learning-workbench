@@ -1,0 +1,137 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo } from 'react';
+import { games } from '@/lib/moko';
+import type { GameStat } from '@/lib/adventure-map';
+import {
+  groupBySubject,
+  rankWeak,
+  weaknessOf,
+  WEAK_LABEL,
+  type WeakBand,
+  type WeakRow,
+} from '@/lib/game-weakness';
+
+// 薄弱画像：一张「学科 × 游戏」热力图 + 最该补的三关。
+// 颜色只由 game-weakness 的 score 决定，文案由同一个函数给，避免「颜色说稳、文字说差」。
+
+const BAND_STYLE: Record<WeakBand, string> = {
+  strong: 'bg-emerald-500 text-white',
+  ok: 'bg-lime-300 text-emerald-950',
+  weak: 'bg-amber-400 text-amber-950',
+  veryWeak: 'bg-rose-500 text-white',
+  untried: 'bg-white text-gray-400 ring-1 ring-gray-200',
+};
+
+const LEGEND: WeakBand[] = ['strong', 'ok', 'weak', 'veryWeak', 'untried'];
+
+export default function WeaknessMap({
+  stats,
+  recent,
+  subject = 'all',
+}: {
+  stats: Record<string, GameStat>;
+  recent: Record<string, number[]>;
+  subject?: string;
+}) {
+  const rows = useMemo<WeakRow[]>(
+    () =>
+      games.map((g) => {
+        const stat = stats[g.id];
+        return weaknessOf({
+          gameId: g.id,
+          title: g.title,
+          subject: g.subject,
+          best: stat?.best ?? 0,
+          plays: stat?.plays ?? 0,
+          level: stat?.level ?? 1,
+          recent: recent[g.id] ?? [],
+        });
+      }),
+    [stats, recent]
+  );
+
+  const shown = useMemo(
+    () => (subject === 'all' ? rows : rows.filter((r) => r.subject === subject)),
+    [rows, subject]
+  );
+  const groups = useMemo(() => groupBySubject(shown), [shown]);
+  const top = useMemo(() => rankWeak(shown), [shown]);
+
+  return (
+    <section className="mb-4 rounded-3xl bg-white/90 p-4 shadow-sm" data-testid="weakness-map">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-black text-[#3d1d5c]">🎯 哪里还差一点</h2>
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="weakness-legend">
+          {LEGEND.map((b) => (
+            <span
+              key={b}
+              className={'rounded-full px-2 py-0.5 text-[10px] font-black ' + BAND_STYLE[b]}
+            >
+              {WEAK_LABEL[b]}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {top.length > 0 ? (
+        <ol className="mt-3 space-y-1.5" data-testid="weakness-top">
+          {top.map((r, i) => (
+            <li key={r.gameId} data-testid={'weakness-top-' + i}>
+              <Link
+                href={'/games/' + r.gameId}
+                className="flex items-start gap-2 rounded-2xl bg-[#fdf7ff] px-3 py-2 ring-1 ring-[#3d1d5c]/10 transition hover:bg-white"
+              >
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3d1d5c] text-[11px] font-black text-amber-100">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-sm font-black text-[#3d1d5c]">{r.title}</span>
+                  <span className="ml-2 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-gray-500">
+                    {r.subject}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] font-bold text-gray-600">
+                    {r.reason}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="mt-3 rounded-2xl bg-[#fdf7ff] px-3 py-4 text-center text-xs font-bold text-gray-500">
+          还没玩过这里的游戏，随便挑一个开局吧。
+        </p>
+      )}
+
+      <div className="mt-3 space-y-2" data-testid="weakness-grid">
+        {groups.map((group) => (
+          <div key={group.subject} data-testid={'weakness-row-' + group.subject}>
+            <p className="mb-1 text-[11px] font-black text-gray-500">
+              {group.subject} · {group.rows.length} 个游戏
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {group.rows.map((r) => (
+                <Link
+                  key={r.gameId}
+                  href={'/games/' + r.gameId}
+                  data-testid={'weakness-tile-' + r.gameId}
+                  data-band={r.band}
+                  data-score={r.score}
+                  title={r.reason}
+                  className={
+                    'rounded-lg px-2 py-1 text-[11px] font-bold transition hover:scale-105 ' +
+                    BAND_STYLE[r.band]
+                  }
+                >
+                  {r.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

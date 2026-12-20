@@ -21,6 +21,7 @@ import {
 } from '@/lib/game-stats-client';
 import { mergeRecentScores } from '@/lib/game-progress';
 import type { GameStat } from '@/lib/adventure-map';
+import WeaknessMap from '@/components/growth/WeaknessMap';
 import {
   RECENT_LIMIT,
   buildGrowthRows,
@@ -192,6 +193,8 @@ export default function GrowthBook() {
               </p>
             </div>
           </div>
+
+          <WeaknessMap stats={stats} recent={recent} subject={subject} />
 
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {chips.map((c) => (
