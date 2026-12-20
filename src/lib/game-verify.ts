@@ -1010,6 +1010,9 @@ function verifyDecimalChain(
 }
 function verifyIdiomDuel(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const rounds = Idiom.buildIdiomRun(seed, level);
+  // 萌可每局的输赢也由种子决定：它答对够 RIVAL_STEAL_EVERY 次就顺走一支笔墨。
+  const plan = Idiom.rivalPlan(seed, level);
+  let rivalOk = 0;
   const t = newTally();
   let idx = 0;
   let quills = Idiom.idiomConfig(level).quills;
@@ -1030,6 +1033,10 @@ function verifyIdiomDuel(seed: number, level: number, actions: unknown[], _elaps
       continue;
     }
     if (!missed) t.score += Idiom.IDIOM_PERFECT_BONUS;
+    if (plan[idx]) {
+      rivalOk += 1;
+      if (rivalOk % Idiom.RIVAL_STEAL_EVERY === 0) quills -= 1;
+    }
     idx += 1;
     missed = false;
   }

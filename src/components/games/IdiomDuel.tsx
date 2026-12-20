@@ -5,6 +5,8 @@
  *
  * 深夜茶楼里跟对手打牌：对手先甩出一句缺了一个字的成语，孩子从手里挑出能补全的那张压上去。
  * 压对了这一局就赢，压错了折一支笔墨；笔墨用完这局牌就打不下去。
+ * 对手（萌可）不是摆设：它每局压不压得对由种子决定，答对够 3 次就顺走一支笔墨，
+ * 所以手要稳、心要静 —— 抢分的对手才会让人紧张。
  *
  * 服务端权威：开局领种子 → 每次出牌 recordGameAction(['card', 牌下标]) →
  * 结束时服务端按同一种子重放 game-rules/idiom-duel 判分（见 game-verify.verifyIdiomDuel）。
@@ -22,8 +24,12 @@ import {
   IDIOM_PERFECT_BONUS,
   IDIOM_STREAK_BONUS,
   IDIOM_WIN_QUILL_BONUS,
+  RIVAL_BASE_SCORE,
+  RIVAL_STEAL_EVERY,
   buildIdiomRun,
   normalizeIdiomLevel,
+  rivalOk,
+  rivalPlan,
   type IdiomRound,
 } from '@/lib/game-rules/idiom-duel';
 
@@ -61,6 +67,7 @@ export default function IdiomDuel({ onFinish, level }: Props) {
   const [shake, setShake] = useState<number | null>(null);
   const [tip, setTip] = useState(OPENING);
   const [pop, setPop] = useState<{ key: number; text: string } | null>(null);
+  const [rivalOkN, setRivalOkN] = useState(0);
 
   const phaseRef = useRef<Phase>('play');
   const idxRef = useRef(0);
@@ -70,6 +77,7 @@ export default function IdiomDuel({ onFinish, level }: Props) {
   const busyRef = useRef(false);
   const popKeyRef = useRef(0);
   const shakeKeyRef = useRef(0);
+  const planRef = useRef<boolean[]>([]);
   const finishedRef = useRef(false);
   const timersRef = useRef<number[]>([]);
 
@@ -107,6 +115,8 @@ export default function IdiomDuel({ onFinish, level }: Props) {
     idxRef.current = 0;
     quillsRef.current = cfg.quills;
     cleanRef.current = true;
+    planRef.current = rivalPlan(seed, lv);
+    setRivalOkN(0);
     busyRef.current = false;
     setBusy(false);
     setRounds(next);
@@ -170,7 +180,35 @@ export default function IdiomDuel({ onFinish, level }: Props) {
       setPicked(i);
       sfxCorrect();
       bump('+' + (gained + perfect));
-      setTip('压对了！这张「' + r.cards[i] + '」正合适。');
+      let tipText = '压对了！这张「' + r.cards[i] + '」正合适。';
+      // 萌可也打这一局：它的输赢早就由种子定下了，答对够 3 次就顺走一支笔墨。
+      const rivalNow = rivalOk(planRef.current, idxRef.current + 1);
+      if (rivalNow > rivalOkN) {
+        setRivalOkN(rivalNow);
+        const left = quillsRef.current - (rivalNow % RIVAL_STEAL_EVERY === 0 ? 1 : 0);
+        if (rivalNow % RIVAL_STEAL_EVERY === 0) {
+          quillsRef.current = left;
+          setQuills(left);
+          shakeKeyRef.current += 1;
+          setShake(shakeKeyRef.current);
+          later(() => setShake(null), 460);
+          if (left <= 0) {
+            setTip('萌可把笔墨全抢走了……这桌牌打不下去了。');
+            goPhase('lost');
+            later(finishRun, 900);
+            return;
+          }
+          tipText =
+            '萌可也压对了这一局，还顺走你一支笔墨（剩 ' +
+            left +
+            ' 支）。它 ' +
+            rivalNow * RIVAL_BASE_SCORE +
+            ' 分。';
+        } else {
+          tipText = '萌可也压对了这一局（它 ' + rivalNow * RIVAL_BASE_SCORE + ' 分），盯紧它。';
+        }
+      }
+      setTip(tipText);
       later(nextRound, 760);
       return;
     }
@@ -237,6 +275,25 @@ export default function IdiomDuel({ onFinish, level }: Props) {
         <div data-testid="order" className="text-sm font-semibold leading-snug sm:text-base">
           {round.orderLine}
         </div>
+      </div>
+
+      <div
+        data-testid="rival-bar"
+        className="mb-2 flex items-center gap-1.5 rounded-2xl bg-white/5 px-3 py-1.5 text-[11px] text-white/70 sm:text-xs"
+      >
+        <span aria-hidden="true">{opponent}</span>
+        <span>萌可</span>
+        <span
+          data-testid="rival-score"
+          data-score={rivalOkN * RIVAL_BASE_SCORE}
+          className="font-bold text-amber-200"
+        >
+          {rivalOkN * RIVAL_BASE_SCORE}
+        </span>
+        <span className="text-white/40">分</span>
+        <span className="ml-auto text-white/60">
+          {'再压对 ' + (RIVAL_STEAL_EVERY - (rivalOkN % RIVAL_STEAL_EVERY)) + ' 局就顺走一支笔墨'}
+        </span>
       </div>
 
       <div
@@ -315,6 +372,14 @@ export default function IdiomDuel({ onFinish, level }: Props) {
             {phase === 'won' ? '这一桌牌全压中了！' : '笔墨用完了'}
           </div>
           <div className="text-sm text-white/80">本局得分 {run.score}</div>
+          <div data-testid="duel-versus" className="text-sm font-bold text-amber-200">
+            你 {run.score} : 萌可 {rivalOkN * RIVAL_BASE_SCORE}
+          </div>
+          {rivalOkN > 0 ? (
+            <div data-testid="duel-rival-note" className="text-xs text-white/70">
+              萌可压对了 {rivalOkN} 局，顺走你 {Math.floor(rivalOkN / RIVAL_STEAL_EVERY)} 支笔墨
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

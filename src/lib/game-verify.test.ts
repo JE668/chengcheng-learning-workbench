@@ -59,6 +59,8 @@ import {
   IDIOM_WIN_QUILL_BONUS,
   buildIdiomRun,
   idiomConfig,
+  rivalPlan,
+  rivalSteals,
 } from '@/lib/game-rules/idiom-duel';
 import * as Hanzi from '@/lib/game-rules/hanzi-signshop';
 import * as Letter from '@/lib/game-rules/letter-adventure';
@@ -1672,13 +1674,34 @@ describe('verifyCastleDefense 重放', () => {
 });
 describe('verifyIdiomDuel 重放', () => {
   const SEED = 2026;
+  /** 萌可抢笔墨抢到第几局把笔墨清零（清零那一局的下标 + 1）；没清零就返回 goal + 1。 */
+  function wipeAt(plan: boolean[], quills: number): number {
+    let ok = 0;
+    let left = quills;
+    for (let i = 0; i < plan.length; i += 1) {
+      if (!plan[i]) continue;
+      ok += 1;
+      if (ok % 3 !== 0) continue;
+      left -= 1;
+      if (left <= 0) return i + 1;
+    }
+    return plan.length + 1;
+  }
+  /** 找一个萌可抢不光笔墨的种子，用来验「正常打完」的分数。 */
+  function safeSeed(lv: 1 | 2 | 3): number {
+    for (let s = SEED; s <= SEED + 400; s += 1) {
+      if (wipeAt(rivalPlan(s, lv), idiomConfig(lv).quills) > idiomConfig(lv).goal) return s;
+    }
+    return SEED;
+  }
 
   it('三档每局一次压对：连对分 + 每局完美 + 剩余笔墨奖励', () => {
     for (const lv of [1, 2, 3] as const) {
-      const rounds = buildIdiomRun(SEED, lv);
+      const seed = safeSeed(lv);
+      const rounds = buildIdiomRun(seed, lv);
       const cfg = idiomConfig(lv);
       const actions = rounds.map((r) => ['card', r.answer]);
-      const got = verifyGameRun('idiom-duel', SEED, lv, actions, 0);
+      const got = verifyGameRun('idiom-duel', seed, lv, actions, 0);
       expect(got).not.toBeNull();
       expect(got!.score).toBe(
         simScoreFlags(
@@ -1687,7 +1710,7 @@ describe('verifyIdiomDuel 重放', () => {
           IDIOM_STREAK_BONUS
         ) +
           rounds.length * IDIOM_PERFECT_BONUS +
-          cfg.quills * IDIOM_WIN_QUILL_BONUS
+          (cfg.quills - rivalSteals(rivalPlan(seed, lv), rounds.length)) * IDIOM_WIN_QUILL_BONUS
       );
       expect(got!.correct).toBe(rounds.length);
       expect(got!.total).toBe(rounds.length);
@@ -1696,7 +1719,8 @@ describe('verifyIdiomDuel 重放', () => {
 
   it('第一局压错再压对：那一局没有完美奖励，笔墨少一支', () => {
     const lv = 1;
-    const rounds = buildIdiomRun(SEED, lv);
+    const seed = safeSeed(lv);
+    const rounds = buildIdiomRun(seed, lv);
     const cfg = idiomConfig(lv);
     // 第一局先压错一次再压对：连击被清零，答对共 rounds.length 次
     const flags = [false, ...rounds.map(() => true)];
@@ -1706,12 +1730,12 @@ describe('verifyIdiomDuel 重放', () => {
       ['card', rounds[0].answer],
     ];
     for (const r of rounds.slice(1)) actions.push(['card', r.answer]);
-    const got = verifyGameRun('idiom-duel', SEED, lv, actions, 0);
+    const got = verifyGameRun('idiom-duel', seed, lv, actions, 0);
     expect(got).not.toBeNull();
     expect(got!.score).toBe(
       simScoreFlags(flags, IDIOM_BASE_SCORE, IDIOM_STREAK_BONUS) +
         (rounds.length - 1) * IDIOM_PERFECT_BONUS +
-        (cfg.quills - 1) * IDIOM_WIN_QUILL_BONUS
+        (cfg.quills - 1 - rivalSteals(rivalPlan(seed, lv), rounds.length)) * IDIOM_WIN_QUILL_BONUS
     );
     expect(got!.total).toBe(rounds.length + 1);
   });
@@ -1733,7 +1757,50 @@ describe('verifyIdiomDuel 重放', () => {
     const spent = Array.from({ length: cfg.quills }, () => ['card', wrong]);
     expect(verifyGameRun('idiom-duel', SEED, lv, [...spent, ['card', 0]], 0)).toBeNull();
   });
+
+  it('萌可顺走的笔墨从通关奖励里扣掉；被抢光这局就判打不下去', () => {
+    const lv = 3;
+    const cfg = idiomConfig(lv);
+    const seed = safeSeed(lv);
+    const rounds = buildIdiomRun(seed, lv);
+    const steals = rivalSteals(rivalPlan(seed, lv), rounds.length);
+    expect(steals).toBeGreaterThan(0);
+    const got = verifyGameRun(
+      'idiom-duel',
+      seed,
+      lv,
+      rounds.map((r) => ['card', r.answer]),
+      0
+    );
+    expect(got).not.toBeNull();
+    expect(got!.score).toBe(
+      simScoreFlags(
+        rounds.map(() => true),
+        IDIOM_BASE_SCORE,
+        IDIOM_STREAK_BONUS
+      ) +
+        rounds.length * IDIOM_PERFECT_BONUS +
+        (cfg.quills - steals) * IDIOM_WIN_QUILL_BONUS
+    );
+    // 换一个种子：萌可在通关前就把笔墨抢光，剩下的出牌都是无效流水
+    let wiped: number | null = null;
+    for (let s = SEED; s <= SEED + 4000 && wiped === null; s += 1) {
+      if (wipeAt(rivalPlan(s, lv), cfg.quills) < cfg.goal) wiped = s;
+    }
+    expect(wiped).not.toBeNull();
+    const wipedRounds = buildIdiomRun(wiped as number, lv);
+    expect(
+      verifyGameRun(
+        'idiom-duel',
+        wiped as number,
+        lv,
+        wipedRounds.map((r) => ['card', r.answer]),
+        0
+      )
+    ).toBeNull();
+  });
 });
+
 describe('verifyStoryFork 重放', () => {
   const SEED = 2026;
 

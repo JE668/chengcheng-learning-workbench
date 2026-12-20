@@ -11,6 +11,10 @@ import {
   idiomConfig,
   idiomPrompt,
   normalizeIdiomLevel,
+  rivalOk,
+  rivalPlan,
+  rivalScoreOf,
+  rivalSteals,
 } from './idiom-duel';
 
 describe('idiom-duel 规则层', () => {
@@ -71,6 +75,37 @@ describe('idiom-duel 规则层', () => {
         expect(r.orderLine).not.toContain(r.cards[r.answer]);
       }
     }
+  });
+
+  it('萌可的计划由种子定死，档位越高它越准', () => {
+    for (const lv of [1, 2, 3] as const) {
+      expect(rivalPlan(2026, lv)).toEqual(rivalPlan(2026, lv));
+      expect(rivalPlan(2026, lv).length).toBe(idiomConfig(lv).goal);
+    }
+    expect(rivalPlan(2026, 1)).not.toEqual(rivalPlan(2027, 1));
+    const rate = (lv: 1 | 2 | 3) => {
+      let hit = 0;
+      let all = 0;
+      for (let s = 1; s <= 200; s += 1) {
+        const plan = rivalPlan(s, lv);
+        hit += rivalOk(plan, plan.length);
+        all += plan.length;
+      }
+      return hit / all;
+    };
+    expect(rate(1)).toBeLessThan(rate(3));
+    expect(rate(1)).toBeGreaterThan(0.25);
+    expect(rate(3)).toBeLessThan(0.9);
+  });
+
+  it('萌可每答对 3 局顺走一支笔墨，比分按每局 10 分算', () => {
+    const plan = [true, true, true, true, true, true, false, true];
+    expect(rivalOk(plan, 8)).toBe(7);
+    expect(rivalScoreOf(plan, 8)).toBe(70);
+    expect(rivalSteals(plan, 8)).toBe(2);
+    expect(rivalSteals(plan, 3)).toBe(1);
+    expect(rivalSteals(plan, 2)).toBe(0);
+    expect(rivalSteals([], 5)).toBe(0);
   });
 
   it('词表干净：四字成语、id 唯一、空位字在成语里，档位会钳制', () => {

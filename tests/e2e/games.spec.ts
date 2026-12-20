@@ -549,6 +549,35 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.locator('[data-testid="duel-count"]')).toHaveAttribute('data-count', '1');
   });
 
+  test('成语对牌 - 萌可也坐在牌桌上，它压对的局记进比分', async ({ page }) => {
+    // seed=2026 学徒档：萌可的计划是 [对, 错, 对, 对, 错, 对, 对, 对]，孩子这边的答案是 0,1,2,2,3,2,2,0
+    await page.goto('/games/idiom-duel?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await expect(page.locator('[data-testid="rival-bar"]')).toContainText('萌可');
+    await expect(page.locator('[data-testid="rival-score"]')).toHaveAttribute('data-score', '0');
+    await expect(page.locator('[data-testid="rival-bar"]')).toContainText(
+      '再压对 3 局就顺走一支笔墨'
+    );
+
+    // 第一局 0 号牌正合适：孩子压对，萌可也压对 → 它记 10 分
+    await page.locator('[data-testid="card-0"]').click();
+    await expect(page.locator('[data-testid="rival-score"]')).toHaveAttribute('data-score', '10');
+    await expect(page.locator('[data-testid="duel-count"]')).toHaveAttribute('data-count', '1');
+
+    // 第二局 1 号牌：萌可这局没压上，它的比分不动
+    await page.locator('[data-testid="card-1"]').click();
+    await expect(page.locator('[data-testid="duel-count"]')).toHaveAttribute('data-count', '2');
+    await expect(page.locator('[data-testid="rival-score"]')).toHaveAttribute('data-score', '10');
+
+    // 第三局 2 号牌：萌可又压对 → 20 分，再压对 1 局就顺走一支笔墨
+    await page.locator('[data-testid="card-2"]').click();
+    await expect(page.locator('[data-testid="rival-score"]')).toHaveAttribute('data-score', '20');
+    await expect(page.locator('[data-testid="rival-bar"]')).toContainText(
+      '再压对 1 局就顺走一支笔墨'
+    );
+  });
+
   test('故事岔路 - 摆出场景、两个说法与三次回看', async ({ page }) => {
     // seed=2026 第一处：先看哪里（问小猫 / 看断口）
     await page.goto('/games/story-fork?seed=2026');

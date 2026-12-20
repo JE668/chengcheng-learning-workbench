@@ -19,6 +19,9 @@ import {
   IDIOM_STREAK_BONUS,
   IDIOM_WIN_QUILL_BONUS,
   buildIdiomRun,
+  rivalOk,
+  rivalPlan,
+  rivalSteals,
 } from '@/lib/game-rules/idiom-duel';
 
 const SEED = 2026;
@@ -114,10 +117,43 @@ describe('成语对牌 idiom-duel', () => {
     expect(onFinish).not.toHaveBeenCalled();
     advance(700);
     expect(onFinish).toHaveBeenCalledTimes(1);
+    const steals = rivalSteals(rivalPlan(SEED, LV), rounds.length);
     expect(onFinish.mock.calls[0][0]).toBe(
       simScore(rounds.map(() => true)) +
         rounds.length * IDIOM_PERFECT_BONUS +
-        cfg.quills * IDIOM_WIN_QUILL_BONUS
+        (cfg.quills - steals) * IDIOM_WIN_QUILL_BONUS
+    );
+  });
+
+  it('萌可真的会出手：它答对的局记进比分，够 3 局顺走一支笔墨', () => {
+    let seed = SEED;
+    for (let s = 2026; s <= 2300; s += 1) {
+      if (rivalOk(rivalPlan(s, LV), cfg.goal) >= 3) {
+        seed = s;
+        break;
+      }
+    }
+    window.history.replaceState({}, '', '/games/idiom-duel?seed=' + seed);
+    const rs = buildIdiomRun(seed, LV);
+    const plan = rivalPlan(seed, LV);
+    render(<IdiomDuel onFinish={vi.fn()} level={LV} />);
+    expect(attr('rival-score', 'score')).toBe('0');
+    expect(q('rival-bar')?.textContent).toContain('萌可');
+    let played = 0;
+    for (let i = 0; i < rs.length; i += 1) {
+      if (q('duel-result')) break;
+      click('card-' + rs[i].answer);
+      played = i + 1;
+      advance(760);
+    }
+    const rivalWins = rivalOk(plan, played);
+    expect(attr('rival-score', 'score')).toBe(String(rivalWins * 10));
+    expect(attr('quill-count', 'count')).toBe(String(cfg.quills - rivalSteals(plan, played)));
+    advance(900);
+    expect(q('duel-versus')?.textContent).toContain('萌可');
+    expect(rivalWins).toBeGreaterThanOrEqual(3);
+    expect(q('duel-rival-note')?.textContent).toContain(
+      '顺走你 ' + Math.floor(rivalWins / 3) + ' 支笔墨'
     );
   });
 

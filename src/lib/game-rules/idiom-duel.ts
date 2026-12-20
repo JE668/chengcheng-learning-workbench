@@ -136,6 +136,37 @@ export interface IdiomRound {
   orderLine: string;
 }
 
+/** 萌可（牌桌对面的那位）的抢分节奏：每局它答不答得上来由种子决定，服务端可原样复算。 */
+export const RIVAL_STEAL_EVERY = 3;
+export const RIVAL_BASE_SCORE = 10;
+const RIVAL_CHANCE = [0.45, 0.6, 0.72];
+
+/** 逐局给出「萌可这一局压没压对」。它答对够 RIVAL_STEAL_EVERY 次，就顺走孩子一支笔墨。 */
+export function rivalPlan(seed: number, level?: number): boolean[] {
+  const lv = normalizeIdiomLevel(level);
+  const rng = makeRng((seed >>> 0 || 1) ^ 0x51ed270b);
+  const plan: boolean[] = [];
+  for (let i = 0; i < idiomConfig(lv).goal; i += 1) plan.push(rng.chance(RIVAL_CHANCE[lv - 1]));
+  return plan;
+}
+
+/** 前 upto 局里萌可压对了几次。 */
+export function rivalOk(plan: readonly boolean[], upto: number): number {
+  let n = 0;
+  for (let i = 0; i < Math.min(upto, plan.length); i += 1) if (plan[i]) n += 1;
+  return n;
+}
+
+/** 前 upto 局里萌可拿到的分。 */
+export function rivalScoreOf(plan: readonly boolean[], upto: number): number {
+  return rivalOk(plan, upto) * RIVAL_BASE_SCORE;
+}
+
+/** 前 upto 局里萌可从孩子手里顺走的笔墨数。 */
+export function rivalSteals(plan: readonly boolean[], upto: number): number {
+  return Math.floor(rivalOk(plan, upto) / RIVAL_STEAL_EVERY);
+}
+
 /** 从同一位置的其他成语里挑干扰字，保证不会混进正确字。 */
 function pickDistractors(rng: Rng, word: IdiomWord, count: number): string[] {
   const right = word.idiom[word.blank];
