@@ -159,7 +159,9 @@ describe('成长册 · 故事答题的错题回流', () => {
     expect(first.getAttribute('data-game')).toBe('story-capture');
     expect(first.getAttribute('data-tag')).toBe('偏旁');
     expect(first.textContent).toContain('捕捉萌可 · 偏旁');
-    expect(screen.getByTestId('weekly-focus-go-0').getAttribute('href')).toBe('/story');
+    expect(screen.getByTestId('weekly-focus-go-0').getAttribute('href')).toBe(
+      '/story/practice?tag=' + encodeURIComponent('偏旁')
+    );
     // second row still works for a real game
     expect(screen.getByTestId('weekly-focus-go-1').getAttribute('href')).toBe(
       '/games/tone-detective?focus=' + encodeURIComponent('第 3 声')

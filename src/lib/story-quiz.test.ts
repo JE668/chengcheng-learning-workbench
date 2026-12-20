@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { HERO_CHAPTERS, storyChapters } from './story';
-import { buildAutoQuiz, buildAutoStory } from './story-quiz';
+import { buildAutoQuiz, buildAutoStory, buildTagPractice } from './story-quiz';
 import { mokoCollection } from './moko-collection';
 
 const heroNames = new Set(HERO_CHAPTERS.map((c) => c.mokoName));
@@ -92,6 +92,55 @@ describe('主线 9 集也带题型标签', () => {
       expect(c.quiz?.tag, h.id).toBe(h.quiz?.tag);
       expect(c.quiz?.answer, h.id).toBeGreaterThanOrEqual(0);
       expect(c.quiz?.options[c.quiz!.answer], h.id).toBe(h.quiz?.options[h.quiz!.answer]);
+    }
+  });
+});
+
+describe('只练这一类（故事题练习）', () => {
+  it('按题型凑出一组：题量够、题型一致、四个选项合法且不重复', () => {
+    const qs = buildTagPractice(autoMoko, '表内乘法', 7, 6);
+    expect(qs).toHaveLength(6);
+    for (const q of qs) {
+      expect(q.tag).toBe('表内乘法');
+      expect(q.options).toHaveLength(4);
+      expect(new Set(q.options).size).toBe(4);
+      expect(q.options[q.answer]).toBeTruthy();
+    }
+    expect(new Set(qs.map((q) => q.q)).size).toBe(6);
+  });
+
+  it('同一个种子同一组题，换种子换一组', () => {
+    const a = buildTagPractice(autoMoko, '表内乘法', 7, 6);
+    const b = buildTagPractice(autoMoko, '表内乘法', 7, 6);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    const c = buildTagPractice(autoMoko, '表内乘法', 8, 6);
+    expect(JSON.stringify(c)).not.toBe(JSON.stringify(a));
+  });
+
+  it('没出过的题型、主线独有题型、空题型都返回空数组', () => {
+    expect(buildTagPractice(autoMoko, '不存在的题型', 7, 6)).toEqual([]);
+    expect(buildTagPractice(autoMoko, '故事理解', 7, 6)).toEqual([]);
+    expect(buildTagPractice(autoMoko, '', 7, 6)).toEqual([]);
+    expect(buildTagPractice(autoMoko, '表内乘法', 7, 0)).toEqual([]);
+  });
+
+  it('要几道给几道，池子不够时全给', () => {
+    expect(buildTagPractice(autoMoko, '表内乘法', 3, 3)).toHaveLength(3);
+    const many = buildTagPractice(autoMoko, '表内乘法', 3, 99);
+    expect(many.length).toBeGreaterThanOrEqual(6);
+    expect(many.length).toBeLessThanOrEqual(99);
+  });
+
+  it('题库里出现过的题型都能单独练', () => {
+    const tags = new Set<string>();
+    for (const m of autoMoko) {
+      for (const childId of [1, 2, 3]) {
+        const t = buildAutoQuiz(m, childId).tag;
+        if (t) tags.add(t);
+      }
+    }
+    for (const tag of tags) {
+      expect(buildTagPractice(autoMoko, tag, 5, 1).length, tag).toBeGreaterThan(0);
     }
   });
 });

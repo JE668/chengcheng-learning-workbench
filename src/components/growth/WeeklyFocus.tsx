@@ -55,7 +55,11 @@ export default function WeeklyFocus({
   const titleFor = (id: string) =>
     (titleOf ? titleOf(id) : undefined) ?? (id === 'story-capture' ? '捕捉萌可' : id);
   const linkFor = (id: string, tag: string) =>
-    id === 'story-capture' ? '/story' : canFocus(id) ? focusLink(id, tag) : '/games/' + id;
+    id === 'story-capture'
+      ? '/story/practice?tag=' + encodeURIComponent(tag)
+      : canFocus(id)
+        ? focusLink(id, tag)
+        : '/games/' + id;
 
   // 按学科数一数：这周碰过几个、总共几个（偏科就看这一排）
   const subjectRows = SUBJECT_ORDER.map((name) => {

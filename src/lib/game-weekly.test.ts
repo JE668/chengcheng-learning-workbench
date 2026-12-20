@@ -103,3 +103,15 @@ describe('本周正确率周报 weeklyReport', () => {
     expect(weeklyReport(NOW).runs).toBe(1);
   });
 });
+
+describe('周报 · 故事答题也进流水', () => {
+  it('故事答题算进总题数与正确率，但没有学科、不进学科条', () => {
+    recordRunLog('story-capture', 1, 3, 10, NOW - 1000);
+    recordRunLog('game-a', 4, 5, 40, NOW - 2000);
+    const r = weeklyReport(NOW, subjectOf);
+    expect(r.runs).toBe(2);
+    expect(r.total).toBe(8);
+    expect(r.correct).toBe(5);
+    expect(r.subjects.map((s) => s.name)).toEqual(['数学']);
+  });
+});

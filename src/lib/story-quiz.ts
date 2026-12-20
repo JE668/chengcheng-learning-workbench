@@ -714,12 +714,43 @@ const BY_CAT: Record<string, Gen[]> = {
   guide: genGuide,
 };
 
+/** 出题只需要萌可的 key / name / category 三个字段（练习页只把这三个字段传给客户端） */
+export type PracticeChar = Pick<MokoChar, 'key' | 'name' | 'category'>;
+
 /** 给图鉴远征章节自动出题：系列主题题库 + 确定性种子（childId 混入实现多娃差异化） */
-export function buildAutoQuiz(m: MokoChar, childId?: number): StoryQuiz {
+export function buildAutoQuiz(m: PracticeChar, childId?: number): StoryQuiz {
   const seed =
     childId != null ? (hashStr(m.key) ^ Math.imul(childId, 0x9e3779b1)) >>> 0 : hashStr(m.key);
   const rng = seededRng(seed);
   const gens = BY_CAT[m.category] ?? [DEFAULT_GEN];
   const gen = gens[int(rng, 0, gens.length - 1)];
   return gen(m.name, rng);
+}
+
+/**
+ * 🎯 「只练这一类」：从图鉴远征的题库里，把 tag 相同的题凑成一组练习（默认 6 题）。
+ * 同一只萌可换不同的 childId 盐值就能出多道不同的题；题干去重后按种子洗牌取前 count 道。
+ * 没有这一类题（例如主线独有的「故事理解」「字母发音」）返回空数组。
+ */
+export function buildTagPractice(
+  chars: PracticeChar[],
+  tag: string,
+  seed = 1,
+  count = 6
+): StoryQuiz[] {
+  const want = tag.trim();
+  if (!want || chars.length === 0 || count <= 0) return [];
+  const seen = new Set<string>();
+  const pool: StoryQuiz[] = [];
+  for (let salt = 0; salt < 24 && pool.length < 80; salt++) {
+    for (const m of chars) {
+      const q = buildAutoQuiz(m, seed + salt * 131 + 1);
+      if (q.tag !== want || seen.has(q.q)) continue;
+      seen.add(q.q);
+      pool.push(q);
+    }
+  }
+  if (pool.length === 0) return [];
+  const shuffled = seededShuffle(pool, (seed >>> 0) ^ (hashStr(want) >>> 0) || 1);
+  return shuffled.slice(0, Math.min(count, shuffled.length));
 }

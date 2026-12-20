@@ -28,6 +28,9 @@ import {
   scoreDailyPuzzle,
 } from '@/lib/game-rules/xiangqi-daily';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
+import { buildRecap, saveRecap, type RecapAnswer } from '@/lib/game-recap';
+import { recordTagMisses } from '@/lib/game-tags-log';
+import { recordRunLog } from '@/lib/game-weekly';
 import { pushRecentResult, timeSeed } from '@/lib/ga-engine';
 import { sfxClick, sfxCorrect, sfxStar, sfxWrong } from '@/lib/sfx';
 import { useMountEffect } from '@/lib/use-mount-effect';
@@ -40,6 +43,11 @@ interface Props {
 
 /** 首帧固定用这道题，保证 SSR 与客户端首屏一致（真种子在挂载后才换）。 */
 const PREVIEW_SEED = 20261219;
+
+/** 读当前时间（抽成模块函数，事件处理里调用不触发 react-hooks/purity） */
+function nowMs(): number {
+  return Date.now();
+}
 
 export default function XiangqiDaily({ onFinish }: Props) {
   const [seed, setSeed] = useState(PREVIEW_SEED);
@@ -59,6 +67,10 @@ export default function XiangqiDaily({ onFinish }: Props) {
   const [shakeKey, setShakeKey] = useState(0);
   const [score, setScore] = useState(0);
   const finishedRef = useRef(false);
+  /** 复盘用：这一局每一手按一次答题记（对/错 + 用时），结算时拼成「错在哪一类」 */
+  const answersRef = useRef<RecapAnswer[]>([]);
+  const startRef = useRef(0);
+  const streakRef = useRef(0);
 
   const targets = selected ? legalMoves(board, selected) : [];
   const potential = scoreDailyPuzzle({ solved: true, hints, reveals });
@@ -80,6 +92,9 @@ export default function XiangqiDaily({ onFinish }: Props) {
     setAnswerOpen(false);
     setTries(0);
     setScore(0);
+    answersRef.current = [];
+    streakRef.current = 0;
+    startRef.current = nowMs();
   });
 
   function finish(final: number) {
@@ -108,7 +123,20 @@ export default function XiangqiDaily({ onFinish }: Props) {
     const res = judgeRedMove(board, m, puzzle.depth);
     recordGameAction(['move', m.from.r, m.from.c, m.to.r, m.to.c]);
     setTries((n) => n + 1);
+    const now = nowMs();
+    const ms = startRef.current > 0 ? Math.max(0, now - startRef.current) : 0;
+    startRef.current = now;
     if (!res.ok) {
+      const missed: RecapAnswer = {
+        q: answersRef.current.length + 1,
+        ok: false,
+        ms,
+        streak: 0,
+        tag: puzzle.tag,
+      };
+      answersRef.current = [...answersRef.current, missed];
+      streakRef.current = 0;
+      recordTagMisses('xiangqi-daily', [missed]);
       sfxWrong();
       setShakeKey((k) => k + 1);
       setSelected(null);
@@ -120,6 +148,17 @@ export default function XiangqiDaily({ onFinish }: Props) {
     }
     const notation = moveToNotation(board, m);
     const afterRed = applyMove(board, m);
+    streakRef.current += 1;
+    answersRef.current = [
+      ...answersRef.current,
+      {
+        q: answersRef.current.length + 1,
+        ok: true,
+        ms,
+        streak: streakRef.current,
+        tag: puzzle.tag,
+      },
+    ];
     setSelected(null);
     setLast(m);
     if (res.solved) {
@@ -130,6 +169,9 @@ export default function XiangqiDaily({ onFinish }: Props) {
       setScore(final);
       sfxStar();
       setTip('绝杀！' + puzzle.summary);
+      const rows = answersRef.current;
+      saveRecap('xiangqi-daily', buildRecap(rows));
+      recordRunLog('xiangqi-daily', rows.filter((a) => a.ok).length, rows.length, final);
       finish(final);
       return;
     }
@@ -156,6 +198,9 @@ export default function XiangqiDaily({ onFinish }: Props) {
     setLines([]);
     setWon(false);
     setTries(0);
+    answersRef.current = [];
+    streakRef.current = 0;
+    startRef.current = nowMs();
     setTip('重来一遍：先点一枚红子。');
   }
 

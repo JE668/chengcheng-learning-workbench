@@ -12,6 +12,8 @@ import { ClayCard } from '@/components/design-system';
 import Image from 'next/image';
 import Link from 'next/link';
 import { recordTagMisses } from '@/lib/game-tags-log';
+import { recordRunLog } from '@/lib/game-weekly';
+import { bumpStoryWrong, clearStoryWrong, readStoryWrong } from '@/lib/story-attempts';
 import { grantCaptureBond } from '@/lib/moko-house-bond';
 import { groupBySeries, seriesState } from './components/story-groups';
 
@@ -411,12 +413,14 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
       });
       const j = await r.json();
       if (j.ok) {
+        const attempts = (wrongRef.current[c.id] ?? readStoryWrong(c.id)) + 1;
+        recordRunLog('story-capture', 1, attempts, 10);
         setQuizSet((s) => new Set(s).add(c.id));
         setQuizRightFor(c.id);
         playTtsEnd('答对啦！真棒！', 'zh', { wsRate: 0.85, pauseMs: 120 });
       } else if (j.code === 'wrong') {
         const qz = childQuiz[c.id] ?? bodiesRef.current[c.id]?.quiz;
-        wrongRef.current[c.id] = (wrongRef.current[c.id] ?? 0) + 1;
+        wrongRef.current[c.id] = bumpStoryWrong(c.id);
         if (qz?.tag) {
           recordTagMisses('story-capture', [{ q: 1, ok: false, tag: qz.tag, ms: 0, streak: 0 }]);
         }
@@ -446,10 +450,11 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
         // 组装捕捉演出数据（优先用轻量集合里的真实口头禅/图片，缺失回退 emoji）
         const nm = j.mokoName as string;
         const entry = mokoCollectionByName[nm];
-        const missed = wrongRef.current[chapterId] ?? 0;
+        const missed = Math.max(wrongRef.current[chapterId] ?? 0, readStoryWrong(chapterId));
         const capQuiz = childQuiz[chapterId] ?? bodiesRef.current[chapterId]?.quiz;
         if (entry?.key) grantCaptureBond(entry.key);
         delete wrongRef.current[chapterId];
+        clearStoryWrong(chapterId);
         setJustCaught({
           name: nm,
           img: entry?.img || mokoImgByName[nm] || '',

@@ -26,6 +26,9 @@ import {
 import { allLegalMoves, parseBoard } from '@/lib/xiangqi/board';
 import { mateInOne } from '@/lib/xiangqi/solver';
 import { recordGameAction } from '@/lib/game-run-client';
+import { loadRecap } from '@/lib/game-recap';
+import { readRunLog } from '@/lib/game-weekly';
+import { TAG_MISS_KEY, weeklyTopTags } from '@/lib/game-tags-log';
 
 const SEED = 12;
 const puzzle = puzzleForSeed(SEED);
@@ -54,6 +57,7 @@ function renderGame() {
 
 beforeEach(() => {
   vi.mocked(recordGameAction).mockClear();
+  window.localStorage.clear();
 });
 
 afterEach(() => {
@@ -139,5 +143,33 @@ describe('象棋每日一题', () => {
     expect(q('xq-daily-moves')).toBeNull();
     play(answer);
     expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('象棋每日一题 · 复盘', () => {
+  it('同一类杀法连错两次再解出来：复盘点名题型，流水记 1/3', () => {
+    const onFinish = renderGame();
+    play(wrong!);
+    play(wrong!);
+    play(answer);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    const recap = loadRecap('xiangqi-daily');
+    expect(recap).not.toBeNull();
+    expect(recap!.total).toBe(3);
+    expect(recap!.correct).toBe(1);
+    expect(recap!.weakTag).toBe(puzzle.tag);
+    expect(recap!.lines.join(' ')).toContain('「' + puzzle.tag + '」错了 2 次');
+    const log = readRunLog();
+    expect(log[log.length - 1]).toMatchObject({
+      gameId: 'xiangqi-daily',
+      correct: 1,
+      total: 3,
+      score: XIANGQI_DAILY_BASE,
+    });
+    expect(window.localStorage.getItem(TAG_MISS_KEY) ?? '').toContain('xiangqi-daily');
+    const top = weeklyTopTags();
+    expect(
+      top.some((t) => t.gameId === 'xiangqi-daily' && t.tag === puzzle.tag && t.wrong === 2)
+    ).toBe(true);
   });
 });
