@@ -1466,3 +1466,36 @@ test.describe('象棋每日一题', () => {
     await expect.poll(() => (posted?.actions ?? [])[0]).toEqual(['move', 2, 0, 2, 4]);
   });
 });
+
+test.describe('小游戏 - 本局复盘', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test('声调烤炉 - 结算页复盘会点名错在哪个声调', async ({ page }) => {
+    // seed=2026 的八炉依次是 3,3,3,3,4,2,4,1；先在第一炉连错两次，同一标签才会聚成一条
+    await page.goto('/games/tone-detective?seed=2026');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+
+    await page.locator('[data-testid="oven-1"]').click();
+    await page.waitForTimeout(1300);
+    await page.locator('[data-testid="oven-1"]').click();
+    await page.waitForTimeout(1300);
+
+    for (const tone of [3, 3, 3, 3, 4, 2, 4, 1]) {
+      await page.locator('[data-testid="oven-' + tone + '"]').click();
+      await page.waitForTimeout(900);
+    }
+
+    const recap = page.getByTestId('ga-recap');
+    await expect(recap).toBeVisible({ timeout: 15000 });
+    await expect(recap).toContainText('第 3 声');
+    await expect(recap).toContainText('错了 2 次');
+  });
+});

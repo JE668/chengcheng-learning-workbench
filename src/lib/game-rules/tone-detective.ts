@@ -152,3 +152,8 @@ export const TONE_WORDS: ToneWord[] = POOL;
 
 /** 每关最多能交多少次（答对 + 烤糊）；服务端用它挡掉明显伪造的流水。 */
 export const MAX_TONE_ACTIONS = 200;
+
+/** 复盘用的题型标签：第几声。 */
+export function toneTag(word: ToneWord): string {
+  return '第 ' + word.tone + ' 声';
+}

@@ -34,6 +34,7 @@ import {
   KEYS,
   TOTAL_SECONDS,
   BATTERY,
+  oralTag,
 } from '@/lib/game-rules/oral-master';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
@@ -120,7 +121,7 @@ export default function OralMaster({
     recordGameAction(val);
     if (val === q.answer) {
       const gained = 10 + Math.min(30, combo * 2);
-      ga.answer(true);
+      ga.answer(true, oralTag(q));
       ga.bonus(gained);
       setCombo((c) => c + 1);
       setCorrectCount((c) => c + 1);
@@ -132,7 +133,7 @@ export default function OralMaster({
       nextQ();
     } else {
       // 答错：断 combo，题回队尾，当场重学会
-      ga.answer(false);
+      ga.answer(false, oralTag(q));
       setCombo(0);
       setWrongCount((w) => w + 1);
       setFlash('bad');

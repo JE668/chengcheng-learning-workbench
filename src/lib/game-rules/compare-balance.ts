@@ -152,3 +152,8 @@ export function tiltDeg(left: number, right: number): number {
   const t = Math.max(-1, Math.min(1, diff / span));
   return Math.round(t * 18);
 }
+
+/** 复盘用的题型标签：这一秤差几颗。 */
+export function balanceTag(round: BalanceRound): string {
+  return round.deficit <= 2 ? '差一两颗' : '差三颗以上';
+}

@@ -80,3 +80,8 @@ export function buildDeck(rng: ReturnType<typeof makeRng>, lv: number): Card[] {
 export function initialDeck(lv: number): Card[] {
   return buildDeck(makeRng(1), lv);
 }
+
+/** 复盘用的题型标签：翻到的是汉字对还是词语对。 */
+export function pairTag(kind: Card['kind']): string {
+  return kind === 'char' ? '汉字配对' : '词语配对';
+}

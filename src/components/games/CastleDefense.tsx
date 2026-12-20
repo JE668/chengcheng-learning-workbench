@@ -25,6 +25,7 @@ import {
   buildDefenseRun,
   normalizeDefenseLevel,
   type DefenseWave,
+  defenseTag,
 } from '@/lib/game-rules/castle-defense';
 
 interface Props {
@@ -160,14 +161,14 @@ export default function CastleDefense({ onFinish, level }: Props) {
     busyRef.current = true;
     setBusy(true);
     if (ok) {
-      const gained = run.answer(true);
+      const gained = run.answer(true, defenseTag(w.question));
       sfxCorrect();
       bump('+' + gained);
       setTip('轰回去了！第 ' + w.id + ' 波挡下。');
       later(nextWave, 700);
       return;
     }
-    run.answer(false);
+    run.answer(false, defenseTag(w.question));
     cleanRef.current = false;
     sfxWrong();
     vibrate();

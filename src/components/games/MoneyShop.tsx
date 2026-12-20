@@ -16,6 +16,7 @@ import {
   MONEY_WIN_HEART_BONUS,
   normalizeMoneyLevel,
   type MoneyRound,
+  moneyTag,
 } from '@/lib/game-rules/money-shop';
 
 /** 首帧/无种子时的占位局（固定种子，保证 SSR 与客户端首帧一致）。 */
@@ -146,7 +147,7 @@ export default function MoneyShop({ onFinish, level = 1 }: MoneyShopProps) {
 
     if (handed === round.change && coins.length <= round.maxCoins) {
       goPhase('ok');
-      const delta = run.answer(true);
+      const delta = run.answer(true, moneyTag(round));
       let shown = delta;
       if (coins.length === round.optimal) {
         run.bonus(MONEY_OPTIMAL_BONUS);
@@ -202,7 +203,7 @@ export default function MoneyShop({ onFinish, level = 1 }: MoneyShopProps) {
 
     // 找错了：给出具体差在哪里，掉一颗好评
     goPhase('wrong');
-    run.answer(false);
+    run.answer(false, moneyTag(round));
     try {
       sfxWrong();
       if (typeof navigator.vibrate === 'function') navigator.vibrate([40, 40, 40]);

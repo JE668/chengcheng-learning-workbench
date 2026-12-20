@@ -194,3 +194,8 @@ export function makeQ(rng: ReturnType<typeof makeRng>): Q {
   const toneFinal = target.slice(c.init.length); // 带声调的韵母
   return { ...c, t, target, toneFinal, options: rng.shuffle(c.forms) };
 }
+
+/** 复盘用的题型标签：第几声。 */
+export function spellTag(q: Q): string {
+  return '第 ' + (q.t + 1) + ' 声';
+}

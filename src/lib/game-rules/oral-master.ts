@@ -49,3 +49,10 @@ export const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '退', '0', '�
 
 export const TOTAL_SECONDS = 60;
 export const BATTERY = 20;
+
+/** 复盘用的题型标签：加法 / 减法 / 乘法口诀。 */
+export function oralTag(q: OralQuestion): string {
+  if (q.prompt.includes('×')) return '乘法口诀';
+  if (q.prompt.includes('-')) return '减法';
+  return '加法';
+}

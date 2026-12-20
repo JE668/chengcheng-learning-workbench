@@ -170,3 +170,11 @@ export function buildDefenseRun(seed: number, level?: number): DefenseWave[] {
   }
   return waves;
 }
+
+/** 复盘用的题型标签：从题面看出这是哪一类算式。 */
+export function defenseTag(q: DefenseQuestion): string {
+  if (q.text.includes('×')) return '乘法';
+  if (q.text.includes('÷')) return '除法';
+  if (q.text.includes('-')) return '减法';
+  return '加法';
+}

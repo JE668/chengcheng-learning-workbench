@@ -16,6 +16,7 @@ import {
   CLOCK_WIN_HEART_BONUS,
   normalizeClockLevel,
   type ClockRound,
+  clockTag,
 } from '@/lib/game-rules/clock-shop';
 
 /** 首帧/无种子时的占位局（固定种子，保证 SSR 与客户端首帧一致）。 */
@@ -230,7 +231,7 @@ export function ClockShop({ onFinish, level }: ClockShopProps) {
 
     if (ok) {
       sfxCorrect();
-      const delta = run.answer(true);
+      const delta = run.answer(true, clockTag(round));
       if (attemptsRef.current === 1) run.bonus(CLOCK_CLEAN_BONUS);
       setPop({ key: Date.now(), delta });
       goPhase('ok');
@@ -261,7 +262,7 @@ export function ClockShop({ onFinish, level }: ClockShopProps) {
 
     sfxWrong();
     vibrate();
-    run.answer(false);
+    run.answer(false, clockTag(round));
     const next = heartsRef.current - 1;
     heartsRef.current = next;
     setHearts(next);

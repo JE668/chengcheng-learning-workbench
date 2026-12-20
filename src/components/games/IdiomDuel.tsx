@@ -31,6 +31,7 @@ import {
   rivalOk,
   rivalPlan,
   type IdiomRound,
+  idiomTag,
 } from '@/lib/game-rules/idiom-duel';
 
 interface Props {
@@ -174,7 +175,7 @@ export default function IdiomDuel({ onFinish, level }: Props) {
     if (ok) {
       busyRef.current = true;
       setBusy(true);
-      const gained = run.answer(true);
+      const gained = run.answer(true, idiomTag(r));
       const perfect = cleanRef.current ? IDIOM_PERFECT_BONUS : 0;
       if (perfect > 0) run.bonus(perfect);
       setPicked(i);
@@ -212,7 +213,7 @@ export default function IdiomDuel({ onFinish, level }: Props) {
       later(nextRound, 760);
       return;
     }
-    run.answer(false);
+    run.answer(false, idiomTag(r));
     cleanRef.current = false;
     sfxWrong();
     vibrate();

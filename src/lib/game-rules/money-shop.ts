@@ -191,3 +191,10 @@ export function buildMoneyRun(seed: number, level: number): MoneyRound[] {
 export function runRevenue(rounds: MoneyRound[]): number {
   return rounds.reduce((sum, r) => sum + r.price, 0);
 }
+
+/** 复盘用的题型标签：找零要不要跨元角。 */
+export function moneyTag(round: MoneyRound): string {
+  if (round.change % 100 === 0) return '整元找零';
+  if (round.change < 100) return '几角找零';
+  return '元角一起找';
+}

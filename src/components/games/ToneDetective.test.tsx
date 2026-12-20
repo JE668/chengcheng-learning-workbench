@@ -28,6 +28,7 @@ import {
   TONE_WIN_BURN_BONUS,
   buildToneBakeRun,
 } from '@/lib/game-rules/tone-detective';
+import { loadRecap } from '@/lib/game-recap';
 
 const SEED = 2026;
 const LV = 1;
@@ -146,5 +147,28 @@ describe('声调烤炉 tone-detective', () => {
     expect(q('tone-result')!.textContent).toContain('糊味太重');
     advance(700);
     expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('声调烤炉 · 复盘', () => {
+  it('错了两炉后本地留下「第 N 声」的复盘，结算页读得到', () => {
+    window.localStorage.clear();
+    const onFinish = vi.fn();
+    render(<ToneDetective onFinish={onFinish} level={LV} />);
+    const bad = wrongOven(rounds[0].word.tone);
+    click('oven-' + bad);
+    advance(1200);
+    click('oven-' + bad);
+    advance(1200);
+    for (const r of rounds) {
+      click('oven-' + r.word.tone);
+      advance(760);
+    }
+    advance(700);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    const recap = loadRecap('tone-detective');
+    expect(recap).not.toBeNull();
+    expect(recap!.weakTag).toBe('第 ' + rounds[0].word.tone + ' 声');
+    expect(recap!.lines.join(' ')).toContain('第 ' + rounds[0].word.tone + ' 声');
   });
 });

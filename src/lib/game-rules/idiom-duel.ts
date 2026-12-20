@@ -197,3 +197,8 @@ export function buildIdiomRun(seed: number, level?: number): IdiomRound[] {
   }
   return rounds;
 }
+
+/** 复盘用的题型标签：缺的是第几个字（首字最难）。 */
+export function idiomTag(round: IdiomRound): string {
+  return '补第 ' + (round.word.blank + 1) + ' 个字';
+}

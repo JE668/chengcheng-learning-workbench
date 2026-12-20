@@ -158,3 +158,10 @@ export function buildClockRun(seed: number, level: number): ClockRound[] {
     tolerance: cfg.tolerance,
   }));
 }
+
+/** 复盘用的题型标签：整点 / 半点 / 几时几分。 */
+export function clockTag(round: ClockRound): string {
+  if (round.minute === 0) return '整点';
+  if (round.minute === 30) return '半点';
+  return '几时几分';
+}

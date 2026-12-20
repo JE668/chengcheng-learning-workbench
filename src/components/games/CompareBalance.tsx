@@ -15,6 +15,7 @@ import {
   buildBalanceRun,
   normalizeBalanceLevel,
   tiltDeg,
+  balanceTag,
 } from '@/lib/game-rules/compare-balance';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
@@ -138,7 +139,7 @@ export default function CompareBalance({
 
     if (nextLeft === nextRight) {
       // 成交：两边一样重
-      const gain = run.answer(true);
+      const gain = run.answer(true, balanceTag(round));
       const perfect = usedNext === round.deficit;
       if (perfect) bonusRun(BAL_PERFECT_BONUS);
       setPop({ text: '+' + (gain + (perfect ? BAL_PERFECT_BONUS : 0)), key: feedbackKey() });
@@ -168,7 +169,7 @@ export default function CompareBalance({
 
     if (usedNext >= round.cap) {
       // 放多了：这一秤作废
-      run.answer(false);
+      run.answer(false, balanceTag(round));
       setShake((k) => k + 1);
       setTip('放太多啦！这一秤作废，机会 -1');
       try {

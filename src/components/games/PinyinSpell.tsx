@@ -9,7 +9,7 @@ import { speakPinyin } from '@/lib/speak';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
-import { LEVEL_TIME, BATTERY, Q, makeQ } from '@/lib/game-rules/pinyin-spell';
+import { LEVEL_TIME, BATTERY, Q, makeQ, spellTag } from '@/lib/game-rules/pinyin-spell';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 import { PinyinBlocks } from '@/components/machines/PinyinBlocks';
 
@@ -61,7 +61,7 @@ export default function PinyinSpell({
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok);
+    ga.answer(ok, spellTag(q));
     setQ(makeQ(rngRef.current));
   }
 

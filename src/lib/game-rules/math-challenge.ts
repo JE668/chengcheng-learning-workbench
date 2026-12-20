@@ -66,3 +66,8 @@ export const SPAWN_MS = 1600;
 export const SECONDS = 60;
 /** 首帧固定箱体：SSR 与客户端首帧必须一致，挂载后才换成种子随机。 */
 export const INITIAL_CRATES: Crate[] = [3, 5, 2, 6, 1, 4].map((value, id) => ({ id, value }));
+
+/** 复盘用的题型标签：这一关在凑多少。 */
+export function targetTag(target: number): string {
+  return '凑 ' + target;
+}

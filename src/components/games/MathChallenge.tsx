@@ -34,6 +34,7 @@ import {
   SPAWN_MS,
   SECONDS,
   INITIAL_CRATES,
+  targetTag,
 } from '@/lib/game-rules/math-challenge';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
@@ -124,7 +125,7 @@ export default function MathChallenge({
       navigator.vibrate?.(ok ? 25 : [40, 40, 40]);
     } catch {}
     const low = !ok && run.battery <= 1;
-    run.answer(ok);
+    run.answer(ok, targetTag(target));
     setTotal(0);
     setPicked([]);
     pickedValuesRef.current = {};

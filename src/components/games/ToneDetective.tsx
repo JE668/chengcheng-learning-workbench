@@ -30,6 +30,7 @@ import {
   buildToneBakeRun,
   normalizeToneLevel,
   type ToneBakeRound,
+  toneTag,
 } from '@/lib/game-rules/tone-detective';
 
 interface Props {
@@ -178,7 +179,7 @@ export default function ToneDetective({ onFinish, level }: Props) {
     recordGameAction(['oven', tone]);
     const ok = tone === current.word.tone;
     if (ok) {
-      const gained = run.answer(true);
+      const gained = run.answer(true, toneTag(current.word));
       sfxCorrect();
       bump('+' + gained);
       setFeedback({ ok: true, tone });
@@ -221,7 +222,7 @@ export default function ToneDetective({ onFinish, level }: Props) {
       }, 760);
       return;
     }
-    run.answer(false);
+    run.answer(false, toneTag(current.word));
     sfxWrong();
     vibrate();
     perfectRef.current = false;

@@ -30,6 +30,7 @@ import {
   isPair,
   buildDeck,
   initialDeck,
+  pairTag,
 } from '@/lib/game-rules/character-match';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
@@ -106,7 +107,7 @@ export default function CharacterMatch({
       return;
     }
     if (isPair(a, b)) {
-      run.answer(true);
+      run.answer(true, pairTag(a.kind));
       try {
         sfxCorrect();
         navigator.vibrate?.(20);
@@ -122,7 +123,7 @@ export default function CharacterMatch({
         }, 420)
       );
     } else {
-      run.answer(false);
+      run.answer(false, pairTag(a.kind));
       try {
         sfxWrong();
         navigator.vibrate?.([35, 35, 35]);
