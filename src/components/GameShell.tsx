@@ -24,7 +24,14 @@ import GameRecap from '@/components/games/GameRecap';
 import Link from 'next/link';
 import { markQuestStage } from '@/lib/game-quest';
 import { canFocus, focusLink, readFocusTag } from '@/lib/game-focus';
-import { focusLine, lastFocusRun, recordFocusRun, type FocusRun } from '@/lib/game-focus-log';
+import {
+  focusLine,
+  lastFocusRun,
+  recentFocusRuns,
+  recordFocusRun,
+  type FocusRun,
+} from '@/lib/game-focus-log';
+import FocusTrend from '@/components/games/FocusTrend';
 
 // 游戏外壳：所有小游戏共用的一层「街机框」。
 //
@@ -77,6 +84,8 @@ export default function GameShell({
   const [focusTag, setFocusTag] = useState('');
   /** 这一类上一次练到几题（练习局留痕，首帧 null，挂载后补） */
   const [focusLast, setFocusLast] = useState<FocusRun | null>(null);
+  /** 📈 这一类最近 5 次练习（旧 → 新），折线图用 */
+  const [focusRuns, setFocusRuns] = useState<FocusRun[]>([]);
   /**
    * 服务端台账里的历史最高分（跨设备）：localStorage 只覆盖本机，
    * 换台设备进来时这里才是真纪录；0 = 还没读到 / 服务端没有记录。
@@ -134,7 +143,10 @@ export default function GameShell({
     // 🎯 「只练这一类」从 URL 进来：读一次，之后整局都是练习局。
     const tag = readFocusTag();
     setFocusTag(tag);
-    if (tag) setFocusLast(lastFocusRun(gameId, tag));
+    if (tag) {
+      setFocusLast(lastFocusRun(gameId, tag));
+      setFocusRuns(recentFocusRuns(gameId, tag));
+    }
   });
 
   // 与镇守萌可的默契值同样只在挂载后读（localStorage 是客户端专属）。
@@ -229,6 +241,7 @@ export default function GameShell({
       if (total > 0) {
         const saved = recordFocusRun(gameId, focusTag, correct, total);
         if (saved) setFocusLast(saved);
+        setFocusRuns(recentFocusRuns(gameId, focusTag));
       }
       setMsg(focusLine(focusTag, prev, correct, total));
       onScore?.();
@@ -411,6 +424,9 @@ export default function GameShell({
               </div>
             </div>
           )}
+          {practice && focusRuns.length > 0 && (
+            <FocusTrend runs={focusRuns} tag={focusTag} className="mb-4" />
+          )}
           <p className="mb-4 text-center text-[11px] font-black tracking-[0.3em] text-white/40">
             选择关卡
           </p>
@@ -567,6 +583,9 @@ export default function GameShell({
               focusTag={recapTag}
               focusHref={recapTag && canFocus(gameId) ? focusLink(gameId, recapTag) : null}
             />
+            {practice && focusRuns.length > 0 && (
+              <FocusTrend runs={focusRuns} tag={focusTag} className="mb-4" />
+            )}
             <div className="flex flex-wrap justify-center gap-3">
               {practice && (
                 <Link

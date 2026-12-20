@@ -137,6 +137,10 @@ describe('GameShell × 练习局成绩留痕', () => {
     renderShell();
     await waitFor(() => expect(screen.getByTestId('ga-practice-last')).toBeTruthy());
     expect(screen.getByTestId('ga-practice-last').textContent).toContain('上次 2/8');
+    // 📈 开始屏就有折线：只练过一次 → 一个点、没有线
+    expect(screen.getByTestId('focus-trend').getAttribute('data-count')).toBe('1');
+    expect(screen.getByTestId('focus-trend').getAttribute('data-last')).toBe('25');
+    expect(screen.queryByTestId('focus-trend-line')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
     await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
     fireEvent.click(screen.getByText('交卷'));
@@ -144,5 +148,13 @@ describe('GameShell × 练习局成绩留痕', () => {
     await waitFor(() => expect(screen.getByText((t) => t.includes(want))).toBeTruthy());
     expect(lastFocusRun('tone-detective', TAG)?.correct).toBe(5);
     expect(focusRunCount('tone-detective', TAG)).toBe(2);
+    // 结算页折线把这一次接上了：2/8 → 5/8，第二个点 63%
+    await waitFor(() =>
+      expect(screen.getByTestId('focus-trend').getAttribute('data-count')).toBe('2')
+    );
+    expect(screen.getByTestId('focus-trend').getAttribute('data-last')).toBe('63');
+    expect(screen.getByTestId('focus-trend-line')).toBeTruthy();
+    expect(screen.getByTestId('focus-trend-dot-0').getAttribute('data-pct')).toBe('25');
+    expect(screen.getByTestId('focus-trend-dot-1').getAttribute('data-pct')).toBe('63');
   });
 });

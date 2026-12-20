@@ -101,6 +101,26 @@ export function rankWeak(rows: WeakRow[], limit = 3): WeakRow[] {
     .slice(0, limit);
 }
 
+/**
+ * 每个学科最该补的一关：薄弱分最高，同分按局数多、再按 gameId 小的在前。
+ * 整科都没玩过时大家同分，稳定地落到该科 id 最小的那一关。
+ */
+export function weakestBySubject(rows: WeakRow[]): Record<string, WeakRow> {
+  const out: Record<string, WeakRow> = {};
+  for (const r of rows) {
+    const cur = out[r.subject];
+    if (
+      !cur ||
+      r.score > cur.score ||
+      (r.score === cur.score &&
+        (r.plays > cur.plays || (r.plays === cur.plays && r.gameId < cur.gameId)))
+    ) {
+      out[r.subject] = r;
+    }
+  }
+  return out;
+}
+
 /** 按学科分组的顺序：语文 → 数学 → 英语 → 科学 → 专注 → 其他 */
 export const WEAK_SUBJECT_ORDER = ['语文', '数学', '英语', '科学', '专注'];
 

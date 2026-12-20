@@ -21,11 +21,14 @@ export default function WeeklyFocus({
   titleOf,
   subjectOf,
   allGameIds = [],
+  weakest = {},
 }: {
   titleOf?: (id: string) => string;
   /** subjectOf：游戏 id → 学科（同样由成长册传入） */
   subjectOf?: (id: string) => string | undefined;
   allGameIds?: string[];
+  /** weakest：学科 → 该科最该补的一关（成长册按薄弱分算好传进来） */
+  weakest?: Record<string, { gameId: string; title: string }>;
 }) {
   const [rows, setRows] = useState<WeeklyTag[]>([]);
   const [coverage, setCoverage] = useState<{ games: string[]; tags: string[] }>({
@@ -75,6 +78,8 @@ export default function WeeklyFocus({
     }
     return null;
   })();
+
+  const skewTarget = skew ? weakest[skew.worst.name] : undefined;
 
   return (
     <div
@@ -156,13 +161,21 @@ export default function WeeklyFocus({
             </ul>
           ) : null}
           {skew ? (
-            <p
-              className="mt-2 text-[11px] font-bold text-[#3d5a80]"
+            <Link
+              href={skewTarget ? '/games/' + skewTarget.gameId : '/games'}
+              className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-2xl bg-[#eef4ff] px-3 py-2 text-[11px] font-bold text-[#3d5a80] ring-1 ring-[#cfe0ff] transition hover:bg-white"
               data-testid="weekly-focus-skew"
               data-subject={skew.worst.name}
+              data-game={skewTarget ? skewTarget.gameId : ''}
             >
-              ⚖️ {skew.text}
-            </p>
+              <span>⚖️ {skew.text}</span>
+              <span
+                className="shrink-0 font-black text-[#2b5fa8]"
+                data-testid="weekly-focus-skew-go"
+              >
+                {skewTarget ? '先补《' + skewTarget.title + '》 →' : '去挑一关 →'}
+              </span>
+            </Link>
           ) : null}
           {untouched.length > 0 ? (
             <ul className="mt-1.5 flex flex-wrap gap-1.5">

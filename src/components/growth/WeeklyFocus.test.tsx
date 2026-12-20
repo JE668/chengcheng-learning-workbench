@@ -85,6 +85,7 @@ describe('成长册 · 偏科提示', () => {
       <WeeklyFocus
         titleOf={(id) => id}
         subjectOf={subjOf}
+        weakest={{ 语文: { gameId: 'tone-detective', title: '声调烤炉' } }}
         allGameIds={['math-challenge', 'number-hop', 'tone-detective', 'word-bake']}
       />
     );
@@ -95,6 +96,10 @@ describe('成长册 · 偏科提示', () => {
     const skew = screen.getByTestId('weekly-focus-skew');
     expect(skew.getAttribute('data-subject')).toBe('语文');
     expect(skew.textContent).toContain('语文 这周一个都没碰');
+    // 偏科提示本身就是一条路：直接去该科最该补的那一关
+    expect(skew.getAttribute('href')).toBe('/games/tone-detective');
+    expect(skew.getAttribute('data-game')).toBe('tone-detective');
+    expect(screen.getByTestId('weekly-focus-skew-go').textContent).toContain('先补《声调烤炉》');
   });
 
   it('练得还算均衡就不啰嗦', () => {
@@ -128,5 +133,8 @@ describe('成长册 · 偏科提示', () => {
     const skew = screen.getByTestId('weekly-focus-skew');
     expect(skew.getAttribute('data-subject')).toBe('语文');
     expect(skew.textContent).toContain('有点偏');
+    // 没给 weakest 时退回游戏列表，不给出一个假的空链接
+    expect(skew.getAttribute('href')).toBe('/games');
+    expect(screen.getByTestId('weekly-focus-skew-go').textContent).toContain('去挑一关');
   });
 });

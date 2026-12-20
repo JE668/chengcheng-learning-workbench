@@ -23,6 +23,7 @@ import { loadWeakTags } from '@/lib/game-recap';
 import { mergeRecentScores } from '@/lib/game-progress';
 import type { GameStat } from '@/lib/adventure-map';
 import WeaknessMap from '@/components/growth/WeaknessMap';
+import { weakestBySubject, weaknessOf } from '@/lib/game-weakness';
 import WeeklyFocus from '@/components/growth/WeeklyFocus';
 import {
   RECENT_LIMIT,
@@ -125,6 +126,28 @@ export default function GrowthBook() {
     []
   );
   const rows = useMemo(() => buildGrowthRows(meta, stats, recent), [meta, stats, recent]);
+  // 偏科提示要能一键去补：按薄弱分给每个学科挑出最该补的那一关
+  const weakest = useMemo(() => {
+    const all = games.map((g) => {
+      const stat = stats[g.id];
+      return weaknessOf({
+        gameId: g.id,
+        title: g.title,
+        subject: g.subject,
+        best: stat?.best ?? 0,
+        plays: stat?.plays ?? 0,
+        level: stat?.level ?? 1,
+        recent: recent[g.id] ?? [],
+        weakTag: weakTags[g.id],
+      });
+    });
+    const bySubject = weakestBySubject(all);
+    const out: Record<string, { gameId: string; title: string }> = {};
+    for (const [subj, row] of Object.entries(bySubject)) {
+      out[subj] = { gameId: row.gameId, title: row.title };
+    }
+    return out;
+  }, [stats, recent, weakTags]);
   const summary = useMemo(() => summarizeGrowth(rows), [rows]);
   const shown = useMemo(
     () => filterGrowthRows(rows, subject, onlyPlayed),
@@ -202,6 +225,7 @@ export default function GrowthBook() {
             titleOf={(id) => games.find((g) => g.id === id)?.title ?? id}
             allGameIds={games.map((g) => g.id)}
             subjectOf={(id) => games.find((g) => g.id === id)?.subject}
+            weakest={weakest}
           />
 
           <WeaknessMap stats={stats} recent={recent} weakTags={weakTags} subject={subject} />

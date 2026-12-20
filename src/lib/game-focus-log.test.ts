@@ -5,6 +5,7 @@ import {
   focusLine,
   focusRunCount,
   lastFocusRun,
+  recentFocusRuns,
   recordFocusRun,
 } from './game-focus-log';
 
@@ -61,5 +62,17 @@ describe('练习局成绩留痕', () => {
     expect(focusLine(TAG, prev, 1, 8)).toContain('先稳住 6/8');
     expect(focusLine(TAG, prev, 8, 8)).toContain('全对了');
     expect(focusLine(TAG, prev, 0, 0)).toContain('没答完');
+  });
+});
+
+describe('练习局折线的数据', () => {
+  it('按时间旧 → 新取最近 5 次，别的题型不混进来', () => {
+    for (let i = 1; i <= 7; i += 1) recordFocusRun(G, TAG, i, 8, i * 1000);
+    recordFocusRun(G, '第 2 声', 1, 8, 8000);
+    const runs = recentFocusRuns(G, TAG);
+    expect(runs.map((r) => r.correct)).toEqual([3, 4, 5, 6, 7]);
+    expect(recentFocusRuns(G, TAG, 2).map((r) => r.correct)).toEqual([6, 7]);
+    expect(recentFocusRuns(G, TAG, 0)).toEqual([]);
+    expect(recentFocusRuns('别的游戏', TAG)).toEqual([]);
   });
 });

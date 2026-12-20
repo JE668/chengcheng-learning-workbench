@@ -71,6 +71,16 @@ export function lastFocusRun(gameId: string, tag: string): FocusRun | null {
   return rows.reduce((best, r) => (r.at >= best.at ? r : best));
 }
 
+/** 这一类最近 N 次练习（旧 → 新），给折线图用 */
+export function recentFocusRuns(gameId: string, tag: string, limit = 5): FocusRun[] {
+  const n = Math.max(0, Math.floor(limit));
+  if (n === 0) return [];
+  return read()
+    .filter((r) => r.gameId === gameId && r.tag === tag)
+    .sort((a, b) => a.at - b.at)
+    .slice(-n);
+}
+
 /** 这一类一共练过几次 */
 export function focusRunCount(gameId: string, tag: string): number {
   return read().filter((r) => r.gameId === gameId && r.tag === tag).length;
