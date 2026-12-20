@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { applyMove, parseBoard } from '@/lib/xiangqi/board';
+import { applyMove, legalMoves, parseBoard } from '@/lib/xiangqi/board';
 import { LESSONS, PUZZLES, lessonsOf, puzzleById } from '@/lib/xiangqi/lessons';
 import { blackReply, firstMate } from '@/lib/xiangqi/puzzle-session';
 import { resetProgress } from '@/lib/xiangqi/progress';
@@ -74,26 +74,75 @@ describe('象棋学堂', () => {
     expect(screen.queryByTestId('xq-guide')).toBeNull();
   });
 
-  it('看一课：下一步逐步走棋，走完给要诀，学会了就记账并回列表', async () => {
+  it('看一课：下一步逐步走棋，最后一步不给答案，看答案才走完', async () => {
     const user = userEvent.setup();
-    const lesson = lessonsOf('basics').find((l) => l.steps.length > 0) ?? lessonsOf('basics')[0];
+    const lesson = lessonsOf('basics').find((l) => l.steps.length > 1) ?? lessonsOf('basics')[0];
     render(<XiangqiStudio />);
     await user.click(screen.getByTestId('xq-item-' + lesson.id));
     expect(screen.getByTestId('xq-lesson')).toBeInTheDocument();
     expect(screen.getByTestId('xq-say').textContent).toContain('0 / ' + lesson.steps.length);
     expect(screen.getByTestId('xq-prev')).toBeDisabled();
     expect(screen.queryByTestId('xq-takeaway')).toBeNull();
-    for (let i = 0; i < lesson.steps.length; i++) {
+    for (let i = 0; i < lesson.steps.length - 1; i++) {
       await user.click(screen.getByTestId('xq-next'));
     }
-    expect(screen.getByTestId('xq-say').textContent).toContain(
-      '第 ' + lesson.steps.length + ' / ' + lesson.steps.length
-    );
+    expect(screen.getByTestId('xq-drill')).toBeInTheDocument();
+    expect(screen.queryByTestId('xq-takeaway')).toBeNull();
+    await user.click(screen.getByTestId('xq-answer'));
+    expect(screen.getByTestId('xq-watched')).toBeInTheDocument();
     expect(screen.getByTestId('xq-takeaway').textContent).toContain(lesson.takeaway);
     await user.click(screen.getByTestId('xq-done'));
     expect(screen.getByTestId('xq-item-' + lesson.id)).toHaveAttribute('data-done', 'true');
     expect(screen.getByTestId('xq-item-' + lesson.id).textContent).toContain('已学会');
     expect(screen.getByText('1 / ' + TOTAL)).toBeInTheDocument();
+  });
+
+  it('最后一步亲手走：点错只提醒不动盘面，点对了给「你亲手走对了」', async () => {
+    const user = userEvent.setup();
+    // 挑一课：最后一步那枚子不止一个走法，才好点错
+    const lesson = lessonsOf('basics').find((l) => {
+      let b = parseBoard(l.board);
+      for (let i = 0; i < l.steps.length - 1; i++) b = applyMove(b, l.steps[i]);
+      const last = l.steps[l.steps.length - 1];
+      return legalMoves(b, last.from).length > 1;
+    });
+    if (!lesson) throw new Error('没有可点错的课');
+    const last = lesson.steps[lesson.steps.length - 1];
+    let drillBoard = parseBoard(lesson.board);
+    for (let i = 0; i < lesson.steps.length - 1; i++) {
+      drillBoard = applyMove(drillBoard, lesson.steps[i]);
+    }
+    const wrong = legalMoves(drillBoard, last.from).find(
+      (m) => m.to.r !== last.to.r || m.to.c !== last.to.c
+    );
+    if (!wrong) throw new Error('这课最后一步没有别的走法');
+
+    render(<XiangqiStudio />);
+    await user.click(screen.getByTestId('xq-item-' + lesson.id));
+    for (let i = 0; i < lesson.steps.length - 1; i++) {
+      await user.click(screen.getByTestId('xq-next'));
+    }
+    expect(screen.getByTestId('xq-drill')).toBeInTheDocument();
+    expect(screen.queryByTestId('xq-next')).toBeNull();
+
+    const fromCell = () => screen.getByTestId('xq-cell-' + last.from.r + '-' + last.from.c);
+    const wrongCell = () => screen.getByTestId('xq-cell-' + wrong.to.r + '-' + wrong.to.c);
+
+    await user.click(screen.getByTestId('xq-hint'));
+    expect(fromCell()).toHaveAttribute('data-selected', 'true');
+    expect(wrongCell()).toHaveAttribute('data-target', 'true');
+
+    await user.click(wrongCell());
+    expect(screen.getByTestId('xq-drill-tip').textContent).toContain('这步不对');
+    expect(fromCell().getAttribute('data-piece')).not.toBe('none');
+    expect(fromCell()).not.toHaveAttribute('data-selected');
+
+    await user.click(fromCell());
+    await user.click(screen.getByTestId('xq-cell-' + last.to.r + '-' + last.to.c));
+    expect(screen.getByTestId('xq-hand')).toBeInTheDocument();
+    expect(screen.getByTestId('xq-takeaway').textContent).toContain(lesson.takeaway);
+    await user.click(screen.getByTestId('xq-done'));
+    expect(screen.getByTestId('xq-item-' + lesson.id)).toHaveAttribute('data-done', 'true');
   });
 
   it('一步杀：点红车看到绿点，点中路就绝杀并记账', async () => {

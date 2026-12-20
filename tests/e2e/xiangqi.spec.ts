@@ -32,8 +32,11 @@ test.describe('象棋学堂', () => {
     await expect(page.locator('[data-testid="xq-lesson"]')).toBeVisible();
     await expect(page.locator('[data-testid="xq-say"]')).toContainText('第 0 / 3 步');
     await page.locator('[data-testid="xq-next"]').click();
+    await expect(page.locator('[data-testid="xq-say"]')).toContainText('斜着往上走一格');
     await page.locator('[data-testid="xq-next"]').click();
-    await expect(page.locator('[data-testid="xq-say"]')).toContainText('斜上一步到左上角');
+    await expect(page.locator('[data-testid="xq-drill"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-drill-prev"]')).toContainText('斜上一步到左上角');
+    await expect(page.locator('[data-testid="xq-say"]')).toContainText('你来走');
   });
 
   test('图鉴只在基础单元出现，切到记谱就收起来', async ({ page }) => {
@@ -71,6 +74,9 @@ test.describe('象棋学堂', () => {
       if ((await next.count()) === 0) break;
       await next.click();
     }
+    // 最后一步留给孩子走：演示到这一步会停下，等他自己动手（或点看答案）
+    await expect(page.locator('[data-testid="xq-drill"]')).toBeVisible();
+    await page.locator('[data-testid="xq-answer"]').click();
     await expect(page.locator('[data-testid="xq-takeaway"]')).toBeVisible();
     await page.locator('[data-testid="xq-done"]').click();
     await expect(page.locator('[' + 'data-testid="' + id + '"]')).toHaveAttribute(
@@ -83,6 +89,33 @@ test.describe('象棋学堂', () => {
       'true'
     );
     await expect(page.getByText('1 /')).toBeVisible();
+  });
+
+  test('最后一步亲手走：点错只提醒，点对了才给要诀', async ({ page }) => {
+    await page.goto('/xiangqi');
+    await page.locator('[data-testid="xq-item-rook"]').click();
+    await expect(page.locator('[data-testid="xq-lesson"]')).toBeVisible();
+    await page.locator('[data-testid="xq-next"]').click();
+    await expect(page.locator('[data-testid="xq-drill"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-next"]')).toHaveCount(0);
+
+    // 点错一格：盘面不动，只提醒
+    await page.locator('[data-testid="xq-cell-5-1"]').click();
+    await expect(page.locator('[data-testid="xq-cell-2-1"]')).toHaveAttribute(
+      'data-target',
+      'true'
+    );
+    await page.locator('[data-testid="xq-cell-9-1"]').click();
+    await expect(page.locator('[data-testid="xq-drill-tip"]')).toContainText('这步不对');
+    await expect(page.locator('[data-testid="xq-cell-5-1"]')).toHaveAttribute('data-piece', 'redR');
+
+    // 走对：车竖着上三格
+    await page.locator('[data-testid="xq-cell-5-1"]').click();
+    await page.locator('[data-testid="xq-cell-2-1"]').click();
+    await expect(page.locator('[data-testid="xq-hand"]')).toBeVisible();
+    await expect(page.locator('[data-testid="xq-takeaway"]')).toContainText('车 = 横竖直线');
+    await page.locator('[data-testid="xq-done"]').click();
+    await expect(page.locator('[data-testid="xq-item-rook"]')).toHaveAttribute('data-done', 'true');
   });
 
   test('一步杀：点车看到绿点，点中路就绝杀', async ({ page }) => {
