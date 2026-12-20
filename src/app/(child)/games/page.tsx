@@ -1,10 +1,20 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { games, mokoChars } from '@/lib/moko';
-import GameBestBadge from '@/components/GameBestBadge';
-import { ClayCard } from '@/components/design-system';
+import GamesCatalog from './GamesCatalog';
 
 export default function GamesPage() {
+  // 交给客户端的只有可序列化数据：头像在这里拼好，客户端组件不用碰 mokoChars
+  const catalog = games
+    .filter((g) => g.id !== 'hanzi-signshop')
+    .map((g) => ({
+      id: g.id,
+      title: g.title,
+      subject: g.subject,
+      difficulty: g.difficulty,
+      desc: g.desc,
+      img: mokoChars[g.mokoKey]?.img || '/moko/lemei.webp',
+    }));
   // 本页是服务端组件，而最佳成绩存在 localStorage（客户端专属，见 lib/game-difficulty.ts）。
   // 原实现在这里调用 getGameBest()，该函数开头 `if (typeof window === 'undefined') return 0`
   // 会让 SSR 恒得 0 → badge 恒为 undefined → **角标永远不显示**。
@@ -142,30 +152,7 @@ export default function GamesPage() {
           <div className="text-3xl">➡️</div>
         </div>
       </Link>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {games
-          .filter((g) => g.id !== 'hanzi-signshop')
-          .map((g) => (
-            <ClayCard key={g.id} theme="violet" className="flex flex-col" href={`/games/${g.id}`}>
-              <div className="flex-1 flex flex-col">
-                <Image
-                  src={mokoChars[g.mokoKey]?.img || '/moko/lemei.webp'}
-                  alt={g.title}
-                  width={128}
-                  height={128}
-                  className="w-24 h-24 md:w-32 md:h-32 object-cover rounded-2xl border-4 border-white/40 shadow mb-3"
-                />
-                <h3 className="text-xl md:text-2xl font-extrabold text-violet-900 drop-shadow">
-                  {g.title}
-                </h3>
-                <p className="text-sm md:text-base opacity-90 mt-1 font-medium">
-                  {g.desc} · {g.difficulty}
-                </p>
-              </div>
-              <GameBestBadge gameId={g.id} />
-            </ClayCard>
-          ))}
-      </div>
+      <GamesCatalog games={catalog} />
     </div>
   );
 }
