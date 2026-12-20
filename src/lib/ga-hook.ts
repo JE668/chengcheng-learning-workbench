@@ -24,6 +24,7 @@ import { judgeAnswer, pushRecentResult, RunStats } from './ga-engine';
 import { emitGaPulse, MOKO_BLESS_BATTERY, MOKO_CHARGE_MAX, subscribeGaPulse } from './ga-pulse';
 import { buildRecap, Recap, saveRecap } from './game-recap';
 import { recordTagMisses } from './game-tags-log';
+import { recordRunLog } from './game-weekly';
 
 export interface GaRunOptions {
   /** 成绩归属（最近五次成绩的 localStorage 键后缀，与游戏 id 一致） */
@@ -166,6 +167,8 @@ export function useGaRun(opts: GaRunOptions & { onFinish: (score: number) => voi
       saveRecap(gameId, buildRecap(statsRef.current.answers));
       // 📌 顺手把错题按题型记进本周流水，成长册据此排出「最该练的 3 类」
       recordTagMisses(gameId, statsRef.current.answers);
+      // 📅 本周正确率周报：把这一局的答对/总题数记进闯关流水
+      recordRunLog(gameId, statsRef.current.correct, statsRef.current.total, final);
       onFinishRef.current(final);
     },
     [gameId]

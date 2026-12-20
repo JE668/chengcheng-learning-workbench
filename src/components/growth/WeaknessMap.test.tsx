@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup, screen } from '@testing-library/react';
 
 import WeaknessMap from './WeaknessMap';
+import type { FocusRun } from '@/lib/game-focus-log';
 
 const STATS = {
   'math-challenge': { best: 200, plays: 5, level: 1 },
@@ -50,5 +51,31 @@ describe('成长册 × 薄弱画像', () => {
     expect(screen.getByTestId('weakness-tile-math-challenge').getAttribute('title')).toContain(
       '凑 10'
     );
+  });
+});
+
+describe('成长册 × 薄弱卡里的小折线', () => {
+  it('常错题型练过几次的，就在那条下面画出来', () => {
+    const runs: FocusRun[] = [
+      { gameId: 'math-challenge', tag: '凑 10', correct: 2, total: 8, at: 1000 },
+      { gameId: 'math-challenge', tag: '凑 10', correct: 5, total: 8, at: 2000 },
+    ];
+    render(
+      <WeaknessMap
+        stats={STATS}
+        recent={RECENT}
+        weakTags={{ 'math-challenge': '凑 10' }}
+        focusRuns={{ 'math-challenge': runs }}
+      />
+    );
+    const first = screen.getByTestId('weakness-top-0');
+    expect(first.querySelector('[data-testid="focus-trend"]')).toBeTruthy();
+    expect(first.textContent).toContain('这一类最近 2 次的正确率');
+    expect(screen.getAllByTestId('focus-trend')).toHaveLength(1);
+  });
+
+  it('没练过就没有折线', () => {
+    render(<WeaknessMap stats={STATS} recent={RECENT} weakTags={{ 'math-challenge': '凑 10' }} />);
+    expect(screen.queryByTestId('focus-trend')).toBeNull();
   });
 });

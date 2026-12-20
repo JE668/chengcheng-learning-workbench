@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import FocusTrend from '@/components/games/FocusTrend';
+import type { FocusRun } from '@/lib/game-focus-log';
 import { useMemo } from 'react';
 import { games } from '@/lib/moko';
 import type { GameStat } from '@/lib/adventure-map';
@@ -30,11 +32,14 @@ export default function WeaknessMap({
   stats,
   recent,
   weakTags = {},
+  focusRuns = {},
   subject = 'all',
 }: {
   stats: Record<string, GameStat>;
   recent: Record<string, number[]>;
   weakTags?: Record<string, string>;
+  /** focusRuns：gameId → 该游戏常错题型的练习记录（有就画一条小折线） */
+  focusRuns?: Record<string, FocusRun[]>;
   subject?: string;
 }) {
   const rows = useMemo<WeakRow[]>(
@@ -107,6 +112,9 @@ export default function WeaknessMap({
                   ) : null}
                 </span>
               </Link>
+              {focusRuns[r.gameId]?.length ? (
+                <FocusTrend runs={focusRuns[r.gameId]} tag={r.weakTag} className="mt-1.5" />
+              ) : null}
             </li>
           ))}
         </ol>

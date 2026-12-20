@@ -25,6 +25,8 @@ import type { GameStat } from '@/lib/adventure-map';
 import WeaknessMap from '@/components/growth/WeaknessMap';
 import { weakestBySubject, weaknessOf } from '@/lib/game-weakness';
 import WeeklyFocus from '@/components/growth/WeeklyFocus';
+import WeeklyReport from '@/components/growth/WeeklyReport';
+import { recentFocusRuns, type FocusRun } from '@/lib/game-focus-log';
 import {
   RECENT_LIMIT,
   buildGrowthRows,
@@ -77,6 +79,8 @@ export default function GrowthBook() {
   const [stats, setStats] = useState<Record<string, GameStat>>({});
   const [recent, setRecent] = useState<Record<string, number[]>>({});
   const [weakTags, setWeakTags] = useState<Record<string, string>>({});
+  // 薄弱卡里给「常错这一类」画一条最近 5 次的小折线：gameId → 该类题型的练习记录
+  const [focusRuns, setFocusRuns] = useState<Record<string, FocusRun[]>>({});
   const [subject, setSubject] = useState('all');
   const [onlyPlayed, setOnlyPlayed] = useState(false);
 
@@ -91,7 +95,16 @@ export default function GrowthBook() {
       for (const g of games) localRecent[g.id] = getRecentResults(g.id);
       setStats(localStats);
       setRecent(localRecent);
-      setWeakTags(loadWeakTags(games.map((g) => g.id)));
+      const tags = loadWeakTags(games.map((g) => g.id));
+      setWeakTags(tags);
+      const fr: Record<string, FocusRun[]> = {};
+      for (const g of games) {
+        const tag = tags[g.id];
+        if (!tag) continue;
+        const runs = recentFocusRuns(g.id, tag);
+        if (runs.length > 0) fr[g.id] = runs;
+      }
+      setFocusRuns(fr);
       setReady(true);
 
       let serverStats: Record<string, GameStat> | null = null;
@@ -221,6 +234,11 @@ export default function GrowthBook() {
             </div>
           </div>
 
+          <WeeklyReport
+            titleOf={(id) => games.find((g) => g.id === id)?.title ?? id}
+            subjectOf={(id) => games.find((g) => g.id === id)?.subject}
+          />
+
           <WeeklyFocus
             titleOf={(id) => games.find((g) => g.id === id)?.title ?? id}
             allGameIds={games.map((g) => g.id)}
@@ -228,7 +246,13 @@ export default function GrowthBook() {
             weakest={weakest}
           />
 
-          <WeaknessMap stats={stats} recent={recent} weakTags={weakTags} subject={subject} />
+          <WeaknessMap
+            stats={stats}
+            recent={recent}
+            weakTags={weakTags}
+            focusRuns={focusRuns}
+            subject={subject}
+          />
 
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {chips.map((c) => (
