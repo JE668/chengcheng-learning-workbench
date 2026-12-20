@@ -4,7 +4,7 @@ services:
     container_name: chengcheng
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - '3000:3000'
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
@@ -16,9 +16,13 @@ services:
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
       - TURSO_URL=file:/data/local.db
+      # TTS 磁盘缓存（2026-12-20）：进程重启/重建容器后已合成过的仍能秒回
+      - TTS_DISK_CACHE_DIR=/data/tts-cache
     volumes:
       # 数据库持久化：账号 / 城堡 / 打卡 / 错题 全部存在这里，重建容器不丢
       - ./data:/data
+      # TTS 磁盘缓存目录（与 /data 同权限体系；NAS 上先 mkdir -p data/tts-cache && chown -R 1001:1001 data/tts-cache）
+      - ./data/tts-cache:/data/tts-cache
       # 媒体：直接挂「仓库里的 public/raz、public/textbooks」，无需复制 502MB
       # NAS 上仓库的实际位置（飞牛 FnOS 存储池前缀为 /vol1）
       - /vol1/1000/Docker/chengcheng-workbench/media/raz:/app/public/raz
@@ -30,7 +34,13 @@ services:
       # （一.mp3），旧 %XX 命名文件挂着必然无声。日常推荐保持注释。
       # - /vol1/1000/Docker/chengcheng-workbench/media/audio:/app/public/audio
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://localhost:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3

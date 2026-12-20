@@ -18,7 +18,7 @@ services:
     container_name: chengcheng
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - '3000:3000'
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
@@ -42,9 +42,13 @@ services:
       # 想要更聪明的题干可换 meta/llama-3.3-70b-instruct（响应慢几秒）。
       - AI_MODEL=${AI_MODEL:-}
       - TURSO_URL=file:/data/local.db
+      # TTS 磁盘缓存（2026-12-20）：进程重启/重建容器后已合成过的仍能秒回
+      - TTS_DISK_CACHE_DIR=/data/tts-cache
     volumes:
       # 数据库持久化：账号/城堡/打卡/错题 落盘，重建容器不丢
       - ./data:/data
+      # TTS 磁盘缓存目录（与 /data 同权限体系；NAS 上先 mkdir -p data/tts-cache && chown -R 1001:1001 data/tts-cache）
+      - ./data/tts-cache:/data/tts-cache
       # 媒体：把本地 public/raz、public/textbooks 拷到本目录下的 media/ 即可（无需改绝对路径）
       - ./media/raz:/app/public/raz
       - ./media/textbooks:/app/public/textbooks
@@ -56,7 +60,13 @@ services:
       # 旧 %XX 命名文件挂着必然无声（2026-10-18 改明文命名）。
       # - ./media/audio:/app/public/audio
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://localhost:3000/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
