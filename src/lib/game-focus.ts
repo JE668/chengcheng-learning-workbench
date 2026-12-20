@@ -34,13 +34,42 @@ export function focusFirst<T>(items: T[], focus: string, tagOf: (x: T) => string
 
 /** 能在练习局里重排题目的游戏：规则层有「按种子生成一整局」的构建函数。 */
 export const FOCUSABLE_GAMES: readonly string[] = [
-  'tone-detective',
-  'number-hop',
-  'hanzi-signshop',
+  'antonym-bridge',
+  'beat-math',
   'castle-defense',
-  'money-shop',
   'clock-shop',
+  'compare-balance',
+  'courtroom-reaction',
+  'decimal-chain',
+  'equation-detective',
+  'float-sink',
+  'food-chain',
+  'hanzi-signshop',
+  'idiom-duel',
+  'light-circuit',
+  'liquid-layers',
+  'magnet-poles',
+  'money-shop',
+  'number-hop',
+  'production-chain',
+  'radical-forge',
+  'sentence-train',
+  'shadow-clock',
+  'shadow-measure',
+  'story-fork',
+  'stroke-line',
+  'time-teller',
+  'tone-detective',
+  'tone-slide',
+  'typo-detective',
+  'word-bake',
+  'word-match',
 ];
+
+/** 组件里最常用的一步：按 URL 上的 ?focus=<题型> 把这一类题排到前面（没有 focus 就原样返回）。 */
+export function focusRounds<T>(rounds: T[], tagOf: (x: T) => string): T[] {
+  return focusFirst(rounds, readFocusTag(), tagOf);
+}
 
 export function canFocus(gameId: string): boolean {
   return FOCUSABLE_GAMES.includes(gameId);

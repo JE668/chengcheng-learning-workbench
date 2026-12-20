@@ -32,6 +32,8 @@ import {
   type ToneLevel,
   type ToneRound,
 } from '@/lib/game-rules/tone-slide';
+import { focusRounds } from '@/lib/game-focus';
+import { slideTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -56,7 +58,9 @@ export default function ToneSlide({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ToneRound[]>(() => buildToneRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ToneRound[]>(() =>
+    focusRounds(buildToneRun(PREVIEW_SEED, lv), slideTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [lube, setLube] = useState(cfg.lube);
   const [phase, setPhase] = useState<Phase>('slide');
@@ -105,7 +109,7 @@ export default function ToneSlide({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildToneRun(seed, lv);
+    const next = focusRounds(buildToneRun(seed, lv), slideTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -166,7 +170,7 @@ export default function ToneSlide({ onFinish, level }: Props) {
     if (t !== current.card.tone) {
       // 停错台阶：油少一格，小车退回起点，孩子还能再试。
       recordGameAction(['slide', t]);
-      run.answer(false);
+      run.answer(false, slideTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -181,7 +185,7 @@ export default function ToneSlide({ onFinish, level }: Props) {
       return;
     }
     recordGameAction(['slide', t]);
-    const gained = run.answer(true);
+    const gained = run.answer(true, slideTag(round));
     sfxCorrect();
     bump('+' + gained);
     runningRef.current = true;

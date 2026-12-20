@@ -15,6 +15,8 @@ import {
   buildBeatRun,
   normalizeBeatLevel,
 } from '@/lib/game-rules/beat-math';
+import { focusRounds } from '@/lib/game-focus';
+import { beatTag } from '@/lib/game-rules/more-tags';
 
 /** 首帧占位种子：SSR 与首帧渲染必须一致，真实种子在挂载后再换。 */
 const PREVIEW_SEED = 20261231;
@@ -39,7 +41,7 @@ export default function BeatMath({ onFinish, level }: Props) {
   const lv = normalizeBeatLevel(level);
   const cfg = beatConfig(lv);
   const [seed, setSeed] = useState(PREVIEW_SEED);
-  const rounds = useMemo(() => buildBeatRun(seed, lv), [seed, lv]);
+  const rounds = useMemo(() => focusRounds(buildBeatRun(seed, lv), beatTag), [seed, lv]);
 
   const [idx, setIdx] = useState(0);
   const [misses, setMisses] = useState(cfg.misses);
@@ -129,7 +131,9 @@ export default function BeatMath({ onFinish, level }: Props) {
 
   const loseMiss = useCallback(
     (reason: string) => {
-      run.answer(false);
+      // 用 ref 取当前这一拍：round 是本文件后面才声明的渲染期常量，闭包里引用会被规则判为「先用后声明」
+      const cur = roundsRef.current[idxRef.current];
+      run.answer(false, cur ? beatTag(cur) : undefined);
       sfxWrong();
       vibrate();
       shakeKeyRef.current += 1;
@@ -158,7 +162,7 @@ export default function BeatMath({ onFinish, level }: Props) {
       sfxClick();
       recordGameAction(['tap', digit]);
       if (digit === round.digit) {
-        const gained = run.answer(true);
+        const gained = run.answer(true, beatTag(round));
         run.bonus(BEAT_PERFECT_BONUS);
         sfxCorrect();
         setHit(true);

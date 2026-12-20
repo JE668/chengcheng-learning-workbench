@@ -32,6 +32,8 @@ import {
   type LayerSlot,
   type LiquidRound,
 } from '@/lib/game-rules/liquid-layers';
+import { focusRounds } from '@/lib/game-focus';
+import { liquidTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -61,7 +63,9 @@ export default function LiquidLayers({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<LiquidRound[]>(() => buildLiquidRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<LiquidRound[]>(() =>
+    focusRounds(buildLiquidRun(PREVIEW_SEED, lv), liquidTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [drops, setDrops] = useState(cfg.drops);
   const [phase, setPhase] = useState<Phase>('sort');
@@ -111,7 +115,7 @@ export default function LiquidLayers({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildLiquidRun(seed, lv);
+    const next = focusRounds(buildLiquidRun(seed, lv), liquidTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -167,7 +171,7 @@ export default function LiquidLayers({ onFinish, level }: Props) {
     if (slot !== want) {
       // 停错位置：滴管漏一格，物体还留在桌上，孩子还能再试。
       recordGameAction(['drop', idx, slot]);
-      run.answer(false);
+      run.answer(false, liquidTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -181,7 +185,7 @@ export default function LiquidLayers({ onFinish, level }: Props) {
       return;
     }
     recordGameAction(['drop', idx, slot]);
-    const gained = run.answer(true);
+    const gained = run.answer(true, liquidTag(round));
     sfxCorrect();
     bump('+' + gained);
     placedRef.current = [...placedRef.current, { idx, slot: want }];

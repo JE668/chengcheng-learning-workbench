@@ -198,7 +198,10 @@ export default function GrowthBook() {
             </div>
           </div>
 
-          <WeeklyFocus titleOf={(id) => games.find((g) => g.id === id)?.title ?? id} />
+          <WeeklyFocus
+            titleOf={(id) => games.find((g) => g.id === id)?.title ?? id}
+            allGameIds={games.map((g) => g.id)}
+          />
 
           <WeaknessMap stats={stats} recent={recent} weakTags={weakTags} subject={subject} />
 

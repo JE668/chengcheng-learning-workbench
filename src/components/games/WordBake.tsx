@@ -28,6 +28,8 @@ import {
   normalizeBakeLevel,
   type BakeRound,
 } from '@/lib/game-rules/word-bake';
+import { focusRounds } from '@/lib/game-focus';
+import { bakeTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -55,7 +57,9 @@ export default function WordBake({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<BakeRound[]>(() => buildBakeRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<BakeRound[]>(() =>
+    focusRounds(buildBakeRun(PREVIEW_SEED, lv), bakeTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [pos, setPos] = useState(0);
   const [used, setUsed] = useState<number[]>([]);
@@ -118,7 +122,7 @@ export default function WordBake({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildBakeRun(seed, lv);
+    const next = focusRounds(buildBakeRun(seed, lv), bakeTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -165,7 +169,7 @@ export default function WordBake({ onFinish, level }: Props) {
     const want = current.word.word.split('')[posRef.current];
     recordGameAction(['tile', idx]);
     if (letter !== want) {
-      run.answer(false);
+      run.answer(false, bakeTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -182,7 +186,7 @@ export default function WordBake({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, bakeTag(round));
     sfxCorrect();
     bump('+' + gained);
     const nextPos = posRef.current + 1;

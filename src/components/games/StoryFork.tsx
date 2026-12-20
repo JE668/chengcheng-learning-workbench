@@ -26,6 +26,8 @@ import {
   normalizeStoryLevel,
   type ForkRound,
 } from '@/lib/game-rules/story-fork';
+import { focusRounds } from '@/lib/game-focus';
+import { forkTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -52,7 +54,9 @@ export default function StoryFork({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ForkRound[]>(() => buildStoryRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ForkRound[]>(() =>
+    focusRounds(buildStoryRun(PREVIEW_SEED, lv), forkTag)
+  );
   const [idx, setIdx] = useState(0);
   const [looks, setLooks] = useState(cfg.looks);
   const [phase, setPhase] = useState<Phase>('play');
@@ -103,7 +107,7 @@ export default function StoryFork({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildStoryRun(seed, lv);
+    const next = focusRounds(buildStoryRun(seed, lv), forkTag);
     roundsRef.current = next;
     idxRef.current = 0;
     looksRef.current = cfg.looks;
@@ -165,7 +169,7 @@ export default function StoryFork({ onFinish, level }: Props) {
     if (ok) {
       busyRef.current = true;
       setBusy(true);
-      const gained = run.answer(true);
+      const gained = run.answer(true, forkTag(round));
       const perfect = cleanRef.current ? STORY_PERFECT_BONUS : 0;
       if (perfect > 0) run.bonus(perfect);
       setPicked(i);
@@ -175,7 +179,7 @@ export default function StoryFork({ onFinish, level }: Props) {
       later(nextStep, 760);
       return;
     }
-    run.answer(false);
+    run.answer(false, forkTag(round));
     cleanRef.current = false;
     sfxWrong();
     vibrate();

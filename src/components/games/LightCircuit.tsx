@@ -32,6 +32,8 @@ import {
   normalizeCircuitLevel,
   type CircuitRound,
 } from '@/lib/game-rules/light-circuit';
+import { focusRounds } from '@/lib/game-focus';
+import { circuitTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -63,10 +65,12 @@ export default function LightCircuit({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<CircuitRound[]>(() => buildCircuitRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<CircuitRound[]>(() =>
+    focusRounds(buildCircuitRun(PREVIEW_SEED, lv), circuitTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [states, setStates] = useState<boolean[]>(() =>
-    buildCircuitRun(PREVIEW_SEED, lv)[0].puzzle.initial.slice()
+    focusRounds(buildCircuitRun(PREVIEW_SEED, lv), circuitTag)[0].puzzle.initial.slice()
   );
   const [power, setPower] = useState(cfg.power);
   const [phase, setPhase] = useState<Phase>('fix');
@@ -118,7 +122,7 @@ export default function LightCircuit({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildCircuitRun(seed, lv);
+    const next = focusRounds(buildCircuitRun(seed, lv), circuitTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -176,7 +180,7 @@ export default function LightCircuit({ onFinish, level }: Props) {
     const need = distanceToLit(before, current.puzzle.groups);
     if (distanceToLit(after, current.puzzle.groups) >= need) {
       // 拨错了：灯没有更接近亮，开关弹回去；这一格电已经花掉。
-      run.answer(false);
+      run.answer(false, circuitTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -195,7 +199,7 @@ export default function LightCircuit({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, circuitTag(round));
     sfxCorrect();
     bump('+' + gained);
     statesRef.current = after;

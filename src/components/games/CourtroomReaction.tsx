@@ -28,6 +28,8 @@ import {
   normalizeCourtLevel,
   reasonById,
 } from '@/lib/game-rules/courtroom-reaction';
+import { focusRounds } from '@/lib/game-focus';
+import { courtTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -75,7 +77,7 @@ export default function CourtroomReaction({ onFinish, level }: Props) {
   const timersRef = useRef<number[]>([]);
   const timeoutRef = useRef<() => void>(() => {});
 
-  const rounds = useMemo(() => buildCourtRun(seed, lv), [seed, lv]);
+  const rounds = useMemo(() => focusRounds(buildCourtRun(seed, lv), courtTag), [seed, lv]);
   const roundsRef = useRef(rounds);
   // 渲染期不写 ref（react-hooks/refs）：换种子后由 effect 同步
   useEffect(() => {
@@ -166,7 +168,7 @@ export default function CourtroomReaction({ onFinish, level }: Props) {
     if (!ok) {
       sfxWrong();
       vibrate();
-      run.answer(false);
+      run.answer(false, courtTag(round));
       loseGavel();
       setTip(
         verdict === 'bad'
@@ -177,7 +179,7 @@ export default function CourtroomReaction({ onFinish, level }: Props) {
       return;
     }
     sfxCorrect();
-    run.answer(true);
+    run.answer(true, courtTag(round));
     if (!r.bad) {
       setFlash('ok');
       bump('+ 过堂');
@@ -198,7 +200,7 @@ export default function CourtroomReaction({ onFinish, level }: Props) {
     if (pick !== r.answerIndex) {
       sfxWrong();
       vibrate();
-      run.answer(false);
+      run.answer(false, courtTag(round));
       loseGavel();
       setTip('病因说得不对：' + reasonById(r.options[r.answerIndex]).hint);
       goStage('judge');
@@ -206,7 +208,7 @@ export default function CourtroomReaction({ onFinish, level }: Props) {
       return;
     }
     sfxCorrect();
-    run.answer(true);
+    run.answer(true, courtTag(round));
     run.bonus(COURT_REASON_BONUS);
     bump('+' + COURT_REASON_BONUS + ' 一锤定音');
     setTip(r.tip);
@@ -221,7 +223,7 @@ export default function CourtroomReaction({ onFinish, level }: Props) {
     recordGameAction(['miss']);
     sfxWrong();
     vibrate();
-    run.answer(false);
+    run.answer(false, courtTag(round));
     loseGavel();
     setTip('庭审超时了，这一堂作废，法槌少一次。');
     afterMistake();

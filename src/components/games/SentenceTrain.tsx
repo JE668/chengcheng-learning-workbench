@@ -30,6 +30,8 @@ import {
   normalizeTrainLevel,
   type TrainRound,
 } from '@/lib/game-rules/sentence-builder';
+import { focusRounds } from '@/lib/game-focus';
+import { trainTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -55,7 +57,9 @@ export default function SentenceTrain({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<TrainRound[]>(() => buildTrainRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<TrainRound[]>(() =>
+    focusRounds(buildTrainRun(PREVIEW_SEED, lv), trainTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [pos, setPos] = useState(0);
   const [used, setUsed] = useState<number[]>([]);
@@ -116,7 +120,7 @@ export default function SentenceTrain({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildTrainRun(seed, lv);
+    const next = focusRounds(buildTrainRun(seed, lv), trainTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -193,7 +197,7 @@ export default function SentenceTrain({ onFinish, level }: Props) {
     const want = current.sentence.en[posRef.current];
     recordGameAction(['word', idx]);
     if (word !== want) {
-      run.answer(false);
+      run.answer(false, trainTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -210,7 +214,7 @@ export default function SentenceTrain({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, trainTag(round));
     sfxCorrect();
     bump('+' + gained);
     const nextPos = posRef.current + 1;

@@ -548,6 +548,15 @@ export default function GameShell({
               focusHref={recapTag && canFocus(gameId) ? focusLink(gameId, recapTag) : null}
             />
             <div className="flex flex-wrap justify-center gap-3">
+              {practice && (
+                <Link
+                  href={'/games/' + gameId}
+                  data-testid="ga-practice-back"
+                  className="tap rounded-full bg-amber-400 px-6 py-3 font-bold text-[#3b1f63] shadow transition hover:scale-105"
+                >
+                  🎮 回正式关打一局
+                </Link>
+              )}
               {quest && (
                 <Link
                   href={'/games/quest?day=' + quest.day}
@@ -570,7 +579,7 @@ export default function GameShell({
                 }}
                 className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"
               >
-                🔄 再玩一次
+                {practice ? '🔁 再练一次' : '🔄 再玩一次'}
               </button>
             </div>
           </div>

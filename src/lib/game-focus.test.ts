@@ -1,7 +1,9 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { canFocus, focusFirst, focusLink, readFocusTag } from './game-focus';
+import { canFocus, focusFirst, focusLink, focusRounds, readFocusTag } from './game-focus';
 import { buildToneBakeRun, toneTag } from './game-rules/tone-detective';
 import { buildHopRun, hopTag } from './game-rules/number-hop';
+import { buildToneRun } from './game-rules/tone-slide';
+import { slideTag } from './game-rules/more-tags';
 
 // 「练这一类」：练习局的题序由规则层的 focus 参数重排。
 // 关键约束有两条 —— ①重排只改顺序，不改题集；②同一条链接在服务端渲染时返回空串。
@@ -69,5 +71,25 @@ describe('game-focus: 只练这一类', () => {
     const inside = tags.filter((t) => t === '十以内').length;
     expect(inside).toBeGreaterThan(0);
     expect(tags.slice(0, inside).every((t) => t === '十以内')).toBe(true);
+  });
+});
+
+describe('game-focus: 组件层重排（focusRounds）', () => {
+  it('URL 带题型时把这一类排到前面，题集一个不差', () => {
+    window.history.replaceState({}, '', '/games/tone-slide?focus=' + encodeURIComponent('第 3 声'));
+    const rounds = buildToneRun(2026, 2);
+    const focused = focusRounds(rounds, slideTag);
+    expect(focused.length).toBe(rounds.length);
+    expect(new Set(focused)).toEqual(new Set(rounds));
+    const tags = focused.map(slideTag);
+    const third = tags.filter((t) => t === '第 3 声').length;
+    expect(third).toBeGreaterThan(0);
+    expect(tags.slice(0, third).every((t) => t === '第 3 声')).toBe(true);
+  });
+
+  it('URL 没带题型就原样返回，不白跑一趟', () => {
+    window.history.replaceState({}, '', '/games/tone-slide');
+    const rounds = buildToneRun(2026, 2);
+    expect(focusRounds(rounds, slideTag)).toBe(rounds);
   });
 });

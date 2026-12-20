@@ -28,6 +28,8 @@ import {
   normalizeBridgeLevel,
   type BridgeRound,
 } from '@/lib/game-rules/antonym-bridge';
+import { focusRounds } from '@/lib/game-focus';
+import { bridgeTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -61,7 +63,9 @@ export default function AntonymBridge({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<BridgeRound[]>(() => buildBridgeRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<BridgeRound[]>(() =>
+    focusRounds(buildBridgeRun(PREVIEW_SEED, lv), bridgeTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [planks, setPlanks] = useState(cfg.planks);
   const [phase, setPhase] = useState<Phase>('build');
@@ -115,7 +119,7 @@ export default function AntonymBridge({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildBridgeRun(seed, lv);
+    const next = focusRounds(buildBridgeRun(seed, lv), bridgeTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -169,7 +173,7 @@ export default function AntonymBridge({ onFinish, level }: Props) {
     if (current.options[idx] !== current.pair.right) {
       // 拖错了：桥板裂一道缝，这块木料已经用掉，木牌还在台上。
       recordGameAction(['drop', idx]);
-      run.answer(false);
+      run.answer(false, bridgeTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -188,7 +192,7 @@ export default function AntonymBridge({ onFinish, level }: Props) {
       return;
     }
     recordGameAction(['drop', idx]);
-    const gained = run.answer(true);
+    const gained = run.answer(true, bridgeTag(round));
     sfxCorrect();
     bump('+' + gained);
     placingRef.current = true;

@@ -43,4 +43,28 @@ describe('成长册 · 这周最该练的三类', () => {
       '/games/pinyin-spell'
     );
   });
+
+  it('顺带报一句这周摸过几个游戏，还没碰的给三条直达', () => {
+    const now = Date.now();
+    recordTagMisses('tone-detective', [ans(false, '第 3 声')], now);
+    render(
+      <WeeklyFocus
+        titleOf={(id) => ({ 'tone-detective': '声调烤炉', 'word-bake': '单词烘焙房' })[id] ?? id}
+        allGameIds={['tone-detective', 'word-bake', 'soduku-isle']}
+      />
+    );
+    const cov = screen.getByTestId('weekly-focus-coverage');
+    expect(cov.getAttribute('data-games')).toBe('1');
+    expect(cov.getAttribute('data-tags')).toBe('1');
+    expect(cov.getAttribute('data-untouched')).toBe('2');
+    expect(cov.textContent).toContain('这周摸过');
+    expect(cov.textContent).toContain('没碰过');
+    expect(screen.getByTestId('weekly-focus-open-0').getAttribute('href')).toBe('/games/word-bake');
+    expect(screen.getByTestId('weekly-focus-open-0').textContent).toContain('单词烘焙房');
+  });
+
+  it('没给游戏清单时不多说这一句', () => {
+    render(<WeeklyFocus titleOf={(id) => id} />);
+    expect(screen.queryByTestId('weekly-focus-coverage')).toBeNull();
+  });
 });

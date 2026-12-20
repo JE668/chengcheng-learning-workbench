@@ -34,6 +34,8 @@ import {
   normalizeDecLevel,
   type DecRound,
 } from '@/lib/game-rules/decimal-chain';
+import { focusRounds } from '@/lib/game-focus';
+import { decimalTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -61,7 +63,9 @@ export default function DecimalChain({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<DecRound[]>(() => buildDecimalRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<DecRound[]>(() =>
+    focusRounds(buildDecimalRun(PREVIEW_SEED, lv), decimalTag)
+  );
   const [idx, setIdx] = useState(0);
   const [misses, setMisses] = useState(cfg.misses);
   const [filled, setFilled] = useState<number[]>([0, 0, 0, 0]);
@@ -114,7 +118,7 @@ export default function DecimalChain({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildDecimalRun(seed, lv);
+    const next = focusRounds(buildDecimalRun(seed, lv), decimalTag);
     roundsRef.current = next;
     idxRef.current = 0;
     missesRef.current = cfg.misses;
@@ -175,7 +179,7 @@ export default function DecimalChain({ onFinish, level }: Props) {
   }
 
   function loseMiss(reason: string) {
-    run.answer(false);
+    run.answer(false, decimalTag(round));
     sfxWrong();
     vibrate();
     cleanRef.current = false;
@@ -221,7 +225,7 @@ export default function DecimalChain({ onFinish, level }: Props) {
     setSum(sumRef.current);
     sfxClick();
     if (sumRef.current === current.milli) {
-      const gained = run.answer(true);
+      const gained = run.answer(true, decimalTag(round));
       sfxCorrect();
       bump('+' + gained);
       if (cleanRef.current) {

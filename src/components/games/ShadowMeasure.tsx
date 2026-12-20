@@ -28,6 +28,8 @@ import {
   normalizeMeasureLevel,
   type MeasureRound,
 } from '@/lib/game-rules/shadow-measure';
+import { focusRounds } from '@/lib/game-focus';
+import { measureTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -56,7 +58,9 @@ export default function ShadowMeasure({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<MeasureRound[]>(() => buildMeasureRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<MeasureRound[]>(() =>
+    focusRounds(buildMeasureRun(PREVIEW_SEED, lv), measureTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [tapes, setTapes] = useState(cfg.tapes);
   const [phase, setPhase] = useState<Phase>('measure');
@@ -105,7 +109,7 @@ export default function ShadowMeasure({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildMeasureRun(seed, lv);
+    const next = focusRounds(buildMeasureRun(seed, lv), measureTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -157,7 +161,7 @@ export default function ShadowMeasure({ onFinish, level }: Props) {
     if (value !== current.answer) {
       // 量错了：卷尺收回一格，卡放回台面，孩子还能再量。
       recordGameAction(['place', idx]);
-      run.answer(false);
+      run.answer(false, measureTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -178,7 +182,7 @@ export default function ShadowMeasure({ onFinish, level }: Props) {
       return;
     }
     recordGameAction(['place', idx]);
-    const gained = run.answer(true);
+    const gained = run.answer(true, measureTag(round));
     sfxCorrect();
     bump('+' + gained);
     busyRef.current = true;

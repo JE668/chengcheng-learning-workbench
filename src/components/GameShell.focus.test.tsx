@@ -104,4 +104,16 @@ describe('GameShell × 只练这一类', () => {
     );
     expect(link.textContent).toContain('只练「' + TAG + '」');
   });
+
+  it('练完这一类，结算页给一条回正式关的路，再玩一次就是再练一次', async () => {
+    renderShell();
+    await waitFor(() => expect(screen.getByTestId('ga-practice')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: /开始游戏/ }));
+    await waitFor(() => expect(screen.getByTestId('moko-coach')).toBeTruthy());
+    fireEvent.click(screen.getByText('交卷'));
+    const back = await waitFor(() => screen.getByTestId('ga-practice-back'));
+    expect(back.getAttribute('href')).toBe('/games/tone-detective');
+    expect(back.textContent).toContain('回正式关');
+    expect(screen.getByText('🔁 再练一次')).toBeTruthy();
+  });
 });

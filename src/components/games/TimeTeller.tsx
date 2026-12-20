@@ -31,6 +31,8 @@ import {
   sortedIds,
   type TellerRound,
 } from '@/lib/game-rules/time-teller';
+import { focusRounds } from '@/lib/game-focus';
+import { tellerTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -58,7 +60,9 @@ export default function TimeTeller({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<TellerRound[]>(() => buildTellerRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<TellerRound[]>(() =>
+    focusRounds(buildTellerRun(PREVIEW_SEED, lv), tellerTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [placed, setPlaced] = useState<string[]>([]);
   const [sand, setSand] = useState(cfg.sand);
@@ -109,7 +113,7 @@ export default function TimeTeller({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildTellerRun(seed, lv);
+    const next = focusRounds(buildTellerRun(seed, lv), tellerTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -178,7 +182,7 @@ export default function TimeTeller({ onFinish, level }: Props) {
     const want = sortedIds(current)[placedRef.current.length];
     if (id !== want) {
       // 点错了：卡片留在架子上，沙漏漏一格
-      run.answer(false);
+      run.answer(false, tellerTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -200,7 +204,7 @@ export default function TimeTeller({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, tellerTag(round));
     sfxCorrect();
     bump('+' + gained);
     placedRef.current = [...placedRef.current, id];

@@ -118,6 +118,19 @@ export function weeklyTopTags(now = Date.now(), limit = 3): WeeklyTag[] {
     .map((x) => ({ gameId: x.gameId, tag: x.tag, wrong: x.wrong, days: x.days }));
 }
 
+/** 本周摸过哪些游戏、哪几类题型（成长册「这周练过 / 还没碰」用） */
+export function weeklyCoverage(now = Date.now()): { games: string[]; tags: string[] } {
+  const from = windowStart(now);
+  const games = new Set<string>();
+  const tags = new Set<string>();
+  for (const e of read()) {
+    if (e.at < from || e.at > now) continue;
+    games.add(e.gameId);
+    tags.add(e.tag);
+  }
+  return { games: Array.from(games).sort(), tags: Array.from(tags).sort() };
+}
+
 /** 清空流水（成长册「这周重来」用不到，留给测试与调试） */
 export function clearTagMisses(): void {
   if (typeof window === 'undefined') return;

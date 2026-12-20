@@ -27,6 +27,8 @@ import {
   normalizeEqLevel,
   type EqCase,
 } from '@/lib/game-rules/equation-detective';
+import { focusRounds } from '@/lib/game-focus';
+import { eqTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -54,7 +56,9 @@ export default function EquationDetective({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<EqCase[]>(() => buildEqRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<EqCase[]>(() =>
+    focusRounds(buildEqRun(PREVIEW_SEED, lv), eqTag)
+  );
   const [idx, setIdx] = useState(0);
   const [misses, setMisses] = useState(cfg.misses);
   const [picked, setPicked] = useState<number | null>(null);
@@ -104,7 +108,7 @@ export default function EquationDetective({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildEqRun(seed, lv);
+    const next = focusRounds(buildEqRun(seed, lv), eqTag);
     roundsRef.current = next;
     idxRef.current = 0;
     missesRef.current = cfg.misses;
@@ -167,7 +171,7 @@ export default function EquationDetective({ onFinish, level }: Props) {
     sfxClick();
 
     if (i === cur.wrongIndex) {
-      const gain = run.answer(true);
+      const gain = run.answer(true, eqTag(round));
       sfxCorrect();
       bump('+' + gain);
       if (cleanRef.current) run.bonus(EQ_PERFECT_BONUS);
@@ -180,7 +184,7 @@ export default function EquationDetective({ onFinish, level }: Props) {
       return;
     }
 
-    run.answer(false);
+    run.answer(false, eqTag(round));
     sfxWrong();
     vibrate();
     cleanRef.current = false;

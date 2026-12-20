@@ -31,6 +31,8 @@ import {
   normalizeChainLevel,
   type ChainRound,
 } from '@/lib/game-rules/production-chain';
+import { focusRounds } from '@/lib/game-focus';
+import { placeTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -56,7 +58,9 @@ export default function ProductionChain({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ChainRound[]>(() => buildChainRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ChainRound[]>(() =>
+    focusRounds(buildChainRun(PREVIEW_SEED, lv), placeTag)
+  );
   const [idx, setIdx] = useState(0);
   const [misses, setMisses] = useState(cfg.misses);
   const [filled, setFilled] = useState<number[]>([0, 0, 0, 0]);
@@ -109,7 +113,7 @@ export default function ProductionChain({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildChainRun(seed, lv);
+    const next = focusRounds(buildChainRun(seed, lv), placeTag);
     roundsRef.current = next;
     idxRef.current = 0;
     missesRef.current = cfg.misses;
@@ -169,7 +173,7 @@ export default function ProductionChain({ onFinish, level }: Props) {
   }
 
   function loseMiss(reason: string) {
-    run.answer(false);
+    run.answer(false, placeTag(round));
     sfxWrong();
     vibrate();
     cleanRef.current = false;
@@ -217,7 +221,7 @@ export default function ProductionChain({ onFinish, level }: Props) {
     setSum(sumRef.current);
     sfxClick();
     if (sumRef.current === current.target) {
-      const gained = run.answer(true);
+      const gained = run.answer(true, placeTag(round));
       sfxCorrect();
       bump('+' + gained);
       if (cleanRef.current) {

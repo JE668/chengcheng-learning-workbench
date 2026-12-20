@@ -29,6 +29,8 @@ import {
   type Bin,
   type FloatRound,
 } from '@/lib/game-rules/float-sink';
+import { focusRounds } from '@/lib/game-focus';
+import { floatTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -59,7 +61,9 @@ export default function FloatSink({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<FloatRound[]>(() => buildFloatRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<FloatRound[]>(() =>
+    focusRounds(buildFloatRun(PREVIEW_SEED, lv), floatTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [spill, setSpill] = useState(cfg.spill);
   const [phase, setPhase] = useState<Phase>('sort');
@@ -109,7 +113,7 @@ export default function FloatSink({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildFloatRun(seed, lv);
+    const next = focusRounds(buildFloatRun(seed, lv), floatTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -165,7 +169,7 @@ export default function FloatSink({ onFinish, level }: Props) {
     if (bin !== want) {
       // 放错筐：水漏一格，卡还留在桌上，孩子还能再试。
       recordGameAction(['drop', idx, bin]);
-      run.answer(false);
+      run.answer(false, floatTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -188,7 +192,7 @@ export default function FloatSink({ onFinish, level }: Props) {
       return;
     }
     recordGameAction(['drop', idx, bin]);
-    const gained = run.answer(true);
+    const gained = run.answer(true, floatTag(round));
     sfxCorrect();
     bump('+' + gained);
     placedRef.current = [...placedRef.current, { idx, bin: want }];

@@ -25,6 +25,8 @@ import {
   buildTypoRun,
   normalizeTypoLevel,
 } from '@/lib/game-rules/typo-detective';
+import { focusRounds } from '@/lib/game-focus';
+import { typoTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -69,7 +71,7 @@ export default function TypoDetective({ onFinish, level }: Props) {
   const finishedRef = useRef(false);
   const timersRef = useRef<number[]>([]);
 
-  const rounds = useMemo(() => buildTypoRun(seed, lv), [seed, lv]);
+  const rounds = useMemo(() => focusRounds(buildTypoRun(seed, lv), typoTag), [seed, lv]);
   const roundsRef = useRef(rounds);
   // 渲染期不写 ref（react-hooks/refs）：换种子后由 effect 同步
   useEffect(() => {
@@ -155,14 +157,14 @@ export default function TypoDetective({ onFinish, level }: Props) {
     if (pos !== r.wrongIndex) {
       sfxWrong();
       vibrate();
-      run.answer(false);
+      run.answer(false, typoTag(round));
       spendMagnifier();
       shakeAt(pos);
       setTip('这个字没写错，再仔细看看别的字。');
       return;
     }
     sfxCorrect();
-    run.answer(true);
+    run.answer(true, typoTag(round));
     spotRef.current = true;
     setSpotDone(true);
     setTip('圈对啦！这个字写错了，从下面挑出正确的写法。');
@@ -176,14 +178,14 @@ export default function TypoDetective({ onFinish, level }: Props) {
     if (pos !== r.answerIndex) {
       sfxWrong();
       vibrate();
-      run.answer(false);
+      run.answer(false, typoTag(round));
       spendMagnifier();
       shakeAt(r.wrongIndex);
       setTip('还不是这个字，注意它的偏旁部首。');
       return;
     }
     sfxCorrect();
-    run.answer(true);
+    run.answer(true, typoTag(round));
     if (!missedRef.current) {
       run.bonus(TYPO_PERFECT_BONUS);
       bump('+' + TYPO_PERFECT_BONUS + ' 完美结案');

@@ -8,22 +8,36 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { canFocus, focusLink } from '@/lib/game-focus';
-import { weeklyTopTags, type WeeklyTag } from '@/lib/game-tags-log';
+import { weeklyCoverage, weeklyTopTags, type WeeklyTag } from '@/lib/game-tags-log';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 /** titleOf：游戏 id → 中文名（由成长册传入，免得这个组件自己再拉一份 47 个游戏的元数据） */
-export default function WeeklyFocus({ titleOf }: { titleOf?: (id: string) => string }) {
+export default function WeeklyFocus({
+  titleOf,
+  allGameIds = [],
+}: {
+  titleOf?: (id: string) => string;
+  allGameIds?: string[];
+}) {
   const [rows, setRows] = useState<WeeklyTag[]>([]);
+  const [coverage, setCoverage] = useState<{ games: string[]; tags: string[] }>({
+    games: [],
+    tags: [],
+  });
   const [ready, setReady] = useState(false);
 
   useMountEffect(() => {
     setRows(weeklyTopTags());
+    setCoverage(weeklyCoverage());
     setReady(true);
   });
 
   if (!ready) return null;
+
+  const touched = new Set(coverage.games);
+  const untouched = allGameIds.filter((id) => !touched.has(id));
 
   return (
     <div
@@ -70,6 +84,36 @@ export default function WeeklyFocus({ titleOf }: { titleOf?: (id: string) => str
           ))}
         </ul>
       )}
+      {allGameIds.length > 0 ? (
+        <div
+          className="mt-3 border-t border-rose-100 pt-2.5"
+          data-testid="weekly-focus-coverage"
+          data-games={coverage.games.length}
+          data-tags={coverage.tags.length}
+          data-untouched={untouched.length}
+        >
+          <p className="text-[11px] font-bold text-gray-500">
+            这周摸过 <b className="text-[#3d1d5c]">{coverage.games.length}</b> 个游戏、
+            <b className="text-[#3d1d5c]">{coverage.tags.length}</b> 类题型；还有
+            <b className="text-[#3d1d5c]"> {untouched.length} </b>个游戏没碰过。
+          </p>
+          {untouched.length > 0 ? (
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {untouched.slice(0, 3).map((id, i) => (
+                <li key={id}>
+                  <Link
+                    href={'/games/' + id}
+                    data-testid={'weekly-focus-open-' + i}
+                    className="inline-block rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-rose-500 ring-1 ring-rose-200 transition hover:bg-rose-50"
+                  >
+                    {titleOf ? titleOf(id) : id} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

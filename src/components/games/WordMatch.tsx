@@ -27,6 +27,8 @@ import {
   normalizeMatchLevel,
   type MatchRound,
 } from '@/lib/game-rules/word-match';
+import { focusRounds } from '@/lib/game-focus';
+import { matchTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -53,7 +55,9 @@ export default function WordMatch({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<MatchRound[]>(() => buildMatchRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<MatchRound[]>(() =>
+    focusRounds(buildMatchRun(PREVIEW_SEED, lv), matchTag)
+  );
   const [idx, setIdx] = useState(0);
   const [misses, setMisses] = useState(cfg.misses);
   const [phase, setPhase] = useState<Phase>('match');
@@ -110,7 +114,7 @@ export default function WordMatch({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildMatchRun(seed, lv);
+    const next = focusRounds(buildMatchRun(seed, lv), matchTag);
     roundsRef.current = next;
     setRounds(next);
     idxRef.current = 0;
@@ -150,7 +154,7 @@ export default function WordMatch({ onFinish, level }: Props) {
     recordGameAction(['card', card]);
     const ok = card === current.answer;
     if (ok) {
-      const gained = run.answer(true);
+      const gained = run.answer(true, matchTag(round));
       sfxCorrect();
       bump('+' + gained);
       setPicked({ ok: true, card });
@@ -189,7 +193,7 @@ export default function WordMatch({ onFinish, level }: Props) {
       }, 760);
       return;
     }
-    run.answer(false);
+    run.answer(false, matchTag(round));
     sfxWrong();
     vibrate();
     perfectRef.current = false;

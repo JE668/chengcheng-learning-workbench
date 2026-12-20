@@ -27,6 +27,8 @@ import {
   TONE_WIN_LUBE_BONUS,
   buildToneRun,
 } from '@/lib/game-rules/tone-slide';
+import { focusRounds } from '@/lib/game-focus';
+import { slideTag } from '@/lib/game-rules/more-tags';
 
 const SEED = 777;
 const LV = 1;
@@ -146,5 +148,22 @@ describe('声调滑梯', () => {
     expect(q('tone-result')!.textContent).toContain('卡住');
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0][0]).toBe(simScore(new Array(cfg.lube).fill(false)));
+  });
+});
+
+// 练习局（组件层重排）：这一批游戏没在规则层加 focus 参数，而是组件挂载后
+// 按 URL 里的 focus 把题序重排一遍 —— 这条用例防止「参数加了、组件没接上」。
+describe('声调滑梯 · 只练这一类', () => {
+  it('URL 带 focus 时，第一趟就是这一声', () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/games/tone-slide?seed=' + SEED + '&focus=' + encodeURIComponent('第 3 声')
+    );
+    const focused = focusRounds(rounds, slideTag);
+    expect(focused[0].card.tone).toBe(3);
+    render(<ToneSlide onFinish={() => {}} level={LV} />);
+    expect(q('tone-prompt')!.textContent).toContain(focused[0].card.char);
+    expect(q('tone-count')!.getAttribute('data-count')).toBe('0');
   });
 });

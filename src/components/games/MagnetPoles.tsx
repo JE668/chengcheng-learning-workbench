@@ -35,6 +35,8 @@ import {
   type LinkKind,
   type MagnetRound,
 } from '@/lib/game-rules/magnet-poles';
+import { focusRounds } from '@/lib/game-focus';
+import { magnetTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -67,10 +69,12 @@ export default function MagnetPoles({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<MagnetRound[]>(() => buildMagnetRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<MagnetRound[]>(() =>
+    focusRounds(buildMagnetRun(PREVIEW_SEED, lv), magnetTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [states, setStates] = useState<number[]>(() =>
-    buildMagnetRun(PREVIEW_SEED, lv)[0].puzzle.initial.slice()
+    focusRounds(buildMagnetRun(PREVIEW_SEED, lv), magnetTag)[0].puzzle.initial.slice()
   );
   const [power, setPower] = useState(cfg.power);
   const [phase, setPhase] = useState<Phase>('fix');
@@ -123,7 +127,7 @@ export default function MagnetPoles({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildMagnetRun(seed, lv);
+    const next = focusRounds(buildMagnetRun(seed, lv), magnetTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -192,7 +196,7 @@ export default function MagnetPoles({ onFinish, level }: Props) {
     const need = distanceToLinked(before, current.puzzle.links, current.puzzle.locked);
     if (distanceToLinked(after, current.puzzle.links, current.puzzle.locked) >= need) {
       // 翻错了：整排没有更接近摆好，磁铁弹回原位；这一格磁力已经花掉。
-      run.answer(false);
+      run.answer(false, magnetTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -202,7 +206,7 @@ export default function MagnetPoles({ onFinish, level }: Props) {
       if (powerRef.current <= 0) failOut();
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, magnetTag(round));
     sfxCorrect();
     bump('+' + gained);
     statesRef.current = after;

@@ -18,6 +18,7 @@ import {
   balanceTag,
 } from '@/lib/game-rules/compare-balance';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
+import { focusRounds } from '@/lib/game-focus';
 
 // ---------------------------------------------------------------------------
 // 大小比较天平 · GA 经营版（参考 HKUDS/Game-Anything）
@@ -90,7 +91,10 @@ export default function CompareBalance({
     timers.current.push(id);
   }, []);
 
-  const rounds = useMemo(() => buildBalanceRun(seed >>> 0 || 1, lv), [seed, lv]);
+  const rounds = useMemo(
+    () => focusRounds(buildBalanceRun(seed >>> 0 || 1, lv), balanceTag),
+    [seed, lv]
+  );
 
   // 挂载后换成 URL 里的真种子，并把这一局的一切归零（SSR 首帧仍然确定）
   useMountEffect(() => {

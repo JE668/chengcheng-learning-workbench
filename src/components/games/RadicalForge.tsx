@@ -28,6 +28,8 @@ import {
   normalizeForgeLevel,
   type ForgeRound,
 } from '@/lib/game-rules/radical-forge';
+import { focusRounds } from '@/lib/game-focus';
+import { forgeTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -55,7 +57,9 @@ export default function RadicalForge({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ForgeRound[]>(() => buildForgeRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ForgeRound[]>(() =>
+    focusRounds(buildForgeRun(PREVIEW_SEED, lv), forgeTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [slot, setSlot] = useState(0);
   const [used, setUsed] = useState<number[]>([]);
@@ -123,7 +127,7 @@ export default function RadicalForge({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildForgeRun(seed, lv);
+    const next = focusRounds(buildForgeRun(seed, lv), forgeTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -181,7 +185,7 @@ export default function RadicalForge({ onFinish, level }: Props) {
     const want = slotRef.current === 0 ? current.target.left : current.target.right;
     recordGameAction(['part', idx]);
     if (part !== want) {
-      run.answer(false);
+      run.answer(false, forgeTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -204,7 +208,7 @@ export default function RadicalForge({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, forgeTag(round));
     sfxCorrect();
     bump('+' + gained);
     usedRef.current = usedRef.current.concat([idx]);

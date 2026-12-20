@@ -33,6 +33,7 @@ import {
   type IdiomRound,
   idiomTag,
 } from '@/lib/game-rules/idiom-duel';
+import { focusRounds } from '@/lib/game-focus';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -59,7 +60,9 @@ export default function IdiomDuel({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<IdiomRound[]>(() => buildIdiomRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<IdiomRound[]>(() =>
+    focusRounds(buildIdiomRun(PREVIEW_SEED, lv), idiomTag)
+  );
   const [idx, setIdx] = useState(0);
   const [quills, setQuills] = useState(cfg.quills);
   const [phase, setPhase] = useState<Phase>('play');
@@ -111,7 +114,7 @@ export default function IdiomDuel({ onFinish, level }: Props) {
     setPop({ key: popKeyRef.current, text });
   }
   function resetGame(seed: number) {
-    const next = buildIdiomRun(seed, lv);
+    const next = focusRounds(buildIdiomRun(seed, lv), idiomTag);
     roundsRef.current = next;
     idxRef.current = 0;
     quillsRef.current = cfg.quills;

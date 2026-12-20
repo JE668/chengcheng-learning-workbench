@@ -26,6 +26,8 @@ import {
   normalizeChainLevel,
   type ChainRound,
 } from '@/lib/game-rules/food-chain';
+import { focusRounds } from '@/lib/game-focus';
+import { foodTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -53,7 +55,9 @@ export default function FoodChain({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ChainRound[]>(() => buildChainRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ChainRound[]>(() =>
+    focusRounds(buildChainRun(PREVIEW_SEED, lv), foodTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [pos, setPos] = useState(1);
   const [used, setUsed] = useState<number[]>([]);
@@ -107,7 +111,7 @@ export default function FoodChain({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildChainRun(seed, lv);
+    const next = focusRounds(buildChainRun(seed, lv), foodTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -157,7 +161,7 @@ export default function FoodChain({ onFinish, level }: Props) {
     if (!want || picked !== want.id) {
       const name = chainStep(picked).name;
       const prev = current.chain.steps[Math.max(0, posRef.current - 1)];
-      run.answer(false);
+      run.answer(false, foodTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -166,11 +170,7 @@ export default function FoodChain({ onFinish, level }: Props) {
       setShake(idx);
       later(() => setShake(null), 460);
       setTip(
-        '「' +
-          name +
-          '」接在这里就断链了，废一格能量。想想谁会吃上一环的「' +
-          prev.name +
-          '」。'
+        '「' + name + '」接在这里就断链了，废一格能量。想想谁会吃上一环的「' + prev.name + '」。'
       );
       if (energyRef.current <= 0) {
         later(() => {
@@ -180,7 +180,7 @@ export default function FoodChain({ onFinish, level }: Props) {
       }
       return;
     }
-    const gained = run.answer(true);
+    const gained = run.answer(true, foodTag(round));
     sfxCorrect();
     bump('+' + gained);
     usedRef.current = usedRef.current.concat([idx]);
@@ -397,7 +397,9 @@ export default function FoodChain({ onFinish, level }: Props) {
               {phase === 'won' ? '🎉 生态恢复！' : '⚡ 能量用完了…'}
             </p>
             <p className="mt-0.5 text-xs font-bold text-[#6a7a3a]">
-              {phase === 'won' ? '草原上的食物链全部接通，草原恢复了平衡。' : '断链太多次，护林员要休息一下再来。'}
+              {phase === 'won'
+                ? '草原上的食物链全部接通，草原恢复了平衡。'
+                : '断链太多次，护林员要休息一下再来。'}
             </p>
             <p className="mt-1 text-2xl font-black tabular-nums">{run.score} 分</p>
           </div>

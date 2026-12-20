@@ -29,6 +29,8 @@ import {
   type StrokeId,
   type StrokeRound,
 } from '@/lib/game-rules/stroke-line';
+import { focusRounds } from '@/lib/game-focus';
+import { strokeTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -130,7 +132,9 @@ export default function StrokeLine({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<StrokeRound[]>(() => buildStrokeRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<StrokeRound[]>(() =>
+    focusRounds(buildStrokeRun(PREVIEW_SEED, lv), strokeTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [pos, setPos] = useState(0);
   const [ink, setInk] = useState(cfg.ink);
@@ -178,7 +182,7 @@ export default function StrokeLine({ onFinish, level }: Props) {
   useMountEffect(() => {
     finishedRef.current = false;
     const seed = getGameSeed('stroke-line') ?? timeSeed();
-    setRounds(buildStrokeRun(seed, lv));
+    setRounds(focusRounds(buildStrokeRun(seed, lv), strokeTag));
     setRoundIdx(0);
     setPos(0);
     setInk(cfg.ink);
@@ -226,7 +230,7 @@ export default function StrokeLine({ onFinish, level }: Props) {
     sfxClick();
     const ok = id === want;
     if (ok) {
-      const gained = run.answer(true);
+      const gained = run.answer(true, strokeTag(round));
       sfxCorrect();
       posRef.current += 1;
       setPos(posRef.current);
@@ -255,7 +259,7 @@ export default function StrokeLine({ onFinish, level }: Props) {
       return;
     }
     // 装错一笔：墨水掉一格，提示回去拆掉重来
-    run.answer(false);
+    run.answer(false, strokeTag(round));
     sfxWrong();
     vibrate();
     cleanRef.current = false;

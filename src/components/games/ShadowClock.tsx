@@ -32,6 +32,8 @@ import {
   type ShadowRound,
   type ShadowShape,
 } from '@/lib/game-rules/shadow-clock';
+import { focusRounds } from '@/lib/game-focus';
+import { shadowTag } from '@/lib/game-rules/more-tags';
 
 interface Props {
   onFinish: (score: number) => void;
@@ -50,13 +52,7 @@ const DIR_TEXT: Record<ShadowDir, string> = { left: '朝左', center: '在杆子
 const SKY = ['☁️', '🐦', '🏡'];
 
 /** 画一个「杆子 + 影子」的小图：卡片和地上都用同一套形状 */
-function ShadowArt({
-  shape,
-  ghost,
-}: {
-  shape: ShadowShape | null;
-  ghost?: boolean;
-}) {
+function ShadowArt({ shape, ghost }: { shape: ShadowShape | null; ghost?: boolean }) {
   const dir = shape?.dir;
   const len = shape?.len ?? 1;
   const width = 14 + len * 12;
@@ -100,7 +96,9 @@ export default function ShadowClock({ onFinish, level }: Props) {
     onFinish,
   });
 
-  const [rounds, setRounds] = useState<ShadowRound[]>(() => buildShadowRun(PREVIEW_SEED, lv));
+  const [rounds, setRounds] = useState<ShadowRound[]>(() =>
+    focusRounds(buildShadowRun(PREVIEW_SEED, lv), shadowTag)
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [candles, setCandles] = useState(cfg.candles);
   const [phase, setPhase] = useState<Phase>('watch');
@@ -154,7 +152,7 @@ export default function ShadowClock({ onFinish, level }: Props) {
   }
 
   function resetGame(seed: number) {
-    const next = buildShadowRun(seed, lv);
+    const next = focusRounds(buildShadowRun(seed, lv), shadowTag);
     roundsRef.current = next;
     setRounds(next);
     roundIdxRef.current = 0;
@@ -210,7 +208,7 @@ export default function ShadowClock({ onFinish, level }: Props) {
     if (card.dir !== answer.dir || card.len !== answer.len) {
       // 放错了：灭一根蜡烛，卡片放回木牌，孩子还能再试。
       recordGameAction(['place', idx]);
-      run.answer(false);
+      run.answer(false, shadowTag(round));
       sfxWrong();
       vibrate();
       perfectRef.current = false;
@@ -231,7 +229,7 @@ export default function ShadowClock({ onFinish, level }: Props) {
       return;
     }
     recordGameAction(['place', idx]);
-    const gained = run.answer(true);
+    const gained = run.answer(true, shadowTag(round));
     sfxCorrect();
     bump('+' + gained);
     placingRef.current = true;
@@ -269,8 +267,12 @@ export default function ShadowClock({ onFinish, level }: Props) {
   /** 落点是不是影子槽：优先用 elementFromPoint，取不到就按矩形判断 */
   function overSlot(x: number, y: number): boolean {
     try {
-      const el = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
-      const hit = el && (el as HTMLElement).closest ? (el as HTMLElement).closest('[data-drop="shadow"]') : null;
+      const el =
+        typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null;
+      const hit =
+        el && (el as HTMLElement).closest
+          ? (el as HTMLElement).closest('[data-drop="shadow"]')
+          : null;
       if (hit) return true;
     } catch {
       /* 部分环境没有 elementFromPoint，退回矩形判断 */
@@ -377,13 +379,19 @@ export default function ShadowClock({ onFinish, level }: Props) {
         {/* ── 院子：太阳 + 杆子 + 影子槽 ───────────────── */}
         <div className="mb-2 rounded-2xl bg-black/30 px-2 py-2 ring-1 ring-white/10">
           <div className="flex items-center justify-between px-1 text-lg">
-            <span aria-hidden className={round && round.sunSide === 'east' ? 'opacity-100' : 'opacity-25'}>
+            <span
+              aria-hidden
+              className={round && round.sunSide === 'east' ? 'opacity-100' : 'opacity-25'}
+            >
               ☀️
             </span>
             <span aria-hidden className="text-xs text-white/40">
               {SKY[0]} {SKY[1]} {SKY[2]}
             </span>
-            <span aria-hidden className={round && round.sunSide === 'west' ? 'opacity-100' : 'opacity-25'}>
+            <span
+              aria-hidden
+              className={round && round.sunSide === 'west' ? 'opacity-100' : 'opacity-25'}
+            >
               ☀️
             </span>
           </div>
@@ -434,7 +442,8 @@ export default function ShadowClock({ onFinish, level }: Props) {
           <div className="flex flex-wrap justify-center gap-1.5">
             {round
               ? round.cards.map((card, i) => {
-                  const used = placed !== null && card.dir === placed.dir && card.len === placed.len;
+                  const used =
+                    placed !== null && card.dir === placed.dir && card.len === placed.len;
                   const bad = shake === i;
                   const picked = selected === i;
                   return (
