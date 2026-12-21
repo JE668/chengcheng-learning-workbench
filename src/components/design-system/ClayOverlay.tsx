@@ -1,9 +1,11 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/components/atomic/utils';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 /**
  * 全屏遮罩层 —— 手写弹层的单一入口。
@@ -65,6 +67,16 @@ export function ClayOverlay({
   onClick,
   ...props
 }: ClayOverlayProps) {
+  // 挂到 document.body 再渲染（portal）：
+  // 弹层是 position:fixed 的，但只要有任意祖先带 transform / filter / backdrop-filter /
+  // perspective / contain（哪怕只是动画里残留的 identity 矩阵），fixed 就改为相对那个祖先
+  // 定位，页面一长弹层就偏到屏幕外；祖先的 z-index 还会把弹层困在低层级里（护眼设置曾被
+  // 底部导航盖住）。挪到 body 根下后，这两类问题与任何页面布局无关。
+  // 首帧（含 SSR）不渲染：document 尚不存在，且能保证 hydration 两端输出一致。
+  const [mounted, setMounted] = React.useState(false);
+  // 用仓库统一的 useMountEffect，把 set-state-in-effect 的判定收敛在 use-mount-effect.ts。
+  useMountEffect(() => setMounted(true));
+
   // Esc 关闭：孩子端弹层常常只有一个很小的关闭按钮，小手点不到；
   // 统一在这里挂 Esc，所有用 ClayOverlay 的弹层自动获得键盘出口。
   useEscapeToClose(() => onClose?.(), Boolean(onClose));
@@ -72,7 +84,8 @@ export function ClayOverlay({
   const dialogRef = React.useRef<HTMLDivElement>(null);
   // role="presentation" 的调用方（导航抽屉遮罩）是纯视觉层，不能抢焦点。
   const trapFocus = modal && props.role !== 'presentation';
-  useDialogFocus(dialogRef, trapFocus);
+  // mounted 之后 dialog 节点才进 DOM；active 跟着翻成 true，效果重跑才能拿到 ref 并上焦点锁。
+  useDialogFocus(dialogRef, trapFocus && mounted);
 
   const handleClick = onClose
     ? (e: React.MouseEvent<HTMLDivElement>) => {
@@ -82,7 +95,9 @@ export function ClayOverlay({
       }
     : onClick;
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       ref={dialogRef}
       // 默认 dialog 语义；纯视觉遮罩的调用方通过 props 覆盖成
@@ -109,6 +124,7 @@ export function ClayOverlay({
       {...props}
     >
       {children}
-    </div>
+    </div>,
+    document.body
   );
 }

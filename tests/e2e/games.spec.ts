@@ -1297,6 +1297,18 @@ async function dragTo(page: Page, from: string, to: string) {
   await expect(toEl).toBeVisible();
   await fromEl.scrollIntoViewIfNeeded();
   await toEl.scrollIntoViewIfNeeded();
+  // 手机视口底部压着 fixed 底部导航（z-50）：scrollIntoViewIfNeeded 只按「在视口矩形内」
+  // 判断，卡片下沿落在导航后面时它不出手，起手点就点到导航图标上（浮沉实验 obj-0 曾在
+  // Mobile Chrome 上拖不起来）。这里实测起手点能不能落到卡片上，被盖住就往下滚一点。
+  for (let i = 0; i < 8; i++) {
+    const reachable = await fromEl.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return !!hit && (hit === el || el.contains(hit));
+    });
+    if (reachable) break;
+    await page.evaluate(() => window.scrollBy(0, 60));
+  }
   const a = await fromEl.boundingBox();
   const b = await toEl.boundingBox();
   if (!a || !b) throw new Error('拖拽两端有一个不在屏幕上：' + from + ' → ' + to);

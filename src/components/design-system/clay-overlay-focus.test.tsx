@@ -116,3 +116,29 @@ describe('ClayOverlay · 对话框焦点管理', () => {
     expect(document.body.style.overflow).toBe('hidden');
   });
 });
+
+describe('ClayOverlay · 挂到 document.body（不受祖先 transform / 层叠上下文影响）', () => {
+  it('父节点直接是 document.body，不再是带 transform 的宿主容器的后代', () => {
+    const { container } = render(
+      <div
+        data-testid="host"
+        style={{
+          transform: 'translateY(0) scale(1)',
+          filter: 'blur(0px)',
+          position: 'relative',
+          zIndex: 40,
+        }}
+      >
+        <ClayOverlay onClose={() => {}} aria-label="嵌在动画容器里的弹层">
+          <div>
+            <button>确定</button>
+          </div>
+        </ClayOverlay>
+      </div>
+    );
+    const dialog = screen.getByRole('dialog', { name: '嵌在动画容器里的弹层' });
+    expect(dialog.parentElement).toBe(document.body);
+    expect(container.contains(dialog)).toBe(false);
+    expect(container.querySelector('[data-testid="host"]')).not.toBeNull();
+  });
+});
