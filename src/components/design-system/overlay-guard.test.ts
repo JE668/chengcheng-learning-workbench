@@ -39,3 +39,22 @@ describe('ClayOverlay · 遮罩层单一入口', () => {
     expect(text).toContain('z-[9999]');
   });
 });
+
+describe('页面进入动画 · fixed 弹层的包含块护栏', () => {
+  // 事故（2026-12-21）：.page-enter 包住全站页面，进入动画曾用 fill-mode: both，完成后
+  // identity matrix 的 transform 一直留在容器上 → 成为 fixed 后代的包含块。页面一滚动，
+  // ClayOverlay（如捕捉萌可的星光收服仪式）就相对整页高度居中、跑到屏幕外。
+  const css = readFileSync(join(SRC, 'app', 'globals.css'), 'utf8');
+  const rule = css.match(/\.page-enter\s*\{[^}]*\}/)?.[0] ?? '';
+
+  it('.page-enter 的进入动画不使用 fill-mode（both / forwards）', () => {
+    expect(rule).toContain('pageEnter');
+    expect(rule).not.toMatch(/\b(both|forwards)\b/);
+  });
+
+  it('pageEnter 的终帧回到自然样式（opacity 1 / 无位移）', () => {
+    const frames = css.match(/@keyframes pageEnter\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(frames).toContain('opacity: 1');
+    expect(frames).toMatch(/transform:\s*(none|translateY\(0\w*\)\s*scale\(1\))/);
+  });
+});

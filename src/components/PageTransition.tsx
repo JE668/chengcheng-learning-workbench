@@ -48,7 +48,9 @@ export function PageTransition({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    // key=pathname 让容器在每次路由变化时重挂载，从而重播 .page-enter 的进入动画
+    // key=pathname 让容器在每次路由变化时重挂载，从而重播 .page-enter 的进入动画。
+    // ⚠️ 这个 div 包住全站：globals.css 的 .page-enter 不能用 animation fill-mode，否则动画结束后
+    // 残留的 transform 会让它成为 fixed 后代的包含块，ClayOverlay 在页面滚动后跑到屏幕外。
     <div key={pathname} className="page-enter min-h-screen relative">
       {children}
 
