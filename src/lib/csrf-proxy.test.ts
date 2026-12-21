@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { proxy } from '@/proxy';
-import type { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 
 function makeReq(opts: {
   method: string;
@@ -110,5 +110,32 @@ describe('CSRF · 不能误伤正常请求', () => {
   it('登录接口（公开路由）跨站也应被拒 —— login 不豁免 CSRF', () => {
     const res = run({ method: 'POST', secFetchSite: 'cross-site', path: '/api/auth/login' });
     expect(res.status).toBe(403);
+  });
+});
+
+/** 页面路由用：直接构造真 NextRequest（手写桩的 nextUrl 没有 NextURL.clone）。 */
+function runPage(path: string, hasSession: boolean) {
+  const req = new NextRequest('http://study.example.com' + path, {
+    headers: hasSession ? { cookie: 'session=e2e' } : {},
+  });
+  return proxy(req);
+}
+
+describe('PWA 公共资源 · 未登录也必须直取（登录页要注册 SW / 读 manifest）', () => {
+  it.each(['/sw.js', '/manifest.webmanifest', '/offline.html'])('%s 未登录不跳登录页', (path) => {
+    const res = runPage(path, false);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
+  it('对照：普通页面未登录仍 307 到 /login', () => {
+    const res = runPage('/games', false);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('http://study.example.com/login');
+  });
+
+  it('对照：API 未登录仍 401', () => {
+    const res = run({ method: 'GET', path: '/api/castle/state' }, false);
+    expect(res.status).toBe(401);
   });
 });

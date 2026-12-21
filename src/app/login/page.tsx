@@ -6,19 +6,13 @@ import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
 import { useMountEffect } from '@/lib/use-mount-effect';
+import { prandAt } from '@/lib/deco-random';
 
-/**
- * 确定性伪随机（0–1）。
- *
- * 登录页是 client component，但 Next 仍会在服务端预渲染首屏——`useMemo` 只保证
- * 同一次渲染内不重算，**不保证 SSR 与浏览器算出同一组数**。之前 12 颗装饰星星
- * 用 Math.random()，两边参数不同 → 水合时 style 不一致告警 + 首帧闪一下。
- * 这里改成由种子决定，服务端和客户端结果完全相同。
- */
-function seededUnit(seed: number): number {
-  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-}
+// 装饰星星的坐标 / 动画参数由整数哈希 prandAt 派生（见 @/lib/deco-random）。
+// 旧实现是 Math.sin 浮点哈希（seededUnit）—— 注释写「服务端与客户端结果完全相同」，
+// 实测不成立：Node 与浏览器的 Math.sin 末位不同（top 服务端 88.3752% vs 浏览器
+// 88.37518571524924%），SSR 预渲染 + 水合时 React 报 hydration mismatch。
+// 整数哈希只用 Math.imul / 位运算，逐位确定，跨引擎结果完全一致。
 
 const USERS = [
   {
@@ -86,6 +80,21 @@ export default function LoginPage() {
     router.push(data.redirect);
   }
 
+  // 12 颗装饰星星：参数由整数哈希按 i + salt 派生，SSR 与客户端逐位一致。
+  const stars = useMemo(
+    () =>
+      [...Array(12)].map((_, i) => ({
+        key: i,
+        top: prandAt(i, 1) * 90 + '%',
+        left: prandAt(i, 2) * 90 + '%',
+        animationDelay: prandAt(i, 3) * 3 + 's',
+        animationDuration: 3 + prandAt(i, 4) * 3 + 's',
+        fontSize: 12 + prandAt(i, 5) * 16 + 'px',
+        char: ['✨', '⭐', '💫', '🌟', '🦋'][i % 5],
+      })),
+    []
+  );
+
   return (
     <div
       className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
@@ -136,19 +145,7 @@ export default function LoginPage() {
           style={{ top: '40%', left: '2%', animationDelay: '1s' }}
         />
         {/* 装饰性星星：参数由种子确定性生成（服务端与客户端一致，无 hydration 告警） */}
-        {useMemo(
-          () =>
-            [...Array(12)].map((_, i) => ({
-              key: i,
-              top: seededUnit(i + 1) * 90 + '%',
-              left: seededUnit(i + 13) * 90 + '%',
-              animationDelay: seededUnit(i + 27) * 3 + 's',
-              animationDuration: 3 + seededUnit(i + 41) * 3 + 's',
-              fontSize: 12 + seededUnit(i + 53) * 16 + 'px',
-              char: ['✨', '⭐', '💫', '🌟', '🦋'][i % 5],
-            })),
-          []
-        ).map((s) => (
+        {stars.map((s) => (
           <span
             key={s.key}
             className="absolute text-2xl opacity-20 float-moko"

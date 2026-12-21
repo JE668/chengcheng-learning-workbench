@@ -105,6 +105,7 @@ export default function MokoCoach({ gameId, mokoKey }: { gameId: string; mokoKey
             alt={moko.name}
             width={44}
             height={44}
+            loading="eager"
             className="h-11 w-11 rounded-full border-2 border-white object-cover shadow"
           />
         ) : (

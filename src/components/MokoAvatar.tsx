@@ -13,6 +13,8 @@ interface MokoAvatarProps {
   frameKey?: string;
   /** 装饰勋章 key（如 'badge_star' 或空） */
   badgeKey?: string;
+  /** 首屏就要看到的大头像（如城堡大厅居民）设为 true，避免 lazy 变 LCP 触发 Next 告警 */
+  eager?: boolean;
 }
 
 /**
@@ -42,6 +44,7 @@ export function MokoAvatar({
   className = '',
   frameKey,
   badgeKey,
+  eager = false,
 }: MokoAvatarProps) {
   const frameCls = frameKey && FRAME_STYLES[frameKey] ? FRAME_STYLES[frameKey] : '';
   const badgeEmoji = badgeKey && BADGE_EMOJIS[badgeKey] ? BADGE_EMOJIS[badgeKey] : '';
@@ -54,7 +57,7 @@ export function MokoAvatar({
           alt={name}
           width={size}
           height={size}
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
           className={`${base} ${owned ? '' : 'grayscale'}`}
           style={{ width: size, height: size }}
         />

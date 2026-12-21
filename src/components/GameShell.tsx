@@ -362,6 +362,7 @@ export default function GameShell({
                 alt={moko.name}
                 width={112}
                 height={112}
+                loading="eager"
                 className="h-16 w-16 rounded-full border-4 border-white/70 object-cover shadow-lg md:h-24 md:w-24"
               />
               <span className="absolute -bottom-1 -right-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-[#3b1f63]">

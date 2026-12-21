@@ -56,7 +56,9 @@ export function MokoGroupBg() {
           alt={f.alt}
           width={f.size}
           height={f.size}
-          loading="lazy"
+          // 装饰底图虽在 -z-10，却常是首屏最大的绘制块（实测 /home 1280×720 的 LCP 就是
+          // 120px 的爱心萌可底图，lazy 反而更晚到、触发 Next 的 LCP 告警）→ 改 eager。
+          loading="eager"
           className="absolute rounded-full object-cover opacity-[0.12] grayscale-[0.1] blur-[0.5px] float-moko"
           style={{
             width: f.size,

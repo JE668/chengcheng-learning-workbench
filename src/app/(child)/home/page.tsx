@@ -169,6 +169,8 @@ export default async function HomePage() {
           alt="乐美"
           width={96}
           height={96}
+          loading="eager"
+          fetchPriority="high"
           className="w-16 h-16 sm:w-24 sm:h-24 flex-shrink-0 rounded-full border-4 border-white shadow object-cover"
         />
         <div className="min-w-0">

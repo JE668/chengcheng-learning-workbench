@@ -48,6 +48,7 @@ export function HallTab({ state }: { state: StateView }) {
                   emoji={r.emoji}
                   name={r.name}
                   size={96}
+                  eager
                   className="mx-auto"
                   frameKey={determineFrame(state.inventory)}
                   badgeKey={determineBadge(state.inventory)}

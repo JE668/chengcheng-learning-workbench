@@ -62,7 +62,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
           aria-hidden="true"
           width={56}
           height={56}
-          className="moko-fly fixed z-[9999] pointer-events-none w-14 h-14 rounded-full border-4 border-white/80 shadow-xl left-0 top-0"
+          // 切页瞬间才挂载的 fixed 飞行装饰：它一出现就是当时最大块的新绘制内容，
+          // 会被 Next 的 LCP 观察器记为 LCP；默认 lazy 会让 console 报 LCP 告警。
+          loading="eager"
+          className="moko-fly fixed z-[9999] pointer-events-none w-14 h-14 rounded-full object-cover border-4 border-white/80 shadow-xl left-0 top-0"
         />
       )}
     </div>

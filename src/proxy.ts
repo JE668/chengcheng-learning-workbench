@@ -21,6 +21,12 @@ const COOKIE_NAME = 'session';
 // 媒体资源前缀（仅用于「跳过页面级登录跳转」，不做逐字节鉴权）。
 const MEDIA_PREFIXES = ['/textbooks/', '/raz/'];
 
+// PWA 公共资源：与登录态无关，未登录也必须直取。
+// 此前它们落进「页面路由」分支：未登录访问 /sw.js、/manifest.webmanifest、/offline.html
+// 会被 307 到 /login —— 浏览器在登录页注册 SW 时拿到的是 HTML（console 报
+// 「The script resource is behind a redirect」），manifest 与离线兜底页也一起取不到。
+const PUBLIC_PWA_ASSETS = new Set(['/sw.js', '/manifest.webmanifest', '/offline.html']);
+
 // 公开 API：登录/登出、cron（自带 CRON_SECRET）、TTS（免费公开语音代理，已限流）
 function isPublicApi(pathname: string): boolean {
   return (
@@ -101,6 +107,11 @@ export function proxy(req: NextRequest) {
   // 媒体的实际供出已改由 mediaUrl 直接指向 /api/media（route handler 完全掌控响应、
   // 永不回 304、Range/206 齐全），详见 src/lib/media.ts 的注释。
   if (MEDIA_PREFIXES.some((p) => pathname.startsWith(p))) {
+    return NextResponse.next();
+  }
+
+  // PWA 公共资源（同属静态直出，不含任何用户数据）。
+  if (PUBLIC_PWA_ASSETS.has(pathname)) {
     return NextResponse.next();
   }
 

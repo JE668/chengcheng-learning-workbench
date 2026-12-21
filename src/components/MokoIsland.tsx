@@ -53,11 +53,14 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
                 className="reveal-up relative w-16 h-16 flex-shrink-0"
                 style={{ animationDelay: i * 100 + 'ms' }}
               >
-                <div className="moko-wobble w-full h-full rounded-full overflow-hidden border-4 border-white shadow-lg">
+                {/* 注意 relative 不能省：next/image 的 fill 要求**直接父元素**是定位元素，
+                    否则 dev console 报 invalid "position"（外层 relative 管不到孙辈）。 */}
+                <div className="moko-wobble relative w-full h-full rounded-full overflow-hidden border-4 border-white shadow-lg">
                   <Image
                     src={item.moko.img}
                     alt={item.moko.name}
                     fill
+                    loading="eager"
                     className="object-cover"
                     sizes="64px"
                   />

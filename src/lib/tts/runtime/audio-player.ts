@@ -228,20 +228,55 @@ export function playPinyinClip(key: string, pauseMs = 0): Promise<boolean> {
 
 let audioUnlocked = false;
 
+/**
+ * 静音 mp3 的字节（base64）。解锁要的是「在用户手势里调一次 HTMLAudio.play()」，
+ * 但**不能**直接 `new Audio('data:audio/mpeg;base64,...')`：站点 CSP 是
+ * `media-src 'self' blob:`，data: 会被浏览器拦截 —— 每次点「开始游戏」控制台都报
+ * 「Loading media from 'data:audio/mpeg;base64,...' violates ... media-src」。
+ * 改成运行时把字节包成 Blob、用同源 blob: URL 播放：CSP 原生允许，也不用放松策略。
+ */
+const SILENT_MP3_BASE64 = '//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA';
+
+function silentClipObjectUrl(): string | null {
+  try {
+    if (typeof atob !== 'function') return null;
+    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return null;
+    const bin = atob(SILENT_MP3_BASE64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+  } catch {
+    return null;
+  }
+}
+
 export function unlockAudioOnce() {
   if (audioUnlocked) return;
   audioUnlocked = true;
+  const url = silentClipObjectUrl();
+  if (!url) return;
+  let revoked = false;
+  const revoke = () => {
+    if (revoked) return;
+    revoked = true;
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      /* 已回收或环境不支持，静默 */
+    }
+  };
   try {
-    const silent = new Audio(
-      'data:audio/mpeg;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA'
-    );
+    const silent = new Audio(url);
     silent.volume = 0;
+    silent.addEventListener('ended', revoke, { once: true });
     const playback = silent.play();
     if (playback && typeof (playback as { catch?: () => void }).catch === 'function') {
-      playback.catch(() => {});
+      playback.catch(() => revoke());
     }
+    // 兜底：个别浏览器不触发 ended（或有声策略直接吞掉播放）时也要回收 blob URL。
+    setTimeout(revoke, 5000);
   } catch {
-    /* 解锁失败不影响后续逻辑 */
+    revoke();
   }
 }
 

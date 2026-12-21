@@ -67,7 +67,14 @@ export default function Nav({ user }: { user: User }) {
       >
         {moko ? (
           <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-white/30">
-            <Image src={moko.img} alt={label} fill className="object-cover" sizes="32px" />
+            <Image
+              src={moko.img}
+              alt={label}
+              fill
+              className="object-cover"
+              sizes="32px"
+              loading="eager"
+            />
           </div>
         ) : (
           <span className="text-2xl">{icon}</span>
@@ -89,8 +96,9 @@ export default function Nav({ user }: { user: User }) {
             alt="logo"
             width={48}
             height={48}
-            className="w-12 h-12 rounded-full shadow-[0_4px_12px_rgba(88,28,135,0.5),inset_0_2px_6px_rgba(255,255,255,0.6)] ring-2 ring-white/40"
+            className="w-12 h-12 rounded-full object-cover shadow-[0_4px_12px_rgba(88,28,135,0.5),inset_0_2px_6px_rgba(255,255,255,0.6)] ring-2 ring-white/40"
             sizes="48px"
+            loading="eager"
           />
           <div>
             <div className="font-bold text-xl leading-tight">程程学习工作台</div>

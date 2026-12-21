@@ -107,6 +107,8 @@ export default function GamesPage() {
                   alt={g.title}
                   width={144}
                   height={144}
+                  loading="eager"
+                  fetchPriority="high"
                   className="h-24 w-24 rounded-full border-4 border-amber-200/80 bg-white/90 object-cover shadow-xl transition group-hover:-rotate-3 group-hover:scale-105 md:h-32 md:w-32"
                 />
                 <span className="rounded-full bg-moko-yellow px-5 py-3 text-sm font-black text-[#3d1d5c] shadow-lg transition group-hover:translate-x-1">
