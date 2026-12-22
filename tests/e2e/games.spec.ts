@@ -1806,3 +1806,142 @@ test.describe('小游戏 - 量词快递站', () => {
     await expect(page.getByTestId('pe-card-0')).toHaveAttribute('data-state', 'up');
   });
 });
+
+test.describe('小游戏 - 拨号盘与量角器', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+  });
+
+  /** 用 ±10 / ±1 微调按钮把量角器指针拨到目标角度（真实拖拽另有专测）。 */
+  async function aimProtractor(page: Page, target: number) {
+    for (let guard = 0; guard < 40; guard += 1) {
+      const cur = Number(await page.getByTestId('protractor-readout').getAttribute('data-angle'));
+      if (cur === target) return;
+      const d = target - cur;
+      const id =
+        d >= 10
+          ? 'protractor-inc10'
+          : d <= -10
+            ? 'protractor-dec10'
+            : d > 0
+              ? 'protractor-inc'
+              : 'protractor-dec';
+      await page.getByTestId(id).click();
+    }
+    throw new Error('量角器没有拨到 ' + target);
+  }
+
+  test('十格阵魔法屋 - 拨号盘就位：第一题来自 URL 种子、十格阵亮 7 格、四个刻度', async ({
+    page,
+  }) => {
+    await page.goto('/games/make-ten?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('make-ten')).toBeVisible();
+    await expect(page.getByTestId('mt-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('mt-round')).toContainText('第 1 题');
+    await expect(page.getByTestId('mt-kind')).toHaveText('凑十法');
+    await expect(page.getByTestId('mt-problem')).toHaveText('7 + ? = 10');
+    await expect(page.getByTestId('mt-frame-0')).toHaveAttribute('data-filled', '7');
+    await expect(page.getByTestId('mt-frame-0').locator('[data-on="1"]')).toHaveCount(7);
+    await expect(page.getByTestId('machine-dial')).toBeVisible();
+    await expect(page.locator('[data-testid^="dial-tick-"]')).toHaveCount(4);
+    await expect(page.getByTestId('ga-battery')).toContainText('10');
+    await expect(page.getByTestId('mt-feedback')).toHaveCount(0);
+  });
+
+  test('十格阵魔法屋 - 拨到 3 确认：答对了 +10、电量 10 → 9.5、换下一题且拨号盘复位', async ({
+    page,
+  }) => {
+    await page.goto('/games/make-ten?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('mt-problem')).toHaveText('7 + ? = 10');
+    // 刻度按升序排：3 4 7 8；点「拨到 3」再确认
+    await page.getByRole('button', { name: '拨到 3' }).click();
+    await expect(page.getByTestId('dial-value')).toHaveText('3');
+    await page.getByTestId('dial-confirm').click();
+    await expect(page.getByTestId('mt-feedback')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('mt-feedback')).toContainText('答对了');
+    await expect(page.getByTestId('mt-pop')).toHaveText('+10');
+    await expect(page.getByTestId('ga-score')).toContainText('积分 10');
+    await expect(page.getByTestId('ga-battery')).toContainText('9.5');
+    await expect(page.getByTestId('mt-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('mt-problem')).toHaveText('? + 2 = 10');
+    // 下一题选项 2 3 8 9，升序中间刻度是 3（拨号盘确实复位到了中间）
+    await expect(page.getByTestId('dial-value')).toHaveText('3');
+  });
+
+  test('十格阵魔法屋 - 拨错到 8：报出正确答案 3、耗 1 格电、不加分', async ({ page }) => {
+    await page.goto('/games/make-ten?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('mt-problem')).toHaveText('7 + ? = 10');
+    await page.getByRole('button', { name: '拨到 8' }).click();
+    await expect(page.getByTestId('dial-value')).toHaveText('8');
+    await page.getByTestId('dial-confirm').click();
+    await expect(page.getByTestId('mt-feedback')).toHaveAttribute('data-ok', '0');
+    await expect(page.getByTestId('mt-feedback')).toContainText('正确答案是 3');
+    await expect(page.getByTestId('mt-pop')).toHaveCount(0);
+    await expect(page.getByTestId('ga-score')).toContainText('积分 0');
+    await expect(page.getByTestId('ga-battery')).toContainText('⚡');
+    await expect(page.getByTestId('ga-battery')).not.toContainText('9.5');
+    await expect(page.getByTestId('mt-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('mt-problem')).toHaveText('? + 2 = 10');
+  });
+
+  test('角度魔法 - 靶角度就位：第 1 / 5 箭、目标 60°、指针竖在 90°、电量 10', async ({ page }) => {
+    await page.goto('/games/angle-magic?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('angle-magic')).toBeVisible();
+    await expect(page.getByTestId('angle-target')).toHaveText('目标角度：60°');
+    await expect(page.getByTestId('angle-round')).toContainText('第 1 / 5 箭');
+    await expect(page.getByTestId('protractor-readout')).toHaveText('90°');
+    await expect(page.getByTestId('ga-battery')).toContainText('10');
+  });
+
+  test('角度魔法 - 调到 60° 发射：差 0° 神准 +30、积分 30、进入第 2 箭指针回 90°', async ({
+    page,
+  }) => {
+    await page.goto('/games/angle-magic?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await aimProtractor(page, 60);
+    await expect(page.getByTestId('protractor-readout')).toHaveText('60°');
+    await page.getByTestId('angle-shoot').click();
+    await expect(page.getByTestId('angle-feedback')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('angle-feedback')).toContainText('差 0°');
+    await expect(page.getByTestId('angle-feedback')).toContainText('神准');
+    await expect(page.getByTestId('angle-pop')).toHaveText('+30');
+    await expect(page.getByTestId('ga-score')).toContainText('积分 30');
+    await expect(page.getByTestId('ga-battery')).toContainText('9.5');
+    await expect(page.getByTestId('angle-target')).toHaveText('目标角度：90°');
+    await expect(page.getByTestId('angle-round')).toContainText('第 2 / 5 箭');
+    await expect(page.getByTestId('protractor-readout')).toHaveText('90°');
+  });
+
+  test('角度魔法 - 射到 100°（差 40°）：未命中不加分、耗 1 格电、换到下一箭', async ({ page }) => {
+    await page.goto('/games/angle-magic?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('angle-target')).toHaveText('目标角度：60°');
+    await aimProtractor(page, 100);
+    await page.getByTestId('angle-shoot').click();
+    await expect(page.getByTestId('angle-feedback')).toHaveAttribute('data-ok', '0');
+    await expect(page.getByTestId('angle-feedback')).toContainText('差 40°');
+    await expect(page.getByTestId('angle-feedback')).toContainText('再近一点');
+    await expect(page.getByTestId('angle-pop')).toHaveCount(0);
+    await expect(page.getByTestId('ga-score')).toContainText('积分 0');
+    await expect(page.getByTestId('ga-battery')).toContainText('⚡');
+    await expect(page.getByTestId('ga-battery')).not.toContainText('9.5');
+    await expect(page.getByTestId('angle-round')).toContainText('第 2 / 5 箭');
+    await expect(page.getByTestId('angle-target')).toHaveText('目标角度：90°');
+  });
+});

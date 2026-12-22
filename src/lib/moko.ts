@@ -886,7 +886,7 @@ export const games: {
     title: '角度魔法',
     mokoKey: 'auroraping',
     subject: '数学',
-    desc: '转流星弓箭对准目标角度，越准精度奖励越高',
+    desc: '拨量角器指针瞄准靶角度发射流星箭：每箭差几度、得几分立刻回显，越准奖励越高',
     mission: '流星弓箭偏离了星轨！转动弓箭对准极光萌可报出的角度，把流星一颗颗送回家。',
     difficulty: '3 关递进',
     levels: [
@@ -928,7 +928,7 @@ export const games: {
     title: '十格阵魔法屋',
     mokoKey: 'diamondping',
     subject: '数学',
-    desc: '凑十·破十·进位·退位·混合，电池耗尽才结算',
+    desc: '十格阵看还差几格，算完把拨号盘拨到答案：答对回电，答错立刻亮出正确答案',
     mission: '十格阵魔法屋的电量只够撑一会儿！用凑十、破十、进位、退位算出每道题，电耗光就结算啦。',
     difficulty: '5 关递进',
     levels: [
