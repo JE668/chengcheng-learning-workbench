@@ -45,9 +45,18 @@ function sourceFiles(): string[] {
     .sort();
 }
 
+// 解析结果按文件缓存：A/B/C/D 各自遍历一遍全部源码，以前每个测试都重新读盘 + 重新解析
+// 整个仓库的 TSX；CI 上（coverage + 2 核 + 358 个 jsdom 环境抢 CPU）光解析就要 10s 以上，
+// A 用例直接撞上 10s 默认超时。SourceFile 是只读 AST，跨用例复用安全。
+const sourceCache = new Map<string, ts.SourceFile>();
+
 function parse(file: string) {
+  const hit = sourceCache.get(file);
+  if (hit) return hit;
   const text = readFileSync(join(process.cwd(), file), 'utf8');
-  return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  sourceCache.set(file, sf);
+  return sf;
 }
 
 function attrName(attr: ts.JsxAttributeLike): string | null {
@@ -229,7 +238,7 @@ describe('无障碍模式护栏', () => {
       visit(sf);
     }
     expect(bad, bad.join('\n')).toEqual([]);
-  });
+  }, 60_000);
 
   it('B. 纯图标 button 必须有可读名称', () => {
     const bad: string[] = [];
@@ -238,7 +247,7 @@ describe('无障碍模式护栏', () => {
       bad.push(...findUnnamedButtons(file, sf));
     }
     expect(bad, bad.join('\n')).toEqual([]);
-  });
+  }, 60_000);
 
   it('B 自检：className 里的字母不算按钮文字', () => {
     // 老实现的漏洞：把子树里所有字符串字面量都算作可读文字，
@@ -290,7 +299,7 @@ describe('无障碍模式护栏', () => {
       visit(sf);
     }
     expect(bad, bad.join('\n')).toEqual([]);
-  });
+  }, 60_000);
 
   it('D. role="dialog" 的弹层必须 aria-modal 且挂 Esc 关闭', () => {
     const bad: string[] = [];
@@ -299,7 +308,7 @@ describe('无障碍模式护栏', () => {
       bad.push(...findDialogsMissingEsc(file, sf));
     }
     expect(bad, bad.join('\n')).toEqual([]);
-  });
+  }, 60_000);
 
   it('D 自检：漏 aria-modal 与漏 Esc 都会被报出来', () => {
     const snippet = [

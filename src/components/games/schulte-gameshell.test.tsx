@@ -60,13 +60,22 @@ function renderShell() {
   );
 }
 
-function tapSequence(container: HTMLElement, max: number) {
+const WAIT = { timeout: 5000 };
+
+/**
+ * 按顺序点 1..max；每点一下都等 React 把这一手提交到 DOM 再点下一个。
+ * 以前是同步 for 循环连点——CI 慢机 + coverage 下 fireEvent 返回时 React 可能还没提交，
+ * 下一次点击读到旧闭包里的 next，把正确的数字算成「点错」，整局永远走不到结算。
+ */
+async function tapSequence(container: HTMLElement, max: number) {
   for (let i = 1; i <= max; i++) {
-    const btn = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.textContent === String(i)
-    );
-    if (!btn) throw new Error('当前棋盘上没有数字 ' + i);
-    fireEvent.click(btn);
+    const btn = () =>
+      container.querySelector<HTMLButtonElement>('[data-testid="schulte-cell-' + i + '"]');
+    await waitFor(() => expect(btn(), '当前棋盘上没有数字 ' + i).toBeTruthy(), WAIT);
+    fireEvent.click(btn()!);
+    if (i < max) {
+      await waitFor(() => expect(btn()?.dataset.done, '数字 ' + i + ' 还没点亮').toBe('1'), WAIT);
+    }
   }
 }
 
@@ -78,20 +87,20 @@ afterEach(() => {
 describe('GameShell × Schulte · 关卡变化', () => {
   it('记住的关卡生效：上次第 2 关 → 开局 4×4', async () => {
     const { container, getByText } = renderShell();
-    await waitFor(() => expect(getByText(/开始游戏/)).toBeTruthy());
+    await waitFor(() => expect(getByText(/开始游戏/)).toBeTruthy(), WAIT);
     fireEvent.click(getByText(/开始游戏/));
-    await waitFor(() => expect(cells(container).length).toBe(9));
+    await waitFor(() => expect(cells(container).length).toBe(9), WAIT);
   });
 
   it('⚠️ 升档后「再玩一次」，新一局必须是新关卡的棋盘', async () => {
     const { container, getByText } = renderShell();
     fireEvent.click(getByText(/开始游戏/));
-    await waitFor(() => expect(cells(container).length).toBe(9));
+    await waitFor(() => expect(cells(container).length).toBe(9), WAIT);
 
     // 通关本局（3×3 → 点满 1..9），触发 handleFinish → recordGameResult 返回 2
-    tapSequence(container, 9);
+    await tapSequence(container, 9);
 
-    await waitFor(() => expect(getByText(/再玩一次/)).toBeTruthy());
+    await waitFor(() => expect(getByText(/再玩一次/)).toBeTruthy(), WAIT);
     expect(recordGameResult).toHaveBeenCalled();
 
     fireEvent.click(getByText(/再玩一次/));
@@ -99,6 +108,6 @@ describe('GameShell × Schulte · 关卡变化', () => {
     await waitFor(() => {
       const n = cells(container).length;
       expect(n, '升到第 2 关后仍是 ' + n + ' 格的旧棋盘').toBe(16);
-    });
+    }, WAIT);
   });
 });

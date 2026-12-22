@@ -143,6 +143,8 @@ export default function Schulte({
           return (
             <button
               key={n}
+              data-testid={'schulte-cell-' + n}
+              data-done={isDone ? '1' : '0'}
               onClick={() => tap(n)}
               className={
                 'aspect-square rounded-2xl text-2xl md:text-3xl font-black flex items-center justify-center transition ' +
