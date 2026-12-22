@@ -88,16 +88,17 @@ test.describe('浏览器控制台 · 登录后首屏与开游戏', () => {
     await page.fill('input[name="password"]', '0000');
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL(/home/);
-    await page.waitForLoadState('networkidle');
+    // 不用 networkidle：/home 在后台有持续请求（轮询/预取），CI 上永远等不到网络空闲
+    await page.waitForLoadState('load');
     await page.waitForTimeout(1200);
 
     for (const path of ['/games', '/home']) {
-      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.goto(path, { waitUntil: 'load' });
       await page.waitForTimeout(800);
     }
 
     // 首次交互会触发 unlockAudioOnce（blob: URL）与游戏音效
-    await page.goto('/games/make-ten?seed=777', { waitUntil: 'networkidle' });
+    await page.goto('/games/make-ten?seed=777', { waitUntil: 'load' });
     await page.getByRole('button', { name: /开始游戏/ }).click();
     await expect(page.getByTestId('machine-dial')).toBeVisible();
     await page.waitForTimeout(1500);
