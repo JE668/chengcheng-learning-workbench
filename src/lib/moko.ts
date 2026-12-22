@@ -722,6 +722,21 @@ export const games: {
     ],
   },
   {
+    id: 'measure-post',
+    title: '量词快递站',
+    mokoKey: 'curiousping',
+    subject: '语文',
+    desc: 'Game-Anything 风格量词邮局：看包裹上的名词，从邮戳架上挑一枚对的量词邮戳盖上去，盖错掉一枚邮戳',
+    mission:
+      '街角快递驿站今天交给你！每件包裹上贴着一个名词：一只小狗、一条小鱼、一朵鲜花……读一读它的名字，再从邮戳架上挑一枚对的量词邮戳盖上去（点一下，或者拖到包裹上）。盖错了就少一枚邮戳，同一件包裹可以再盖；全部寄完还能拿到剩余邮戳的奖励。',
+    difficulty: '3 档经营',
+    levels: [
+      { name: '学徒', tag: '6 件包裹 · 3 枚邮戳 · 4 选 1' },
+      { name: '伙计', tag: '8 件包裹 · 3 枚邮戳 · 4 选 1' },
+      { name: '店长', tag: '10 件包裹 · 2 枚邮戳 · 5 选 1' },
+    ],
+  },
+  {
     id: 'xiangqi-daily',
     title: '象棋每日一题',
     mokoKey: 'wisejingping',

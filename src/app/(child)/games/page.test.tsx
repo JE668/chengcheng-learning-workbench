@@ -40,10 +40,10 @@ describe('乐园首页 · 专区入口宫格', () => {
     expect(grid.compareDocumentPosition(catalog) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('首页仍挂着 45 个小游戏与那张大字招牌铺', () => {
+  it('首页仍挂着 46 个小游戏与那张大字招牌铺', () => {
     render(<GamesPage />);
-    expect(document.querySelectorAll('[data-testid^="games-card-"]').length).toBe(45);
+    expect(document.querySelectorAll('[data-testid^="games-card-"]').length).toBe(46);
     expect(screen.getByText('识字招牌铺')).toBeTruthy();
-    expect(screen.getByTestId('games-count').textContent).toBe('共 45 个游戏');
+    expect(screen.getByTestId('games-count').textContent).toBe('共 46 个游戏');
   });
 });

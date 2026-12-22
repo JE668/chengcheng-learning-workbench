@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// 乐园目录：45 个小游戏平铺太长了，给孩子一条按学科 / 关键词找关的路。
+// 乐园目录：46 个小游戏平铺太长了，给孩子一条按学科 / 关键词找关的路。
 test.describe('乐园目录 · 筛选与搜索', () => {
   test.beforeEach(async ({ page }) => {
     await page.context().clearCookies();
@@ -17,8 +17,8 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     await page.goto('/games');
     const count = page.getByTestId('games-count');
     const cards = page.locator('[data-testid^="games-card-"]');
-    await expect(count).toHaveText('共 45 个游戏');
-    await expect(cards).toHaveCount(45);
+    await expect(count).toHaveText('共 46 个游戏');
+    await expect(cards).toHaveCount(46);
 
     // 点「数学」：只剩数学游戏，计数同步
     await page.getByTestId('games-chip-数学').click();
@@ -26,7 +26,7 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     await expect(page.getByTestId('games-chip-全部')).toHaveAttribute('data-active', '0');
     const n = await cards.count();
     expect(n).toBeGreaterThan(0);
-    expect(n).toBeLessThan(45);
+    expect(n).toBeLessThan(46);
     const subjects = await cards.evaluateAll((els) =>
       els.map((e) => e.getAttribute('data-subject'))
     );
@@ -48,10 +48,10 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     // 手机底部固定导航会盖住页面最底下的空态按钮：用筛选条里那枚清除按钮
     await expect(page.getByTestId('games-clear')).toBeVisible();
     await page.getByTestId('games-reset').click();
-    await expect(count).toHaveText('共 45 个游戏');
+    await expect(count).toHaveText('共 46 个游戏');
     await expect(page.getByTestId('games-search')).toHaveValue('');
     await expect(page.getByTestId('games-chip-全部')).toHaveAttribute('data-active', '1');
-    await expect(cards).toHaveCount(45);
+    await expect(cards).toHaveCount(46);
     await expect(page.getByTestId('games-reset')).toHaveCount(0);
   });
 
@@ -139,11 +139,11 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     const cards = page.locator('[data-testid^="games-card-"]');
     const toggle = page.getByTestId('games-unplayed');
     await expect(toggle).toContainText('没玩过');
-    await expect(toggle).toContainText('43');
+    await expect(toggle).toContainText('44');
     await expect(toggle).toHaveAttribute('data-active', '0');
     await toggle.click();
     await expect(toggle).toHaveAttribute('data-active', '1');
-    await expect(cards).toHaveCount(43);
+    await expect(cards).toHaveCount(44);
     await expect(page.getByTestId('games-card-math-challenge')).toHaveCount(0);
     await expect(page.getByTestId('games-card-tone-detective')).toHaveCount(0);
     await expect(page.getByTestId('games-recent')).toHaveCount(0);
@@ -153,7 +153,7 @@ test.describe('乐园目录 · 筛选与搜索', () => {
     await page.getByTestId('games-chip-全部').click();
     await toggle.click();
     await expect(toggle).toHaveAttribute('data-active', '0');
-    await expect(cards).toHaveCount(45);
+    await expect(cards).toHaveCount(46);
   });
 
   test('专区入口收成宫格；今日三关入口带实时进度', async ({ page }) => {

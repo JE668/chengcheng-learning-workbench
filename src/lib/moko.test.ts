@@ -161,7 +161,8 @@ describe('games', () => {
     // 2026-12-19 +shadow-measure（影子测量：按影长比算树高，量错收卷尺）
     // 2026-12-19 +liquid-layers（液体分层：三层液体里物体停哪两层的交界）
     // 2026-12-19 +xiangqi-daily（象棋每日一题：每天一道杀法题，走错不扣分）
-    expect(games.length).toBe(46);
+    // 2026-12-22 +measure-post（量词快递站：GA 风格量词邮戳）
+    expect(games.length).toBe(47);
   });
 
   it('each game should have required fields', () => {

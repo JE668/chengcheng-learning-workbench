@@ -49,6 +49,7 @@ export const FOCUSABLE_GAMES: readonly string[] = [
   'light-circuit',
   'liquid-layers',
   'magnet-poles',
+  'measure-post',
   'money-shop',
   'number-hop',
   'production-chain',

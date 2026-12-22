@@ -1511,3 +1511,67 @@ test.describe('小游戏 - 本局复盘', () => {
     await expect(recap).toContainText('错了 2 次');
   });
 });
+
+test.describe('小游戏 - 量词快递站', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test('量词快递站 - 首帧摆好包裹与邮戳，盖对一枚就寄出', async ({ page }) => {
+    // seed=700 学徒档：第 1 件是汽车（台/条/辆/架），第 2 件是飞机
+    await page.goto('/games/measure-post?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const root = page.getByTestId('measure-post');
+    await expect(root).toBeVisible();
+    await expect(page.getByTestId('stamp-count')).toHaveAttribute('data-count', '3');
+    await expect(page.getByTestId('parcel-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('parcel')).toHaveAttribute('data-noun', '汽车');
+    await expect(page.getByTestId('order')).toContainText('汽车');
+    await expect(page.getByTestId('parcel-slot')).toHaveAttribute('data-stamped', 'false');
+    await expect(root.locator('[data-mw]')).toHaveCount(4);
+    await expect(page.getByTestId('stamp-2')).toHaveAttribute('data-mw', '辆');
+
+    await page.getByTestId('stamp-2').click();
+    await expect(page.getByTestId('parcel-slot')).toHaveAttribute('data-stamped', 'true');
+    await expect(page.getByTestId('parcel-slot')).toHaveText('辆');
+    await expect(page.getByTestId('post-tip')).toContainText('一次就盖对');
+    await expect(page.getByTestId('post-score')).toContainText('20');
+    await expect(page.getByTestId('parcel-count')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('parcel')).toHaveAttribute('data-noun', '飞机', {
+      timeout: 5000,
+    });
+    await expect(page.getByTestId('parcel-count')).toHaveAttribute('data-count', '1');
+  });
+
+  test('量词快递站 - 盖错掉一枚邮戳，之后拖正确的邮戳到包裹上能盖上', async ({ page }) => {
+    await page.goto('/games/measure-post?seed=700');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('measure-post')).toBeVisible();
+    await page.getByTestId('stamp-0').click(); // 「台」不是汽车的量词
+    await expect(page.getByTestId('stamp-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('parcel-slot')).toHaveAttribute('data-stamped', 'false');
+    await expect(page.getByTestId('post-tip')).toContainText('盖错');
+    await expect(page.getByTestId('parcel-count')).toHaveAttribute('data-count', '0');
+
+    // 等这次盖错的抖动/冷却过去，再把正确的「辆」拖到包裹上
+    await expect(page.getByTestId('stamp-2')).toBeEnabled({ timeout: 3000 });
+    await dragTo(page, 'stamp-2', 'parcel');
+    await expect(page.getByTestId('parcel-slot')).toHaveAttribute('data-stamped', 'true');
+    await expect(page.getByTestId('parcel-slot')).toHaveText('辆');
+    await expect(page.getByTestId('parcel')).toHaveAttribute('data-noun', '飞机', {
+      timeout: 5000,
+    });
+    await expect(page.getByTestId('parcel-count')).toHaveAttribute('data-count', '1');
+    // 拖完之后，下一件包裹的点选依然有效（不被上一次拖拽吞掉点击）
+    await expect(page.getByTestId('stamp-3')).toBeEnabled();
+    await page.getByTestId('stamp-3').click(); // 飞机的邮戳「架」
+    await expect(page.getByTestId('parcel-slot')).toHaveAttribute('data-stamped', 'true');
+    await expect(page.getByTestId('parcel-slot')).toHaveText('架');
+  });
+});

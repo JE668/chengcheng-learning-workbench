@@ -40,9 +40,9 @@ describe('乐园目录 · 学科计数', () => {
     expect(c['专注']).toBe(0);
   });
 
-  it('目录里的学科都在固定顺序里，真实 46 个游戏的计数加起来等于总数', () => {
+  it('目录里的学科都在固定顺序里，真实 47 个游戏的计数加起来等于总数', () => {
     const real = games.filter((x) => x.id !== 'hanzi-signshop');
-    expect(real.length).toBe(45);
+    expect(real.length).toBe(46);
     for (const x of real) expect(CATALOG_SUBJECTS).toContain(x.subject as never);
     const c = subjectCounts(real.map((x) => g(x.id, x.subject)));
     const sum = CATALOG_SUBJECTS.filter((s) => s !== '全部').reduce((acc, s) => acc + c[s], 0);

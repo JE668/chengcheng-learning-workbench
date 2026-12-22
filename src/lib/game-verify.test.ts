@@ -81,6 +81,7 @@ import * as Typo from '@/lib/game-rules/typo-detective';
 import * as WordChain from '@/lib/game-rules/word-chain';
 import * as WordMatch from '@/lib/game-rules/word-match';
 import * as Bake from '@/lib/game-rules/word-bake';
+import * as MeasurePost from '@/lib/game-rules/measure-post';
 import * as XqDaily from '@/lib/game-rules/xiangqi-daily';
 import { applyMove, isCheckmate, parseBoard } from '@/lib/xiangqi/board';
 import { blackReply } from '@/lib/xiangqi/puzzle-session';
@@ -124,7 +125,7 @@ function simScoreFlags(seq: boolean[], base: number, bonusPerStreak: number): nu
 }
 
 describe('game-verify 注册表', () => {
-  it('45 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
+  it('46 个 /games 小游戏都有服务端重放校验器，未知游戏返回 null', () => {
     const ids = [
       'angle-magic',
       'antonym-bridge',
@@ -147,6 +148,7 @@ describe('game-verify 注册表', () => {
       'magnet-poles',
       'make-ten',
       'math-challenge',
+      'measure-post',
       'money-shop',
       'number-hop',
       'oral-master',
@@ -3341,5 +3343,94 @@ describe('time-teller 重放', () => {
     expect(r).not.toBeNull();
     expect(r!.correct).toBe(0);
     expect(r!.total).toBe(cfg.sand);
+  });
+});
+
+describe('measure-post 重放', () => {
+  function simScore(seq: boolean[]): number {
+    let score = 0;
+    let streak = 0;
+    for (const ok of seq) {
+      const r = judgeAnswer({
+        ok: ok ? 'correct' : 'wrong',
+        streak,
+        base: MeasurePost.MEASURE_BASE_SCORE,
+        bonusPerStreak: MeasurePost.MEASURE_STREAK_BONUS,
+      });
+      score += r.scoreDelta;
+      streak = r.streak;
+    }
+    return score;
+  }
+
+  /** 完美流水：每件包裹都挑对的那枚邮戳。 */
+  function perfectPost(seed: number, lv: number) {
+    const rounds = MeasurePost.buildMeasureRun(seed, lv);
+    const actions: unknown[] = [];
+    for (const round of rounds) actions.push(['stamp', round.tiles.indexOf(round.item.mw)]);
+    return { rounds, actions };
+  }
+
+  it('每件包裹一次盖对 = 逐题分 + 每件完美分 + 剩余邮戳奖励', () => {
+    for (const lv of [1, 2, 3]) {
+      const cfg = MeasurePost.MEASURE_LEVELS[lv - 1];
+      const { rounds, actions } = perfectPost(SEED, lv);
+      const r = verifyGameRun('measure-post', SEED, lv, actions, 0);
+      const expected =
+        simScore(rounds.map(() => true)) +
+        rounds.length * MeasurePost.MEASURE_PERFECT_BONUS +
+        cfg.burns * MeasurePost.MEASURE_WIN_BURN_BONUS;
+      expect(r).not.toBeNull();
+      expect(r!.score).toBe(expected);
+      expect(r!.correct).toBe(rounds.length);
+      expect(r!.total).toBe(rounds.length);
+    }
+  });
+
+  it('盖错一枚只是掉一次邮戳，补对之后第一件没有完美分', () => {
+    const lv = 2;
+    const cfg = MeasurePost.MEASURE_LEVELS[lv - 1];
+    const good = perfectPost(SEED, lv);
+    const first = good.rounds[0];
+    const rightIdx = first.tiles.indexOf(first.item.mw);
+    const badIdx = (rightIdx + 1) % first.tiles.length;
+    const patched = [['stamp', badIdx], ...good.actions];
+    const seq = [false, ...good.rounds.map(() => true)];
+    const r = verifyGameRun('measure-post', SEED, lv, patched, 0);
+    const expected =
+      simScore(seq) +
+      (good.rounds.length - 1) * MeasurePost.MEASURE_PERFECT_BONUS +
+      (cfg.burns - 1) * MeasurePost.MEASURE_WIN_BURN_BONUS;
+    expect(r).not.toBeNull();
+    expect(r!.score).toBe(expected);
+    expect(r!.correct).toBe(good.rounds.length);
+    expect(r!.total).toBe(good.rounds.length + 1);
+  });
+
+  it('非法流水一律 null：越界 / 非整数 / 未知事件 / 通关后多交', () => {
+    const lv = 3;
+    const { actions } = perfectPost(SEED, lv);
+    expect(verifyGameRun('measure-post', SEED, lv, [...actions, actions[0]], 0)).toBeNull();
+    expect(verifyGameRun('measure-post', SEED, lv, [['stamp', 99]], 0)).toBeNull();
+    expect(verifyGameRun('measure-post', SEED, lv, [['stamp', -1]], 0)).toBeNull();
+    expect(verifyGameRun('measure-post', SEED, lv, [['stamp', 1.5]], 0)).toBeNull();
+    expect(verifyGameRun('measure-post', SEED, lv, [['stamp', '1']], 0)).toBeNull();
+    expect(verifyGameRun('measure-post', SEED, lv, [['lick', 1]], 0)).toBeNull();
+    expect(verifyGameRun('measure-post', SEED, lv, ['stamp'], 0)).toBeNull();
+  });
+
+  it('邮戳用光后再交一步 → null，用光前那几步不得分', () => {
+    const lv = 2;
+    const cfg = MeasurePost.MEASURE_LEVELS[lv - 1];
+    const good = perfectPost(SEED, lv);
+    const first = good.rounds[0];
+    const badIdx = (first.tiles.indexOf(first.item.mw) + 1) % first.tiles.length;
+    const wasted: unknown[] = [];
+    for (let i = 0; i < cfg.burns; i += 1) wasted.push(['stamp', badIdx]);
+    const r = verifyGameRun('measure-post', SEED, lv, wasted, 0);
+    expect(r).not.toBeNull();
+    expect(r!.correct).toBe(0);
+    expect(r!.score).toBe(0);
+    expect(verifyGameRun('measure-post', SEED, lv, [...wasted, good.actions[0]], 0)).toBeNull();
   });
 });

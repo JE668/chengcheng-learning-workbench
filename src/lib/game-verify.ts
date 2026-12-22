@@ -25,6 +25,7 @@ import * as Letter from '@/lib/game-rules/letter-adventure';
 import * as MakeTen from '@/lib/game-rules/make-ten';
 import * as MathGame from '@/lib/game-rules/math-challenge';
 import * as Money from '@/lib/game-rules/money-shop';
+import * as MeasurePost from '@/lib/game-rules/measure-post';
 import * as Hop from '@/lib/game-rules/number-hop';
 import * as Oral from '@/lib/game-rules/oral-master';
 import * as Parcel from '@/lib/game-rules/parcel-sort';
@@ -1601,6 +1602,46 @@ function verifyNumberHop(seed: number, level: number, actions: unknown[], _elaps
   return t;
 }
 
+/**
+ * 量词快递站：事件只有一种 ['stamp', 邮戳架下标]。
+ * 盖错 → 掉一枚邮戳、这件包裹没有完美分，同一件可以接着盖；
+ * 盖对 → 进下一件；全部寄完 → 剩下几枚邮戳再加几分。
+ */
+function verifyMeasurePost(
+  seed: number,
+  level: number,
+  actions: unknown[],
+  _elapsed: number
+): Tally {
+  const lv = MeasurePost.normalizeMeasureLevel(level);
+  const cfg = MeasurePost.MEASURE_LEVELS[lv - 1];
+  const rounds = MeasurePost.buildMeasureRun(seed, lv);
+  const t = newTally();
+  let burns = cfg.burns;
+  let roundIdx = 0;
+  let perfect = true;
+  for (const raw of actions) {
+    if (!Array.isArray(raw) || raw.length !== 2 || raw[0] !== 'stamp') throw new InvalidAction();
+    if (burns <= 0 || roundIdx >= rounds.length) throw new InvalidAction();
+    const idx = raw[1];
+    if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new InvalidAction();
+    const round = rounds[roundIdx];
+    if (idx < 0 || idx >= round.tiles.length) throw new InvalidAction();
+    const ok = round.tiles[idx] === round.item.mw;
+    scoreAnswer(t, ok, MeasurePost.MEASURE_BASE_SCORE, MeasurePost.MEASURE_STREAK_BONUS);
+    if (!ok) {
+      burns -= 1;
+      perfect = false;
+      continue;
+    }
+    if (perfect) t.score += MeasurePost.MEASURE_PERFECT_BONUS;
+    roundIdx += 1;
+    perfect = true;
+  }
+  if (roundIdx >= rounds.length) t.score += burns * MeasurePost.MEASURE_WIN_BURN_BONUS;
+  return t;
+}
+
 function verifyWordBake(seed: number, level: number, actions: unknown[], _elapsed: number): Tally {
   const lv = Bake.normalizeBakeLevel(level);
   const cfg = Bake.BAKE_LEVELS[lv - 1];
@@ -1876,6 +1917,7 @@ const VERIFIERS: Record<
   'idiom-duel': verifyIdiomDuel,
   'letter-adventure': verifyLetterAdventure,
   'make-ten': verifyMakeTen,
+  'measure-post': verifyMeasurePost,
   'math-challenge': verifyMathChallenge,
   'money-shop': verifyMoneyShop,
   'number-hop': verifyNumberHop,
