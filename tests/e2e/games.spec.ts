@@ -1694,4 +1694,115 @@ test.describe('小游戏 - 量词快递站', () => {
     await expect(page.getByTestId('parcel-slot')).toHaveAttribute('data-stamped', 'true');
     await expect(page.getByTestId('parcel-slot')).toHaveText('架');
   });
+
+  test('火眼金睛找不同 - 侦探社舞台：两张现场照片、6 案进度与电量就位', async ({ page }) => {
+    await page.goto('/games/spot-difference?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('spot-difference')).toBeVisible();
+    await expect(page.getByTestId('spot-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('spot-round')).toContainText('1 / 6');
+    await expect(page.getByTestId('spot-battery')).toHaveAttribute('data-count', '10');
+    await expect(page.getByTestId('spot-mistakes')).toHaveAttribute('data-count', '0');
+    await expect(page.locator('[data-testid^="spot-l-"]')).toHaveCount(12);
+    await expect(page.locator('[data-testid^="spot-r-"]')).toHaveCount(12);
+    for (let k = 0; k < 6; k += 1) {
+      await expect(page.getByTestId('spot-pip-' + k)).toHaveAttribute('data-found', '0');
+    }
+    await expect(page.getByTestId('spot-banner')).toHaveCount(0);
+    await expect(page.getByTestId('spot-tip')).toHaveCount(0);
+  });
+
+  test('火眼金睛找不同 - 点错耗 1 点电、格子抖一下，再点对就圈绿报分', async ({ page }) => {
+    await page.goto('/games/spot-difference?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777 第一案：不一样的是第 2 格（下标 1）
+    await page.getByTestId('spot-r-2').click();
+    await expect(page.getByTestId('spot-mistakes')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('spot-battery')).toHaveAttribute('data-count', '9');
+    await expect(page.getByTestId('spot-r-2')).toHaveAttribute('data-shake', '1');
+    await expect(page.getByTestId('spot-tip')).toContainText('一模一样');
+    await expect(page.getByTestId('spot-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('spot-banner')).toHaveCount(0);
+
+    await page.getByTestId('spot-l-1').click();
+    await expect(page.getByTestId('spot-banner')).toContainText('找到了');
+    await expect(page.getByTestId('spot-pop')).toContainText('+10');
+    await expect(page.getByTestId('spot-l-1')).toHaveAttribute('data-found', '1');
+    await expect(page.getByTestId('spot-r-1')).toHaveAttribute('data-found', '1');
+    await expect(page.getByTestId('spot-tip')).toHaveCount(0);
+  });
+
+  test('火眼金睛找不同 - 1.2 秒后换下一案：进度点亮一颗、照片整张换新', async ({ page }) => {
+    await page.goto('/games/spot-difference?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await page.getByTestId('spot-l-1').click();
+    await expect(page.getByTestId('spot-round')).toHaveAttribute('data-count', '1', {
+      timeout: 4000,
+    });
+    await expect(page.getByTestId('spot-pip-0')).toHaveAttribute('data-found', '1');
+    await expect(page.getByTestId('spot-pip-1')).toHaveAttribute('data-found', '0');
+    await expect(page.getByTestId('spot-banner')).toHaveCount(0);
+    // seed 777 第二案：第 8 格（下标 7）左图是橘子、右图是四叶草
+    await expect(page.getByTestId('spot-l-7')).toContainText('🍊');
+    await expect(page.getByTestId('spot-r-7')).toContainText('🍀');
+    await page.getByTestId('spot-l-7').click();
+    await expect(page.getByTestId('spot-banner')).toContainText('第 2 案告破');
+    await expect(page.getByTestId('spot-pop')).toContainText('+15');
+  });
+
+  test('拼音消消乐 - 翻翻乐牌桌：12 张牌全扣着，6 对进度与电量就位', async ({ page }) => {
+    await page.goto('/games/pinyin-eliminate?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('pinyin-eliminate')).toBeVisible();
+    const cards = page.locator('[data-testid^="pe-card-"]');
+    await expect(cards).toHaveCount(12);
+    const states = await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-state')));
+    expect(states).toEqual(Array(12).fill('down'));
+    const faces = await cards.evaluateAll((els) => els.map((e) => e.textContent));
+    expect(faces).toEqual(Array(12).fill('?'));
+    await expect(page.getByTestId('pe-pairs')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('pe-pairs')).toContainText('0 / 6');
+    await expect(page.getByTestId('pe-battery')).toHaveAttribute('data-count', '10');
+    await expect(page.getByTestId('pe-pip-0')).toHaveAttribute('data-lit', '0');
+    await expect(page.getByTestId('pe-tip')).toHaveCount(0);
+  });
+
+  test('拼音消消乐 - 翻到一对同音节：0.5 秒后转绿配对、进度点亮、加 10 分', async ({ page }) => {
+    await page.goto('/games/pinyin-eliminate?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // seed 777 学徒档 0 号与 1 号牌都是 shuǐ
+    await page.getByTestId('pe-card-0').click();
+    await expect(page.getByTestId('pe-card-0')).toHaveAttribute('data-state', 'up');
+    await expect(page.getByTestId('pe-card-0')).toContainText('shuǐ');
+    await page.getByTestId('pe-card-1').click();
+    await expect(page.getByTestId('pe-tip')).toContainText('配对成功');
+    await expect(page.getByTestId('pe-tip')).toContainText('shuǐ');
+    await expect(page.getByTestId('pe-pop')).toContainText('+10');
+    await expect(page.getByTestId('pe-card-0')).toHaveAttribute('data-state', 'matched', {
+      timeout: 3000,
+    });
+    await expect(page.getByTestId('pe-card-1')).toHaveAttribute('data-state', 'matched');
+    await expect(page.getByTestId('pe-pairs')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('pe-pip-0')).toHaveAttribute('data-lit', '1');
+    await expect(page.getByTestId('pe-pip-1')).toHaveAttribute('data-lit', '0');
+  });
+
+  test('拼音消消乐 - 翻错一对：抖一下耗 1 点电，0.8 秒后翻回去还能再翻', async ({ page }) => {
+    await page.goto('/games/pinyin-eliminate?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 0 号 shuǐ 与 2 号 kǒu 不是同一个音节
+    await page.getByTestId('pe-card-0').click();
+    await page.getByTestId('pe-card-2').click();
+    await expect(page.getByTestId('pe-card-0')).toHaveAttribute('data-shake', '1');
+    await expect(page.getByTestId('pe-card-2')).toHaveAttribute('data-shake', '1');
+    await expect(page.getByTestId('pe-tip')).toContainText('不是同一个音节');
+    await expect(page.getByTestId('pe-battery')).toHaveAttribute('data-count', '9');
+    await expect(page.getByTestId('pe-card-0')).toHaveAttribute('data-state', 'down', {
+      timeout: 3000,
+    });
+    await expect(page.getByTestId('pe-card-2')).toHaveAttribute('data-state', 'down');
+    await expect(page.getByTestId('pe-card-0')).toHaveText('?');
+    await page.getByTestId('pe-card-0').click();
+    await expect(page.getByTestId('pe-card-0')).toHaveAttribute('data-state', 'up');
+  });
 });

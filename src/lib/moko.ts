@@ -797,7 +797,7 @@ export const games: {
     title: '拼音消消乐',
     mokoKey: 'heartping',
     subject: '语文',
-    desc: '翻卡配对相同的拼音卡，配对成功回电，连对更值钱',
+    desc: '翻翻乐牌桌：翻开两张牌，把读音相同的音节配成一对，配错耗电，连对更值钱',
     mission: '捣蛋萌可把拼音卡片撒了一地！翻开两张一样的卡片，帮爱心萌可把拼音一对对收回来。',
     difficulty: '3 关递进',
     levels: [
@@ -1001,7 +1001,7 @@ export const games: {
     title: '火眼金睛找不同',
     mokoKey: 'curiousping',
     subject: '专注',
-    desc: '两图找不同，圈对进下一关，圈错耗电',
+    desc: '侦探社找不同：翻看两张现场照片，圈出唯一的破绽，圈错扣电量',
     mission: '好奇萌可把两幅图画混在了一起，左边和右边只有一处不一样。睁大眼睛，把它找出来圈住！',
     difficulty: '3 关递进',
     levels: [
