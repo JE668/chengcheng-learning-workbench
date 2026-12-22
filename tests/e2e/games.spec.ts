@@ -1945,3 +1945,176 @@ test.describe('小游戏 - 拨号盘与量角器', () => {
     await expect(page.getByTestId('angle-target')).toHaveText('目标角度：90°');
   });
 });
+
+test.describe('小游戏 - 四个机关的回显升级', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.context().clearCookies();
+    await page.addInitScript(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // 跨域或无权限时忽略
+      }
+    });
+    await page.goto('/login');
+    await page.fill('input[name="username"]', 'cara');
+    await page.fill('input[name="password"]', '0000');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/home/);
+  });
+
+  test('数数挑战 - 数对 9 颗星星：回显 +10，下一题换成跳数输入框', async ({ page }) => {
+    await page.goto('/games/count-challenge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('count-challenge')).toBeVisible();
+    await expect(page.getByTestId('cc-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('cc-round')).toContainText('第 1 / 10 题');
+    await expect(page.getByTestId('cc-kind')).toHaveText('一个一个数');
+    await expect(page.getByTestId('cc-prompt')).toHaveText('数一数有多少颗星星？');
+    await expect(page.locator('[data-testid^="count-star-"]')).toHaveCount(9);
+    await expect(page.getByTestId('cc-feedback')).toHaveCount(0);
+    for (let i = 0; i < 9; i += 1) await page.getByTestId('count-star-' + i).click();
+    await expect(page.getByTestId('count-total')).toHaveAttribute('data-count', '9');
+    await page.getByTestId('count-confirm').click();
+    await expect(page.getByTestId('cc-feedback')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('cc-feedback')).toContainText('答对了');
+    await expect(page.getByTestId('cc-pop')).toHaveText('+10');
+    await expect(page.getByTestId('ga-score')).toContainText('积分 10');
+    await expect(page.getByTestId('ga-battery')).toContainText('9.5');
+    await expect(page.getByTestId('cc-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('cc-kind')).toHaveText('跳着数');
+    await expect(page.getByTestId('cc-prompt')).toHaveText('从 1 开始，每次加 2，最后一个数是几？');
+    await expect(page.getByTestId('cc-input')).toBeVisible();
+  });
+
+  test('数数挑战 - 跳数题填错 10：报出正确答案 9、扣 1 格电、不加分', async ({ page }) => {
+    await page.goto('/games/count-challenge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    for (let i = 0; i < 9; i += 1) await page.getByTestId('count-star-' + i).click();
+    await page.getByTestId('count-confirm').click();
+    await expect(page.getByTestId('cc-round')).toHaveAttribute('data-count', '1');
+    await page.getByTestId('cc-input').fill('10');
+    await page.getByTestId('cc-submit').click();
+    await expect(page.getByTestId('cc-feedback')).toHaveAttribute('data-ok', '0');
+    await expect(page.getByTestId('cc-feedback')).toContainText('正确答案是 9');
+    await expect(page.getByTestId('cc-pop')).toHaveCount(0);
+    await expect(page.getByTestId('ga-score')).toContainText('积分 10');
+    await expect(page.getByTestId('ga-battery')).toContainText('8.5');
+    await expect(page.getByTestId('cc-round')).toHaveAttribute('data-count', '2');
+  });
+
+  test('字母冒险 - 转盘拨到 R 确认：+10，下一题 A B ? D E', async ({ page }) => {
+    await page.goto('/games/letter-adventure?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('letter-adventure')).toBeVisible();
+    await expect(page.getByTestId('la-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('la-round')).toContainText('第 1 / 12 题');
+    await expect(page.getByTestId('la-kind')).toHaveText('大写字母');
+    await expect(page.getByTestId('la-cell-2')).toHaveText('?');
+    await expect(page.getByTestId('la-cell-1')).toHaveText('Q');
+    await expect(page.getByTestId('wheel-current')).toHaveAttribute('data-letter', 'A');
+    await page.locator('[data-testid^="wheel-letter-"][data-letter="R"]').click();
+    await expect(page.getByTestId('wheel-current')).toHaveAttribute('data-letter', 'R');
+    await page.getByTestId('wheel-confirm').click();
+    await expect(page.getByTestId('la-feedback')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('la-feedback')).toContainText('答对了');
+    await expect(page.getByTestId('la-pop')).toHaveText('+10');
+    await expect(page.getByTestId('ga-score')).toContainText('积分 10');
+    await expect(page.getByTestId('ga-battery')).toContainText('9.5');
+    await expect(page.getByTestId('la-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('la-cell-0')).toHaveText('A');
+    await expect(page.getByTestId('la-cell-1')).toHaveText('B');
+    await expect(page.getByTestId('la-cell-2')).toHaveText('?');
+    await expect(page.getByTestId('wheel-current')).toHaveAttribute('data-letter', 'A');
+  });
+
+  test('字母冒险 - 拨到 Y 确认：报出正确答案 R、扣电、不加分', async ({ page }) => {
+    await page.goto('/games/letter-adventure?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await page.locator('[data-testid^="wheel-letter-"][data-letter="Y"]').click();
+    await page.getByTestId('wheel-confirm').click();
+    await expect(page.getByTestId('la-feedback')).toHaveAttribute('data-ok', '0');
+    await expect(page.getByTestId('la-feedback')).toContainText('正确答案是 R');
+    await expect(page.getByTestId('la-pop')).toHaveCount(0);
+    await expect(page.getByTestId('ga-score')).toContainText('积分 0');
+    await expect(page.getByTestId('ga-battery')).toContainText('⚡');
+    await expect(page.getByTestId('ga-battery')).not.toContainText('9.5');
+    await expect(page.getByTestId('la-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('la-cell-0')).toHaveText('A');
+    await expect(page.getByTestId('la-cell-1')).toHaveText('B');
+    await expect(page.getByTestId('la-cell-2')).toHaveText('?');
+  });
+
+  test('拼音拼拼拼 - 挑 x 和 iān 拼出 xiān：+10，下一题 b ＋ áo', async ({ page }) => {
+    await page.goto('/games/pinyin-spell?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('pinyin-spell')).toBeVisible();
+    await expect(page.getByTestId('ps-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('ps-kind')).toHaveText('第 1 声');
+    await expect(page.getByTestId('ps-prompt')).toHaveText('x ＋ iān ＝ ?');
+    await page.locator('[data-testid^="pb-init-"][data-letter="x"]').click();
+    await page.locator('[data-testid^="pb-final-"][data-letter="iān"]').click();
+    await expect(page.getByTestId('ps-feedback')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('ps-feedback')).toContainText('拼对了 xiān');
+    await expect(page.getByTestId('ps-pop')).toHaveText('+10');
+    await expect(page.getByTestId('ga-score')).toContainText('积分 10');
+    await expect(page.getByTestId('ga-battery')).toContainText('9.5');
+    await expect(page.getByTestId('ps-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('ps-prompt')).toHaveText('b ＋ áo ＝ ?');
+    await expect(page.getByTestId('pb-init-slot')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('pb-final-slot')).toHaveAttribute('data-filled', '0');
+  });
+
+  test('拼音拼拼拼 - 拼成 xiǎn 声调错：报出正确答案 xiān、扣 1 格电、不加分', async ({ page }) => {
+    await page.goto('/games/pinyin-spell?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await page.locator('[data-testid^="pb-init-"][data-letter="x"]').click();
+    await page.locator('[data-testid^="pb-final-"][data-letter="iǎn"]').click();
+    await expect(page.getByTestId('ps-feedback')).toHaveAttribute('data-ok', '0');
+    await expect(page.getByTestId('ps-feedback')).toContainText('正确答案是 xiān');
+    await expect(page.getByTestId('ps-pop')).toHaveCount(0);
+    await expect(page.getByTestId('ga-score')).toContainText('积分 0');
+    await expect(page.getByTestId('ga-battery')).toContainText('⚡');
+    await expect(page.getByTestId('ga-battery')).not.toContainText('9.5');
+    await expect(page.getByTestId('ps-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('ps-prompt')).toHaveText('b ＋ áo ＝ ?');
+  });
+
+  test('词语接龙 - 挂钩挂上「面」接出里面：+10，0.95 秒后换成画笔', async ({ page }) => {
+    await page.goto('/games/word-chain?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('word-chain')).toBeVisible();
+    await expect(page.getByTestId('wc-round')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('wc-kind')).toHaveText('接「里」');
+    await expect(page.getByTestId('wc-prompt')).toHaveText('心里');
+    await expect(page.getByTestId('hook-slot')).toHaveAttribute('data-filled', '0');
+    await page.locator('[data-testid^="hook-char-"][data-letter="面"]').click();
+    await expect(page.getByTestId('hook-slot')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('hook-slot')).toHaveText('面');
+    await expect(page.getByTestId('wc-feedback')).toHaveAttribute('data-ok', '1');
+    await expect(page.getByTestId('wc-feedback')).toContainText('接对了');
+    await expect(page.getByTestId('wc-pop')).toHaveText('+10');
+    await expect(page.getByTestId('ga-score')).toContainText('积分 10');
+    await expect(page.getByTestId('ga-battery')).toContainText('9.5');
+    await expect(page.getByTestId('wc-prompt')).toHaveText('画笔', { timeout: 3000 });
+    await expect(page.getByTestId('wc-round')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('wc-feedback')).toHaveCount(0);
+    await expect(page.getByTestId('hook-slot')).toHaveAttribute('data-filled', '0');
+  });
+
+  test('词语接龙 - 挂错字：报出正确接龙「里面」、扣 1 格电，换题后挂钩复位', async ({ page }) => {
+    await page.goto('/games/word-chain?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await page.locator('[data-testid^="hook-char-"]:not([data-letter="面"])').first().click();
+    await expect(page.getByTestId('wc-feedback')).toHaveAttribute('data-ok', '0');
+    await expect(page.getByTestId('wc-feedback')).toContainText('正确接龙：里面');
+    await expect(page.getByTestId('wc-pop')).toHaveCount(0);
+    await expect(page.getByTestId('ga-score')).toContainText('积分 0');
+    await expect(page.getByTestId('ga-battery')).toContainText('⚡');
+    await expect(page.getByTestId('ga-battery')).not.toContainText('9.5');
+    await expect(page.getByTestId('wc-prompt')).toHaveText('画笔', { timeout: 3000 });
+    await expect(page.getByTestId('wc-feedback')).toHaveCount(0);
+    await expect(page.getByTestId('hook-slot')).toHaveAttribute('data-filled', '0');
+    await expect(page.getByTestId('wc-round')).toHaveAttribute('data-count', '1');
+  });
+});

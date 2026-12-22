@@ -1,17 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { makeRng } from '@/lib/ga-engine';
 import { useCountdown, useGaRun } from '@/lib/ga-hook';
 import { GaHud } from './GaHud';
 import GameStage from './GameStage';
 import { CountBoard } from '@/components/machines/CountBoard';
 import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { useUpdateEffect } from '@/lib/use-mount-effect';
+import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 
 import { Rng, makeRound, TIME, TOTAL, BATTERY, countTag } from '@/lib/game-rules/count-challenge';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
+type LastAnswer = { ok: boolean; delta: number; answer: number };
+
+// 数数挑战：一个一个数星星（数数机关直接报「数到几」）/ 跳着数（找规律填下一个数）。
+// GA 化：确定性种子 + 电量 + 连击 + 答完立刻回显「对/错 + 正确答案 + 本次加分」。
 export default function CountChallenge({
   onFinish,
   level = 1,
@@ -22,25 +26,36 @@ export default function CountChallenge({
   const lv = Math.min(3, Math.max(1, level));
   const baseLevel = lv * 3;
   // 首帧确定性：固定种子出题，挂载后再换种子（避免 SSR hydration 不一致）。
-  const [round, setRound] = useState(() => makeRound(makeRng(baseLevel * 131 + 7), baseLevel));
+  const baseSeed = baseLevel * 131 + 7;
+  const [round, setRound] = useState(() => makeRound(makeRng(baseSeed), baseLevel));
   const [levelState, setLevelState] = useState(baseLevel);
   const [input, setInput] = useState('');
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(false);
-  const [lastOk, setLastOk] = useState<boolean | null>(null);
-  const rngRef = useRef<Rng>(makeRng(baseLevel * 131 + 7));
+  const [last, setLast] = useState<LastAnswer | null>(null);
+  const rngRef = useRef<Rng>(makeRng(baseSeed));
   const ga = useGaRun({ gameId: 'count-challenge', onFinish, maxBattery: BATTERY });
+  const gaFinish = ga.finish;
+  const gaIsFinished = ga.isFinished;
 
-  useEffect(() => {
+  const resetForLevel = useCallback(() => {
     rngRef.current = makeRng(getGameSeed('count-challenge') ?? Date.now() >>> 0);
     setRound(makeRound(rngRef.current, baseLevel));
+    setLevelState(baseLevel);
+    setInput('');
+    setIdx(0);
+    setLast(null);
+    setDone(false);
   }, [baseLevel]);
 
+  useMountEffect(resetForLevel);
+  useUpdateEffect(resetForLevel, [lv]);
+
   const finish = useCallback(() => {
-    if (ga.isFinished()) return;
+    if (gaIsFinished()) return;
     setDone(true);
-    ga.finish();
-  }, [ga]);
+    gaFinish();
+  }, [gaIsFinished, gaFinish]);
 
   const { time } = useCountdown(TIME[lv], !done, finish);
 
@@ -53,13 +68,13 @@ export default function CountChallenge({
     if (done) return;
     recordGameAction(value);
     const ok = value === round.count;
-    setLastOk(ok);
+    const delta = ga.answer(ok, countTag(round));
+    setLast({ ok, delta, answer: round.count });
     try {
       if (ok) sfxCorrect();
       else sfxWrong();
       navigator.vibrate?.(ok ? 30 : [40, 40, 40]);
     } catch {}
-    ga.answer(ok, countTag(round));
     if (idx + 1 >= TOTAL) {
       finish();
       return;
@@ -78,7 +93,7 @@ export default function CountChallenge({
   }
 
   return (
-    <GameStage className="p-6 text-center">
+    <GameStage testId="count-challenge" className="p-4 pb-24 text-center sm:p-6 md:pb-6">
       <GaHud
         tone="dark"
         battery={ga.battery}
@@ -86,46 +101,93 @@ export default function CountChallenge({
         score={ga.score}
         streak={ga.streak}
         time={time}
-        extra={idx + 1 + '/' + TOTAL}
+        extra={Math.min(idx + 1, TOTAL) + '/' + TOTAL}
       />
-      <p className="text-xl font-bold text-amber-100 mb-4">{round.prompt}</p>
+      <div className="mb-2 flex items-center justify-center gap-2 text-xs font-bold">
+        <span
+          data-testid="cc-round"
+          data-count={idx}
+          className="rounded-full bg-white/10 px-3 py-1 text-white/85"
+        >
+          {'第 ' + Math.min(idx + 1, TOTAL) + ' / ' + TOTAL + ' 题'}
+        </span>
+        <span
+          data-testid="cc-kind"
+          className="rounded-full bg-amber-300/15 px-3 py-1 text-amber-200"
+        >
+          {countTag(round)}
+        </span>
+      </div>
+      <p data-testid="cc-prompt" className="mb-2 text-xl font-bold text-amber-100">
+        {round.prompt}
+      </p>
+      <div className="mb-3 flex h-7 items-center justify-center" aria-live="polite">
+        {last && (
+          <p
+            data-testid="cc-feedback"
+            data-ok={last.ok ? '1' : '0'}
+            className={
+              'flex items-center gap-2 text-sm font-bold md:text-base ' +
+              (last.ok ? 'text-emerald-300' : 'text-rose-300')
+            }
+          >
+            {last.ok ? '✓ 答对了' : '✗ 正确答案是 ' + last.answer}
+            {last.ok && (
+              <span
+                data-testid="cc-pop"
+                className="animate-[celebratePop_0.45s_ease-out] rounded-full bg-amber-300 px-2 py-0.5 text-xs font-black text-amber-950"
+              >
+                {'+' + last.delta}
+              </span>
+            )}
+          </p>
+        )}
+      </div>
       {round.type === 'count' && (
         // 只渲染星星一种符号：题意「数星星」= 图形总数，可数（上限 12）。
         // key 用 idx：换题时机关复位，上一题数过的星星不会带过来。
-        <div className="mb-6">
+        <div className="mb-4">
           <CountBoard key={idx} count={round.count} disabled={done} onCommit={submitValue} />
         </div>
       )}
       {round.type === 'skip' && (
-        <div className="text-3xl font-black text-amber-200 mb-6 flex justify-center gap-3">
-          {round.seq.slice(0, -1).map((n, i) => (
-            <span key={i}>{n}</span>
-          ))}
-          <span className="text-rose-300">?</span>
-        </div>
-      )}
-      {round.type === 'skip' && (
-        <div className="flex justify-center gap-3">
-          <input
-            type="number"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submit()}
-            className="w-32 text-center text-3xl font-black rounded-2xl border-4 border-moko-pink bg-white/10 py-2 text-white"
-            placeholder="?"
-            aria-label="答案"
-          />
-          <button
-            onClick={submit}
-            className="px-8 py-3 bg-gradient-to-r from-moko-purple to-moko-violet text-white text-xl font-extrabold rounded-full shadow hover:scale-105 transition"
+        <>
+          <div
+            data-testid="cc-seq"
+            className="mb-5 flex justify-center gap-3 text-3xl font-black text-amber-200"
           >
-            提交
-          </button>
-        </div>
+            {round.seq.slice(0, -1).map((n, i) => (
+              <span key={i}>{n}</span>
+            ))}
+            <span className="text-rose-300">?</span>
+          </div>
+          <div className="flex justify-center gap-3">
+            <input
+              type="number"
+              data-testid="cc-input"
+              value={input}
+              disabled={done}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && submit()}
+              className="w-32 rounded-2xl border-4 border-moko-pink bg-white/10 py-2 text-center text-3xl font-black text-white disabled:opacity-40"
+              placeholder="?"
+              aria-label="答案"
+            />
+            <button
+              type="button"
+              data-testid="cc-submit"
+              onClick={submit}
+              disabled={done}
+              className="rounded-full bg-gradient-to-r from-moko-purple to-moko-violet px-8 py-3 text-xl font-extrabold text-white shadow transition hover:scale-105 disabled:opacity-40"
+            >
+              提交
+            </button>
+          </div>
+        </>
       )}
-      {lastOk !== null && (
-        <p className={`mt-3 text-base font-bold ${lastOk ? 'text-emerald-300' : 'text-rose-300'}`}>
-          {lastOk ? '✅ 答对啦，电量回了一点' : '再数一遍试试～'}
+      {ga.lowBattery && (
+        <p data-testid="cc-low" className="mt-3 text-sm font-bold text-rose-300">
+          🪫 电量用完了，本局结算
         </p>
       )}
     </GameStage>

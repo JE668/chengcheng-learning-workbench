@@ -871,7 +871,7 @@ export const games: {
     title: '字母冒险',
     mokoKey: 'singping',
     subject: '英语',
-    desc: '唱唱糖果收集字母，完成字母表',
+    desc: '字母转盘找出空缺的字母，答对回电，拼完按剩余秒数加分',
     mission:
       '唱唱萌可的字母歌唱到一半，糖果字母被风吹散了。按字母顺序把糖果收集起来，帮她把歌唱完吧！',
     difficulty: '3 关递进',
@@ -900,7 +900,7 @@ export const games: {
     title: '数数挑战',
     mokoKey: 'moonping',
     subject: '数学',
-    desc: '跟着月光萌可数星星，数对回电，数错再数一遍',
+    desc: '数星星或找规律填数，数对回电，答完立刻回显正确答案',
     mission: '月亮萌可要数清今晚的星星才能哄大家入睡。睁大眼睛，帮她一起数一数吧！',
     difficulty: '3 关递进',
     levels: [
@@ -944,7 +944,7 @@ export const games: {
     title: '拼音拼拼拼',
     mokoKey: 'heartping',
     subject: '语文',
-    desc: '声母＋韵母＋声调拼一个音节，拼对回电',
+    desc: '挑声母和带调韵母积木拼出音节，拼对回电，答完报正确答案与例字',
     mission: '声母、韵母和声调帽子被吹散了！把它们拼回一个完整的音节，爱心萌可的拼音灯就会亮起来。',
     difficulty: '3 关递进',
     levels: [
@@ -972,7 +972,7 @@ export const games: {
     title: '词语接龙',
     mokoKey: 'wisejingping',
     subject: '语文',
-    desc: '词语接龙，接出以尾字开头的新词，连对加分',
+    desc: '尾字挂钩挑字接龙，答对回电，接错立刻告诉你怎么接',
     mission:
       '睿智萌可出了一道词语接龙题：用上一个词的最后一个字开头，再接出一个新词，看看你能接多长！',
     difficulty: '3 关递进',
