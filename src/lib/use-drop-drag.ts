@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 
 /** 拖动中的幽灵卡片：x/y 是视口坐标（用 position: fixed 渲染） */
 export interface DropGhost {
@@ -27,12 +33,21 @@ export interface DropDrag {
 }
 
 /**
+ * 拖拽松手后，紧随其后的那次 click 多久之内算「拖拽的尾巴」（毫秒）。
+ * 超过这个窗口的点击一律按真实点选处理。
+ */
+export const DROP_CLICK_GUARD_MS = 350;
+
+/**
  * 触屏拖拽的通用实现：按住卡片 → 位移超过阈值后跟手（幽灵卡）→ 松手按坐标找投放区。
  *
- * 三条设计约束：
+ * 四条设计约束：
  * 1. 位移没超过阈值时**什么都不做**，交给 onClick，这样点选（含键盘 Enter/Space）永远是降级路径；
  * 2. pointerup / pointercancel 挂在 window 上，手指移出卡片范围也不会丢事件；
- * 3. 命中用 elementFromPoint().closest(selector)，幽灵卡必须 pointer-events-none，否则会挡住自己。
+ * 3. 命中用 elementFromPoint().closest(selector)，幽灵卡必须 pointer-events-none，否则会挡住自己；
+ * 4. 「压掉拖拽尾巴 click」的标记带过期时间：拖拽结束时浏览器常常不补发 click
+ *    （触摸拖拽、或 pointerup 落在别的元素上时 click 会落到公共祖先，没人调用 consumeClick），
+ *    没有过期时间的话它会一直留到下一次真实点选，把那张卡片吞掉。新的一次按下也会清掉旧标记。
  */
 export function useDropDrag({
   selector = '[data-drop]',
@@ -40,13 +55,35 @@ export function useDropDrag({
   threshold = 8,
 }: DropDragOptions): DropDrag {
   const [ghost, setGhost] = useState<DropGhost | null>(null);
-  const draggedRef = useRef(false);
+  const suppressRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** 当前这次拖拽挂在 window 上的三个监听；组件在拖到一半卸载时用它收尾 */
+  const detachRef = useRef<(() => void) | null>(null);
   const seqRef = useRef(0);
+
+  const clearSuppress = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    suppressRef.current = false;
+  }, []);
+
+  useEffect(
+    () => () => {
+      detachRef.current?.();
+      detachRef.current = null;
+      clearSuppress();
+    },
+    [clearSuppress]
+  );
 
   const begin = useCallback(
     (payload: string, text: string, e: ReactPointerEvent<HTMLElement>) => {
       // 鼠标只认左键；触摸/笔没有 button 概念
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      // 新的按下就是一次全新的交互：上一次拖拽遗留的压制窗口立刻作废
+      clearSuppress();
       const startX = e.clientX;
       const startY = e.clientY;
       let moved = false;
@@ -73,32 +110,48 @@ export function useDropDrag({
         setGhost({ id, text, x: ev.clientX, y: ev.clientY });
       };
 
-      const finish = (ev: PointerEvent | null) => {
+      function detach() {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', cancel);
+        if (detachRef.current === detach) detachRef.current = null;
+      }
+
+      function finish(ev: PointerEvent | null) {
+        detach();
         setGhost(null);
         if (!moved) return;
-        draggedRef.current = true;
+        // 进入压制窗口：吞掉拖拽尾巴上的那一次 click；窗口过去自动放开，不会留成陈旧标记
+        suppressRef.current = true;
+        if (timerRef.current !== null) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+          suppressRef.current = false;
+          timerRef.current = null;
+        }, DROP_CLICK_GUARD_MS);
         if (!ev) return;
         const el = findDrop(ev.clientX, ev.clientY);
         if (el) onDrop(payload, el);
-      };
-      const up = (ev: PointerEvent) => finish(ev);
-      const cancel = () => finish(null);
+      }
+      function up(ev: PointerEvent) {
+        finish(ev);
+      }
+      function cancel() {
+        finish(null);
+      }
 
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', up);
       window.addEventListener('pointercancel', cancel);
+      detachRef.current = detach;
     },
-    [onDrop, selector, threshold]
+    [onDrop, selector, threshold, clearSuppress]
   );
 
   const consumeClick = useCallback(() => {
-    if (!draggedRef.current) return false;
-    draggedRef.current = false;
+    if (!suppressRef.current) return false;
+    clearSuppress();
     return true;
-  }, []);
+  }, [clearSuppress]);
 
   return { ghost, begin, consumeClick };
 }

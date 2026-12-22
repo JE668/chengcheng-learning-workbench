@@ -1122,6 +1122,18 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '1');
     await expect(page.getByTestId('char-count')).toHaveAttribute('data-count', '1');
   });
+  test('偏旁锻造铺 - 拖完一个部件马上点选下一个，点选不会被上一次拖拽吞掉', async ({ page }) => {
+    await page.goto('/games/radical-forge?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await dragTo(page, 'part-0', 'slot-0');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '0');
+    // 紧接着纯点选「青」：它直接落进右槽（旧 Hook 遗留的压制标记会把这一下吞掉）
+    await page.getByTestId('part-3').click();
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('part-3')).toHaveAttribute('data-used', '1');
+    await expect(page.getByTestId('char-count')).toHaveAttribute('data-count', '1');
+  });
 
   test('声调滑梯 - 四级台阶、三格油，题目里没有拼音', async ({ page }) => {
     // seed 777 学徒档第一趟是「马儿」里的「马」（第三声）
