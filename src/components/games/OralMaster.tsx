@@ -1,32 +1,26 @@
 'use client';
 
 /**
- * ⚡ 口算达人（2026-10-19 ②号升级 / 2026-12 GA 化）
+ * ⚡ 口算达人 · 口算电站（2026-12-22 GA 重做）
  *
- * 60 秒限时口算挑战：正确率 × 速度双维度计分。
- * - 三档难度（GameShell level）：10 以内加法 → 20 以内加减 → 50 以内加减/乘法口诀
- * - 每题答对 +10 分，连对有 combo 加成（+2/连击，封顶 +30）
- * - 答错不扣分但断 combo，且该题保留到队尾再出（直到答对为止——口算
- *   要的是自动化，错了就当场学会）
- * - 触觉/音效反馈与全站一致：sfxCorrect/sfxWrong + navigator.vibrate
- * - 结束走 GameShell 的 onFinish(score) → 现有防刷分链路（白名单 + 每日一次）
+ * 旧版是一张白卡 + 60 秒倒计时；新版把同样的规则装进一台「萌可发电站」：
+ * - 计分与服务端重放规则一字不改：答对 10 + min(30, 连对×2)，答错断连击、
+ *   该题排到队尾再出（verifyOralMaster 仍按同一种子、同一键盘输入重放判分）；
+ * - 反馈看得见：答对「并网成功」+浮动加分、答错「漏电」抖动；右侧发电机
+ *   五格能量灯随连对点亮，满 5 格过载（齿轮转起来）——这是奖励手感，
+ *   不改分，也不会让服务端与客户端算出两个数；
+ * - 60 秒硬时钟照旧；电量见底也不提前结束（冲刺型游戏）。
  *
- * GA 化改动（2026-12）：
- * - 计分本身不动（10 + combo 加成是这个游戏的灵魂），改由 ga.bonus 入账，
- *   并把「每次作答」交给 ga.answer 记录 → 结算页能给出答对率/最长连击复盘；
- * - 顶部换 GaHud：手感电量（答错 -1、答对 +0.4，上限 20）——连错会明显掉电，
- *   孩子能看见「稳」比「快」更省电；
- * - 60 秒是硬时钟，电量见底**不提前结束**（冲刺型游戏，提前结束反而挫败）。
- *
- * 计分上限说明：60 秒 × 极限 3 秒/题 ≈ 20 题 × (10+2) ≈ 240 分，远低于
- * game-complete 的 MAX_GAME_SCORE=500，正常游玩不会触发截断。
+ * 修掉的旧毛病：旧版自己还有一层「▶ 开始挑战」的 ready 屏，而 GameShell
+ * 已经先让玩家点过一次开始；现在挂载即开工（GameShell 负责挂载时机）。
+ * 倒计时副作用原先依赖每次渲染都会换身份的 finish（useGaRun 每次返回新对象），
+ * 导致每次按键都把 1 秒计时器重置；现在 endRun 只依赖稳定的 ga.finish / ga.isFinished。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { sfxCorrect, sfxWrong } from '@/lib/sfx';
-import { makeRng } from '@/lib/ga-engine';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { sfxCorrect, sfxClick, sfxWrong } from '@/lib/sfx';
+import { makeRng, timeSeed } from '@/lib/ga-engine';
 import { useGaRun } from '@/lib/ga-hook';
-import { GaHud } from './GaHud';
-
+import { useMountEffect } from '@/lib/use-mount-effect';
 import {
   OralQuestion,
   Rng,
@@ -38,6 +32,17 @@ import {
 } from '@/lib/game-rules/oral-master';
 import { getGameSeed, recordGameAction } from '@/lib/game-run-client';
 
+const PREVIEW_SEED = 20261222;
+const PIPS = 5;
+const TIP_START = '电站开工！敲出答案，再按 ✓ 并网。';
+
+/** 键盘上的特殊键用语义 testid；数字键直接用 oral-key-<数字> */
+function keyId(k: string): string {
+  if (k === '退') return 'oral-back';
+  if (k === '✓') return 'oral-submit';
+  return 'oral-key-' + k;
+}
+
 export default function OralMaster({
   onFinish,
   level = 0,
@@ -45,18 +50,8 @@ export default function OralMaster({
   onFinish: (score: number) => void;
   level?: number;
 }) {
-  const [phase, setPhase] = useState<'ready' | 'run' | 'over'>('ready');
-  const [left, setLeft] = useState(TOTAL_SECONDS);
-  const [input, setInput] = useState('');
-  const [combo, setCombo] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [wrongCount, setWrongCount] = useState(0);
-  const [flash, setFlash] = useState<'ok' | 'bad' | null>(null);
-  const pendingRef = useRef<OralQuestion[]>([]); // 答错的题，队尾重出
-  const rngRef = useRef<Rng>(makeRng(level * 4211 + 43));
-  // 首帧确定性（SSR 一致性）：固定种子出一题，开局时再换种子。
-  const [q, setQ] = useState<OralQuestion>(() => genQ(makeRng(level * 4211 + 43), level));
-  // 计分走 ga.bonus（游戏自己的 10+combo 规则），ga.answer 只记成绩与电量
+  const lv = Math.max(0, Math.min(2, Math.floor(level || 0)));
+  // 计分本身的 10+连对加成由 ga.bonus 入账，ga.answer 只记成绩与电量（与旧版一致）
   const ga = useGaRun({
     gameId: 'oral-master',
     onFinish,
@@ -65,92 +60,163 @@ export default function OralMaster({
     maxBattery: BATTERY,
     regen: 0.4,
   });
+  const { answer: gaAnswer, bonus: gaBonus, finish: gaFinish, isFinished: gaIsFinished } = ga;
 
-  const total = correctCount + wrongCount;
+  // 首帧确定性（SSR 一致性）：固定种子出一题，挂载后换成真种子
+  const [q, setQ] = useState<OralQuestion>(() => genQ(makeRng(PREVIEW_SEED + lv), lv));
+  const [input, setInput] = useState('');
+  const [combo, setCombo] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [left, setLeft] = useState(TOTAL_SECONDS);
+  const [flash, setFlash] = useState<'ok' | 'bad' | null>(null);
+  const [tip, setTip] = useState(TIP_START);
+  const [pop, setPop] = useState<{ key: number; text: string } | null>(null);
+  const [over, setOver] = useState(false);
 
-  /** 结束：只报一次分（防重复触发） */
-  const finish = useCallback(() => {
-    if (ga.isFinished()) return;
-    setPhase('over');
-    ga.finish();
-  }, [ga]);
+  const rngRef = useRef<Rng>(makeRng(PREVIEW_SEED + lv));
+  const qRef = useRef<OralQuestion>(q);
+  const pendingRef = useRef<OralQuestion[]>([]);
+  const inputRef = useRef('');
+  const comboRef = useRef(0);
+  const leftRef = useRef(TOTAL_SECONDS);
+  const overRef = useRef(false);
+  const popKeyRef = useRef(0);
+  const flashTimerRef = useRef<number | null>(null);
+  const popTimerRef = useRef<number | null>(null);
 
-  /** 倒计时（run 阶段才走） */
+  const endRun = useCallback(() => {
+    if (overRef.current || gaIsFinished()) return;
+    overRef.current = true;
+    setOver(true);
+    gaFinish();
+  }, [gaIsFinished, gaFinish]);
+
+  // 60 秒硬时钟：只依赖稳定的 endRun 与 over，不会因为按键重渲染而被重置
   useEffect(() => {
-    if (phase !== 'run') return;
-    const id = setInterval(() => {
-      setLeft((t) => {
-        if (t <= 1) {
-          clearInterval(id);
-          finish();
-          return 0;
-        }
-        return t - 1;
-      });
+    if (over) return;
+    const id = window.setInterval(() => {
+      leftRef.current = Math.max(0, leftRef.current - 1);
+      setLeft(leftRef.current);
+      if (leftRef.current <= 0) {
+        window.clearInterval(id);
+        endRun();
+      }
     }, 1000);
-    return () => clearInterval(id);
-  }, [phase, finish]);
+    return () => window.clearInterval(id);
+  }, [over, endRun]);
 
-  /** 出下一题：优先重出答错的（学当场的），否则新生成 */
-  const nextQ = useCallback(() => {
-    if (pendingRef.current.length > 0) {
-      setQ(pendingRef.current.shift()!);
-    } else {
-      setQ(genQ(rngRef.current, level));
-    }
-    setInput('');
-  }, [level]);
+  // 清掉上一帧视觉窗口（与「过载」一样至多 260 / 700 毫秒，不打断操作）
+  useMountEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
+      flashTimerRef.current = null;
+      popTimerRef.current = null;
+    };
+  });
 
-  const start = () => {
-    rngRef.current = makeRng(getGameSeed('oral-master') ?? Date.now() >>> 0);
+  useMountEffect(() => {
+    const seedNow = getGameSeed('oral-master') ?? timeSeed();
+    rngRef.current = makeRng(seedNow);
     pendingRef.current = [];
-    ga.reset();
+    setPendingCount(0);
+    comboRef.current = 0;
     setCombo(0);
+    inputRef.current = '';
+    setInput('');
     setCorrectCount(0);
     setWrongCount(0);
+    leftRef.current = TOTAL_SECONDS;
     setLeft(TOTAL_SECONDS);
-    setPhase('run');
-    setQ(genQ(rngRef.current, level));
-    setInput('');
-  };
+    overRef.current = false;
+    setOver(false);
+    setFlash(null);
+    setTip(TIP_START);
+    setPop(null);
+    ga.reset();
+    const first = genQ(rngRef.current, lv);
+    qRef.current = first;
+    setQ(first);
+  });
 
-  const submit = useCallback(() => {
-    if (phase !== 'run' || !q || input === '') return;
-    const val = Number(input);
-    if (Number.isNaN(val)) return;
+  function bump(text: string) {
+    popKeyRef.current += 1;
+    setPop({ key: popKeyRef.current, text });
+    if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
+    popTimerRef.current = window.setTimeout(() => {
+      setPop(null);
+      popTimerRef.current = null;
+    }, 700);
+  }
+
+  /** 出下一题：优先重出答错的（学当场的），否则新生成 */
+  function nextQ() {
+    const next =
+      pendingRef.current.length > 0 ? pendingRef.current.shift()! : genQ(rngRef.current, lv);
+    setPendingCount(pendingRef.current.length);
+    qRef.current = next;
+    setQ(next);
+    inputRef.current = '';
+    setInput('');
+  }
+
+  function submit() {
+    if (overRef.current || inputRef.current === '') return;
+    const val = Number(inputRef.current);
+    if (!Number.isFinite(val)) return;
+    const cur = qRef.current;
     recordGameAction(val);
-    if (val === q.answer) {
-      const gained = 10 + Math.min(30, combo * 2);
-      ga.answer(true, oralTag(q));
-      ga.bonus(gained);
-      setCombo((c) => c + 1);
+    if (val === cur.answer) {
+      const gained = 10 + Math.min(30, comboRef.current * 2);
+      gaAnswer(true, oralTag(cur));
+      gaBonus(gained);
+      comboRef.current += 1;
+      setCombo(comboRef.current);
       setCorrectCount((c) => c + 1);
       setFlash('ok');
+      bump('+' + gained);
+      setTip('并网成功！⚡ 连对 ' + comboRef.current + ' 题，电网更亮了。');
       try {
         sfxCorrect();
         navigator.vibrate?.(30);
-      } catch {}
+      } catch {
+        /* 没有震动/音效也照样能玩 */
+      }
       nextQ();
     } else {
-      // 答错：断 combo，题回队尾，当场重学会
-      ga.answer(false, oralTag(q));
+      // 答错：断连击，题回队尾，当场重学会
+      gaAnswer(false, oralTag(cur));
+      comboRef.current = 0;
       setCombo(0);
       setWrongCount((w) => w + 1);
       setFlash('bad');
+      pendingRef.current.push(cur);
+      setTip(
+        '漏电了！这道题排到队尾（' + pendingRef.current.length + ' 道错题待重做），等会儿再来找它。'
+      );
       try {
         sfxWrong();
         navigator.vibrate?.([40, 40, 40]);
-      } catch {}
-      pendingRef.current.push(q);
+      } catch {
+        /* 静默降级 */
+      }
       nextQ();
     }
-    setTimeout(() => setFlash(null), 240);
-  }, [phase, q, input, combo, nextQ, ga]);
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlash(null);
+      flashTimerRef.current = null;
+    }, 260);
+  }
 
-  const press = (k: string) => {
-    if (phase !== 'run') return;
+  function press(k: string) {
+    if (overRef.current) return;
     if (k === '退') {
-      setInput((s) => s.slice(0, -1));
+      const next = inputRef.current.slice(0, -1);
+      inputRef.current = next;
+      setInput(next);
       return;
     }
     if (k === '✓') {
@@ -158,136 +224,211 @@ export default function OralMaster({
       return;
     }
     // 最多 4 位数（50×9=450，口算范围足够）
-    setInput((s) => (s.length >= 4 ? s : s + k));
-  };
+    if (inputRef.current.length >= 4) return;
+    sfxClick();
+    const next = inputRef.current + k;
+    inputRef.current = next;
+    setInput(next);
+  }
 
-  /** 达人星级（结束页展示）：正确率 × 速度双维度 */
-  const stars = useMemo(() => {
-    if (total < 5) return 0; // 题量太少不评星
-    const acc = correctCount / total;
-    const speed = correctCount / TOTAL_SECONDS; // 题/秒
-    const composite = acc * 0.6 + Math.min(1, speed / 0.3) * 0.4;
-    if (composite >= 0.85) return 3;
-    if (composite >= 0.65) return 2;
-    if (composite >= 0.4) return 1;
-    return 0;
-  }, [total, correctCount]);
+  const pips = Math.min(PIPS, combo);
+  const charged = pips >= PIPS;
+  const timePct = Math.max(0, Math.min(100, Math.round((left / TOTAL_SECONDS) * 100)));
+  const levelName = lv === 0 ? '10 以内加法' : lv === 1 ? '20 以内加减' : '50 以内加减 + 乘法口诀';
 
   return (
-    <div className="flex flex-col items-center gap-4 py-2">
-      {phase === 'ready' && (
-        <div className="text-center max-w-md">
-          <div className="text-6xl mb-3">⚡</div>
-          <h3 className="text-2xl font-black text-violet-900 mb-2">口算达人</h3>
-          <p className="text-gray-600 mb-1">60 秒限时挑战，答得又快又准就是达人！</p>
-          <p className="text-sm text-gray-500 mb-6">
-            {level === 0
-              ? '本档：10 以内加法'
-              : level === 1
-                ? '本档：20 以内加减'
-                : '本档：50 以内加减 + 乘法口诀'}
-            <br />
-            连续答对有连击加分，答错的题会再回来找你哦～
-          </p>
-          <button
-            onClick={start}
-            className="px-8 py-3 rounded-full bg-sky-700 text-white font-black text-lg clay-btn clay-theme clay-blue transition"
-          >
-            ▶ 开始挑战
-          </button>
+    <div
+      data-testid="oral-master"
+      className="mx-auto w-full max-w-lg select-none rounded-3xl p-2.5 pb-[calc(5.75rem_+_env(safe-area-inset-bottom))] sm:p-3 md:pb-3"
+      style={{ background: 'radial-gradient(120% 100% at 50% 0%, #12314d, #0c1b2e 55%, #060c16)' }}
+    >
+      {/* ── HUD ─────────────────────────────────────── */}
+      <div
+        data-testid="ga-hud"
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-white/10 px-3 py-2 text-white"
+      >
+        <div className="flex items-center gap-1.5 text-xs font-black">
+          <span className="text-base">🔋</span>
+          <span>电量</span>
+          <span data-testid="oral-battery" className="tabular-nums text-amber-300">
+            {Math.round(ga.battery * 10) / 10}
+          </span>
         </div>
-      )}
-
-      {phase === 'run' && (
-        <>
-          <div className="w-full max-w-md">
-            <GaHud
-              battery={ga.battery}
-              maxBattery={ga.maxBattery}
-              score={ga.score}
-              streak={ga.streak}
-              time={left}
-            />
-          </div>
-          {combo >= 2 && <div className="font-black text-rose-600">🔥 连击 ×{combo}</div>}
-          {/* 进度条：剩余时间可视化（对孩子来说「条变短」比数字更敏感） */}
-          <div className="w-full max-w-md h-3 rounded-full bg-moko-purple/10 overflow-hidden">
-            <div
-              className={
-                'h-full rounded-full transition-all duration-1000 ease-linear ' +
-                (left <= 10 ? 'bg-red-400' : 'bg-moko-blue')
-              }
-              style={{ width: (left / TOTAL_SECONDS) * 100 + '%' }}
-            />
-          </div>
-
-          <div
-            className={
-              'w-full max-w-md rounded-3xl p-8 text-center transition ' +
-              (flash === 'ok'
-                ? 'bg-green-100 scale-[1.02]'
-                : flash === 'bad'
-                  ? 'bg-red-100 scale-[0.98]'
-                  : 'bg-white clay-card')
-            }
+        <div className="text-xs font-black">
+          连对{' '}
+          <span data-testid="oral-streak" data-count={combo} className="tabular-nums text-cyan-300">
+            {combo}
+          </span>
+        </div>
+        <div className="text-xs font-black">
+          对{' '}
+          <span
+            data-testid="oral-correct"
+            data-count={correctCount}
+            className="tabular-nums text-emerald-300"
           >
-            <div className="text-5xl font-black text-violet-900 tabular-nums">{q?.prompt} = ?</div>
-            <div className="mt-4 min-h-16 text-3xl font-black text-gray-700 tabular-nums">
-              {input || <span className="text-gray-500">…</span>}
-            </div>
-          </div>
+            {correctCount}
+          </span>{' '}
+          · 错{' '}
+          <span
+            data-testid="oral-wrong"
+            data-count={wrongCount}
+            className="tabular-nums text-rose-300"
+          >
+            {wrongCount}
+          </span>
+        </div>
+        <div className="text-xs font-black">
+          ⏱️{' '}
+          <span
+            data-testid="oral-timer"
+            data-count={left}
+            className={(left <= 10 ? 'text-rose-300' : 'text-amber-200') + ' tabular-nums'}
+          >
+            {left}s
+          </span>
+        </div>
+        <div data-testid="oral-score" className="tabular-nums text-sm font-black text-amber-200">
+          积分 {ga.score}
+        </div>
+      </div>
 
-          {/* 数字键盘：大按键，平板手指友好 */}
-          <div className="grid grid-cols-3 gap-2 w-full max-w-md">
-            {KEYS.map((k) => (
-              <button
-                key={k}
-                onClick={() => press(k)}
+      <div
+        data-testid="oral-timebar"
+        data-count={left}
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"
+      >
+        <div
+          className={
+            'h-full rounded-full transition-[width] duration-1000 ease-linear ' +
+            (left <= 10 ? 'bg-rose-400' : 'bg-cyan-300')
+          }
+          style={{ width: timePct + '%' }}
+        />
+      </div>
+
+      {/* ── 发电机：连对点亮能量灯，满 5 格过载 ─────────── */}
+      <div
+        data-testid="oral-generator"
+        data-charged={charged ? 1 : 0}
+        className={
+          'mt-2 rounded-2xl p-2.5 text-center ring-1 transition ' +
+          (charged ? 'bg-amber-300/15 ring-amber-300/60' : 'bg-white/5 ring-white/10')
+        }
+      >
+        <div className="flex items-center justify-center gap-2">
+          <span aria-hidden className={'text-2xl ' + (charged ? 'inline-block animate-spin' : '')}>
+            ⚙️
+          </span>
+          <div
+            data-testid="oral-pips"
+            data-count={pips}
+            data-charged={charged ? 1 : 0}
+            className="flex items-center gap-1.5"
+          >
+            {Array.from({ length: PIPS }, (_, i) => (
+              <span
+                key={i}
+                data-testid={'oral-pip-' + i}
+                data-lit={i < pips ? 1 : 0}
                 className={
-                  'py-4 rounded-2xl font-black text-2xl transition active:scale-95 ' +
-                  (k === '✓'
-                    ? 'bg-emerald-600 text-white'
-                    : k === '退'
-                      ? 'bg-gray-200 text-gray-600 text-xl'
-                      : 'bg-white text-violet-900 clay-card')
+                  'h-3 w-6 rounded-full transition ' +
+                  (i < pips
+                    ? charged
+                      ? 'bg-amber-300 shadow-[0_0_8px_#fcd34d]'
+                      : 'bg-cyan-300'
+                    : 'bg-white/15')
                 }
-              >
-                {k}
-              </button>
+              />
             ))}
           </div>
-        </>
-      )}
-
-      {phase === 'over' && (
-        <div className="text-center max-w-md">
-          <div className="text-6xl mb-2">
-            {stars === 3 ? '🏆' : stars === 2 ? '🥈' : stars === 1 ? '🥉' : '💪'}
-          </div>
-          <h3 className="text-2xl font-black text-violet-900 mb-1">
-            {stars === 3
-              ? '口算大达人！'
-              : stars === 2
-                ? '很棒的小达人！'
-                : stars === 1
-                  ? '继续加油！'
-                  : '多练就会更快！'}
-          </h3>
-          <div className="text-4xl mb-3">{'⭐'.repeat(Math.max(stars, 0))}</div>
-          <div className="flex justify-center gap-6 text-gray-600 font-bold mb-2">
-            <span>得分 {ga.score}</span>
-            <span>答对 {correctCount}</span>
-            <span>正确率 {total > 0 ? Math.round((correctCount / total) * 100) : 0}%</span>
-          </div>
-          <p className="text-sm text-gray-500 mb-6">积分已自动入账，明天再来刷新纪录吧～</p>
-          <button
-            onClick={start}
-            className="px-8 py-3 rounded-full bg-sky-700 text-white font-black text-lg clay-btn clay-theme clay-blue transition"
-          >
-            🔄 再来一次
-          </button>
+          <span aria-hidden className={'text-2xl ' + (charged ? 'inline-block animate-spin' : '')}>
+            ⚙️
+          </span>
         </div>
-      )}
+        <p
+          data-testid="oral-tip"
+          key={tip}
+          className="mt-1 text-[11px] font-bold leading-relaxed text-cyan-100/85"
+        >
+          {tip}
+        </p>
+      </div>
+
+      {/* ── 题目卡 ───────────────────────────────────── */}
+      <div
+        data-testid="oral-card"
+        data-flash={flash ?? 'idle'}
+        className={
+          'relative mt-2 rounded-2xl bg-[#f7f2e4] p-3 text-[#102030] shadow-lg transition ' +
+          (flash === 'ok'
+            ? 'scale-[1.01] ring-4 ring-emerald-400'
+            : flash === 'bad'
+              ? 'animate-[mokoShake_0.4s_ease-in-out] ring-4 ring-rose-400'
+              : 'ring-1 ring-white/20')
+        }
+      >
+        <div className="flex items-center justify-between gap-2 text-[11px] font-black text-[#5b6b7a]">
+          <span>口算电站 · 第 {correctCount + wrongCount + 1} 题</span>
+          <span className="rounded-full bg-[#102030] px-2 py-0.5 text-[10px] text-amber-200">
+            {levelName}
+          </span>
+        </div>
+        <div
+          data-testid="oral-question"
+          className="mt-1 text-center text-4xl font-black tracking-wide tabular-nums"
+        >
+          {q.prompt} ={' '}
+          <span
+            data-testid="oral-answer"
+            data-length={input.length}
+            className="inline-block min-w-[2ch] rounded-lg bg-[#102030] px-2 text-amber-200 tabular-nums"
+          >
+            {input || '?'}
+          </span>
+        </div>
+        <p className="mt-1 text-center text-[11px] font-bold text-[#5b6b7a]">
+          敲出答案再按 ✓ 并网
+          {pendingCount > 0 ? ' · 队尾还有 ' + pendingCount + ' 道错题待重做' : ''}
+        </p>
+        {pop && (
+          <span
+            key={pop.key}
+            data-testid="oral-pop"
+            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-600 px-2.5 py-0.5 text-sm font-black text-white shadow"
+          >
+            {pop.text}
+          </span>
+        )}
+      </div>
+
+      {/* ── 数字键盘 ─────────────────────────────────── */}
+      <div
+        data-testid="oral-pad"
+        data-over={over ? 1 : 0}
+        className="mt-2 grid grid-cols-3 gap-1.5"
+      >
+        {KEYS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            data-testid={keyId(k)}
+            data-key={k}
+            disabled={over}
+            onClick={() => press(k)}
+            className={
+              'h-14 rounded-2xl text-2xl font-black transition active:translate-y-0.5 active:shadow-none disabled:opacity-40 ' +
+              (k === '✓'
+                ? 'bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[0_3px_0_#065f46]'
+                : k === '退'
+                  ? 'bg-white/15 text-cyan-100 shadow-[0_3px_0_#1e3a5f]'
+                  : 'bg-gradient-to-b from-[#e6f6ff] to-[#9fd4ef] text-[#0c2238] shadow-[0_3px_0_#4f8fb5]')
+            }
+          >
+            {k}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1257,6 +1257,73 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '3');
   });
 
+  test('口算达人 - 挂载即开工，第一题、倒计时与五格能量灯就位', async ({ page }) => {
+    await page.goto('/games/oral-master?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    await expect(page.getByTestId('oral-master')).toBeVisible();
+    await expect(page.getByTestId('oral-timer')).toHaveAttribute('data-count', '60');
+    await expect(page.getByTestId('oral-battery')).toHaveText('20');
+    await expect(page.getByTestId('oral-pips')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('oral-pips')).toHaveAttribute('data-charged', '0');
+    await expect(page.getByTestId('oral-score')).toContainText('0');
+    await expect(page.getByTestId('oral-question')).toContainText('=');
+    await expect(page.getByTestId('oral-answer')).toHaveText('?');
+    for (let d = 0; d <= 9; d += 1) {
+      await expect(page.getByTestId('oral-key-' + d)).toBeVisible();
+    }
+    await expect(page.getByTestId('oral-back')).toBeVisible();
+    await expect(page.getByTestId('oral-submit')).toBeVisible();
+  });
+
+  test('口算达人 - 敲对答案并网：+10、点亮第一格能量灯、换下一题', async ({ page }) => {
+    await page.goto('/games/oral-master?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const before = await page.getByTestId('oral-question').innerText();
+    const m = before.match(/(\d+)\s*([+\-×])\s*(\d+)/);
+    expect(m).not.toBeNull();
+    const a = Number(m![1]) || 0;
+    const b = Number(m![3]) || 0;
+    const ans = m![2] === '+' ? a + b : m![2] === '-' ? a - b : a * b;
+    expect(ans).toBeGreaterThanOrEqual(0);
+    for (const ch of String(ans)) {
+      await page.getByTestId('oral-key-' + ch).click();
+    }
+    await expect(page.getByTestId('oral-answer')).toHaveText(String(ans));
+    await page.getByTestId('oral-submit').click();
+    await expect(page.getByTestId('oral-correct')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('oral-streak')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('oral-score')).toContainText('10');
+    await expect(page.getByTestId('oral-pip-0')).toHaveAttribute('data-lit', '1');
+    await expect(page.getByTestId('oral-pip-1')).toHaveAttribute('data-lit', '0');
+    await expect(page.getByTestId('oral-pop')).toHaveText('+10');
+    await expect(page.getByTestId('oral-tip')).toContainText('并网成功');
+    await expect(page.getByTestId('oral-answer')).toHaveText('?');
+  });
+
+  test('口算达人 - 答错漏电：断连击、不得分，题目立刻回来找你', async ({ page }) => {
+    await page.goto('/games/oral-master?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    const before = await page.getByTestId('oral-question').innerText();
+    const m = before.match(/(\d+)\s*([+\-×])\s*(\d+)/);
+    expect(m).not.toBeNull();
+    const a = Number(m![1]) || 0;
+    const b = Number(m![3]) || 0;
+    const ans = m![2] === '+' ? a + b : m![2] === '-' ? a - b : a * b;
+    for (const ch of String(ans + 1)) {
+      await page.getByTestId('oral-key-' + ch).click();
+    }
+    await page.getByTestId('oral-submit').click();
+    await expect(page.getByTestId('oral-wrong')).toHaveAttribute('data-count', '1');
+    await expect(page.getByTestId('oral-correct')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('oral-streak')).toHaveAttribute('data-count', '0');
+    await expect(page.getByTestId('oral-score')).toContainText('0');
+    await expect(page.getByTestId('oral-tip')).toContainText('漏电');
+    await expect(page.getByTestId('oral-tip')).toContainText('1 道错题待重做');
+    await expect(page.getByTestId('oral-question')).toHaveText(before);
+    await expect(page.getByTestId('oral-answer')).toHaveText('?');
+    await expect(page.getByTestId('oral-pip-0')).toHaveAttribute('data-lit', '0');
+  });
+
   test('影子测量 - 三格卷尺、标杆和树影的数字都摆好', async ({ page }) => {
     // seed 777 学徒档第一棵：标杆高 1 米、影子 1 米，大树影子 3 米 → 树高 3 米
     await page.goto('/games/shadow-measure?seed=777');

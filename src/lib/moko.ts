@@ -914,7 +914,7 @@ export const games: {
     title: '口算达人',
     mokoKey: 'courageping',
     subject: '数学',
-    desc: '60 秒口算冲刺，答错的题会再回来找你',
+    desc: '口算电站：60 秒敲答案并网，连对点亮五格能量灯，答错的题会再回来找你',
     mission: '60 秒口算冲刺！正正萌可在旁边计时，答错的口算题还会折回来再考你一次，准备好了吗？',
     difficulty: '3 档难度',
     levels: [
