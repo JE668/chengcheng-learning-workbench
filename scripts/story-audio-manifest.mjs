@@ -27,6 +27,9 @@ function dedupeSorted(arr) {
 /** 定位 esbuild 二进制：pnpm 严格布局下 esbuild 不是顶层依赖，
  *  按 .pnpm 目录扫描版本目录里的 bin/esbuild。 */
 function findEsbuildBin() {
+  // 0) esbuild 是我们显式声明的 devDependency：根 node_modules/esbuild 最稳（含 pnpm 全局虚拟存储布局）
+  const direct = join(ROOT, 'node_modules', 'esbuild', 'bin', 'esbuild');
+  if (existsSync(direct)) return direct;
   const pnpmDir = join(ROOT, 'node_modules', '.pnpm');
   if (!existsSync(pnpmDir)) return null;
   const dirs = readdirSync(pnpmDir).filter((d) => d.startsWith('esbuild@')).sort().reverse();
