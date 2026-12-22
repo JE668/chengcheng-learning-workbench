@@ -1112,6 +1112,19 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('tile-1')).toBeDisabled();
   });
 
+  test('单词烘焙房 - 拖完一个字母马上点选下一个，点选不会被上一次拖拽吞掉', async ({ page }) => {
+    await page.goto('/games/word-bake?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 第一个单词 box，字母架 zbdxok：拖 tile-1(b) 到烤盘，紧接着点 tile-4(o)
+    await dragTo(page, 'tile-1', 'tray');
+    await expect(page.getByTestId('slot-0')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('tile-4')).toHaveAttribute('data-letter', 'o');
+    await page.getByTestId('tile-4').click();
+    await expect(page.getByTestId('slot-1')).toHaveAttribute('data-filled', '1');
+    await expect(page.getByTestId('slot-1')).toHaveText('o');
+    await expect(page.getByTestId('tile-4')).toBeDisabled();
+  });
+
   test('偏旁锻造铺 - 按住偏旁拖到铁砧上就落位', async ({ page }) => {
     await page.goto('/games/radical-forge?seed=777');
     await page.getByRole('button', { name: /开始游戏/ }).click();
@@ -1172,6 +1185,18 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('lube-count')).toHaveAttribute('data-count', '3');
   });
 
+  test('声调滑梯 - 拖错一趟后马上点对的台阶，点选不会被上一次拖拽吞掉', async ({ page }) => {
+    await page.goto('/games/tone-slide?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 第一趟第三声：先把小车拖到错的第一级（漏一格油），紧接着点第三级（台阶按钮没接 begin）
+    await dragTo(page, 'car', 'step-1');
+    await page.getByTestId('step-3').click();
+    await expect(page.getByTestId('lube-count')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('step-3')).toHaveAttribute('data-landed', '1');
+    await expect(page.getByTestId('tone-tip')).toContainText('停对了');
+    await expect(page.getByTestId('tone-count')).toHaveAttribute('data-count', '1');
+  });
+
   test('浮沉实验 - 三格水、第一盆是清水，物体卡上都写着密度', async ({ page }) => {
     // seed 777 学徒档第一盆：清水 1，木块 0.6 / 冰块 0.9 / 橡皮 1.2
     await page.goto('/games/float-sink?seed=777');
@@ -1214,6 +1239,22 @@ test.describe('小游戏 - 街机机制', () => {
     await expect(page.getByTestId('bin-float')).toHaveAttribute('data-count', '1');
     await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '3');
     await expect(page.getByTestId('float-tip')).toContainText('轻，浮起来');
+  });
+
+  test('浮沉实验 - 拖完一个物体马上点选下一个再点筐，点选不会被上一次拖拽吞掉', async ({
+    page,
+  }) => {
+    await page.goto('/games/float-sink?seed=777');
+    await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 清水 1：拖木块(0.6)进浮筐，紧接着点冰卡(0.9)再点浮筐
+    await dragTo(page, 'obj-0', 'bin-float');
+    await expect(page.getByTestId('obj-0')).toHaveAttribute('data-placed', '1');
+    await page.getByTestId('obj-1').click();
+    await expect(page.getByTestId('obj-1')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('bin-float').click();
+    await expect(page.getByTestId('obj-1')).toHaveAttribute('data-placed', '1');
+    await expect(page.getByTestId('bin-float')).toHaveAttribute('data-count', '2');
+    await expect(page.getByTestId('spill-count')).toHaveAttribute('data-count', '3');
   });
 
   test('影子测量 - 三格卷尺、标杆和树影的数字都摆好', async ({ page }) => {

@@ -116,6 +116,42 @@ describe('useDropDrag · 拖拽与点选的交接', () => {
     expect(onDrop).toHaveBeenCalledTimes(1);
   });
 
+  it('拖完马上按在没接 begin 的台阶/筐上：新的 pointerdown 直接作废旧标记', () => {
+    vi.useFakeTimers();
+    const { hook, press, move, release } = setup();
+    press(10, 10);
+    move(40, 40);
+    release('pointerup', 40, 40);
+    // 台阶按钮只接了 consumeClick、没接 begin：靠 window(capture) 的 pointerdown 兜底
+    act(() => {
+      document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    });
+    expect(hook.result.current.consumeClick()).toBe(false);
+  });
+
+  it('压制窗口的 pointerdown 监听在点选/到期后会摘掉，不会越积越多', () => {
+    vi.useFakeTimers();
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
+    try {
+      const { press, move, release } = setup();
+      const countDown = () =>
+        add.mock.calls.filter((c) => c[0] === 'pointerdown').length -
+        remove.mock.calls.filter((c) => c[0] === 'pointerdown').length;
+      press(10, 10);
+      move(40, 40);
+      release('pointerup', 40, 40);
+      expect(countDown()).toBe(1);
+      act(() => {
+        vi.advanceTimersByTime(DROP_CLICK_GUARD_MS + 1);
+      });
+      expect(countDown()).toBe(0);
+    } finally {
+      add.mockRestore();
+      remove.mockRestore();
+    }
+  });
+
   it('pointercancel：幽灵卡消失、不触发 onDrop，窗口过后也不吞点选', () => {
     vi.useFakeTimers();
     const { onDrop, hook, press, move, release } = setup();

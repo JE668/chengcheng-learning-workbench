@@ -47,7 +47,8 @@ export const DROP_CLICK_GUARD_MS = 350;
  * 3. 命中用 elementFromPoint().closest(selector)，幽灵卡必须 pointer-events-none，否则会挡住自己；
  * 4. 「压掉拖拽尾巴 click」的标记带过期时间：拖拽结束时浏览器常常不补发 click
  *    （触摸拖拽、或 pointerup 落在别的元素上时 click 会落到公共祖先，没人调用 consumeClick），
- *    没有过期时间的话它会一直留到下一次真实点选，把那张卡片吞掉。新的一次按下也会清掉旧标记。
+ *    没有过期时间的话它会一直留到下一次真实点选，把那张卡片吞掉。任意一次新的 pointerdown
+ *    （哪怕按在没接 begin 的台阶/筐上，capture 阶段就能听到）也会立刻作废旧标记。
  */
 export function useDropDrag({
   selector = '[data-drop]',
@@ -57,6 +58,8 @@ export function useDropDrag({
   const [ghost, setGhost] = useState<DropGhost | null>(null);
   const suppressRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** 压制窗口期间挂在 window(capture) 上的 pointerdown 监听：新手势一出现就作废旧标记 */
+  const armClearRef = useRef<(() => void) | null>(null);
   /** 当前这次拖拽挂在 window 上的三个监听；组件在拖到一半卸载时用它收尾 */
   const detachRef = useRef<(() => void) | null>(null);
   const seqRef = useRef(0);
@@ -65,6 +68,10 @@ export function useDropDrag({
     if (timerRef.current !== null) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
+    }
+    if (armClearRef.current) {
+      window.removeEventListener('pointerdown', armClearRef.current, true);
+      armClearRef.current = null;
     }
     suppressRef.current = false;
   }, []);
@@ -122,11 +129,13 @@ export function useDropDrag({
         setGhost(null);
         if (!moved) return;
         // 进入压制窗口：吞掉拖拽尾巴上的那一次 click；窗口过去自动放开，不会留成陈旧标记
+        clearSuppress();
         suppressRef.current = true;
-        if (timerRef.current !== null) clearTimeout(timerRef.current);
+        const onAnyPointerDown = () => clearSuppress();
+        armClearRef.current = onAnyPointerDown;
+        window.addEventListener('pointerdown', onAnyPointerDown, true);
         timerRef.current = setTimeout(() => {
-          suppressRef.current = false;
-          timerRef.current = null;
+          clearSuppress();
         }, DROP_CLICK_GUARD_MS);
         if (!ev) return;
         const el = findDrop(ev.clientX, ev.clientY);
