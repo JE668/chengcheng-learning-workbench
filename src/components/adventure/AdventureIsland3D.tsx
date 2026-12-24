@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   CAMERA_VIEW_LABELS,
   CAMERA_VIEW_ORDER,
@@ -10,6 +11,7 @@ import {
   supportsWebGL,
   zoneAriaLabel,
   zoneCta,
+  zoneArt,
   type CameraView,
   type IslandZone,
 } from './adventure-3d-model';
@@ -117,6 +119,7 @@ export function AdventureIsland3D({
   const selectedZone = selected !== null ? zones[selected] : undefined;
   const cta = selectedZone ? zoneCta(selectedZone) : null;
   const lock = selectedZone ? lockMessage(selectedZone) : null;
+  const selectedArt = selectedZone ? zoneArt(selectedZone.id) : undefined;
 
   return (
     <section
@@ -206,34 +209,75 @@ export function AdventureIsland3D({
         aria-label="选择冒险区域"
         className="flex flex-wrap gap-1.5 border-t border-white/10 px-3 py-2.5"
       >
-        {zones.map((z, i) => (
-          <button
-            key={z.id}
-            type="button"
-            data-testid={'adventure-zone-btn-' + i}
-            aria-pressed={selected === i}
-            aria-label={zoneAriaLabel(z)}
-            onClick={() => selectZone(i)}
-            className={
-              'rounded-full px-2.5 py-1 text-[11px] font-black transition active:scale-95 ' +
-              (selected === i
-                ? 'bg-amber-300 text-[#2a1650] shadow'
-                : z.unlocked
-                  ? 'bg-white/12 text-white hover:bg-white/20'
-                  : 'bg-white/5 text-white/65 hover:bg-white/10')
-            }
-          >
-            <span aria-hidden="true">{z.unlocked ? '🏝️' : '🔒'}</span> {z.title}
-          </button>
-        ))}
+        {zones.map((z, i) => {
+          const art = zoneArt(z.id);
+          return (
+            <button
+              key={z.id}
+              type="button"
+              data-testid={'adventure-zone-btn-' + i}
+              aria-pressed={selected === i}
+              aria-label={zoneAriaLabel(z)}
+              onClick={() => selectZone(i)}
+              className={
+                'rounded-full px-2.5 py-1 text-[11px] font-black transition active:scale-95 ' +
+                (selected === i
+                  ? 'bg-amber-300 text-[#2a1650] shadow'
+                  : z.unlocked
+                    ? 'bg-white/12 text-white hover:bg-white/20'
+                    : 'bg-white/5 text-white/65 hover:bg-white/10')
+              }
+            >
+              <span aria-hidden="true" className="inline-flex items-center">
+                {z.unlocked ? (
+                  art ? (
+                    <Image
+                      src={art.src}
+                      alt=""
+                      width={art.width}
+                      height={art.height}
+                      unoptimized
+                      loading="eager"
+                      className="h-4 w-auto object-contain"
+                    />
+                  ) : (
+                    '🏝️'
+                  )
+                ) : (
+                  '🔒'
+                )}
+              </span>{' '}
+              {z.title}
+            </button>
+          );
+        })}
       </div>
 
       {selectedZone && cta && (
         <div
           data-testid="adventure-zone-card"
-          className="border-t border-white/10 bg-[#221541] px-4 py-3"
+          className="relative overflow-hidden border-t border-white/10 bg-[#221541] px-4 py-3"
         >
-          <div className="flex items-start justify-between gap-3">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-moko-pink/25 blur-2xl"
+          />
+          <div className="relative flex items-start justify-between gap-3">
+            {selectedArt && (
+              <Image
+                src={selectedArt.src}
+                alt=""
+                aria-hidden="true"
+                data-testid="adventure-zone-art"
+                width={selectedArt.width}
+                height={selectedArt.height}
+                unoptimized
+                className={
+                  'mt-0.5 h-24 w-auto shrink-0 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.5)] sm:h-28 ' +
+                  (selectedZone.unlocked ? '' : 'grayscale opacity-70')
+                }
+              />
+            )}
             <div className="min-w-0">
               <div className="text-[10px] font-black tracking-[0.2em] text-amber-300/90">
                 第 {selectedZone.index} 区

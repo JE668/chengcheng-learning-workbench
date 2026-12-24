@@ -3,6 +3,28 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AdventureIsland3D } from './AdventureIsland3D';
 import type { IslandZone } from './adventure-3d-model';
 
+vi.mock('next/image', () => ({
+  __esModule: true,
+  // 测试替身：只要一个 img 标签，优化管线在 jsdom 里没意义。
+  default: ({
+    src,
+    alt,
+    width,
+    height,
+    unoptimized: _unoptimized,
+    ...rest
+  }: Record<string, unknown>) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src as string}
+      alt={(alt as string | undefined) ?? ''}
+      width={width as number}
+      height={height as number}
+      {...rest}
+    />
+  ),
+}));
+
 const ZONES: IslandZone[] = [
   {
     id: 'pinyin',
@@ -149,5 +171,25 @@ describe('AdventureIsland3D', () => {
     fireEvent.click(screen.getByTestId('adventure-zone-close'));
     expect(screen.queryByTestId('adventure-zone-card')).toBeNull();
     expect(btn.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('解锁区域用立绘当图标，卡片里放大图；锁定区域只给锁', () => {
+    renderIsland();
+    const unlocked = screen.getByTestId('adventure-zone-btn-0');
+    expect(unlocked.querySelector('img')?.getAttribute('src')).toBe('/adventure/zones/pinyin.webp');
+    const locked = screen.getByTestId('adventure-zone-btn-4');
+    expect(locked.querySelector('img')).toBeNull();
+    expect(locked.textContent).toContain('🔒');
+
+    fireEvent.click(unlocked);
+    const art = screen.getByTestId('adventure-zone-art');
+    expect(art.getAttribute('src')).toBe('/adventure/zones/pinyin.webp');
+    expect(art.className).toContain('object-contain');
+    expect(art.className).not.toContain('grayscale');
+
+    fireEvent.click(locked);
+    const lockedArt = screen.getByTestId('adventure-zone-art');
+    expect(lockedArt.getAttribute('src')).toBe('/adventure/zones/training.webp');
+    expect(lockedArt.className).toContain('grayscale');
   });
 });

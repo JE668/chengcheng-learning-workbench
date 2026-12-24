@@ -10,7 +10,7 @@ import AdventurePage from './page';
 vi.mock('next/image', () => ({
   __esModule: true,
   // 测试替身：next/image 的优化管线在 jsdom 里没意义，这里只要一个 img 标签。
-  default: (props: Record<string, unknown>) => (
+  default: ({ unoptimized: _unoptimized, ...props }: Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img {...props} alt={(props.alt as string | undefined) ?? ''} />
   ),

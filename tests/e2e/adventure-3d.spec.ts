@@ -78,4 +78,57 @@ test.describe('萌可冒险地图 · 3D 浮岛', () => {
     await expect(page.getByTestId('adventure-zone-btn-0')).toHaveAttribute('aria-label', /已通关/);
     await expect(page.getByTestId('adventure-zone-btn-4')).toHaveAttribute('aria-label', /未解锁/);
   });
+
+  test('浮岛立绘：五张低面微缩透明立绘全部加载成功，卡片里放大展示', async ({ page }) => {
+    await page.goto('/games/adventure');
+    const stage = page.locator(
+      '[data-testid="adventure-3d-canvas"], [data-testid="adventure-3d-fallback"]'
+    );
+    await expect(stage).toHaveCount(1, { timeout: 15000 });
+    test.skip(
+      (await page.getByTestId('adventure-3d-fallback').count()) > 0,
+      '当前环境没有 WebGL，立绘只在 3D 舞台里渲染'
+    );
+    // 五张贴图都走 TextureLoader 加载完，舞台才置 data-art-ready=1。
+    const host = page.getByTestId('adventure-3d-host');
+    await expect(host).toHaveAttribute('data-art-ready', '1', { timeout: 20000 });
+
+    // 解锁区域的 chip 用立绘当小图标；锁定区域仍是锁。
+    const unlockedChip = page.getByTestId('adventure-zone-btn-0');
+    await expect(unlockedChip.locator('img')).toHaveCount(1);
+    await expect(unlockedChip.locator('img')).toHaveAttribute(
+      'src',
+      /adventure\/zones\/pinyin\.webp/
+    );
+    await expect(page.getByTestId('adventure-zone-btn-4')).toContainText('🔒');
+
+    // 资产本身可访问、可作为图片解码。
+    const assets = await page.evaluate(async () => {
+      const ids = ['pinyin', 'words', 'numbers', 'cases', 'training'];
+      const out: { id: string; ok: boolean; w: number; h: number }[] = [];
+      for (const id of ids) {
+        const res = await fetch('/adventure/zones/' + id + '.webp');
+        const blob = await res.blob();
+        const bmp = await createImageBitmap(blob);
+        out.push({ id, ok: res.ok, w: bmp.width, h: bmp.height });
+        bmp.close();
+      }
+      return out;
+    });
+    expect(assets.map((a) => a.id)).toEqual(['pinyin', 'words', 'numbers', 'cases', 'training']);
+    for (const a of assets) {
+      expect(a.ok).toBe(true);
+      expect(a.h).toBe(720);
+      expect(a.w).toBeGreaterThan(400);
+    }
+
+    // 点开区域卡片：左侧放大的立绘是真实加载出来的图（naturalWidth>0）。
+    await page.getByTestId('adventure-zone-btn-0').click();
+    const hero = page.getByTestId('adventure-zone-art');
+    await expect(hero).toBeVisible();
+    await expect(hero).toHaveAttribute('src', /adventure\/zones\/pinyin\.webp/);
+    await expect
+      .poll(async () => await hero.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  });
 });

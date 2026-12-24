@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as rawKit from './lowpoly/lowpoly-kit.js';
+import { ZONE_ART } from './adventure-3d-model';
 import type { CameraView, IslandZone } from './adventure-3d-model';
 
 /** lowpoly-kit 是带 // @ts-nocheck 的 vendored JS：这里只声明本场景真正用到的 7 个函数。 */
@@ -78,6 +79,11 @@ interface ZoneRuntime {
   spinners: { mesh: THREE.Object3D; speed: number }[];
   flags: { mesh: THREE.Object3D; phase: number }[];
   puffs: Puff[];
+  /** 立绘立牌：绕 Y 轴始终面向镜头，锁定/解锁只改材质颜色。 */
+  art: THREE.Group;
+  artMat: THREE.MeshBasicMaterial;
+  /** 立绘出场动画状态：-1 待开始，-2 已播完，>=0 正在播放。 */
+  artAppear: number;
 }
 
 function easeInOutCubic(t: number): number {
@@ -104,7 +110,7 @@ function addMesh(
   return mesh;
 }
 
-function makeZone(layout: ZoneLayout, index: number): ZoneRuntime {
+function makeZone(layout: ZoneLayout, index: number, onArtSettle: () => void): ZoneRuntime {
   const { x, z, h, radius } = layout;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
@@ -725,6 +731,64 @@ function makeZone(layout: ZoneLayout, index: number): ZoneRuntime {
     palm(1.5, -0.62, 0.94, 62);
   }
 
+  // --- 低面微缩立绘（SenseNova 生成资产，去白底透明 webp） ---
+  // 程序化积木整组留作兜底：贴图没拿到就把它放出来，区域照样能点能通关。
+  const proc = new THREE.Group();
+  proc.name = 'zone-proc';
+  for (const child of [...group.children]) {
+    if (child.name === 'plinth' || child.name === 'cap') continue;
+    proc.add(child);
+  }
+  proc.visible = false;
+  group.add(proc);
+
+  const art = new THREE.Group();
+  art.name = 'zone-art';
+  art.position.y = baseY;
+  group.add(art);
+
+  const artCfg = ZONE_ART[layout.id];
+  const artH = artCfg ? artCfg.standeeHeight : 2.4;
+  const artW = artCfg ? artH * (artCfg.width / artCfg.height) : 2.2;
+  const artGeo = new THREE.PlaneGeometry(artW, artH);
+  // 平面默认中心在原点：上移半个高度，让立绘的底座正好压在台地草皮上。
+  artGeo.translate(0, artH / 2 - 0.06, 0);
+  const artMat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    alphaTest: 0.03,
+    side: THREE.DoubleSide,
+    depthWrite: true,
+    toneMapped: false,
+  });
+  const standee = new THREE.Mesh(artGeo, artMat);
+  standee.name = 'zone-standee';
+  standee.castShadow = false;
+  standee.receiveShadow = false;
+  art.add(standee);
+
+  if (artCfg) {
+    new THREE.TextureLoader().load(
+      artCfg.src,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        artMat.map = tex;
+        artMat.needsUpdate = true;
+        onArtSettle();
+      },
+      undefined,
+      () => {
+        art.visible = false;
+        proc.visible = true;
+        onArtSettle();
+      }
+    );
+  } else {
+    art.visible = false;
+    proc.visible = true;
+    onArtSettle();
+  }
+
   // --- 选中光环（六边形） ---
   const ring = addMesh(
     group,
@@ -776,6 +840,9 @@ function makeZone(layout: ZoneLayout, index: number): ZoneRuntime {
     spinners,
     flags,
     puffs,
+    art,
+    artMat,
+    artAppear: -1,
   };
 }
 
@@ -949,7 +1016,15 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   });
 
   // --- 五个区域 ---
-  const zonesRuntime: ZoneRuntime[] = ZONE_LAYOUT.map((layout, i) => makeZone(layout, i));
+  let artPending = ZONE_LAYOUT.length;
+  const onArtSettle = () => {
+    artPending -= 1;
+    if (artPending <= 0) container.setAttribute('data-art-ready', '1');
+  };
+  container.setAttribute('data-art-ready', 'pending');
+  const zonesRuntime: ZoneRuntime[] = ZONE_LAYOUT.map((layout, i) =>
+    makeZone(layout, i, onArtSettle)
+  );
   zonesRuntime.forEach((z) => root.add(z.group));
 
   // --- 云海环 + 光尘 ---
@@ -1022,7 +1097,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
       camera.position.copy(pos);
       controls.target.copy(target);
       controls.update();
-      if (reducedMotion) renderer.render(scene, camera);
+      if (reducedMotion) renderNow();
       return;
     }
     camAnim = {
@@ -1038,8 +1113,8 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   function goView(view: CameraView, instant = false) {
     const def = VIEW_DEFS[view];
     currentView = view;
-    // 全景在宽屏（aspect>1.55）时 viewScale 为 1，21.6 宽的岛会顶到画布左右边；额外拉远 22% 留出云海呼吸位。
-    const s = viewScale() * (view === 'overview' ? 1.22 : 1);
+    // 全景额外拉远：前排台地比岛心更靠近相机，透视会让它顶到画布左右边，留出云海呼吸位。
+    const s = viewScale() * (view === 'overview' ? 1.5 : 1);
     const target = new THREE.Vector3(def.target[0], def.target[1], def.target[2]);
     const pos = new THREE.Vector3(
       def.pos[0] - target.x,
@@ -1069,7 +1144,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     zonesRuntime.forEach((rt, i) => {
       rt.ring.visible = index === i;
     });
-    if (reducedMotion) renderer.render(scene, camera);
+    if (reducedMotion) renderNow();
   }
 
   // --- 交互：点击区域 ---
@@ -1124,15 +1199,34 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   canvas.addEventListener('pointermove', onPointerMove);
 
   // --- 区域状态同步 ---
+  /** 立绘是绕 Y 轴的广告牌：镜头一动就转回正面，孩子永远看到完整插画。 */
+  function faceArt() {
+    for (const rt of zonesRuntime) {
+      rt.art.rotation.y = Math.atan2(
+        camera.position.x - rt.group.position.x,
+        camera.position.z - rt.group.position.z
+      );
+    }
+  }
+
+  /** 减少动效模式下没有 RAF 循环，改屏幕/改镜头后手动补一次绘制。 */
+  function renderNow() {
+    faceArt();
+    renderer.render(scene, camera);
+  }
+
   function syncZones(zones: IslandZone[]) {
     zonesRuntime.forEach((rt, i) => {
       const z = zones[i];
       const unlocked = z ? z.unlocked : false;
       const cleared = z ? z.cleared > 0 : false;
       rt.haze.visible = !unlocked;
+      // 立绘没有程序化灯光可调：锁定时压暗 + 半透，和薄雾盖一起表达「还没开门」。
+      rt.artMat.color.setScalar(unlocked ? 1 : 0.62);
+      rt.artMat.opacity = unlocked ? 1 : 0.88;
       for (const m of rt.glowMats) m.emissiveIntensity = unlocked ? (cleared ? 0.95 : 0.5) : 0.04;
     });
-    if (reducedMotion) renderer.render(scene, camera);
+    if (reducedMotion) renderNow();
   }
 
   // --- 尺寸与可见性 ---
@@ -1141,7 +1235,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     camera.aspect = r.w / r.h;
     camera.updateProjectionMatrix();
     renderer.setSize(r.w, r.h, false);
-    if (reducedMotion) renderer.render(scene, camera);
+    if (reducedMotion) renderNow();
   }
   resize();
 
@@ -1174,6 +1268,18 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
         pf.mesh.scale.set(sc, sc, sc);
         pf.mesh.visible = k < 0.94;
       }
+      rt.art.rotation.y = Math.atan2(
+        camera.position.x - rt.group.position.x,
+        camera.position.z - rt.group.position.z
+      );
+      if (rt.artAppear === -1) {
+        if (rt.artMat.map) rt.artAppear = t;
+      } else if (rt.artAppear >= 0) {
+        const k = Math.min(1, (t - rt.artAppear) / 0.55);
+        // 立牌第一次出现时轻轻弹起，比直接 pop 出来更耐看。
+        rt.art.scale.setScalar(0.9 + 0.1 * (1 - Math.pow(1 - k, 3)));
+        if (k >= 1) rt.artAppear = -2;
+      }
       if (rt.ring.visible) {
         const rm = rt.ring.material as THREE.MeshBasicMaterial;
         rm.opacity = 0.72 + Math.sin(t * 3.4) * 0.22;
@@ -1198,7 +1304,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
 
   function start() {
     if (reducedMotion) {
-      renderer.render(scene, camera);
+      renderNow();
       return;
     }
     if (raf || !inView || !docVisible) return;
@@ -1237,7 +1343,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     ro = new ResizeObserver(() => {
       resize();
       if (!camAnim) goView(currentView ?? 'overview', true);
-      if (reducedMotion) renderer.render(scene, camera);
+      if (reducedMotion) renderNow();
     });
     ro.observe(container);
   }
@@ -1246,12 +1352,12 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     camAnim = null;
   });
   if (reducedMotion) {
-    controls.addEventListener('change', () => renderer.render(scene, camera));
+    controls.addEventListener('change', () => renderNow());
   }
 
   // 首帧：全景 + 默认区域状态 + 渲染
   goView('overview', true);
-  renderer.render(scene, camera);
+  renderNow();
   start();
 
   return {

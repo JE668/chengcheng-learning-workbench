@@ -30,7 +30,7 @@ import {
   type LayerStatus,
   type LevelStatus,
 } from '@/lib/adventure-map';
-import type { IslandZone } from '@/components/adventure/adventure-3d-model';
+import { zoneArt, type IslandZone } from '@/components/adventure/adventure-3d-model';
 
 /** 3D 浮岛按路由懒加载：three 只在 /games/adventure 的浏览器端拉取，不进公共首屏。 */
 const AdventureIsland3D = dynamic(
@@ -271,6 +271,7 @@ export default function AdventurePage() {
       {base.layers.map((layer, i) => {
         const ids = MAP_LAYERS[i]?.gameIds ?? [];
         const theme = layer.unlocked ? THEMES[i % THEMES.length] : 'from-gray-300 to-gray-400';
+        const art = zoneArt(layer.id);
         return (
           <section
             key={layer.id}
@@ -281,15 +282,35 @@ export default function AdventurePage() {
             data-total={layer.total}
             className="mb-5"
           >
-            <div className={'rounded-3xl bg-gradient-to-r p-3.5 text-white shadow-lg ' + theme}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+            <div
+              className={
+                'relative overflow-hidden rounded-3xl bg-gradient-to-r p-3.5 text-white shadow-lg ' +
+                theme
+              }
+            >
+              <div className="relative flex items-start gap-3">
+                <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-black tracking-[0.2em] text-white/70">
                     第 {layer.index} 区
                   </div>
                   <div className="text-lg font-black leading-tight">{layer.title}</div>
                   <div className="text-[11px] text-white/80">{layer.subtitle}</div>
                 </div>
+                {art && (
+                  <Image
+                    src={art.src}
+                    alt=""
+                    aria-hidden="true"
+                    width={art.width}
+                    height={art.height}
+                    unoptimized
+                    loading="lazy"
+                    className={
+                      'pointer-events-none h-16 w-auto shrink-0 select-none object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)] sm:h-20 ' +
+                      (layer.unlocked ? '' : 'opacity-45 grayscale')
+                    }
+                  />
+                )}
                 <div
                   data-testid={'layer-progress-' + layer.index}
                   className="shrink-0 rounded-2xl bg-white/20 px-2.5 py-1 text-right"
@@ -301,7 +322,7 @@ export default function AdventurePage() {
                 </div>
               </div>
               {!layer.unlocked && (
-                <div className="mt-2 rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-bold">
+                <div className="relative mt-2 rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-bold">
                   {layer.blockedBy === 'cleared'
                     ? '🔒 上一层还要再通关 ' + layer.clearedShortfall + ' 关才开门'
                     : '🔒 城堡繁荣度还差 ' + layer.prosperityShortfall + ' 点'}

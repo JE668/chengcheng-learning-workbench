@@ -70,6 +70,31 @@ export function zoneAriaLabel(zone: IslandZone): string {
   return base + '，未解锁：' + (lockMessage(zone) ?? '');
 }
 
+/** 每个区域的手绘低面微缩立绘：SenseNova 生成、去白底后的透明 webp，放在 public/adventure/zones/。 */
+export interface ZoneArt {
+  /** public 下的路径：next/image 与 THREE.TextureLoader 共用同一 URL，浏览器只下一次。 */
+  src: string;
+  /** 原始像素尺寸，供 next/image 计算比例。 */
+  width: number;
+  height: number;
+  /** 立牌在 3D 场景里的世界高度（统一视觉重量，同时让五个区域的重心各不相同）。 */
+  standeeHeight: number;
+}
+
+export const ZONE_ART: Record<string, ZoneArt> = {
+  pinyin: { src: '/adventure/zones/pinyin.webp', width: 796, height: 720, standeeHeight: 3.0 },
+  words: { src: '/adventure/zones/words.webp', width: 842, height: 720, standeeHeight: 2.95 },
+  numbers: { src: '/adventure/zones/numbers.webp', width: 575, height: 720, standeeHeight: 3.4 },
+  cases: { src: '/adventure/zones/cases.webp', width: 501, height: 720, standeeHeight: 3.5 },
+  training: { src: '/adventure/zones/training.webp', width: 437, height: 720, standeeHeight: 3.8 },
+};
+
+/** 按区域 id 取立绘；未知 id（例如未来新增区域）返回 undefined，调用方自己兜底。 */
+export function zoneArt(id: string | undefined | null): ZoneArt | undefined {
+  if (!id) return undefined;
+  return ZONE_ART[id];
+}
+
 /** 不加载 three 的 WebGL 能力探测；jsdom / 老设备返回 false。 */
 export function supportsWebGL(): boolean {
   try {

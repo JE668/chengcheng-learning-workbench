@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CAMERA_VIEW_ORDER,
+  ZONE_ART,
   lockMessage,
   supportsWebGL,
+  zoneArt,
   zoneAriaLabel,
   zoneCta,
   type IslandZone,
@@ -65,6 +67,23 @@ describe('adventure-3d-model', () => {
 
   it('镜头书签固定三个，快捷键顺序与标签一一对应', () => {
     expect(CAMERA_VIEW_ORDER).toEqual(['overview', 'low', 'castle']);
+  });
+
+  it('五个区域都有透明立绘资产，路径、像素尺寸与台地比例都合法', () => {
+    expect(Object.keys(ZONE_ART)).toEqual(['pinyin', 'words', 'numbers', 'cases', 'training']);
+    for (const id of Object.keys(ZONE_ART)) {
+      const art = ZONE_ART[id];
+      expect(art.src).toBe('/adventure/zones/' + id + '.webp');
+      expect(art.height).toBe(720);
+      expect(art.width).toBeGreaterThan(400);
+      expect(art.standeeHeight).toBeGreaterThanOrEqual(2);
+      expect(art.standeeHeight).toBeLessThanOrEqual(4);
+    }
+    // 越靠后的区域越窄越高（城堡塔楼），立绘宽度顺序要和台地视觉重量一致。
+    expect(ZONE_ART.training.width).toBeLessThan(ZONE_ART.words.width);
+    expect(zoneArt('pinyin')?.src).toBe('/adventure/zones/pinyin.webp');
+    expect(zoneArt('unknown')).toBeUndefined();
+    expect(zoneArt(null)).toBeUndefined();
   });
 
   it('supportsWebGL：拿不到上下文或抛错时返回 false', () => {
