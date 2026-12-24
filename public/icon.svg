@@ -1,10 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f472b6"/>
-      <stop offset="1" stop-color="#a855f7"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9d2"/>
+      <stop offset="1" stop-color="#f6b48a"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <text x="50%" y="56%" font-size="300" text-anchor="middle" dominant-baseline="central">🏰</text>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="104" cy="118" rx="50" ry="32" fill="#fffaf2" opacity="0.85"/>
+  <ellipse cx="404" cy="100" rx="56" ry="34" fill="#fffaf2" opacity="0.85"/>
+  <ellipse cx="256" cy="422" rx="196" ry="50" fill="#a9d6b8"/>
+  <ellipse cx="256" cy="436" rx="150" ry="26" fill="#93c9a9" opacity="0.6"/>
+  <!-- 侧塔 -->
+  <rect x="112" y="240" width="76" height="166" rx="12" fill="#fff6ea"/>
+  <rect x="324" y="240" width="76" height="166" rx="12" fill="#fff6ea"/>
+  <polygon points="98,248 150,148 202,248" fill="#ee8f6b"/>
+  <polygon points="310,248 362,148 414,248" fill="#cbb6e4"/>
+  <!-- 主楼 -->
+  <rect x="186" y="196" width="140" height="206" rx="14" fill="#fff6ea"/>
+  <polygon points="166,204 256,86 256,204" fill="#f4a274"/>
+  <polygon points="346,204 256,86 256,204" fill="#ee8f6b"/>
+  <!-- 拱门 -->
+  <path d="M224 402 v-72 a32 32 0 0 1 64 0 v72 z" fill="#c98b62"/>
+  <circle cx="272" cy="358" r="5" fill="#f6c56b"/>
+  <!-- 亮灯小窗 -->
+  <rect x="238" y="232" width="36" height="44" rx="12" fill="#f6c56b"/>
+  <rect x="139" y="278" width="22" height="32" rx="8" fill="#f6c56b"/>
+  <rect x="351" y="278" width="22" height="32" rx="8" fill="#f6c56b"/>
+  <rect x="238" y="300" width="36" height="40" rx="12" fill="#f6c56b" opacity="0.55"/>
+  <!-- 小旗 -->
+  <line x1="256" y1="86" x2="256" y2="44" stroke="#b0855f" stroke-width="7" stroke-linecap="round"/>
+  <polygon points="256,46 304,60 256,76" fill="#f6c56b"/>
+  <!-- 台阶 -->
+  <rect x="204" y="396" width="104" height="15" rx="7" fill="#f3d9c2"/>
 </svg>

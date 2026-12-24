@@ -36,7 +36,7 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
         top: '-5%',
         animationDelay: prandAt(i, 1) * 1.5 + 's',
         animationDuration: 1.5 + prandAt(i, 2) * 2 + 's',
-        background: ['#FF6B8A', '#C084FC', '#22D3EE', '#FBBF24', '#34D399', '#FB923C'][i % 6],
+        background: ['#f8b27a', '#ee8f6b', '#9ed1bb', '#f6c56b', '#cbb6e4', '#8fc4e8'][i % 6],
         width: 8 + prandAt(i, 3) * 8 + 'px',
         height: 8 + prandAt(i, 4) * 8 + 'px',
         borderRadius: i % 3 === 0 ? '50%' : '2px',

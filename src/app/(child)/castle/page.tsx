@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { HarvestBtn } from '@/components/castle-client';
 import { useOfflineStore } from '@/lib/stores';
@@ -17,6 +18,20 @@ import { AchievementTab, type Badge } from './components/AchievementTab';
 import { TimeGlassRequestBtn } from './components/TimeGlass';
 import { TABS, type StateView, type CastleTab } from './components/types';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
+
+/** 3D 外景懒加载：three 只在 /castle 的浏览器端按需拉取，不进本路由首屏。 */
+const CastleExterior3D = dynamic(
+  () => import('@/components/castle/CastleExterior3D').then((m) => m.CastleExterior3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        data-testid="castle-3d-loading"
+        className="mb-4 h-[220px] animate-pulse rounded-[2rem] bg-gradient-to-b from-[#dcefff] via-[#fff1e2] to-[#ffe4dc] opacity-90 sm:h-[300px]"
+      />
+    ),
+  }
+);
 
 export default function CastlePage() {
   const router = useRouter();
@@ -116,6 +131,9 @@ export default function CastlePage() {
           <span className="text-xs text-[#6b5040]">连续打卡 {state.streakDays} 天</span>
         </div>
       </FeltCard>
+
+      {/* 3D 城堡外景：灯笼随繁荣度点亮 */}
+      <CastleExterior3D prosperity={state.prosperity} />
 
       {/* 城堡皮肤切换 */}
       <SkinSwitcher

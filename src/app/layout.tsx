@@ -14,12 +14,40 @@ import { serverLog } from '@/lib/server-log';
 
 export const dynamic = 'force-dynamic';
 
+const SITE_TITLE = '程程学习工作台';
+const SITE_DESC = '奇妙萌可主题的儿童学习工作台：闯关答题、3D 萌可浮岛、毛毡城堡养成';
+
 export const metadata = {
-  title: '程程学习工作台',
-  description: '奇妙萌可主题的儿童学习工作台',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: SITE_TITLE,
+  description: SITE_DESC,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESC,
+    type: 'website',
+    locale: 'zh_CN',
+    siteName: SITE_TITLE,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: '程程学习工作台 · 毛毡城堡与闯关乐园',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESC,
+    images: ['/og-image.png'],
+  },
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: '/icon-192.png',
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
     shortcut: '/icon-192.png',
     apple: '/apple-touch-icon.png',
   },
@@ -30,7 +58,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#a855f7',
+  themeColor: '#f2a66a',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

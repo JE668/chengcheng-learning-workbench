@@ -1,15 +1,15 @@
 {
   "name": "程程学习工作台",
   "short_name": "程程学习",
-  "description": "奇妙萌可主题的儿童学习工作台",
+  "description": "奇妙萌可主题的儿童学习工作台：闯关答题、3D 萌可浮岛与毛毡城堡养成",
   "id": "/",
   "scope": "/",
   "start_url": "/home",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "browser"],
   "orientation": "any",
-  "background_color": "#FFF7ED",
-  "theme_color": "#a855f7",
+  "background_color": "#fff6ec",
+  "theme_color": "#f2a66a",
   "categories": ["education", "kids"],
   "icons": [
     {
