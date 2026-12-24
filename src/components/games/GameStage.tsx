@@ -15,13 +15,31 @@ export default function GameStage({
   children,
   className = 'p-4 md:p-6',
   testId,
+  tone = 'night',
 }: {
   children: React.ReactNode;
   /** 内容区内边距（默认 p-4 md:p-6） */
   className?: string;
   /** 给这个游戏自己的 testid 用（默认不加，避免和游戏根节点重名） */
   testId?: string;
+  /** night = 深紫夜景（默认，多数游戏）；felt = 奶油毛毡浅色舞台 */
+  tone?: 'night' | 'felt';
 }) {
+  if (tone === 'felt') {
+    return (
+      <div
+        data-testid={testId}
+        data-tone="felt"
+        className="relative select-none overflow-hidden rounded-[1.6rem] border-2 border-[#f3d9c2] bg-[#fff6ec] text-[#5b4032] shadow-[0_14px_30px_-18px_rgba(150,96,66,0.5)]"
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,#fffdf8_0%,#fff2e2_60%,#fbe6d2_100%)]"
+        />
+        <div className={'relative ' + className}>{children}</div>
+      </div>
+    );
+  }
   return (
     <div
       data-testid={testId}

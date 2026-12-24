@@ -34,11 +34,11 @@ export function GaHud({
   const low = battery <= 2;
   const dark = tone === 'dark';
   const cls = {
-    time: dark ? 'text-amber-200' : 'text-violet-900',
-    battery: dark ? 'text-amber-200' : 'text-amber-700',
-    track: dark ? 'bg-white/25' : 'bg-gray-200',
-    score: dark ? 'text-white' : 'text-rose-600',
-    extra: dark ? 'text-white/70' : 'text-gray-500',
+    time: dark ? 'text-amber-200' : 'text-[#5b4032]',
+    battery: dark ? 'text-amber-200' : 'text-[#a35f0f]',
+    track: dark ? 'bg-white/25' : 'bg-[#f0e2d3]',
+    score: dark ? 'text-white' : 'text-[#b0523a]',
+    extra: dark ? 'text-white/70' : 'text-[#6b5040]',
   };
   return (
     <div className="mb-4" data-testid="ga-hud">
@@ -54,7 +54,7 @@ export function GaHud({
             <span
               className={
                 'block h-full rounded-full transition-all ' +
-                (low ? 'bg-rose-500' : 'bg-emerald-500')
+                (low ? 'bg-[#e98a8a]' : 'bg-[#7fbf9e]')
               }
               style={{ width: pct + '%' }}
             />

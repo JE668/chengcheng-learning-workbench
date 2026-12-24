@@ -70,7 +70,7 @@ export function Protractor({ angle, disabled = false, onChange }: ProtractorProp
     <div
       data-testid="protractor"
       data-angle={angle}
-      className="mt-3 rounded-2xl bg-sky-50 p-3 ring-1 ring-sky-200"
+      className="mt-3 rounded-2xl bg-[#eaf4fb] p-3 ring-1 ring-[#bfdcf0]"
     >
       <div
         ref={boxRef}
@@ -195,7 +195,7 @@ export function Protractor({ angle, disabled = false, onChange }: ProtractorProp
           data-testid="protractor-dec10"
           onClick={() => nudge(-10)}
           disabled={disabled || angle <= 0}
-          className="h-10 w-12 rounded-xl bg-white text-base font-black text-sky-800 shadow ring-1 ring-sky-200 active:scale-95 disabled:opacity-40"
+          className="h-10 w-12 rounded-xl bg-white text-base font-black text-[#22516e] shadow ring-1 ring-[#bfdcf0] active:scale-95 disabled:opacity-40"
         >
           −10
         </button>
@@ -205,14 +205,14 @@ export function Protractor({ angle, disabled = false, onChange }: ProtractorProp
           onClick={() => nudge(-1)}
           disabled={disabled || angle <= 0}
           aria-label="退一度"
-          className="h-10 w-12 rounded-xl bg-white text-base font-black text-sky-800 shadow ring-1 ring-sky-200 active:scale-95 disabled:opacity-40"
+          className="h-10 w-12 rounded-xl bg-white text-base font-black text-[#22516e] shadow ring-1 ring-[#bfdcf0] active:scale-95 disabled:opacity-40"
         >
           −1
         </button>
         <span
           data-testid="protractor-readout"
           data-angle={angle}
-          className="min-w-24 rounded-xl bg-white px-3 py-1.5 text-2xl font-black text-sky-900 shadow-inner ring-1 ring-sky-200"
+          className="min-w-24 rounded-xl bg-white px-3 py-1.5 text-2xl font-black text-[#1b4157] shadow-inner ring-1 ring-[#bfdcf0]"
         >
           {angle}°
         </span>
@@ -222,7 +222,7 @@ export function Protractor({ angle, disabled = false, onChange }: ProtractorProp
           onClick={() => nudge(1)}
           disabled={disabled || angle >= 180}
           aria-label="进一度"
-          className="h-10 w-12 rounded-xl bg-white text-base font-black text-sky-800 shadow ring-1 ring-sky-200 active:scale-95 disabled:opacity-40"
+          className="h-10 w-12 rounded-xl bg-white text-base font-black text-[#22516e] shadow ring-1 ring-[#bfdcf0] active:scale-95 disabled:opacity-40"
         >
           +1
         </button>
@@ -231,12 +231,12 @@ export function Protractor({ angle, disabled = false, onChange }: ProtractorProp
           data-testid="protractor-inc10"
           onClick={() => nudge(10)}
           disabled={disabled || angle >= 180}
-          className="h-10 w-12 rounded-xl bg-white text-base font-black text-sky-800 shadow ring-1 ring-sky-200 active:scale-95 disabled:opacity-40"
+          className="h-10 w-12 rounded-xl bg-white text-base font-black text-[#22516e] shadow ring-1 ring-[#bfdcf0] active:scale-95 disabled:opacity-40"
         >
           +10
         </button>
       </div>
-      <p className="mt-1.5 text-center text-xs font-bold text-sky-700">
+      <p className="mt-1.5 text-center text-xs font-bold text-[#2f6b8a]">
         在量角器上拖动红色指针，或按 ± 微调
       </p>
     </div>

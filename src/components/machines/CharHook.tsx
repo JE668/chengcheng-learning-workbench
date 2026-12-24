@@ -61,22 +61,22 @@ export function CharHook({ head, correct, locked = false, onAnswer }: CharHookPr
   return (
     <div
       data-testid="char-hook"
-      className="mt-3 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-200"
+      className="mt-3 rounded-2xl bg-[#fdf3e7] p-3 ring-1 ring-[#ecd6c1]"
     >
       <div className="flex items-center justify-center gap-1.5">
-        <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-3xl font-black text-violet-900 ring-1 ring-violet-200">
+        <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-3xl font-black text-[#4f3a2c] ring-1 ring-[#ecd6c1]">
           {head}
         </span>
-        <span className="text-xl font-black text-violet-400">→</span>
+        <span className="text-xl font-black text-[#b9a795]">→</span>
         <span
           data-testid="hook-slot"
           data-filled={hung ? '1' : '0'}
-          className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-dashed border-violet-300 bg-white/70 text-3xl font-black text-violet-900"
+          className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-dashed border-[#e2c9ae] bg-white/70 text-3xl font-black text-[#4f3a2c]"
         >
           {hung ?? '?'}
         </span>
       </div>
-      <p className="mt-1.5 text-center text-xs font-bold text-violet-700">
+      <p className="mt-1.5 text-center text-xs font-bold text-[#7a5a44]">
         挑一个字挂上去，接出一个词
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -88,7 +88,7 @@ export function CharHook({ head, correct, locked = false, onAnswer }: CharHookPr
             data-letter={char}
             onClick={() => hang(char)}
             disabled={locked || hung !== null}
-            className="h-14 w-14 rounded-xl bg-white text-3xl font-black text-violet-800 shadow ring-1 ring-violet-200 transition active:scale-95 disabled:opacity-40"
+            className="h-14 w-14 rounded-xl bg-white text-3xl font-black text-[#5b4032] shadow ring-1 ring-[#ecd6c1] transition active:scale-95 disabled:opacity-40"
           >
             {char}
           </button>

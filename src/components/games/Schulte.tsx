@@ -119,18 +119,18 @@ export default function Schulte({
     String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0');
 
   return (
-    <GameStage className="p-6 text-center">
+    <GameStage tone="felt" className="p-6 text-center">
       <GaHud
-        tone="dark"
+        tone="light"
         battery={ga.battery}
         maxBattery={ga.maxBattery}
         score={ga.score}
         streak={ga.streak}
         extra={'下一个 ' + next}
       />
-      <div className="mb-3 font-bold text-amber-100">⏱️ {fmt}</div>
-      <p className="text-lg text-white/75 mb-4">
-        按顺序点出 <span className="font-extrabold text-sky-300">1 → {size * size}</span>
+      <div className="mb-3 font-bold text-[#5b4032]">⏱️ {fmt}</div>
+      <p className="mb-4 text-lg text-[#6b5040]">
+        按顺序点出 <span className="font-extrabold text-[#2f6b8a]">1 → {size * size}</span>
         ，越快越好！
       </p>
       <div
@@ -149,10 +149,10 @@ export default function Schulte({
               className={
                 'aspect-square rounded-2xl text-2xl md:text-3xl font-black flex items-center justify-center transition ' +
                 (isDone
-                  ? 'bg-emerald-600 text-white opacity-60'
+                  ? 'bg-[#c9e8d5] text-[#225c48] opacity-70 shadow-[0_2px_0_#a9d6bd]'
                   : isNext
-                    ? 'bg-gradient-to-br from-moko-yellow to-moko-gold text-white shadow-lg scale-105'
-                    : 'bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow hover:scale-105')
+                    ? 'scale-105 bg-gradient-to-b from-[#ffd27a] to-[#f2a66a] text-[#4a2c1c] shadow-[0_4px_0_#c97c48]'
+                    : 'bg-white text-[#4f3a2c] shadow-[0_3px_0_#e2c9ae] ring-1 ring-[#f0dcc8] hover:scale-105 active:translate-y-0.5')
               }
             >
               {n}
@@ -163,13 +163,13 @@ export default function Schulte({
       <div className="mt-4 flex items-center justify-center gap-3">
         <button
           onClick={restart}
-          className="px-5 py-2 rounded-full bg-moko-violet/10 text-amber-100 font-bold hover:bg-white/20 active:scale-95 transition"
+          className="rounded-full bg-white px-5 py-2 font-bold text-[#5b4032] shadow-[0_3px_0_#e2c9ae] ring-1 ring-[#f0dcc8] transition hover:bg-[#fdf3e7] active:scale-95"
         >
           🔀 换一批
         </button>
       </div>
       {mistakes > 0 && (
-        <p className="text-sm text-white/60 mt-3">点错 {mistakes} 次（会扣一点分）</p>
+        <p className="mt-3 text-sm text-[#6b5040]">点错 {mistakes} 次（会扣一点分）</p>
       )}
     </GameStage>
   );

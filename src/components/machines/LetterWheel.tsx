@@ -13,9 +13,9 @@ const RADIUS = 96;
 
 function ringCls(active: boolean): string {
   if (active) {
-    return 'absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full text-sm font-black transition scale-125 bg-gradient-to-r from-moko-yellow to-moko-gold text-white shadow';
+    return 'absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full text-sm font-black transition scale-125 bg-gradient-to-r from-[#f8b27a] to-[#ee8f6b] text-[#4a2c1c] shadow-[0_3px_0_#c97c48] shadow';
   }
-  return 'absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full text-sm font-black transition bg-white text-violet-700 shadow-sm ring-1 ring-violet-200';
+  return 'absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white text-sm font-black text-[#5b4032] shadow-[0_2px_0_#e2c9ae] ring-1 ring-[#ecd6c1] transition';
 }
 
 export function LetterWheel({ letters, locked = false, onAnswer }: LetterWheelProps) {
@@ -42,7 +42,7 @@ export function LetterWheel({ letters, locked = false, onAnswer }: LetterWheelPr
   return (
     <div
       data-testid="letter-wheel"
-      className="mt-3 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-200"
+      className="mt-3 rounded-2xl bg-[#fdf3e7] p-3 ring-1 ring-[#ecd6c1]"
     >
       <div className="flex items-center justify-center gap-3">
         <button
@@ -51,16 +51,16 @@ export function LetterWheel({ letters, locked = false, onAnswer }: LetterWheelPr
           onClick={() => move(-1)}
           disabled={locked}
           aria-label="往前一格"
-          className="h-10 w-10 rounded-full bg-white text-lg font-black text-violet-700 shadow active:scale-90 disabled:opacity-40"
+          className="h-10 w-10 rounded-full bg-white text-lg font-black text-[#7a5a44] shadow active:scale-90 disabled:opacity-40"
         >
           ◀
         </button>
         <div className="flex min-w-20 flex-col items-center">
-          <span className="text-[10px] font-bold text-violet-500">指针指到</span>
+          <span className="text-[10px] font-bold text-[#a08a78]">指针指到</span>
           <span
             data-testid="wheel-current"
             data-letter={current}
-            className="text-4xl font-black text-violet-900"
+            className="text-4xl font-black text-[#4f3a2c]"
           >
             {current}
           </span>
@@ -71,7 +71,7 @@ export function LetterWheel({ letters, locked = false, onAnswer }: LetterWheelPr
           onClick={() => move(1)}
           disabled={locked}
           aria-label="往后一格"
-          className="h-10 w-10 rounded-full bg-white text-lg font-black text-violet-700 shadow active:scale-90 disabled:opacity-40"
+          className="h-10 w-10 rounded-full bg-white text-lg font-black text-[#7a5a44] shadow active:scale-90 disabled:opacity-40"
         >
           ▶
         </button>
@@ -108,7 +108,7 @@ export function LetterWheel({ letters, locked = false, onAnswer }: LetterWheelPr
           onAnswer(current);
         }}
         disabled={locked}
-        className="mt-1 w-full rounded-xl bg-gradient-to-r from-moko-purple to-moko-violet py-2.5 text-base font-black text-white shadow active:scale-95 disabled:opacity-50"
+        className="mt-1 w-full rounded-xl bg-gradient-to-r from-[#f8b27a] to-[#ee8f6b] py-2.5 text-base font-black text-[#4a2c1c] shadow-[0_3px_0_#c97c48] active:scale-95 disabled:opacity-50"
       >
         {'就是 ' + current + ' ✓'}
       </button>

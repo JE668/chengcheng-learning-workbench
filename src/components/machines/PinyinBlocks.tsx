@@ -143,14 +143,14 @@ export function PinyinBlocks({
   const blockCls = (active: boolean) =>
     'h-12 min-w-12 rounded-xl px-3 text-xl font-black shadow transition active:scale-95 ' +
     (active
-      ? 'bg-gradient-to-r from-moko-yellow to-moko-gold text-white'
-      : 'bg-white text-violet-800 ring-1 ring-violet-200');
+      ? 'bg-gradient-to-r from-[#f8b27a] to-[#ee8f6b] text-[#4a2c1c] shadow-[0_3px_0_#c97c48]'
+      : 'bg-white text-[#5b4032] ring-1 ring-[#ecd6c1]');
 
   return (
     <div
       data-testid="pinyin-blocks"
       className={
-        'mt-3 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-200 ' +
+        'mt-3 rounded-2xl bg-[#fdf3e7] p-3 ring-1 ring-[#ecd6c1] ' +
         (shake ? 'animate-[mokoShake_0.4s_ease-in-out]' : '')
       }
     >
@@ -158,20 +158,20 @@ export function PinyinBlocks({
         <span
           data-testid="pb-init-slot"
           data-filled={pickInit ? '1' : '0'}
-          className="flex h-12 min-w-12 items-center justify-center rounded-xl border-2 border-dashed border-violet-300 bg-white/70 px-3 text-xl font-black text-violet-900"
+          className="flex h-12 min-w-12 items-center justify-center rounded-xl border-2 border-dashed border-[#e2c9ae] bg-white/70 px-3 text-xl font-black text-[#4f3a2c]"
         >
           {pickInit ?? '声母'}
         </span>
-        <span className="text-xl font-black text-violet-400">＋</span>
+        <span className="text-xl font-black text-[#b9a795]">＋</span>
         <span
           data-testid="pb-final-slot"
           data-filled={pickFinal ? '1' : '0'}
-          className="flex h-12 min-w-12 items-center justify-center rounded-xl border-2 border-dashed border-violet-300 bg-white/70 px-3 text-xl font-black text-violet-900"
+          className="flex h-12 min-w-12 items-center justify-center rounded-xl border-2 border-dashed border-[#e2c9ae] bg-white/70 px-3 text-xl font-black text-[#4f3a2c]"
         >
           {pickFinal ?? '韵母'}
         </span>
-        <span className="text-xl font-black text-violet-400">＝</span>
-        <span className="flex h-12 min-w-14 items-center justify-center rounded-xl bg-violet-200/70 px-3 text-xl font-black text-violet-900">
+        <span className="text-xl font-black text-[#b9a795]">＝</span>
+        <span className="flex h-12 min-w-14 items-center justify-center rounded-xl bg-[#f0e2d3] px-3 text-xl font-black text-[#4f3a2c]">
           {pickInit && pickFinal ? pickInit + pickFinal : '?'}
         </span>
       </div>
@@ -206,7 +206,7 @@ export function PinyinBlocks({
           </button>
         ))}
       </div>
-      <p data-testid="pb-tip" className="mt-2 text-center text-xs font-bold text-violet-700">
+      <p data-testid="pb-tip" className="mt-2 text-center text-xs font-bold text-[#7a5a44]">
         {tip}
       </p>
     </div>

@@ -48,7 +48,7 @@ function Gems({ n, color }: { n: number; color: string }) {
       {Array.from({ length: n }).map((_, i) => (
         <span
           key={i}
-          className={'w-4 h-4 rounded-full ' + color + ' shadow-[0_1px_0_rgba(0,0,0,0.35)]'}
+          className={'w-4 h-4 rounded-full ' + color + ' shadow-[0_1px_0_rgba(120,80,60,0.3)]'}
         />
       ))}
     </div>
@@ -203,22 +203,19 @@ export default function CompareBalance({
   return (
     <div
       data-testid="compare-balance"
-      className="rounded-3xl p-2.5 pb-[calc(5.75rem_+_env(safe-area-inset-bottom))] text-white shadow-xl sm:p-3 md:pb-3"
-      style={{
-        background: 'radial-gradient(120% 100% at 50% 0%, #3b2360 0%, #241638 55%, #170e26 100%)',
-      }}
+      className="rounded-3xl border-2 border-[#f3d9c2] bg-[#fff6ec] p-2.5 pb-[calc(5.75rem_+_env(safe-area-inset-bottom))] text-[#5b4032] shadow-[0_14px_30px_-18px_rgba(150,96,66,0.5)] sm:p-3 md:pb-3"
     >
       <GaHud
         battery={run.battery}
         maxBattery={cfg.hearts}
         score={run.score}
         streak={run.streak}
-        tone="dark"
+        tone="light"
         extra={rounds.length + ' 秤 · 第 ' + Math.min(idx + 1, rounds.length) + ' 秤'}
       />
 
       {/* 顾客点单 */}
-      <div className="mb-2 rounded-2xl bg-[#fff6e2] p-2.5 text-[#3a2a12] shadow-md">
+      <div className="mb-2 rounded-2xl bg-[#fffdf8] p-2.5 text-[#4f3a2c] shadow-[0_3px_0_#ecd6c1] ring-1 ring-[#f0dcc8]">
         <div className="flex items-center gap-2">
           <span className="text-2xl">{round.customer}</span>
           <p data-testid="order" className="flex-1 text-[13px] font-bold leading-snug">
@@ -231,23 +228,23 @@ export default function CompareBalance({
       <div
         key={shake}
         className={
-          'rounded-3xl bg-black/25 p-2.5 ' +
+          'rounded-3xl bg-[#f6e7d6] p-2.5 ring-1 ring-[#ecd6c1] ' +
           (shake > 0 ? 'animate-[mokoShake_0.4s_ease-in-out]' : '')
         }
       >
         <div className="flex items-center justify-center gap-2">
           <div
-            className="flex-1 rounded-2xl bg-white/10 p-2 text-center transition-transform duration-500"
+            className="flex-1 rounded-2xl bg-white/85 p-2 text-center ring-1 ring-[#f0dcc8] transition-transform duration-500"
             style={{ transform: 'translateY(' + -tilt * 1.1 + 'px)' }}
           >
-            <div className="text-[11px] font-bold text-white/60">左盘</div>
+            <div className="text-[11px] font-bold text-[#3f6f92]">左盘</div>
             <div className="flex justify-center py-1">
-              <Gems n={left} color="bg-fuchsia-400" />
+              <Gems n={left} color="bg-[#e98a8a]" />
             </div>
             <div
               data-testid="gem-left-count"
               data-count={left}
-              className="text-lg font-black text-fuchsia-200"
+              className="text-lg font-black text-[#b0523a]"
             >
               {left} 颗
             </div>
@@ -255,7 +252,7 @@ export default function CompareBalance({
               data-testid="drop-left"
               onClick={() => drop('left')}
               disabled={locked}
-              className={dropCls + 'bg-fuchsia-500/90 text-white'}
+              className={dropCls + 'bg-[#e98a8a] text-[#4a2018] shadow-[0_2px_0_#c96f6f]'}
             >
               ＋ 放这里
             </button>
@@ -265,24 +262,24 @@ export default function CompareBalance({
             <div
               data-testid="beam"
               data-tilt={tilt}
-              className="relative h-2.5 w-20 rounded-full bg-gradient-to-r from-amber-200 to-amber-400 shadow transition-transform duration-500"
+              className="relative h-2.5 w-20 rounded-full bg-gradient-to-r from-[#f3ddc6] via-[#f0c9a5] to-[#e6b58a] shadow-[0_1px_0_rgba(150,96,66,0.35)] transition-transform duration-500"
               style={{ transform: 'rotate(' + tilt + 'deg)' }}
             />
-            <div className="h-12 w-2.5 rounded-b bg-amber-700/70" />
+            <div className="h-12 w-2.5 rounded-b bg-[#c9a184]" />
           </div>
 
           <div
-            className="flex-1 rounded-2xl bg-white/10 p-2 text-center transition-transform duration-500"
+            className="flex-1 rounded-2xl bg-white/85 p-2 text-center ring-1 ring-[#f0dcc8] transition-transform duration-500"
             style={{ transform: 'translateY(' + tilt * 1.1 + 'px)' }}
           >
-            <div className="text-[11px] font-bold text-white/60">右盘</div>
+            <div className="text-[11px] font-bold text-[#8a5a2a]">右盘</div>
             <div className="flex justify-center py-1">
-              <Gems n={right} color="bg-cyan-300" />
+              <Gems n={right} color="bg-[#7fb5de]" />
             </div>
             <div
               data-testid="gem-right-count"
               data-count={right}
-              className="text-lg font-black text-cyan-200"
+              className="text-lg font-black text-[#2f6b8a]"
             >
               {right} 颗
             </div>
@@ -290,46 +287,49 @@ export default function CompareBalance({
               data-testid="drop-right"
               onClick={() => drop('right')}
               disabled={locked}
-              className={dropCls + 'bg-cyan-500/90 text-white'}
+              className={dropCls + 'bg-[#7fb5de] text-[#173a55] shadow-[0_2px_0_#5f95bd]'}
             >
               ＋ 放这里
             </button>
           </div>
         </div>
 
-        <div className="mt-2 flex items-center justify-between rounded-xl bg-white/10 px-2.5 py-1 text-[11px] font-bold">
-          <span className="text-white/70">宝石池</span>
-          <span data-testid="pool-count" data-count={poolLeft} className="text-amber-200">
+        <div className="mt-2 flex items-center justify-between rounded-xl bg-white/80 px-2.5 py-1 text-[11px] font-bold ring-1 ring-[#f0dcc8]">
+          <span className="text-[#6b5040]">宝石池</span>
+          <span data-testid="pool-count" data-count={poolLeft} className="text-[#a35f0f]">
             {poolLeft} 颗
           </span>
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[12px] font-bold text-white/60">
+      <p className="mt-2 text-center text-[12px] font-bold text-[#6b5040]">
         哪边低就往哪边补一颗，两边一样重就成交～
       </p>
 
       {tip && (
         <p
           data-testid="balance-tip"
-          className="mt-1.5 rounded-xl bg-white/10 px-2 py-1 text-center text-[12px] font-black text-amber-200"
+          className="mt-1.5 rounded-xl bg-[#ffe3a7] px-2 py-1 text-center text-[12px] font-black text-[#7a4a00] ring-1 ring-[#f3cf8a]"
         >
           {tip}
         </p>
       )}
 
       {pop && (
-        <p key={pop.key} className="mt-1 text-center text-sm font-black text-emerald-300">
+        <p key={pop.key} className="mt-1 text-center text-sm font-black text-[#2f7b62]">
           {pop.text}
         </p>
       )}
 
       {phase !== 'shop' && (
-        <div data-testid="balance-result" className="mt-2 rounded-2xl bg-white/12 p-3 text-center">
+        <div
+          data-testid="balance-result"
+          className="mt-2 rounded-2xl bg-white/80 p-3 text-center ring-1 ring-[#f0dcc8]"
+        >
           <div className="text-xl font-black">
             {phase === 'won' ? '⚖️ 收摊啦！' : '💤 机会用完，明天再来'}
           </div>
-          <div className="mt-1 text-xs font-bold text-white/70">本局 {run.score} 分</div>
+          <div className="mt-1 text-xs font-bold text-[#6b5040]">本局 {run.score} 分</div>
         </div>
       )}
     </div>
