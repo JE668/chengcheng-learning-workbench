@@ -1,6 +1,6 @@
 'use client';
 
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 import { MokoAvatar } from '@/components/MokoAvatar';
 import { SeriesCompleteBanner } from '@/components/SeriesCompleteBanner';
 import { MokoCategories } from '@/lib/moko';
@@ -12,7 +12,7 @@ export function GalleryTab({ state }: { state: StateView }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="section-title">📖 萌可图鉴</h2>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-[#6b5040]">
           共 {state.gallery.length} 种　已收集 {state.gallery.filter((g) => g.owned).length}
         </span>
       </div>
@@ -26,9 +26,9 @@ export function GalleryTab({ state }: { state: StateView }) {
             <div className="flex items-center gap-2 mb-3">
               <span className="text-2xl">{cat.emoji}</span>
               <h2 className="section-title">{cat.label}</h2>
-              <span className="text-xs text-gray-500 hidden sm:inline">{cat.desc}</span>
+              <span className="text-xs text-[#6b5040] hidden sm:inline">{cat.desc}</span>
               <span
-                className={`text-[11px] font-black px-2 py-0.5 rounded-full ml-auto ${complete ? 'bg-moko-gold text-amber-950' : 'bg-gray-100 text-gray-500'}`}
+                className={`text-[11px] font-black px-2 py-0.5 rounded-full ml-auto ${complete ? 'bg-[#fde3a7] text-[#6e4600]' : 'bg-[#f3e8dc] text-[#6b5040]'}`}
               >
                 {complete ? '👑 系列全齐' : `${ownedCount}/${items.length}`}
               </span>
@@ -47,9 +47,9 @@ export function GalleryTab({ state }: { state: StateView }) {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {items.map((g) => (
-                <ClayCard
+                <FeltCard
                   key={g.key}
-                  theme="purple"
+                  tone="lilac"
                   className={`text-center ${g.owned ? '' : 'opacity-70'}`}
                 >
                   <MokoAvatar
@@ -60,9 +60,11 @@ export function GalleryTab({ state }: { state: StateView }) {
                     owned={g.owned}
                     className="mx-auto"
                   />
-                  <div className="font-bold text-violet-900 text-sm mt-1">{g.name}</div>
-                  <div className="text-xs text-gray-500">{g.owned ? '已收集 ✅' : '未解锁 🔒'}</div>
-                </ClayCard>
+                  <div className="font-bold text-[#5b4032] text-sm mt-1">{g.name}</div>
+                  <div className="text-xs text-[#6b5040]">
+                    {g.owned ? '已收集 ✅' : '未解锁 🔒'}
+                  </div>
+                </FeltCard>
               ))}
             </div>
           </div>

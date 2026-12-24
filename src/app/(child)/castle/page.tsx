@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { HarvestBtn } from '@/components/castle-client';
 import { useOfflineStore } from '@/lib/stores';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 import { PageHeader } from '@/components/PageHeader';
 
 import { CastleSkeleton, PenaltyAlert } from './components/CastleChrome';
@@ -71,7 +71,7 @@ export default function CastlePage() {
       <PageHeader
         title="🏰 萌可城堡"
         actions={
-          <div className="text-xs sm:text-sm font-bold text-rose-600">
+          <div className="text-xs sm:text-sm font-bold text-[#7a5a44]">
             ☀️ {state.sunlight} · ⭐ {state.starCoins} · 🛡️ {state.shieldEquipped}
             {state.freezeCount > 0 && ` · 🧊 ×${state.freezeCount}`}
           </div>
@@ -92,16 +92,16 @@ export default function CastlePage() {
       )}
 
       {/* 繁荣度 + 收获 */}
-      <ClayCard className="mb-4">
+      <FeltCard className="mb-4">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-sm text-gray-600">城堡繁荣度</span>
-          <div className="flex-1 h-3 rounded-full bg-moko-cream overflow-hidden">
+          <span className="text-sm text-[#6b5040]">城堡繁荣度</span>
+          <div className="flex-1 h-3 rounded-full bg-[#f0e2d3] overflow-hidden">
             <div
-              className="h-full prosperity-sparkle bg-gradient_to_r from-moko-yellow via-moko-pink to-moko-violet"
+              className="h-full prosperity-sparkle bg-gradient-to-r from-[#ffd27a] via-[#f2a66a] to-[#e98a8a]"
               style={{ width: `${Math.min(100, state.prosperity * 4)}%` }}
             />
           </div>
-          <span className="text-sm font-bold text-violet-900">{state.prosperity}</span>
+          <span className="text-sm font-bold text-[#5b4032]">{state.prosperity}</span>
         </div>
         <div className="mt-3">
           <HarvestBtn
@@ -113,9 +113,9 @@ export default function CastlePage() {
           />
         </div>
         <div className="flex items-center justify-between mt-2">
-          <span className="text-xs text-gray-500">连续打卡 {state.streakDays} 天</span>
+          <span className="text-xs text-[#6b5040]">连续打卡 {state.streakDays} 天</span>
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {/* 城堡皮肤切换 */}
       <SkinSwitcher
@@ -131,14 +131,14 @@ export default function CastlePage() {
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={`px-4 py-2 rounded-full font-bold whitespace-nowrap ${tab === k ? 'bg-rose-600 text-white' : 'bg-white text-violet-900 shadow'}`}
+            className={`px-4 py-2 rounded-full font-bold whitespace-nowrap ${tab === k ? 'bg-[#f2a66a] text-[#4a2c1c] shadow-[0_3px_0_#c97c48]' : 'bg-white text-[#5b4032] shadow'}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      {msg && <p className="text-sm text-violet-900 font-semibold mb-3">{msg}</p>}
+      {msg && <p className="text-sm text-[#5b4032] font-semibold mb-3">{msg}</p>}
 
       {/* ===== 大厅 ===== */}
       {tab === 'hall' && <HallTab state={state} />}

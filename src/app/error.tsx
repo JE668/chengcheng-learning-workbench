@@ -21,23 +21,23 @@ export default function RootError({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center text-center px-6 bg-moko-cream">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#fff6ec] px-6 text-center text-[#5b4032]">
       <div className="text-6xl mb-4">🧸</div>
-      <h2 className="text-2xl font-black text-violet-900 mb-2">哎呀，萌可迷路了～</h2>
-      <p className="text-gray-500 mb-1 max-w-md">页面出了点小问题，可以重试一下，或回萌可小屋。</p>
-      <p className="text-xs text-gray-500 mb-6 max-w-md">
+      <h2 className="mb-2 text-2xl font-black text-[#5b4032]">哎呀，萌可迷路了～</h2>
+      <p className="mb-1 max-w-md text-[#6b5040]">页面出了点小问题，可以重试一下，或回萌可小屋。</p>
+      <p className="mb-6 max-w-md text-xs text-[#8a7565]">
         （如反复出现，请按 F12 把 Console 里的红色报错发我）
       </p>
       <div className="flex gap-3">
         <button
           onClick={reset}
-          className="px-5 py-3 rounded-2xl bg-rose-600 text-white font-bold shadow hover:opacity-90 active:scale-95 transition"
+          className="rounded-2xl bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-5 py-3 font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition hover:opacity-95 active:translate-y-0.5"
         >
           ↻ 重试
         </button>
         <Link
           href="/home"
-          className="px-5 py-3 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-violet-900 font-bold hover:bg-moko-purple/5"
+          className="rounded-2xl border-2 border-[#ecd6c1] bg-white px-5 py-3 font-bold text-[#5b4032] shadow-[0_4px_0_#ecd6c1] hover:bg-[#fdf3e7]"
         >
           🏠 回萌可小屋
         </Link>

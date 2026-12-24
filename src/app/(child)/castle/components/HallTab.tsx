@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 import { MokoAvatar } from '@/components/MokoAvatar';
 import { EmptyState } from '@/components/EmptyState';
 import { determineFrame, determineBadge, STAGE_LABEL, type StateView } from './types';
@@ -9,8 +9,8 @@ import { determineFrame, determineBadge, STAGE_LABEL, type StateView } from './t
 /** 大厅：入驻萌可 + 捣蛋萌可捣乱动画 + 皮肤背景 */
 export function HallTab({ state }: { state: StateView }) {
   return (
-    <ClayCard
-      theme="gold"
+    <FeltCard
+      tone="sand"
       className={`relative overflow-hidden p-0 ${state.shieldEquipped > 0 ? 'shield-glow' : ''}`}
     >
       <div
@@ -25,7 +25,7 @@ export function HallTab({ state }: { state: StateView }) {
                 alt={t.name}
                 width={64}
                 height={64}
-                className="trouble-fly absolute w-16 h-16 rounded-full border-2 border-red-400 shadow-lg"
+                className="trouble-fly absolute w-16 h-16 rounded-full border-2 border-[#e8a08a] shadow-lg"
                 style={{
                   // 取模：捣乱萌可再多也只能在卡内游走，否则绝对定位会把卡片 scrollWidth 撑到几千 px
                   top: `${10 + (i % 4) * 18}%`,
@@ -58,18 +58,18 @@ export function HallTab({ state }: { state: StateView }) {
                   {'🖤'.repeat(3 - r.mood)}
                 </div>
               </div>
-              <div className="font-bold text-violet-900 text-sm mt-1">{r.name}</div>
-              <div className="text-xs text-gray-500">{STAGE_LABEL[r.stage]}</div>
+              <div className="font-bold text-[#5b4032] text-sm mt-1">{r.name}</div>
+              <div className="text-xs text-[#6b5040]">{STAGE_LABEL[r.stage]}</div>
               {r.stage !== 'friend' && (
-                <div className="h-1.5 rounded-full bg-white/70 mt-1 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-[#f0e2d3] mt-1 overflow-hidden">
                   <div
-                    className="h-full bg-moko-mint transition-all duration-700"
+                    className="h-full bg-[#7fbf9e] transition-all duration-700"
                     style={{ width: `${Math.round(r.progress * 100)}%` }}
                   />
                 </div>
               )}
               {r.stage === 'friend' && (
-                <div className="text-xs text-emerald-700 font-bold mt-1">产出 ⭐</div>
+                <div className="text-xs text-[#2f7b62] font-bold mt-1">产出 ⭐</div>
               )}
             </div>
           ))}
@@ -83,11 +83,11 @@ export function HallTab({ state }: { state: StateView }) {
         </div>
       </div>
       {state.troublemakers.length > 0 && (
-        <p className="text-red-500 font-bold text-sm mt-3">
+        <p className="text-[#9a4034] font-bold text-sm mt-3">
           ⚠️ {state.troublemakers.length}{' '}
           只捣蛋萌可溜进城堡捣乱！快在背包用魔法喷雾，和乐美一起把它们捉回去，或请爸爸妈妈补作业。
         </p>
       )}
-    </ClayCard>
+    </FeltCard>
   );
 }

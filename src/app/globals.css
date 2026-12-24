@@ -693,10 +693,10 @@ body {
 
 .page-title {
   /* 2026-11-29 配色统一：标题统一深墨紫，不再用浅紫 #a78bfa */
-  @apply text-3xl font-black text-[#4c1d95];
+  @apply text-3xl font-black text-[#5b4032];
 }
 .section-title {
-  @apply text-xl font-black text-[#4c1d95];
+  @apply text-xl font-black text-[#5b4032];
 }
 .subtle {
   @apply text-sm text-[var(--color-text-tertiary)];
@@ -748,16 +748,16 @@ body {
 }
 
 .empty-state {
-  @apply flex flex-col items-center justify-center text-center py-12 px-6 text-gray-400;
+  @apply flex flex-col items-center justify-center text-center py-12 px-6 text-[#8a7565];
 }
 .empty-state .es-emoji {
   @apply text-5xl mb-3;
 }
 .empty-state .es-title {
-  @apply font-black text-purple-600 text-lg;
+  @apply font-black text-[#7a5a44] text-lg;
 }
 .empty-state .es-desc {
-  @apply text-sm mt-1 max-w-xs;
+  @apply text-sm mt-1 max-w-xs text-[#8a7565];
 }
 
 /* 孩子端环境光（2026-10-19 方案 A 调和）：与黏土底色 #fff5f0 同族的
@@ -777,7 +777,7 @@ body {
   background: #fff7ed;
 }
 ::-webkit-scrollbar-thumb {
-  background: #ff8fc6;
+  background: #e8b58f;
   border-radius: 4px;
 }
 
@@ -805,10 +805,10 @@ body {
 
 .castle-bg {
   background:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.6), transparent 40%),
-    radial-gradient(circle at 80% 30%, rgba(255, 215, 250, 0.7), transparent 45%),
-    linear-gradient(160deg, #ede9fe 0%, #fae8ff 45%, #e0f2fe 100%);
-  box-shadow: inset 0 0 40px rgba(192, 132, 252, 0.25);
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.7), transparent 42%),
+    radial-gradient(circle at 80% 30%, rgba(255, 227, 200, 0.75), transparent 46%),
+    linear-gradient(160deg, #fff3e2 0%, #ffe9d2 48%, #fbdcc6 100%);
+  box-shadow: inset 0 0 40px rgba(210, 150, 110, 0.18);
 }
 
 /* 城堡皮肤样式保持原有... */

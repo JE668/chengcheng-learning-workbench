@@ -18,8 +18,8 @@ export default function GlobalError({
         style={{
           margin: 0,
           fontFamily: 'system-ui, -apple-system, sans-serif',
-          background: '#fdf2f8',
-          color: '#7c3aed',
+          background: '#fff6ec',
+          color: '#5b4032',
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
@@ -31,7 +31,7 @@ export default function GlobalError({
       >
         <div style={{ fontSize: 64, marginBottom: 16 }}>🧸</div>
         <h2 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px' }}>哎呀，萌可迷路了～</h2>
-        <p style={{ color: '#6b7280', margin: '0 0 24px', maxWidth: 420 }}>
+        <p style={{ color: '#6b5040', margin: '0 0 24px', maxWidth: 420 }}>
           出了一点小问题，点下面重试一下吧。
         </p>
         <button
@@ -39,8 +39,8 @@ export default function GlobalError({
           style={{
             padding: '12px 24px',
             borderRadius: 16,
-            background: '#7c3aed',
-            color: '#fff',
+            background: '#ee8f6b',
+            color: '#4a2c1c',
             fontWeight: 700,
             border: 'none',
             cursor: 'pointer',
