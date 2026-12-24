@@ -112,7 +112,7 @@ export default function GameShell({
       Array.from({ length: 12 }).map((_, i) => ({
         key: i,
         left: prandAt(i, 0) * 100 + '%',
-        background: ['#FF5DA0', '#C084FC', '#60A5FA', '#FACC15', '#22D3EE', '#6EE7B7'][i % 6],
+        background: ['#f2a66a', '#e98a8a', '#a7dbc6', '#f6c98a', '#c9b0d8', '#9ccbe6'][i % 6],
         animationDelay: prandAt(i, 1) * 0.5 + 's',
         animationDuration: 2 + prandAt(i, 2) * 2 + 's',
         width: 6 + prandAt(i, 3) * 8 + 'px',
@@ -129,7 +129,8 @@ export default function GameShell({
         left: prandAt(i, 10) * 100 + '%',
         top: prandAt(i, 11) * 100 + '%',
         size: 1.5 + prandAt(i, 12) * 2.5 + 'px',
-        opacity: 0.2 + prandAt(i, 13) * 0.6,
+        opacity: 0.35 + prandAt(i, 13) * 0.5,
+        background: ['#f2a66a', '#e98a8a', '#a7dbc6', '#f6c98a', '#c9b0d8'][i % 5],
         delay: prandAt(i, 14) * 3 + 's',
       })),
     []
@@ -337,13 +338,13 @@ export default function GameShell({
   return (
     <div className="mx-auto max-w-3xl">
       {/* ── 顶屏：星空 + 萌可 + 标题 ─────────────────────────── */}
-      <div className="mb-4 rounded-[2rem] bg-gradient-to-b from-[#2b1055] via-[#5b2a86] to-[#a4508b] p-1 shadow-2xl">
-        <div className="relative overflow-hidden rounded-[1.9rem] bg-gradient-to-b from-[#1b1140]/95 via-[#241552]/95 to-[#3b1f63]/95 px-5 py-5">
+      <div className="mb-4 rounded-[2rem] p-1.5 shadow-xl felt-card felt-peach felt-stitched">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#fffaf2]/85 px-5 py-5">
           <div aria-hidden className="pointer-events-none absolute inset-0">
             {stars.map((s) => (
               <span
                 key={s.key}
-                className="absolute rounded-full bg-white animate-[mokoBounce_3s_ease-in-out_infinite]"
+                className="absolute rounded-full"
                 style={{
                   left: s.left,
                   top: s.top,
@@ -363,31 +364,29 @@ export default function GameShell({
                 width={112}
                 height={112}
                 loading="eager"
-                className="h-16 w-16 rounded-full border-4 border-white/70 object-cover shadow-lg md:h-24 md:w-24"
+                className="h-16 w-16 rounded-full border-4 border-white object-cover shadow-lg md:h-24 md:w-24"
               />
-              <span className="absolute -bottom-1 -right-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-[#3b1f63]">
+              <span className="absolute -bottom-1 -right-1 felt-tag felt-peach felt-stitched">
                 萌可
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black tracking-[0.35em] text-white/40">MINI GAME</p>
-              <h1 className="truncate text-2xl font-black text-white drop-shadow md:text-3xl">
-                {title}
-              </h1>
-              <p className="mt-1 inline-block max-w-full line-clamp-2 rounded-xl bg-black/25 px-3 py-1 text-xs font-bold text-white/75">
+              <p className="text-[10px] font-black tracking-[0.3em] text-[#8a6a55]">MINI GAME</p>
+              <h1 className="truncate text-2xl font-black text-[#5b4032] md:text-3xl">{title}</h1>
+              <p className="mt-1 inline-block max-w-full line-clamp-2 rounded-xl bg-white/75 px-3 py-1 text-xs font-bold text-[#6b5040]">
                 {moko.name}：{moko.line}
               </p>
               {practice && (
                 <p
                   data-testid="ga-practice"
                   data-tag={focusTag}
-                  className="mt-1 inline-block rounded-full bg-emerald-300/20 px-3 py-0.5 text-[11px] font-black text-emerald-200 ring-1 ring-emerald-300/40"
+                  className="mt-1 inline-block rounded-full bg-[#d9f0e2] px-3 py-0.5 text-[11px] font-black text-[#2f6b55] ring-1 ring-[#9ed1bb]"
                 >
                   {'🎯 练习局 · 只练「' + focusTag + '」 · 不计分'}
                   {focusLast && (
                     <span
                       data-testid="ga-practice-last"
-                      className="ml-2 rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-black text-white/80"
+                      className="ml-2 rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-black text-[#5b4032]"
                     >
                       {'上次 ' + focusLast.correct + '/' + focusLast.total}
                     </span>
@@ -401,25 +400,25 @@ export default function GameShell({
 
       {/* ── 关卡链 ────────────────────────────────────────────── */}
       {!started && !finished && (
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#1b1140] to-[#2b1b4d] p-5 shadow-xl">
+        <div className="relative overflow-hidden rounded-[1.75rem] p-5 shadow-xl felt-card felt-cream felt-stitched">
           {/* 📜 萌可委托：把「做题」包进萌可的小故事，孩子是在帮萌可的忙 */}
           {mission && (
-            <div className="mb-5 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/10">
-              <p className="mb-1 text-[11px] font-black tracking-[0.2em] text-amber-300">
+            <div className="mb-5 rounded-2xl bg-white/70 px-4 py-3 ring-1 ring-[#ecd6c1]">
+              <p className="mb-1 text-[11px] font-black tracking-[0.2em] text-[#a1612f]">
                 📜 萌可委托
               </p>
-              <p className="text-sm font-bold leading-relaxed text-white/90">{mission}</p>
+              <p className="text-sm font-bold leading-relaxed text-[#5b4032]">{mission}</p>
               <div className="mt-2 flex items-center gap-2">
-                <span className="shrink-0 text-[11px] font-black text-violet-100">
+                <span className="shrink-0 text-[11px] font-black text-[#7b5a44]">
                   {'💞 和' + moko.name + '的默契 Lv.' + bond.level + ' · ' + bond.title}
                 </span>
-                <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/15">
+                <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#ead6c0]">
                   <span
-                    className="block h-full rounded-full bg-gradient-to-r from-pink-300 to-amber-300"
+                    className="block h-full rounded-full bg-gradient-to-r from-[#f4a26a] to-[#e98a8a]"
                     style={{ width: bond.pct + '%' }}
                   />
                 </span>
-                <span className="shrink-0 text-[11px] font-black text-amber-200">
+                <span className="shrink-0 text-[11px] font-black text-[#9a5a2a]">
                   {bond.maxed ? 'MAX' : bond.toNext + ' 升级'}
                 </span>
               </div>
@@ -428,7 +427,7 @@ export default function GameShell({
           {practice && focusRuns.length > 0 && (
             <FocusTrend runs={focusRuns} tag={focusTag} className="mb-4" />
           )}
-          <p className="mb-4 text-center text-[11px] font-black tracking-[0.3em] text-white/40">
+          <p className="mb-4 text-center text-[11px] font-black tracking-[0.3em] text-[#8a6a55]">
             选择关卡
           </p>
           {levels && levels.length > 0 && (
@@ -441,7 +440,7 @@ export default function GameShell({
                     {i > 0 && (
                       <span
                         aria-hidden
-                        className="mt-7 h-0.5 w-2 shrink-0 rounded-full bg-white/15 sm:w-4"
+                        className="mt-7 h-0.5 w-2 shrink-0 rounded-full bg-[#dcc3a8] sm:w-4"
                       />
                     )}
                     <button
@@ -455,18 +454,18 @@ export default function GameShell({
                       <span
                         className={`flex h-14 w-14 items-center justify-center rounded-full border-2 text-xl font-black transition-all ${
                           active
-                            ? 'scale-110 border-amber-300 bg-gradient-to-b from-amber-300 to-orange-400 text-[#3b1f63] shadow-[0_0_0_6px_rgba(251,191,36,0.18)]'
-                            : 'border-white/25 bg-white/10 text-white/70 group-hover:border-white/50'
+                            ? 'scale-110 border-white bg-gradient-to-b from-[#f8c98a] to-[#f2a66a] text-[#5b4032] shadow-[0_0_0_6px_rgba(242,166,106,0.25)]'
+                            : 'border-[#ecd6c1] bg-white/75 text-[#7b5a44] group-hover:border-[#d9b79a]'
                         }`}
                       >
                         {n}
                       </span>
                       <span
-                        className={`mt-2 block text-xs font-black ${active ? 'text-amber-200' : 'text-white/80'}`}
+                        className={`mt-2 block text-xs font-black ${active ? 'text-[#9a5a2a]' : 'text-[#5b4032]'}`}
                       >
                         {lv.name}
                       </span>
-                      <span className="mt-0.5 block text-[10px] leading-tight text-white/45">
+                      <span className="mt-0.5 block text-[10px] leading-tight text-[#7b5a44]">
                         {lv.tag}
                       </span>
                     </button>
@@ -478,11 +477,11 @@ export default function GameShell({
           <button
             onClick={() => void startRun(level)}
             disabled={starting}
-            className="relative mx-auto flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-orange-400 px-10 py-4 text-lg font-black text-[#3b1f63] shadow-[0_8px_0_#b45309] transition-all active:translate-y-1 active:shadow-[0_3px_0_#b45309] disabled:opacity-70"
+            className="relative mx-auto flex items-center gap-2 rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-10 py-4 text-lg font-black text-[#4a2c1c] shadow-[0_8px_0_#b86a4a] transition-all active:translate-y-1 active:shadow-[0_3px_0_#b86a4a] disabled:opacity-70"
           >
             {starting ? '正在准备关卡…' : '开始游戏 ▶'}
           </button>
-          <p className="mt-4 text-center text-xs text-white/45">
+          <p className="mt-4 text-center text-xs text-[#7b5a44]">
             准备好接受挑战了吗？完成后可以获得积分哦！
           </p>
         </div>
@@ -490,7 +489,7 @@ export default function GameShell({
 
       {/* ── 游戏屏 ────────────────────────────────────────────── */}
       {started && (
-        <div className="rounded-[2rem] bg-white/95 p-2 shadow-2xl ring-1 ring-white/40">
+        <div className="rounded-[1.85rem] p-1.5 shadow-xl felt-card felt-cream felt-stitched">
           {/* 🧸 萌可教练：答对/答错/连击/电量告急都会给反应，攒满能量还能求一次祝福 */}
           <MokoCoach gameId={gameId} mokoKey={mokoKey} />
           {children({ onFinish: handleFinish, started, level })}
@@ -499,11 +498,11 @@ export default function GameShell({
 
       {/* ── 结算屏 ────────────────────────────────────────────── */}
       {finished && (
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#1b1140] to-[#2b1b4d] p-1.5 shadow-2xl">
+        <div className="relative overflow-hidden rounded-[2rem] p-1.5 shadow-xl felt-card felt-peach felt-stitched">
           {confetti.map((c) => (
             <div
               key={c.key}
-              className="confetti"
+              className="confetti rounded-[2px]"
               style={{
                 left: c.left,
                 background: c.background,
@@ -514,10 +513,10 @@ export default function GameShell({
               }}
             />
           ))}
-          <div className="celebrate-pop relative rounded-[1.7rem] bg-white p-8 text-center shadow-inner">
+          <div className="celebrate-pop relative rounded-[1.7rem] bg-[#fffaf2] p-8 text-center">
             <div className="mb-4 text-7xl">🎉</div>
-            <h2 className="mb-2 text-3xl font-extrabold text-violet-900">太棒了！</h2>
-            <p className="mb-4 text-xl font-bold text-rose-600">{msg || `获得 ${score} 积分！`}</p>
+            <h2 className="mb-2 text-3xl font-extrabold text-[#5b4032]">太棒了！</h2>
+            <p className="mb-4 text-xl font-bold text-[#b0523a]">{msg || `获得 ${score} 积分！`}</p>
             {/* 🧸 镇守萌可的收官：立绘+台词（比通用 🎉 多一层「伙伴见证」） */}
             <div className="mb-4 flex items-center justify-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -526,7 +525,7 @@ export default function GameShell({
                 alt={moko.name}
                 className="h-12 w-12 animate-bounce rounded-full border-2 border-moko-pink object-cover"
               />
-              <p className="max-w-xs rounded-2xl bg-moko-pink/10 px-4 py-2 text-left text-sm font-bold text-violet-900">
+              <p className="max-w-xs rounded-2xl bg-[#fde8dd] px-4 py-2 text-left text-sm font-bold text-[#5b4032]">
                 {mokoMsg}
               </p>
             </div>
@@ -534,7 +533,7 @@ export default function GameShell({
             {bondGain && (
               <p
                 data-testid="moko-bond-result"
-                className="mx-auto mb-3 inline-block rounded-full bg-violet-50 px-4 py-1.5 text-xs font-black text-violet-800"
+                className="mx-auto mb-3 inline-block rounded-full bg-white/70 px-4 py-1.5 text-xs font-black text-[#5b4032] ring-1 ring-[#e2d3ef]"
               >
                 {'💞 和' +
                   moko.name +
@@ -546,20 +545,20 @@ export default function GameShell({
                 {bondGain.leveledUp ? ' 🎉 默契升级！' : ''}
               </p>
             )}
-            <p className="mb-2 text-sm text-gray-500">
+            <p className="mb-2 text-sm text-[#7b5a44]">
               🏆 历史最高分：{Math.max(getGameBest(gameId), serverBest, score)} 分
             </p>
             {/* 🎮 最近五次成绩：每次挑战的留痕，孩子能看到自己的轨迹 */}
             {recent && recent.length > 0 && trend && (
               <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs font-bold text-gray-400">最近五次</span>
+                <span className="text-xs font-bold text-[#7b5a44]">最近五次</span>
                 {recent.map((s, i) => (
                   <span
                     key={i}
                     className={`rounded-full px-3 py-1 text-xs font-black ${
                       s >= Math.max(getGameBest(gameId), serverBest, score)
-                        ? 'bg-moko-yellow/30 text-amber-700'
-                        : 'bg-gray-100 text-gray-500'
+                        ? 'bg-[#fde3b8] text-[#7a4a1f]'
+                        : 'bg-[#f3e8dc] text-[#7b5a44]'
                     }`}
                   >
                     {s}
@@ -573,7 +572,7 @@ export default function GameShell({
                 data-delta={trend.delta === null ? '' : trend.delta}
                 data-avg={trend.avg}
                 data-best={trend.best}
-                className="mb-4 rounded-2xl bg-gray-50 px-4 py-2 text-xs font-bold text-gray-600"
+                className="mb-4 rounded-2xl bg-white/70 px-4 py-2 text-xs font-bold text-[#6b5040]"
               >
                 {'📈 ' + trend.summary}
               </p>
@@ -592,7 +591,7 @@ export default function GameShell({
                 <Link
                   href={'/games/' + gameId}
                   data-testid="ga-practice-back"
-                  className="tap rounded-full bg-amber-400 px-6 py-3 font-bold text-[#3b1f63] shadow transition hover:scale-105"
+                  className="tap rounded-full bg-[#f6c98a] px-6 py-3 font-bold text-[#4a2c1c] ring-1 ring-white/80 shadow transition hover:scale-105"
                 >
                   🎮 回正式关打一局
                 </Link>
@@ -601,7 +600,7 @@ export default function GameShell({
                 <Link
                   href={'/games/quest?day=' + quest.day}
                   data-testid="quest-back"
-                  className="tap rounded-full bg-emerald-700 px-6 py-3 font-bold text-white shadow transition hover:scale-105"
+                  className="tap rounded-full bg-[#2f7a62] px-6 py-3 font-bold text-white shadow transition hover:scale-105"
                 >
                   🧭 回今日路线
                 </Link>
@@ -617,7 +616,7 @@ export default function GameShell({
                   setRecapTag(null);
                   void startRun(level);
                 }}
-                className="tap rounded-full bg-sky-700 px-8 py-3 font-bold text-white shadow transition hover:scale-105"
+                className="tap rounded-full bg-[#3d6f8f] px-8 py-3 font-bold text-white shadow transition hover:scale-105"
               >
                 {practice ? '🔁 再练一次' : '🔄 再玩一次'}
               </button>
