@@ -496,7 +496,7 @@ export function createCutawayIsland({
   const colGeo = new THREE.CylinderGeometry(columnRadius, columnRadius * 1.04, 1, 6);
   const colWallMat = clay
     ? new THREE.MeshStandardMaterial({
-        color: clay.clone().multiplyScalar(0.94),
+        color: clay.clone().multiplyScalar(0.97),
         roughness: Math.min(0.99, wallRoughness + 0.02),
         metalness: 0,
         flatShading: true,
@@ -538,8 +538,16 @@ export function createCutawayIsland({
     dummy.scale.set(0.88 + rng() * 0.28, h, 0.88 + rng() * 0.28);
     dummy.updateMatrix();
     colInst.setMatrixAt(i, dummy.matrix);
+    if (clay) {
+      // 黏土模式：每根柱子的明度/暖度都略微不同，像一块块手捏上去的陶土条
+      // instanceColor 会和材质本身的颜色相乘，所以这里给中性明度，避免把陶土色平方变深
+      const shade = 0.93 + rng() * 0.1;
+      const tint = new THREE.Color(shade, shade, shade);
+      colInst.setColorAt(i, tint);
+    }
   });
   colInst.instanceMatrix.needsUpdate = true;
+  if (colInst.instanceColor) colInst.instanceColor.needsUpdate = true;
   colInst.castShadow = true;
   colInst.receiveShadow = true;
   group.add(colInst);

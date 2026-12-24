@@ -742,6 +742,24 @@ function makeZone(layout: ZoneLayout, index: number, onArtSettle: () => void): Z
   proc.visible = false;
   group.add(proc);
 
+  // --- 毛毡缝边：草皮边缘一圈奶油色细环，像手工缝上去的台地 ---
+  const stitch = addMesh(
+    group,
+    new THREE.RingGeometry(radius * 0.858, radius * 0.902, 6),
+    new THREE.MeshBasicMaterial({
+      color: '#fff6e8',
+      transparent: true,
+      opacity: 0.92,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+    0,
+    baseY + 0.008,
+    0,
+    { rx: -Math.PI / 2, cast: false, receive: false }
+  );
+  stitch.name = 'zone-stitch';
+
   const art = new THREE.Group();
   art.name = 'zone-art';
   art.position.y = baseY;
@@ -909,7 +927,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     thickness: 4.4,
     columnRadius: 0.58,
     seed: 20261224,
-    wallColor: '#d9a67e',
+    wallColor: '#d8a173',
     wallRoughness: 0.97,
     topColor: '#cb9a72',
     bottomColor: '#b9855f',
