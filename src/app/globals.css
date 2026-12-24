@@ -473,6 +473,156 @@ body {
   transform: scale(0.96);
 }
 
+/* ============================================================================
+   🧶 Felt（毛毡）工具类层（2026-12-24）
+   黏土给「体积」，毛毡给「手工痕迹」——冒险地图的黏土毛毡主题往全站扩散时，
+   3D 场景用黏土配方，2D 页面用这一层：布料底色 + 手缝虚线 + 绒毛颗粒。
+   - 六色布料取自冒险地图 3D 场景（奶油/薄荷/蜜桃/玫瑰/丁香/天蓝）
+   - 缝线是 inset 9px 的一条虚线，模拟毛毡包边的手缝线
+   - 纤维是两层 7/11px 的放射渐变点阵，远看成绒、近看有颗粒
+   只负责「表面」，不接管交互；按压反馈仍交给 clay-btn / transition。
+   ============================================================================ */
+
+:root {
+  --felt-cream: #fff6e8;
+  --felt-mint: #c9e8d5;
+  --felt-peach: #ffd9c2;
+  --felt-rose: #f7c4bd;
+  --felt-lilac: #e2d3ef;
+  --felt-sky: #cbe6f6;
+  --felt-sand: #e7c9a4;
+  --felt-ink: #5b4032;
+  --felt-ink-soft: #7b5a44;
+  --felt-stitch: rgba(123, 90, 68, 0.38);
+}
+
+/* 布料色：只设 --felt-bg，卡片/徽章/标签共用 */
+.felt-cream {
+  --felt-bg: var(--felt-cream);
+}
+.felt-mint {
+  --felt-bg: var(--felt-mint);
+}
+.felt-peach {
+  --felt-bg: var(--felt-peach);
+}
+.felt-rose {
+  --felt-bg: var(--felt-rose);
+}
+.felt-lilac {
+  --felt-bg: var(--felt-lilac);
+}
+.felt-sky {
+  --felt-bg: var(--felt-sky);
+}
+.felt-sand {
+  --felt-bg: var(--felt-sand);
+}
+
+/* 毛毡表面：布料底色 + 纤维颗粒 + 柔和落影（无描边，靠内高光表现厚度） */
+.felt-card,
+.felt-badge,
+.felt-tag {
+  position: relative;
+  background-color: var(--felt-bg, var(--felt-cream));
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.55) 0.5px, transparent 0.9px),
+    radial-gradient(rgba(120, 80, 52, 0.1) 0.5px, transparent 1px);
+  background-size:
+    7px 7px,
+    11px 11px;
+  background-position:
+    0 0,
+    3px 5px;
+  color: var(--felt-ink);
+  border: none;
+  box-shadow:
+    0 12px 28px -16px rgba(150, 96, 66, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -3px 0 rgba(150, 96, 66, 0.12);
+}
+
+/* 卡片：大表面 + 手缝包边 */
+.felt-card {
+  border-radius: 1.5rem;
+}
+.felt-card.felt-stitched::after,
+.felt-badge.felt-stitched::after,
+.felt-tag.felt-stitched::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed var(--felt-stitch);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.felt-badge.felt-stitched::after {
+  inset: 4px;
+  border-width: 1.5px;
+}
+.felt-tag.felt-stitched::after {
+  inset: 3px;
+  border-width: 1.5px;
+}
+
+/* 更明显的绒毛颗粒：头像底板、大标题卡这类需要「摸得到」的表面 */
+.felt-grain {
+  background-size:
+    5px 5px,
+    8px 8px;
+}
+
+/* 徽章：圆形贴布，固定 56px 起，够孩子手指戳 */
+.felt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.felt-badge-sm {
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+}
+.felt-badge-md {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+}
+.felt-badge-lg {
+  min-height: 3.5rem;
+  padding: 0.5rem 1.125rem;
+  font-size: 1rem;
+}
+/* 未点亮：去色但仍看得见形状，避免孩子以为「这里什么都没有」 */
+.felt-badge-locked {
+  filter: grayscale(0.85);
+  opacity: 0.62;
+}
+
+/* 标签：小贴纸，配套缝线 */
+.felt-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow:
+    0 6px 14px -10px rgba(150, 96, 66, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* 毛毡分隔线：缝纫机压出来的虚线 */
+.felt-rule {
+  height: 0;
+  border-top: 2px dashed var(--felt-stitch);
+  opacity: 0.7;
+}
 /* 全局焦点反馈 */
 *:focus-visible {
   outline: 3px solid rgba(var(--color-primary), 0.6);
