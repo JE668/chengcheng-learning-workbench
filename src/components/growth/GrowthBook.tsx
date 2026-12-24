@@ -37,30 +37,30 @@ import {
 
 const SUBJECT_TONE: Record<string, { chip: string; bar: string; ring: string }> = {
   语文: {
-    chip: 'bg-[#ffe6d5] text-[#b45309]',
+    chip: 'bg-[#ffe0cc] text-[#8a4514]',
     bar: 'from-[#ffb27a] to-[#f97316]',
-    ring: 'ring-[#ffd7bd]',
+    ring: '',
   },
   数学: {
-    chip: 'bg-[#dff0ff] text-[#0369a1]',
+    chip: 'bg-[#d6ecfb] text-[#1f5a80]',
     bar: 'from-[#8ecbff] to-[#0ea5e9]',
-    ring: 'ring-[#c9e8ff]',
+    ring: '',
   },
   英语: {
-    chip: 'bg-[#efe4ff] text-[#6d28d9]',
+    chip: 'bg-[#ebe0f7] text-[#5a3a86]',
     bar: 'from-[#c9a9ff] to-[#8b5cf6]',
-    ring: 'ring-[#e3d6ff]',
+    ring: '',
   },
   科学: {
-    chip: 'bg-[#d9f7e6] text-[#047857]',
+    chip: 'bg-[#d9f0e2] text-[#2f6b55]',
     bar: 'from-[#8ce8b4] to-[#10b981]',
-    ring: 'ring-[#c6f2d9]',
+    ring: '',
   },
 };
 const FALLBACK_TONE = {
-  chip: 'bg-gray-100 text-gray-600',
-  bar: 'from-gray-300 to-gray-500',
-  ring: 'ring-gray-200',
+  chip: 'bg-[#f3e8dc] text-[#6b5040]',
+  bar: 'from-[#d9c3ab] to-[#b99673]',
+  ring: '',
 };
 
 function toneOf(subject: string) {
@@ -68,10 +68,10 @@ function toneOf(subject: string) {
 }
 
 const TREND_TEXT: Record<string, string> = {
-  up: 'text-emerald-600',
-  down: 'text-rose-500',
-  flat: 'text-gray-500',
-  none: 'text-gray-400',
+  up: 'text-[#2f7a62]',
+  down: 'text-[#b0523a]',
+  flat: 'text-[#6b5040]',
+  none: 'text-[#7b5a44]',
 };
 
 export default function GrowthBook() {
@@ -182,13 +182,13 @@ export default function GrowthBook() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title mb-1">成长册 📒</h1>
-          <p className="text-sm font-bold text-gray-600">
+          <p className="text-sm font-bold text-[#6b5040]">
             每个游戏练了几次、最高多少分、最近五次有没有进步，都记在这里。
           </p>
         </div>
         <Link
           href="/games"
-          className="rounded-full bg-[#3d1d5c] px-4 py-2 text-xs font-black text-amber-100 shadow transition hover:brightness-110"
+          className="rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-4 py-2 text-xs font-black text-[#4a2c1c] shadow-[0_4px_0_#b86a4a] transition hover:brightness-105"
         >
           ← 回游戏乐园
         </Link>
@@ -196,7 +196,7 @@ export default function GrowthBook() {
 
       {!ready ? (
         <div
-          className="rounded-3xl bg-white/80 p-8 text-center text-sm font-bold text-gray-500"
+          className="felt-card felt-cream felt-stitched rounded-3xl p-8 text-center text-sm font-bold text-[#6b5040]"
           data-testid="growth-loading"
         >
           翻开成长册……
@@ -204,29 +204,29 @@ export default function GrowthBook() {
       ) : (
         <>
           <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3" data-testid="growth-summary">
-            <div className="rounded-2xl bg-white/90 p-3 text-center shadow-sm">
-              <p className="text-[11px] font-bold text-gray-500">玩过的游戏</p>
+            <div className="felt-card felt-cream felt-stitched rounded-2xl p-3 text-center">
+              <p className="text-[11px] font-bold text-[#6b5040]">玩过的游戏</p>
               <p
-                className="mt-0.5 text-xl font-black text-[#3d1d5c] tabular-nums"
+                className="mt-0.5 text-xl font-black text-[#5b4032] tabular-nums"
                 data-testid="growth-played"
               >
                 {summary.played}
-                <span className="text-xs font-bold text-gray-400">/{summary.total}</span>
+                <span className="text-xs font-bold text-[#7b5a44]">/{summary.total}</span>
               </p>
             </div>
-            <div className="rounded-2xl bg-white/90 p-3 text-center shadow-sm">
-              <p className="text-[11px] font-bold text-gray-500">一共玩了几局</p>
+            <div className="felt-card felt-cream felt-stitched rounded-2xl p-3 text-center">
+              <p className="text-[11px] font-bold text-[#6b5040]">一共玩了几局</p>
               <p
-                className="mt-0.5 text-xl font-black text-[#3d1d5c] tabular-nums"
+                className="mt-0.5 text-xl font-black text-[#5b4032] tabular-nums"
                 data-testid="growth-plays"
               >
                 {summary.plays}
               </p>
             </div>
-            <div className="rounded-2xl bg-white/90 p-3 text-center shadow-sm">
-              <p className="text-[11px] font-bold text-gray-500">平均最高分</p>
+            <div className="felt-card felt-cream felt-stitched rounded-2xl p-3 text-center">
+              <p className="text-[11px] font-bold text-[#6b5040]">平均最高分</p>
               <p
-                className="mt-0.5 text-xl font-black text-[#3d1d5c] tabular-nums"
+                className="mt-0.5 text-xl font-black text-[#5b4032] tabular-nums"
                 data-testid="growth-avg"
               >
                 {summary.avgBest}
@@ -269,8 +269,8 @@ export default function GrowthBook() {
                 className={
                   'rounded-full px-3 py-1.5 text-xs font-black transition ' +
                   (subject === c.key
-                    ? 'bg-[#3d1d5c] text-amber-100 shadow'
-                    : 'bg-white/85 text-[#3d1d5c] shadow-sm hover:bg-white')
+                    ? 'bg-[#f2a66a] text-[#4a2c1c] shadow-[0_3px_0_#c97c48]'
+                    : 'bg-white/85 text-[#5b4032] shadow-sm ring-1 ring-[#ecd6c1] hover:bg-white')
                 }
               >
                 {c.label}
@@ -287,8 +287,8 @@ export default function GrowthBook() {
               className={
                 'rounded-full px-3 py-1.5 text-xs font-black transition ' +
                 (onlyPlayed
-                  ? 'bg-emerald-500 text-white shadow'
-                  : 'bg-white/85 text-[#3d1d5c] shadow-sm hover:bg-white')
+                  ? 'bg-[#2f7a62] text-white shadow'
+                  : 'bg-white/85 text-[#5b4032] shadow-sm ring-1 ring-[#ecd6c1] hover:bg-white')
               }
             >
               {onlyPlayed ? '✓ 只看玩过的' : '只看玩过的'}
@@ -297,7 +297,7 @@ export default function GrowthBook() {
 
           {shown.length === 0 ? (
             <div
-              className="rounded-3xl bg-white/85 p-8 text-center text-sm font-bold text-gray-500"
+              className="felt-card felt-cream felt-stitched rounded-3xl p-8 text-center text-sm font-bold text-[#6b5040]"
               data-testid="growth-empty"
             >
               这个筛选下还没有成绩，去玩一局就有啦～
@@ -313,7 +313,7 @@ export default function GrowthBook() {
                     data-testid="growth-row"
                     data-game-id={r.id}
                     data-trend={r.trend}
-                    className={'rounded-3xl bg-white/90 p-3.5 shadow-sm ring-2 ' + tone.ring}
+                    className={'felt-card felt-cream felt-stitched rounded-3xl p-3.5'}
                   >
                     <div className="flex items-center gap-3">
                       <Image
@@ -325,7 +325,7 @@ export default function GrowthBook() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="truncate text-sm font-black text-[#3d1d5c]">{r.title}</h3>
+                          <h3 className="truncate text-sm font-black text-[#5b4032]">{r.title}</h3>
                           <span
                             className={
                               'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ' +
@@ -335,7 +335,7 @@ export default function GrowthBook() {
                             {r.subject}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-[11px] font-bold text-gray-500 tabular-nums">
+                        <p className="mt-0.5 truncate text-[11px] font-bold text-[#6b5040] tabular-nums">
                           {r.plays > 0
                             ? '第 ' + r.level + ' 档 · 最高 ' + r.best + ' 分 · ' + r.plays + ' 局'
                             : '还没玩过，去试试？'}
@@ -343,7 +343,7 @@ export default function GrowthBook() {
                       </div>
                       <Link
                         href={'/games/' + r.id}
-                        className="shrink-0 rounded-full bg-[#3d1d5c]/90 px-3 py-1.5 text-[11px] font-black text-amber-100 transition hover:brightness-110"
+                        className="shrink-0 rounded-full bg-[#f2a66a] px-3 py-1.5 text-[11px] font-black text-[#4a2c1c] shadow-[0_2px_0_#c97c48] transition hover:brightness-105"
                       >
                         {r.plays > 0 ? '再玩' : '去玩'}
                       </Link>
@@ -361,13 +361,13 @@ export default function GrowthBook() {
                                 'w-full rounded-md ' +
                                 (has
                                   ? 'bg-gradient-to-t ' + tone.bar
-                                  : 'border border-dashed border-gray-300 bg-gray-50')
+                                  : 'border border-dashed border-[#d9c3ab] bg-white/70')
                               }
                               style={{
                                 height: has ? 6 + Math.round(((v as number) / peak) * 34) : 12,
                               }}
                             />
-                            <span className="text-[9px] font-bold text-gray-400 tabular-nums">
+                            <span className="text-[9px] font-bold text-[#7b5a44] tabular-nums">
                               {has ? v : '—'}
                             </span>
                           </div>
@@ -376,7 +376,7 @@ export default function GrowthBook() {
                     </div>
                     <p
                       className={
-                        'mt-1 text-[11px] font-black ' + (TREND_TEXT[r.trend] ?? 'text-gray-400')
+                        'mt-1 text-[11px] font-black ' + (TREND_TEXT[r.trend] ?? 'text-[#7b5a44]')
                       }
                       data-testid="growth-trend"
                     >

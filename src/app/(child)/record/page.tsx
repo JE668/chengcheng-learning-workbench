@@ -14,7 +14,7 @@ import GrowthTree from '@/components/GrowthTree';
 import CheckinCalendar from '@/components/CheckinCalendar';
 import { EmptyState } from '@/components/EmptyState';
 import { dateStr } from '@/lib/date';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 export default async function RecordPage() {
   const user = await getCurrentUser();
@@ -68,37 +68,41 @@ export default async function RecordPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto fade-up">
+    <div className="mx-auto max-w-3xl fade-up">
       <h1 className="page-title mb-4">学习记录 🏆</h1>
       <Link
         href="/cert"
-        className="block mb-6 rounded-2xl p-4 bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow-lg hover:scale-[1.01] transition"
+        className="felt-card felt-peach felt-stitched mb-6 block rounded-[1.5rem] p-4 text-[#5b4032] transition hover:scale-[1.01]"
       >
         <div className="flex items-center justify-between">
           <div>
             <div className="text-lg font-black">🎖️ 我的奖状</div>
-            <div className="text-sm opacity-90">选喜欢的萌可和颜色，做专属奖状～</div>
+            <div className="text-sm text-[#6b5040]">选喜欢的萌可和颜色，做专属奖状～</div>
           </div>
           <div className="text-3xl">➡️</div>
         </div>
       </Link>
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <ClayCard theme="purple" className="text-center">
-          <div className="text-4xl font-black text-rose-600">{points}</div>
-          <div className="text-gray-500">当前积分</div>
-        </ClayCard>
-        <ClayCard theme="blue" className="text-center">
-          <div className="text-4xl font-black text-sky-700">{comps.length}</div>
-          <div className="text-gray-500">完成次数</div>
-        </ClayCard>
+      <div className="mb-6 grid grid-cols-2 gap-4">
+        <FeltCard tone="lilac" className="text-center">
+          <div className="text-4xl font-black tabular-nums text-[#b0523a]">{points}</div>
+          <div className="mt-1 text-sm font-bold text-[#6b5040]">当前积分</div>
+        </FeltCard>
+        <FeltCard tone="sky" className="text-center">
+          <div className="text-4xl font-black tabular-nums text-[#2f5f82]">{comps.length}</div>
+          <div className="mt-1 text-sm font-bold text-[#6b5040]">完成次数</div>
+        </FeltCard>
       </div>
 
       {/* 近 7 天积分趋势 */}
       {weeklyTrend.length > 0 && (
-        <ClayCard theme="gold" className="mb-6">
-          <h2 className="text-xl font-bold text-violet-900 mb-3">📈 近 7 天积分趋势</h2>
+        <FeltCard tone="cream" className="mb-6">
+          <h2 className="mb-3 text-xl font-bold text-[#5b4032]">📈 近 7 天积分趋势</h2>
           <div className="relative h-28">
-            <svg viewBox="0 0 700 140" className="w-full h-full" preserveAspectRatio="none">
+            <svg
+              viewBox="0 0 700 140"
+              className="h-full w-full overflow-visible"
+              preserveAspectRatio="none"
+            >
               {[0, 1, 2, 3].map((i) => (
                 <line
                   key={i}
@@ -106,7 +110,7 @@ export default async function RecordPage() {
                   y1={30 + i * 25}
                   x2="700"
                   y2={30 + i * 25}
-                  stroke="#f0e6ff"
+                  stroke="#ead6c0"
                   strokeWidth="1"
                 />
               ))}
@@ -125,7 +129,7 @@ export default async function RecordPage() {
                   ',130 L50,130 Z'
                 }
                 fill="url(#gradient)"
-                opacity="0.25"
+                opacity="0.3"
               />
               <path
                 d={
@@ -139,7 +143,7 @@ export default async function RecordPage() {
                     .join(' L')
                 }
                 fill="none"
-                stroke="#FF5DA0"
+                stroke="#e98a8a"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -150,15 +154,15 @@ export default async function RecordPage() {
                 const y = 130 - (p.pts / maxPts) * 90;
                 return (
                   <g key={i}>
-                    <circle cx={x} cy={y} r="5" fill="#FF5DA0" stroke="white" strokeWidth="2" />
-                    <text x={x} y={145} textAnchor="middle" fill="#9CA3AF" fontSize="10">
+                    <circle cx={x} cy={y} r="5" fill="#e98a8a" stroke="white" strokeWidth="2" />
+                    <text x={x} y={145} textAnchor="middle" fill="#7b5a44" fontSize="10">
                       {p.day.slice(5)}
                     </text>
                     <text
                       x={x}
                       y={y - 10}
                       textAnchor="middle"
-                      fill="#FF5DA0"
+                      fill="#b0523a"
                       fontSize="10"
                       fontWeight="bold"
                     >
@@ -169,30 +173,32 @@ export default async function RecordPage() {
               })}
               <defs>
                 <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FF5DA0" />
-                  <stop offset="100%" stopColor="#FF8FC6" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#f2a66a" />
+                  <stop offset="100%" stopColor="#f7c4bd" stopOpacity="0" />
                 </linearGradient>
               </defs>
             </svg>
           </div>
-        </ClayCard>
+        </FeltCard>
       )}
       {/* 📅 打卡日历（近 35 天） */}
-      <ClayCard theme="purple" className="mb-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
-          <h2 className="text-2xl font-black text-violet-900">📅 打卡日历</h2>
-          <span className="text-xs sm:text-sm text-gray-500">坚持每天三科打卡，日历越来越绿！</span>
+      <FeltCard tone="cream" className="mb-6">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className="text-2xl font-black text-[#5b4032]">📅 打卡日历</h2>
+          <span className="text-xs text-[#6b5040] sm:text-sm">
+            坚持每天三科打卡，日历越来越绿！
+          </span>
         </div>
         <CheckinCalendar days={calDays} />
-      </ClayCard>
+      </FeltCard>
 
       {/* 🌳 成长树 */}
-      <h2 className="text-2xl font-black text-violet-900 mb-3">🌳 我的成长树</h2>
+      <h2 className="mb-3 text-2xl font-black text-[#5b4032]">🌳 我的成长树</h2>
       <GrowthTree progressData={moduleProgress} />
 
       {/* 📔 萌可成长日记 */}
-      <h2 className="text-2xl font-black text-violet-900 mb-3">📔 萌可成长日记</h2>
-      <ClayCard theme="gold" className="mb-8">
+      <h2 className="mb-3 text-2xl font-black text-[#5b4032]">📔 萌可成长日记</h2>
+      <FeltCard tone="sand" className="mb-8">
         {diary.length === 0 ? (
           <EmptyState
             emoji="📔"
@@ -200,25 +206,25 @@ export default async function RecordPage() {
             desc="快去完成打卡，和萌可们一起写成长故事吧！"
           />
         ) : (
-          <ol className="relative border-l-4 border-moko-pink/40 ml-3 space-y-4">
+          <ol className="relative ml-3 space-y-4 border-l-4 border-[#f0b6a4]/60">
             {diary.map((e) => (
               <li key={e.id} className="ml-5">
-                <span className="absolute -left-[14px] flex items-center justify-center w-7 h-7 bg-white rounded-full border-2 border-moko-pink shadow text-lg">
+                <span className="absolute -left-[14px] flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#f0b6a4] bg-white text-lg shadow">
                   {e.emoji}
                 </span>
-                <div className="font-bold text-violet-900">{e.title}</div>
-                {e.desc && <div className="text-sm text-gray-500">{e.desc}</div>}
-                <div className="text-xs text-gray-500 mt-0.5">
+                <div className="font-bold text-[#5b4032]">{e.title}</div>
+                {e.desc && <div className="text-sm text-[#6b5040]">{e.desc}</div>}
+                <div className="mt-0.5 text-xs text-[#6b5040]">
                   {e.created_at?.slice(0, 16)?.replace('T', ' ')}
                 </div>
               </li>
             ))}
           </ol>
         )}
-      </ClayCard>
+      </FeltCard>
 
-      <h2 className="text-2xl font-black text-violet-900 mb-3">积分明细</h2>
-      <div className="space-y-2 mb-8">
+      <h2 className="mb-3 text-2xl font-black text-[#5b4032]">积分明细</h2>
+      <div className="mb-8 space-y-2">
         {comps.map((c, i) => {
           let label = '学习奖励';
           if (c.taskTitle) {
@@ -237,26 +243,26 @@ export default async function RecordPage() {
             else label = src.replace(/-/g, ' ');
           }
           return (
-            <ClayCard key={i} className="flex justify-between">
-              <span className="font-medium">{label}</span>
-              <span className="font-bold text-rose-600">+{c.points}</span>
-            </ClayCard>
+            <FeltCard key={i} tone="cream" className="flex justify-between gap-3">
+              <span className="font-medium text-[#5b4032]">{label}</span>
+              <span className="font-bold text-[#2f7a62]">+{c.points}</span>
+            </FeltCard>
           );
         })}
         {comps.length === 0 && (
-          <ClayCard theme="purple" className="text-gray-500">
+          <FeltCard tone="cream" className="text-[#6b5040]">
             还没有记录，快去学习吧！
-          </ClayCard>
+          </FeltCard>
         )}
       </div>
 
-      <h2 className="text-2xl font-black text-violet-900 mb-3">兑换记录</h2>
+      <h2 className="mb-3 text-2xl font-black text-[#5b4032]">兑换记录</h2>
       <div className="space-y-2">
         {redeems.map((r) => (
-          <ClayCard key={r.id} className="flex justify-between">
-            <span>{r.rewardName}</span>
+          <FeltCard key={r.id} tone="cream" className="flex justify-between gap-3">
+            <span className="text-[#5b4032]">{r.rewardName}</span>
             <span
-              className={`font-bold ${r.status === 'approved' ? 'text-emerald-700' : r.status === 'rejected' ? 'text-red-400' : 'text-amber-700'}`}
+              className={`font-bold ${r.status === 'approved' ? 'text-[#2f7a62]' : r.status === 'rejected' ? 'text-[#b0523a]' : 'text-[#8a5a12]'}`}
             >
               -{r.cost}{' '}
               {r.status === 'pending'
@@ -265,12 +271,12 @@ export default async function RecordPage() {
                   ? '已兑换'
                   : '已拒绝'}
             </span>
-          </ClayCard>
+          </FeltCard>
         ))}
         {redeems.length === 0 && (
-          <ClayCard theme="purple" className="text-gray-500">
+          <FeltCard tone="cream" className="text-[#6b5040]">
             还没有兑换记录
-          </ClayCard>
+          </FeltCard>
         )}
       </div>
     </div>

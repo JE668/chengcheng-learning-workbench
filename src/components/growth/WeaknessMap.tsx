@@ -19,11 +19,11 @@ import {
 // 颜色只由 game-weakness 的 score 决定，文案由同一个函数给，避免「颜色说稳、文字说差」。
 
 const BAND_STYLE: Record<WeakBand, string> = {
-  strong: 'bg-emerald-500 text-white',
-  ok: 'bg-lime-300 text-emerald-950',
-  weak: 'bg-amber-400 text-amber-950',
-  veryWeak: 'bg-rose-500 text-white',
-  untried: 'bg-white text-gray-400 ring-1 ring-gray-200',
+  strong: 'bg-[#8fcdb4] text-[#1f4a3a]',
+  ok: 'bg-[#c9e8d5] text-[#2f5a44]',
+  weak: 'bg-[#fde3a7] text-[#6e4600]',
+  veryWeak: 'bg-[#f7c4bd] text-[#7a2f2a]',
+  untried: 'bg-white/70 text-[#7b5a44] ring-1 ring-[#e6d5c3]',
 };
 
 const LEGEND: WeakBand[] = ['strong', 'ok', 'weak', 'veryWeak', 'untried'];
@@ -68,9 +68,12 @@ export default function WeaknessMap({
   const top = useMemo(() => rankWeak(shown), [shown]);
 
   return (
-    <section className="mb-4 rounded-3xl bg-white/90 p-4 shadow-sm" data-testid="weakness-map">
+    <section
+      className="felt-card felt-cream felt-stitched mb-4 rounded-3xl p-4"
+      data-testid="weakness-map"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-black text-[#3d1d5c]">🎯 哪里还差一点</h2>
+        <h2 className="text-base font-black text-[#5b4032]">🎯 哪里还差一点</h2>
         <div className="flex flex-wrap items-center gap-1.5" data-testid="weakness-legend">
           {LEGEND.map((b) => (
             <span
@@ -89,23 +92,23 @@ export default function WeaknessMap({
             <li key={r.gameId} data-testid={'weakness-top-' + i}>
               <Link
                 href={'/games/' + r.gameId}
-                className="flex items-start gap-2 rounded-2xl bg-[#fdf7ff] px-3 py-2 ring-1 ring-[#3d1d5c]/10 transition hover:bg-white"
+                className="flex items-start gap-2 rounded-2xl bg-white/70 px-3 py-2 ring-1 ring-[#ecd6c1] transition hover:bg-white"
               >
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3d1d5c] text-[11px] font-black text-amber-100">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2a66a] text-[11px] font-black text-[#4a2c1c]">
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="text-sm font-black text-[#3d1d5c]">{r.title}</span>
-                  <span className="ml-2 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-gray-500">
+                  <span className="text-sm font-black text-[#5b4032]">{r.title}</span>
+                  <span className="ml-2 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#6b5040]">
                     {r.subject}
                   </span>
-                  <span className="mt-0.5 block text-[11px] font-bold text-gray-600">
+                  <span className="mt-0.5 block text-[11px] font-bold text-[#6b5040]">
                     {r.reason}
                   </span>
                   {r.weakTag ? (
                     <span
                       data-testid={'weakness-tag-' + i}
-                      className="mt-1 inline-block rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-600 ring-1 ring-rose-200"
+                      className="mt-1 inline-block rounded-full bg-[#fde8dd] px-2 py-0.5 text-[10px] font-black text-[#9a4a2a] ring-1 ring-[#f4c4b4]"
                     >
                       常错：{r.weakTag}
                     </span>
@@ -119,7 +122,7 @@ export default function WeaknessMap({
           ))}
         </ol>
       ) : (
-        <p className="mt-3 rounded-2xl bg-[#fdf7ff] px-3 py-4 text-center text-xs font-bold text-gray-500">
+        <p className="mt-3 rounded-2xl bg-white/70 px-3 py-4 text-center text-xs font-bold text-[#6b5040]">
           还没玩过这里的游戏，随便挑一个开局吧。
         </p>
       )}
@@ -127,7 +130,7 @@ export default function WeaknessMap({
       <div className="mt-3 space-y-2" data-testid="weakness-grid">
         {groups.map((group) => (
           <div key={group.subject} data-testid={'weakness-row-' + group.subject}>
-            <p className="mb-1 text-[11px] font-black text-gray-500">
+            <p className="mb-1 text-[11px] font-black text-[#6b5040]">
               {group.subject} · {group.rows.length} 个游戏
             </p>
             <div className="flex flex-wrap gap-1.5">

@@ -105,10 +105,10 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
 
   const dayColor = (count: number, streak?: number) => {
     if (streak && streak >= 7) return 'rainbow-gradient text-white';
-    if (count >= 3) return 'bg-green-500 text-white';
-    if (count === 2) return 'bg-green-300 text-white';
-    if (count === 1) return 'bg-green-100 text-green-700';
-    return 'bg-gray-100 text-gray-600';
+    if (count >= 3) return 'bg-[#8fcdb4] text-[#1f4a3a]';
+    if (count === 2) return 'bg-[#c9e8d5] text-[#2f5a44]';
+    if (count === 1) return 'bg-[#e6f4ea] text-[#2f6b55]';
+    return 'bg-[#f3e8dc] text-[#6b5040]';
   };
 
   // 确认弹窗（通过 Portal 渲染到 body，避免被 transform 包含块裁剪）
@@ -126,37 +126,39 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
             onClick={() => setConfirmDay(null)}
           >
             <div
-              className="bg-white rounded-3xl p-6 shadow-2xl max-w-xs w-full"
+              className="felt-card felt-cream felt-stitched w-full max-w-xs rounded-3xl p-6"
               style={{ animation: 'fadeUp 0.3s ease-out both' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-center mb-4">
                 <span className="text-4xl">⏳</span>
-                <div className="font-black text-lg text-violet-900 mt-2">补打卡？</div>
-                <div className="text-sm text-gray-600 mt-1">
+                <div className="mt-2 text-lg font-black text-[#5b4032]">补打卡？</div>
+                <div className="mt-1 text-sm text-[#6b5040]">
                   {formatBackfillDayLabel(confirmDay)} 只打了{' '}
                   {days.find((d) => d.day === confirmDay)?.count}/3 科
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="mt-1 text-xs text-[#6b5040]">
                   向爸爸妈妈申请时光沙漏补打卡，审批后自动恢复连续天数
                 </div>
               </div>
               <div className="flex gap-3">
                 <button
                   onClick={() => setConfirmDay(null)}
-                  className="flex-1 py-2.5 rounded-full bg-gray-100 text-gray-600 font-bold text-sm active:scale-95 transition"
+                  className="flex-1 rounded-full bg-white/85 py-2.5 text-sm font-bold text-[#5b4032] ring-1 ring-[#ecd6c1] transition active:scale-95"
                 >
                   取消
                 </button>
                 <button
                   onClick={() => handleRequest(confirmDay)}
                   disabled={busy}
-                  className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-moko-violet to-moko-purple text-white font-black text-sm active:scale-95 transition disabled:opacity-50"
+                  className="flex-1 rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] py-2.5 text-sm font-black text-[#4a2c1c] shadow-[0_3px_0_#b86a4a] transition active:scale-95 disabled:opacity-50"
                 >
                   {busy ? '申请中…' : '⏳ 申请'}
                 </button>
               </div>
-              {msg && <div className="text-xs text-center text-rose-600 font-bold mt-3">{msg}</div>}
+              {msg && (
+                <div className="mt-3 text-center text-xs font-bold text-[#b0523a]">{msg}</div>
+              )}
             </div>
           </ClayOverlay>,
           document.body
@@ -167,7 +169,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
     <div data-testid="checkin-calendar">
       <div className="grid grid-cols-7 gap-1 mb-1.5">
         {weekday.map((w) => (
-          <div key={w} className="text-center text-[11px] font-bold text-gray-500">
+          <div key={w} className="text-center text-[11px] font-bold text-[#6b5040]">
             {w}
           </div>
         ))}
@@ -191,7 +193,7 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
                 aria-label={`${formatBackfillDayLabel(c.day)} 只打了 ${c.count}/3 科，申请时光沙漏补打卡`}
                 onClick={() => setConfirmDay(c.day)}
                 className={
-                  'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition cursor-pointer border-2 border-dashed border-moko-violet/40 hover:border-moko-violet hover:scale-105 ' +
+                  'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition cursor-pointer border-2 border-dashed border-[#c9a27e] hover:border-[#a1612f] hover:scale-105 ' +
                   dayColor(c.count, streak)
                 }
               >
@@ -218,21 +220,21 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
           })}
         </div>
       ))}
-      <div className="flex items-center gap-3 mt-3 text-[11px] text-gray-500">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[#6b5040]">
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-green-500 inline-block" /> 三科全勤
+          <span className="inline-block h-3 w-3 rounded bg-[#8fcdb4]" /> 三科全勤
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-green-300 inline-block" /> 两科
+          <span className="inline-block h-3 w-3 rounded bg-[#c9e8d5]" /> 两科
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-green-100 inline-block" /> 单科
+          <span className="inline-block h-3 w-3 rounded bg-[#e6f4ea] ring-1 ring-[#c9e2d3]" /> 单科
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-gray-100 inline-block" /> 未打卡
+          <span className="inline-block h-3 w-3 rounded bg-[#f3e8dc]" /> 未打卡
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-gray-100 border-2 border-dashed border-moko-violet/40 inline-block" />{' '}
+          <span className="inline-block h-3 w-3 rounded border-2 border-dashed border-[#c9a27e] bg-[#f3e8dc]" />{' '}
           中断（可点补打卡）
         </span>
         <span className="flex items-center gap-1">

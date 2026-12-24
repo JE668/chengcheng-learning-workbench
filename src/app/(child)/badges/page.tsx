@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getActivity } from '@/lib/activity';
 import { BadgeCelebrate } from '@/components/BadgeCelebrate';
+import { FeltCard, type FeltTone } from '@/components/design-system';
 
 type Tier = 0 | 1 | 2 | 3; // 0 未获得，1 铜，2 银，3 金
 interface BadgeDef {
@@ -16,11 +17,14 @@ interface BadgeDef {
 }
 
 const TIER_META = [
-  { icon: '🔒', label: '未获得', cls: 'bg-gray-100 text-gray-600' },
-  { icon: '🥉', label: '铜牌', cls: 'bg-amber-100 text-amber-700' },
-  { icon: '🥈', label: '银牌', cls: 'bg-slate-200 text-slate-700' },
-  { icon: '🥇', label: '金牌', cls: 'bg-yellow-200 text-yellow-700' },
+  { icon: '🔒', label: '未获得', cls: 'bg-[#f3e8dc] text-[#6b5040]' },
+  { icon: '🥉', label: '铜牌', cls: 'bg-[#f7d0a8] text-[#6e3a12]' },
+  { icon: '🥈', label: '银牌', cls: 'bg-[#e3e9f2] text-[#3b4a60]' },
+  { icon: '🥇', label: '金牌', cls: 'bg-[#fde3a7] text-[#6e4600]' },
 ];
+
+/** 各等级勋章卡的毛毡底色：未获得偏灰沙，铜杏、银雾蓝、金淡金 */
+const TIER_TONES: FeltTone[] = ['sand', 'peach', 'sky', 'cream'];
 
 function tierFor(value: number, t: [number, number, number]): Tier {
   if (value >= t[2]) return 3;
@@ -149,17 +153,17 @@ export default function BadgesPage() {
   }, [loading, badges]);
 
   return (
-    <div className="max-w-4xl mx-auto fade-up">
-      <Link href="/home" className="text-violet-900 font-black no-underline">
+    <div className="mx-auto max-w-4xl fade-up">
+      <Link href="/home" className="font-black text-[#7b5a44] no-underline hover:underline">
         ‹ 返回首页
       </Link>
-      <h1 className="page-title mt-2 mb-1">我的勋章墙 🏆</h1>
-      <p className="text-gray-600 mb-4">
+      <h1 className="page-title mb-1 mt-2">我的勋章墙 🏆</h1>
+      <p className="mb-4 text-[#6b5040]">
         每多学一点就能解锁一枚勋章，已经拿到 {earned} / {badges.length} 枚啦！
       </p>
 
       {loading ? (
-        <div className="rounded-3xl p-10 bg-white shadow flex flex-col items-center justify-center gap-3 text-violet-900 font-black">
+        <div className="felt-card felt-cream felt-stitched flex flex-col items-center justify-center gap-3 rounded-[1.75rem] p-10 font-black text-[#5b4032]">
           <span className="moko-loader">
             <span></span>
             <span></span>
@@ -168,32 +172,50 @@ export default function BadgesPage() {
           加载中…
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {badges.map((b) => {
             const tier = tierFor(b.value, b.tiers);
             const meta = TIER_META[tier];
             const nextTh = b.tiers[Math.min(tier, 2)] ?? b.tiers[2];
             const remain = tier < 3 ? Math.max(0, nextTh - b.value) : 0;
             return (
-              <div
+              <FeltCard
                 key={b.key}
-                className={`rounded-3xl p-5 shadow-lg border-2 ${meta.cls} flex flex-col items-center text-center`}
+                tone={TIER_TONES[tier]}
+                className="flex flex-col items-center p-5 text-center"
               >
-                <div className="text-5xl mb-2">{tier === 0 ? '🔒' : b.emoji}</div>
-                <div className="text-2xl">{meta.icon}</div>
-                <h3 className="text-lg font-black text-violet-900 mt-1">{b.name}</h3>
-                <p className="text-xs text-gray-600 mt-1">{b.desc}</p>
-                <div className="mt-2 text-sm font-bold text-violet-900">
+                <div
+                  className={
+                    'mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-white/85 text-5xl shadow-inner ring-4 ring-white ' +
+                    (tier === 0 ? 'opacity-70 grayscale' : '')
+                  }
+                >
+                  {tier === 0 ? '🔒' : b.emoji}
+                </div>
+                <span
+                  className={
+                    'felt-tag felt-stitched inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-black ' +
+                    meta.cls
+                  }
+                >
+                  <span aria-hidden>{meta.icon}</span>
+                  {meta.label}
+                </span>
+                <h3 className="mt-2 text-lg font-black text-[#5b4032]">{b.name}</h3>
+                <p className="mt-1 text-xs text-[#6b5040]">{b.desc}</p>
+                <div className="mt-2 text-sm font-bold text-[#5b4032]">
                   {b.value} / {b.tiers[2]}
                 </div>
-                {tier === 0 && <p className="text-xs text-gray-600 mt-1">再 {remain} 个解锁铜牌</p>}
+                {tier === 0 && (
+                  <p className="mt-1 text-xs text-[#6b5040]">再 {remain} 个解锁铜牌</p>
+                )}
                 {tier > 0 && tier < 3 && (
-                  <p className="text-xs text-gray-600 mt-1">
+                  <p className="mt-1 text-xs text-[#6b5040]">
                     再 {remain} 个升 {TIER_META[tier + 1].label}
                   </p>
                 )}
-                {tier === 3 && <p className="text-xs text-amber-700 font-bold mt-1">已满级 🌟</p>}
-              </div>
+                {tier === 3 && <p className="mt-1 text-xs font-bold text-[#8a5a12]">已满级 🌟</p>}
+              </FeltCard>
             );
           })}
         </div>
@@ -203,9 +225,9 @@ export default function BadgesPage() {
         <BadgeCelebrate badges={celebrate} onClose={() => setCelebrate([])} />
       )}
 
-      <div className="mt-6 rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-purple/20">
-        <h3 className="text-lg font-black text-violet-900 mb-2">💡 怎么得更多勋章</h3>
-        <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
+      <div className="felt-card felt-cream felt-stitched mt-6 rounded-[1.75rem] p-5">
+        <h3 className="mb-2 text-lg font-black text-[#5b4032]">💡 怎么得更多勋章</h3>
+        <ul className="list-inside list-disc space-y-1 text-sm text-[#6b5040]">
           <li>「萌可收藏家」去萌可剧情多捕捉萌可。</li>
           <li>「坚持打卡」每天做一遍每日一练，别断签。</li>
           <li>其余勋章多玩对应的小游戏就会慢慢亮起来。</li>

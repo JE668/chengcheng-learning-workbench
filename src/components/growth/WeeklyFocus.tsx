@@ -96,16 +96,16 @@ export default function WeeklyFocus({
 
   return (
     <div
-      className="mb-4 rounded-3xl bg-white/90 p-4 shadow-sm"
+      className="felt-card felt-peach felt-stitched mb-4 rounded-3xl p-4"
       data-testid="weekly-focus"
       data-count={rows.length}
     >
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-black text-[#3d1d5c]">📌 这周最该练的 3 类</p>
-        <p className="text-[11px] font-bold text-gray-500">按最近 7 天答错的题数排</p>
+        <p className="text-sm font-black text-[#5b4032]">📌 这周最该练的 3 类</p>
+        <p className="text-[11px] font-bold text-[#6b5040]">按最近 7 天答错的题数排</p>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs font-bold text-gray-500" data-testid="weekly-focus-empty">
+        <p className="text-xs font-bold text-[#6b5040]" data-testid="weekly-focus-empty">
           这周还没攒下错题记录。多玩几局，萌可就能告诉你该补哪一类了。
         </p>
       ) : (
@@ -113,25 +113,25 @@ export default function WeeklyFocus({
           {rows.map((r, i) => (
             <li
               key={r.gameId + r.tag}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-rose-50 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/70 px-3 py-2"
               data-testid={'weekly-focus-' + i}
               data-game={r.gameId}
               data-tag={r.tag}
               data-wrong={r.wrong}
             >
               <div className="min-w-0">
-                <p className="truncate text-xs font-black text-[#3d1d5c]">
+                <p className="truncate text-xs font-black text-[#5b4032]">
                   <span className="mr-1">{MEDALS[i] ?? '·'}</span>
                   {titleFor(r.gameId)} · {r.tag}
                 </p>
-                <p className="mt-0.5 text-[11px] font-bold text-gray-500">
+                <p className="mt-0.5 text-[11px] font-bold text-[#6b5040]">
                   错了 {r.wrong} 次 · 摊在 {r.days} 局里
                 </p>
               </div>
               <Link
                 href={linkFor(r.gameId, r.tag)}
                 data-testid={'weekly-focus-go-' + i}
-                className="shrink-0 rounded-full bg-rose-500 px-3 py-1.5 text-[11px] font-black text-white shadow transition hover:brightness-110"
+                className="shrink-0 rounded-full bg-[#f2a66a] px-3 py-1.5 text-[11px] font-black text-[#4a2c1c] shadow-[0_3px_0_#c97c48] transition hover:brightness-105"
               >
                 练这一类 →
               </Link>
@@ -141,16 +141,16 @@ export default function WeeklyFocus({
       )}
       {allGameIds.length > 0 ? (
         <div
-          className="mt-3 border-t border-rose-100 pt-2.5"
+          className="mt-3 border-t border-[#ecd6c1] pt-2.5"
           data-testid="weekly-focus-coverage"
           data-games={touchedGames}
           data-tags={coverage.tags.length}
           data-untouched={untouched.length}
         >
-          <p className="text-[11px] font-bold text-gray-500">
-            这周摸过 <b className="text-[#3d1d5c]">{touchedGames}</b> 个游戏、
-            <b className="text-[#3d1d5c]">{coverage.tags.length}</b> 类题型；还有
-            <b className="text-[#3d1d5c]"> {untouched.length} </b>个游戏没碰过。
+          <p className="text-[11px] font-bold text-[#6b5040]">
+            这周摸过 <b className="text-[#5b4032]">{touchedGames}</b> 个游戏、
+            <b className="text-[#5b4032]">{coverage.tags.length}</b> 类题型；还有
+            <b className="text-[#5b4032]"> {untouched.length} </b>个游戏没碰过。
           </p>
           {subjectRows.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-1.5" data-testid="weekly-focus-subjects">
@@ -164,8 +164,8 @@ export default function WeeklyFocus({
                   className={
                     'rounded-full px-2 py-0.5 text-[10px] font-black ' +
                     (s.touched === 0
-                      ? 'bg-white text-gray-400 ring-1 ring-gray-200'
-                      : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200')
+                      ? 'bg-white/70 text-[#7b5a44] ring-1 ring-[#e6d5c3]'
+                      : 'bg-[#d9f0e2] text-[#2f6b55] ring-1 ring-[#9ed1bb]')
                   }
                 >
                   {s.name} {s.touched}/{s.total}
@@ -176,14 +176,14 @@ export default function WeeklyFocus({
           {skew ? (
             <Link
               href={skewTarget ? '/games/' + skewTarget.gameId : '/games'}
-              className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-2xl bg-[#eef4ff] px-3 py-2 text-[11px] font-bold text-[#3d5a80] ring-1 ring-[#cfe0ff] transition hover:bg-white"
+              className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-2xl bg-white/75 px-3 py-2 text-[11px] font-bold text-[#5b4032] ring-1 ring-[#ecd6c1] transition hover:bg-white"
               data-testid="weekly-focus-skew"
               data-subject={skew.worst.name}
               data-game={skewTarget ? skewTarget.gameId : ''}
             >
               <span>⚖️ {skew.text}</span>
               <span
-                className="shrink-0 font-black text-[#2b5fa8]"
+                className="shrink-0 font-black text-[#a1612f]"
                 data-testid="weekly-focus-skew-go"
               >
                 {skewTarget ? '先补《' + skewTarget.title + '》 →' : '去挑一关 →'}
@@ -197,7 +197,7 @@ export default function WeeklyFocus({
                   <Link
                     href={'/games/' + id}
                     data-testid={'weekly-focus-open-' + i}
-                    className="inline-block rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-rose-500 ring-1 ring-rose-200 transition hover:bg-rose-50"
+                    className="inline-block rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-[#b0523a] ring-1 ring-[#f4c4b4] transition hover:bg-[#fff1e2]"
                   >
                     {titleFor(id)} →
                   </Link>
