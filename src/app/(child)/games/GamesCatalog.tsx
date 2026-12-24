@@ -118,9 +118,7 @@ export default function GamesCatalog({ games }: { games: CatalogGame[] }) {
                 }
               >
                 {s}
-                <span className="ml-1 text-[10px] font-bold tabular-nums opacity-80">
-                  {counts[s] ?? 0}
-                </span>
+                <span className="ml-1 text-[10px] font-bold tabular-nums">{counts[s] ?? 0}</span>
               </button>
             );
           })}
@@ -139,9 +137,7 @@ export default function GamesCatalog({ games }: { games: CatalogGame[] }) {
           >
             🎯 没玩过
             {played.length > 0 && (
-              <span className="ml-1 text-[10px] font-bold tabular-nums opacity-80">
-                {unplayedTotal}
-              </span>
+              <span className="ml-1 text-[10px] font-bold tabular-nums">{unplayedTotal}</span>
             )}
           </button>
         </div>
