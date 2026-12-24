@@ -1,0 +1,94 @@
+// 萌可浮岛 3D 冒险地图：纯数据视图模型（不依赖 three，可在 jsdom 下单测）。
+
+export interface IslandZone {
+  id: string;
+  index: number;
+  title: string;
+  subtitle: string;
+  cleared: number;
+  total: number;
+  stars: number;
+  unlocked: boolean;
+  blockedBy: 'none' | 'cleared' | 'prosperity';
+  clearedShortfall: number;
+  prosperityShortfall: number;
+  nextGameId?: string;
+  nextGameTitle?: string;
+}
+
+export type CameraView = 'overview' | 'low' | 'castle';
+
+export const CAMERA_VIEW_ORDER: CameraView[] = ['overview', 'low', 'castle'];
+
+export const CAMERA_VIEW_LABELS: Record<CameraView, string> = {
+  overview: '全景',
+  low: '码头集市',
+  castle: '城堡区',
+};
+
+/** 锁定原因文案：与页面列表区的口径完全一致，孩子在两处看到同一句话。 */
+export function lockMessage(zone: IslandZone): string | null {
+  if (zone.unlocked) return null;
+  if (zone.blockedBy === 'cleared') {
+    return '🔒 上一层还要再通关 ' + zone.clearedShortfall + ' 关才开门';
+  }
+  return '🔒 城堡繁荣度还差 ' + zone.prosperityShortfall + ' 点';
+}
+
+/** 区域卡片的主按钮：解锁且有下一关 → 直达该游戏；否则回看下方对应关卡列表。 */
+export function zoneCta(zone: IslandZone): { href: string; label: string } {
+  if (zone.unlocked && zone.nextGameId) {
+    return {
+      href: '/games/' + zone.nextGameId,
+      label: '▶ 进入 ' + (zone.nextGameTitle ?? '下一关'),
+    };
+  }
+  if (zone.unlocked) {
+    return {
+      href: '#layer-' + zone.index,
+      label: zone.cleared >= zone.total ? '🎉 本区已通关 · 回看关卡' : '查看本区关卡',
+    };
+  }
+  return { href: '#layer-' + zone.index, label: '查看本区关卡' };
+}
+
+/** 区域按钮的 aria-label：把进度和锁定状态也念给读屏。 */
+export function zoneAriaLabel(zone: IslandZone): string {
+  const base =
+    '第 ' +
+    zone.index +
+    ' 区 ' +
+    zone.title +
+    '，已通关 ' +
+    zone.cleared +
+    '/' +
+    zone.total +
+    '，' +
+    zone.stars +
+    ' 颗星';
+  if (zone.unlocked) return base;
+  return base + '，未解锁：' + (lockMessage(zone) ?? '');
+}
+
+/** 不加载 three 的 WebGL 能力探测；jsdom / 老设备返回 false。 */
+export function supportsWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+/** 读系统「减少动态效果」偏好；SSR 或旧浏览器返回 false。 */
+export function prefersReducedMotion(): boolean {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch {
+    return false;
+  }
+}

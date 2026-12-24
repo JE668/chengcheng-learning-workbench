@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { games, mokoChars } from '@/lib/moko';
@@ -29,6 +30,21 @@ import {
   type LayerStatus,
   type LevelStatus,
 } from '@/lib/adventure-map';
+import type { IslandZone } from '@/components/adventure/adventure-3d-model';
+
+/** 3D 浮岛按路由懒加载：three 只在 /games/adventure 的浏览器端拉取，不进公共首屏。 */
+const AdventureIsland3D = dynamic(
+  () => import('@/components/adventure/AdventureIsland3D').then((m) => m.AdventureIsland3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        data-testid="adventure-3d-loading"
+        className="mb-5 h-[220px] animate-pulse rounded-3xl bg-gradient-to-br from-[#2a1650] via-[#4a2a6b] to-[#b5654a] opacity-80"
+      />
+    ),
+  }
+);
 
 interface Snapshot {
   levels: LevelStatus[];
@@ -145,6 +161,31 @@ export default function AdventurePage() {
   const nextRow = summary.nextId ? base.levels.find((r) => r.id === summary.nextId) : undefined;
   const nextGame = summary.nextId ? games.find((g) => g.id === summary.nextId) : undefined;
 
+  // 3D 浮岛的五区数据：直接由「层状态 + 关卡状态」派生，和下面列表、领奖逻辑同源。
+  const islandZones: IslandZone[] = base.layers.map((layer, i) => {
+    const ids = MAP_LAYERS[i]?.gameIds ?? [];
+    const rows = ids
+      .map((id) => base.levels.find((r) => r.id === id))
+      .filter((r): r is LevelStatus => r !== undefined);
+    const firstOpen = rows.find((r) => r.unlocked && !r.cleared) ?? rows.find((r) => r.unlocked);
+    const g = firstOpen ? games.find((x) => x.id === firstOpen.id) : undefined;
+    return {
+      id: layer.id,
+      index: layer.index,
+      title: layer.title,
+      subtitle: layer.subtitle,
+      cleared: layer.cleared,
+      total: layer.total,
+      stars: layer.stars,
+      unlocked: layer.unlocked,
+      blockedBy: layer.blockedBy,
+      clearedShortfall: layer.clearedShortfall,
+      prosperityShortfall: layer.prosperityShortfall,
+      nextGameId: g?.id,
+      nextGameTitle: g?.title,
+    };
+  });
+
   /**
    * 领一枚层奖励：本地留痕先落地（音效 / 播报不等服务端），再写台账。
    * 台账失败不回滚 UI —— 下次进页面会从本机留痕重新补记，孩子不会看到「领了又变回去」。
@@ -170,6 +211,16 @@ export default function AdventurePage() {
         整座地图分成 {MAP_LAYERS.length} 个区，一层通关够了才开下一层。当前繁荣度：
         <span className="font-black text-rose-600"> {prosperity}</span>
       </p>
+
+      <AdventureIsland3D
+        zones={islandZones}
+        prosperity={prosperity}
+        cleared={summary.cleared}
+        total={summary.total}
+        stars={summary.stars}
+        nextHref={nextGame ? '/games/' + nextGame.id : null}
+        nextLabel={nextGame && nextRow ? nextRow.layerTitle + ' · ' + nextGame.title : null}
+      />
 
       <div
         data-testid="adventure-progress"
@@ -223,6 +274,7 @@ export default function AdventurePage() {
         return (
           <section
             key={layer.id}
+            id={'layer-' + layer.index}
             data-testid={'layer-' + layer.index}
             data-unlocked={layer.unlocked ? '1' : '0'}
             data-cleared={layer.cleared}

@@ -81,8 +81,11 @@ const STUDY_ROUTES = ['/study', '/study/chinese', '/study/math', '/study/english
  * 回归由上面的 ROUTE_BUDGET_KB 守（本轮未动，`/daily-practice` 647/660、
  * `/games/[game]` 仍按懒加载后的实测口径）。
  * 2026-12-20 上调到 3900KB：复盘标签铺到 15 个游戏、?focus= 练习局、成长册「这周最该练的 3 类」（game-focus / game-tags-log / WeeklyFocus）之后实测 3768KB，离 3800KB 只剩 32KB，再补一张卡片就会红。同样是代码量兜底，首屏仍由 ROUTE_BUDGET_KB 守。
+ * 2026-12-24 上调到 4600KB：/games/adventure 3D 萌可浮岛第一版（three@0.187 + OrbitControls +
+ * lowpoly-kit，全部在 adventure 路由的懒加载 chunk 里，不进任何核心路由首屏 —— 实测 /games/[game]
+ * 633/640、/home 770/770 等全部未变）。three 单文件就压出 ~600KB 未压缩体积，实测 4434KB，给到 4600KB。
  */
-const TOTAL_BUDGET_KB = 3900;
+const TOTAL_BUDGET_KB = 4600;
 // 2026-12-20 TTS 升级 P0：speak.ts 引入拼音单音节音素库（pinyin-bank.json 键表 7KB + 汉字读音表 12.7KB，
 // 随公共 chunk 进首屏）以换取拼音发音准确。实测 /home 768、/daily-practice 667、/castle 778、/games/[game] 632、
 // /study/mistake-quest 781、/growth 791，对应六条首屏预算上调 10~15KB（760→770、660→675、770→785、
