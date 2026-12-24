@@ -70,7 +70,7 @@ export function zoneAriaLabel(zone: IslandZone): string {
   return base + '，未解锁：' + (lockMessage(zone) ?? '');
 }
 
-/** 每个区域的手绘低面微缩立绘：SenseNova 生成、去白底后的透明 webp，放在 public/adventure/zones/。 */
+/** 每个区域的黏土毛毡立绘：SenseNova 生成、去白底后的透明 webp，放在 public/adventure/zones/。 */
 export interface ZoneArt {
   /** public 下的路径：next/image 与 THREE.TextureLoader 共用同一 URL，浏览器只下一次。 */
   src: string;
@@ -82,11 +82,11 @@ export interface ZoneArt {
 }
 
 export const ZONE_ART: Record<string, ZoneArt> = {
-  pinyin: { src: '/adventure/zones/pinyin.webp', width: 796, height: 720, standeeHeight: 3.0 },
-  words: { src: '/adventure/zones/words.webp', width: 842, height: 720, standeeHeight: 2.95 },
-  numbers: { src: '/adventure/zones/numbers.webp', width: 575, height: 720, standeeHeight: 3.4 },
-  cases: { src: '/adventure/zones/cases.webp', width: 501, height: 720, standeeHeight: 3.5 },
-  training: { src: '/adventure/zones/training.webp', width: 437, height: 720, standeeHeight: 3.8 },
+  pinyin: { src: '/adventure/zones/pinyin.webp', width: 777, height: 720, standeeHeight: 2.95 },
+  words: { src: '/adventure/zones/words.webp', width: 962, height: 720, standeeHeight: 2.5 },
+  numbers: { src: '/adventure/zones/numbers.webp', width: 678, height: 720, standeeHeight: 3.25 },
+  cases: { src: '/adventure/zones/cases.webp', width: 703, height: 720, standeeHeight: 3.05 },
+  training: { src: '/adventure/zones/training.webp', width: 753, height: 720, standeeHeight: 3.4 },
 };
 
 /** 按区域 id 取立绘；未知 id（例如未来新增区域）返回 undefined，调用方自己兜底。 */

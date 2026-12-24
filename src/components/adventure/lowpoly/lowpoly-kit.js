@@ -1,5 +1,7 @@
 // @ts-nocheck
 // Vendored from handcraft-3d-studio templates/core/lowpoly-kit.js (MIT, see LICENSE).
+// 本地改动：createCutawayIsland 增加 wallColor/topColor/bottomColor/patchPalette 纯色模式，
+// 供黏土毛毡主题关掉岩浆发光贴图；不传这些参数时行为与原版完全一致。
 // Procedural Low-Poly 3D Diorama Toolkit (Zero external models, 100% Three.js code)
 // Deterministic time-driven primitives suitable for Mode A interactive stages,
 // Mode C frame-accurate video rendering (seek(sec)), and Mode D poster export.
@@ -442,27 +444,43 @@ export function createCutawayIsland({
   thickness = 5.6,
   columnRadius = 0.62,
   seed = 101,
+  // 黏土毛毡主题：给 wallColor 就关掉岩浆发光贴图，改用纯色黏土崖面。
+  wallColor = null,
+  wallRoughness = 0.9,
+  topColor = '#3a2e2a',
+  bottomColor = '#1b1318',
+  patchPalette = ['#473831', '#382c28', '#523f34', '#2e2524'],
 } = {}) {
   const group = new THREE.Group();
   group.name = 'cutaway_island';
   const rng = createRng(seed);
 
-  const { map: veinMap, emissiveMap: veinEmissive } = createMagmaVeinTextures({ seed: seed + 17 });
-  veinMap.repeat.set(1.6, 1.0);
-  veinEmissive.repeat.set(1.6, 1.0);
+  const clay = wallColor ? new THREE.Color(wallColor) : null;
+  const veins = clay ? null : createMagmaVeinTextures({ seed: seed + 17 });
+  if (veins) {
+    veins.map.repeat.set(1.6, 1.0);
+    veins.emissiveMap.repeat.set(1.6, 1.0);
+  }
 
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: veinMap,
-    emissive: new THREE.Color('#ff7b24'),
-    emissiveMap: veinEmissive,
-    emissiveIntensity: 1.45,
-    roughness: 0.9,
-    metalness: 0.05,
-    flatShading: true,
-  });
+  const wallMat = clay
+    ? new THREE.MeshStandardMaterial({
+        color: clay,
+        roughness: wallRoughness,
+        metalness: 0,
+        flatShading: true,
+      })
+    : new THREE.MeshStandardMaterial({
+        map: veins.map,
+        emissive: new THREE.Color('#ff7b24'),
+        emissiveMap: veins.emissiveMap,
+        emissiveIntensity: 1.45,
+        roughness: 0.9,
+        metalness: 0.05,
+        flatShading: true,
+      });
 
-  const topMat = lowPolyMat('#3a2e2a', { roughness: 0.94 });
-  const bottomMat = lowPolyMat('#1b1318', { roughness: 0.96 });
+  const topMat = lowPolyMat(topColor, { roughness: 0.94 });
+  const bottomMat = lowPolyMat(bottomColor, { roughness: 0.96 });
 
   // Core cutaway block (walls receive glowing magma veins)
   const coreGeo = new THREE.BoxGeometry(width - 0.65, thickness, depth - 0.65, 6, 3, 6);
@@ -476,17 +494,24 @@ export function createCutawayIsland({
   // Perimeter ring of hexagonal basalt columns giving rich rocky cutaway silhouette
   // Use material array [side, top, bottom] so only vertical cliff sides carry magma veins!
   const colGeo = new THREE.CylinderGeometry(columnRadius, columnRadius * 1.04, 1, 6);
-  const colWallMat = new THREE.MeshStandardMaterial({
-    map: veinMap,
-    emissive: new THREE.Color('#ff6e1a'),
-    emissiveMap: veinEmissive,
-    emissiveIntensity: 1.1,
-    roughness: 0.92,
-    metalness: 0.04,
-    flatShading: true,
-  });
-  const colTopMat = lowPolyMat('#342929', { roughness: 0.94 });
-  const colBottomMat = lowPolyMat('#191117', { roughness: 0.96 });
+  const colWallMat = clay
+    ? new THREE.MeshStandardMaterial({
+        color: clay.clone().multiplyScalar(0.94),
+        roughness: Math.min(0.99, wallRoughness + 0.02),
+        metalness: 0,
+        flatShading: true,
+      })
+    : new THREE.MeshStandardMaterial({
+        map: veins.map,
+        emissive: new THREE.Color('#ff6e1a'),
+        emissiveMap: veins.emissiveMap,
+        emissiveIntensity: 1.1,
+        roughness: 0.92,
+        metalness: 0.04,
+        flatShading: true,
+      });
+  const colTopMat = lowPolyMat(topColor, { roughness: 0.94 });
+  const colBottomMat = lowPolyMat(bottomColor, { roughness: 0.96 });
   const colMaterials = [colWallMat, colTopMat, colBottomMat];
 
   const step = columnRadius * 1.56;
@@ -519,8 +544,7 @@ export function createCutawayIsland({
   colInst.receiveShadow = true;
   group.add(colInst);
 
-  // Subtle uneven basalt surface patches on top
-  const patchPalette = ['#473831', '#382c28', '#523f34', '#2e2524'];
+  // Subtle uneven surface patches on top
   for (let i = 0; i < 26; i++) {
     const pr = 1.0 + rng() * 2.1;
     const ph = 0.08 + rng() * 0.16;

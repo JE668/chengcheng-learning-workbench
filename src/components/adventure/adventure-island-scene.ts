@@ -1,4 +1,4 @@
-// 萌可浮岛 · 低面微缩 3D 舞台（mode A）。
+// 萌可浮岛 · 黏土毛毡 3D 舞台（mode A）：低面几何 + 纯色黏土崖面 + 毛毡草垫。
 // 结构参考 handcraft-3d-studio 的 templates/lowpoly/stage-lowpoly.js 与 diorama-builder.example.js，
 // 按项目场景重写：五个区域台地按 MAP_LAYERS 顺序自左向右逐级升高，对外只暴露最小 API。
 import * as THREE from 'three';
@@ -31,11 +31,11 @@ interface ZoneLayout {
 
 /** 与 src/lib/adventure-map.ts 的 MAP_LAYERS 顺序一一对应。 */
 const ZONE_LAYOUT: ZoneLayout[] = [
-  { id: 'pinyin', x: -6.9, z: 3.2, h: 0.45, radius: 2.05, plinth: '#c9a25e', top: '#7fd0c2' },
-  { id: 'words', x: -3.5, z: 2.6, h: 0.9, radius: 2.0, plinth: '#b5784a', top: '#79b86b' },
-  { id: 'numbers', x: 0, z: 2.0, h: 1.35, radius: 2.0, plinth: '#8a7a6c', top: '#84b07a' },
-  { id: 'cases', x: 3.6, z: 1.2, h: 1.8, radius: 2.0, plinth: '#6f6a96', top: '#6aa77f' },
-  { id: 'training', x: 6.7, z: 0.2, h: 2.35, radius: 2.35, plinth: '#7d6a8a', top: '#5da66b' },
+  { id: 'pinyin', x: -6.9, z: 3.2, h: 0.45, radius: 2.05, plinth: '#e7c9a4', top: '#a7dbc6' },
+  { id: 'words', x: -3.5, z: 2.6, h: 0.9, radius: 2.0, plinth: '#e2b98f', top: '#a6d6a0' },
+  { id: 'numbers', x: 0, z: 2.0, h: 1.35, radius: 2.0, plinth: '#ddc6a9', top: '#aed3a1' },
+  { id: 'cases', x: 3.6, z: 1.2, h: 1.8, radius: 2.0, plinth: '#c9b0d8', top: '#a2cdb0' },
+  { id: 'training', x: 6.7, z: 0.2, h: 2.35, radius: 2.35, plinth: '#d8b6a6', top: '#9ccb9c' },
 ];
 
 const VIEW_DEFS: Record<
@@ -731,7 +731,7 @@ function makeZone(layout: ZoneLayout, index: number, onArtSettle: () => void): Z
     palm(1.5, -0.62, 0.94, 62);
   }
 
-  // --- 低面微缩立绘（SenseNova 生成资产，去白底透明 webp） ---
+  // --- 黏土毛毡立绘（SenseNova 生成资产，去白底透明 webp） ---
   // 程序化积木整组留作兜底：贴图没拿到就把它放出来，区域照样能点能通关。
   const proc = new THREE.Group();
   proc.name = 'zone-proc';
@@ -794,7 +794,7 @@ function makeZone(layout: ZoneLayout, index: number, onArtSettle: () => void): Z
     group,
     new THREE.RingGeometry(radius * 0.9 + 0.04, radius * 0.9 + 0.2, 6),
     new THREE.MeshBasicMaterial({
-      color: '#ffd166',
+      color: '#f6b96b',
       transparent: true,
       opacity: 0.9,
       side: THREE.DoubleSide,
@@ -813,9 +813,9 @@ function makeZone(layout: ZoneLayout, index: number, onArtSettle: () => void): Z
     group,
     new THREE.CircleGeometry(radius * 0.9, 6),
     new THREE.MeshBasicMaterial({
-      color: '#aab6d8',
+      color: '#d7c3e4',
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.34,
       depthWrite: false,
       side: THREE.DoubleSide,
     }),
@@ -857,7 +857,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('data-testid', 'adventure-3d-canvas');
   renderer.domElement.style.width = '100%';
@@ -866,23 +866,23 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#1a1036');
-  scene.fog = new THREE.FogExp2('#7a3b78', 0.006);
+  scene.background = new THREE.Color('#ffe8d6');
+  scene.fog = new THREE.FogExp2('#ffe2ce', 0.0042);
 
   const sky = kit.createSkyDome(scene, {
-    dayTop: '#241448',
-    dayMid: '#7a3b78',
-    dayHorizon: '#f6a35e',
-    nightTop: '#07091e',
-    nightMid: '#141a3d',
-    nightHorizon: '#342a4d',
+    dayTop: '#a9d4f5',
+    dayMid: '#ffe1cd',
+    dayHorizon: '#fff6e8',
+    nightTop: '#7d74c4',
+    nightMid: '#bda6dd',
+    nightHorizon: '#f6dcc9',
     starCount: 420,
     seed: 20261224,
   });
 
-  const hemi = new THREE.HemisphereLight('#ffe0c2', '#3a2a52', 1.12);
+  const hemi = new THREE.HemisphereLight('#fff7ec', '#e7c6ae', 1.42);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#ffd9a8', 2.25);
+  const sun = new THREE.DirectionalLight('#fff2dc', 2.05);
   sun.position.set(14, 22, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -894,7 +894,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   sun.shadow.camera.bottom = -15;
   sun.shadow.bias = -0.0006;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight('#8f7bff', 0.75);
+  const fill = new THREE.DirectionalLight('#ffd9c6', 0.58);
   fill.position.set(-14, 10, -12);
   scene.add(fill);
 
@@ -909,23 +909,18 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     thickness: 4.4,
     columnRadius: 0.58,
     seed: 20261224,
-  });
-  island.group.traverse((obj) => {
-    const o = obj as THREE.Mesh;
-    if (!o.isMesh || !o.material) return;
-    const mats: THREE.Material[] = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of mats) {
-      const std = m as THREE.MeshStandardMaterial;
-      if (std && typeof std.emissiveIntensity === 'number' && std.emissiveIntensity > 0.4) {
-        std.emissiveIntensity = 0.5;
-      }
-    }
+    wallColor: '#d9a67e',
+    wallRoughness: 0.97,
+    topColor: '#cb9a72',
+    bottomColor: '#b9855f',
+    patchPalette: ['#d8a97f', '#c99368', '#e0b189', '#c78a60'],
   });
   root.add(island.group);
 
   // --- 草地小岛垫 + 松树 + 石块 ---
-  const grassA = kit.lowPolyMat('#5d9e63', { roughness: 0.94 });
-  const grassB = kit.lowPolyMat('#4f9368', { roughness: 0.94 });
+  const grassA = kit.lowPolyMat('#a7d8ae', { roughness: 0.96 });
+  const grassB = kit.lowPolyMat('#93cba0', { roughness: 0.96 });
+  const feltPad = kit.lowPolyMat('#8fc9a0', { roughness: 0.98 });
   const pads: [number, number, number, number][] = [
     [-6.2, -3.4, 2.6, 0.28],
     [-1.4, -4.6, 3.2, 0.32],
@@ -933,12 +928,17 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     [8.1, -3.3, 2.0, 0.26],
     [-8.4, -1.2, 1.7, 0.24],
     [8.6, -1.4, 1.7, 0.24],
+    // 前景的三块毛毡草垫：把大片陶土色台面打散成软乎乎的草地
+    [-8.7, 5.2, 1.5, 0.34],
+    [-4.3, 4.75, 1.45, 0.32],
+    [2.1, 4.6, 1.75, 0.36],
+    [7.5, 3.9, 1.6, 0.34],
   ];
   pads.forEach((p, i) => {
     addMesh(
       root,
       new THREE.CylinderGeometry(p[2], p[2] * 1.06, p[3], 7),
-      i % 2 === 0 ? grassA : grassB,
+      i >= 6 ? feltPad : i % 2 === 0 ? grassA : grassB,
       p[0],
       p[3] / 2,
       p[1],
@@ -946,9 +946,9 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     );
   });
 
-  const trunkMat = kit.lowPolyMat('#6b4a2f', { roughness: 0.92 });
-  const leafA = kit.lowPolyMat('#2f8f6a', { roughness: 0.86 });
-  const leafB = kit.lowPolyMat('#3fa67a', { roughness: 0.86 });
+  const trunkMat = kit.lowPolyMat('#bd8f68', { roughness: 0.94 });
+  const leafA = kit.lowPolyMat('#8fd0a4', { roughness: 0.93 });
+  const leafB = kit.lowPolyMat('#a8dfb6', { roughness: 0.93 });
   const treeSpots: [number, number, number][] = [
     [-7.4, -3.6, 1.0],
     [-5.2, -4.4, 1.15],
@@ -1001,7 +1001,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
     );
     root.add(g);
   });
-  const rockMat = kit.lowPolyMat('#8a86a8', { roughness: 0.95 });
+  const rockMat = kit.lowPolyMat('#d3b7a6', { roughness: 0.97 });
   const rockSpots: [number, number, number][] = [
     [-8.9, 1.4, 0.34],
     [8.9, 1.9, 0.3],
@@ -1038,7 +1038,7 @@ export function createIslandStage(options: IslandStageOptions): IslandStage {
   });
   const rng = kit.createRng(4242);
   const motes: { mesh: THREE.Mesh; baseY: number; phase: number; amp: number }[] = [];
-  const moteMat = new THREE.MeshBasicMaterial({ color: '#ffe6a3' });
+  const moteMat = new THREE.MeshBasicMaterial({ color: '#fff1d2' });
   for (let i = 0; i < 22; i++) {
     const mesh = addMesh(
       root,

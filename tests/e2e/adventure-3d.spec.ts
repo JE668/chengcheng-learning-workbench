@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// 萌可冒险地图 · 3D 低面微缩浮岛（/games/adventure）。
+// 萌可冒险地图 · 3D 黏土毛毡浮岛（/games/adventure）。
 // 画布只做氛围与点选；这里的断言全部落在真实 DOM 按钮/卡片上，WebGL 不可用时自动走降级路径。
 test.describe('萌可冒险地图 · 3D 浮岛', () => {
   test.beforeEach(async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe('萌可冒险地图 · 3D 浮岛', () => {
     await expect(page.getByTestId('adventure-zone-btn-4')).toHaveAttribute('aria-label', /未解锁/);
   });
 
-  test('浮岛立绘：五张低面微缩透明立绘全部加载成功，卡片里放大展示', async ({ page }) => {
+  test('浮岛立绘：五张黏土毛毡透明立绘全部加载成功，卡片里放大展示', async ({ page }) => {
     await page.goto('/games/adventure');
     const stage = page.locator(
       '[data-testid="adventure-3d-canvas"], [data-testid="adventure-3d-fallback"]'

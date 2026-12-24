@@ -40,7 +40,7 @@ const AdventureIsland3D = dynamic(
     loading: () => (
       <div
         data-testid="adventure-3d-loading"
-        className="mb-5 h-[220px] animate-pulse rounded-3xl bg-gradient-to-br from-[#2a1650] via-[#4a2a6b] to-[#b5654a] opacity-80"
+        className="mb-5 h-[220px] animate-pulse rounded-3xl bg-gradient-to-br from-[#dcefff] via-[#fff1e2] to-[#ffe4dc] opacity-90"
       />
     ),
   }
@@ -99,11 +99,11 @@ function LayerRewardBar({
 }
 
 const THEMES = [
-  'from-sky-500 to-cyan-500',
-  'from-emerald-500 to-teal-500',
-  'from-amber-500 to-orange-500',
-  'from-violet-600 to-fuchsia-500',
-  'from-rose-500 to-pink-500',
+  'from-[#c5e6f8] to-[#a9dcd0]',
+  'from-[#ffe3c8] to-[#f8c9a9]',
+  'from-[#fde8bd] to-[#f4d29a]',
+  'from-[#e8d9f6] to-[#d5c1ef]',
+  'from-[#ffd9d2] to-[#f7c0b3]',
 ];
 
 export default function AdventurePage() {
@@ -202,7 +202,7 @@ export default function AdventurePage() {
   return (
     <div data-testid="adventure-map" className="max-w-3xl mx-auto pb-28">
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/games" className="text-violet-900 font-bold hover:underline">
+        <Link href="/games" className="text-[#8a5b46] font-bold hover:underline">
           ‹ 游戏乐园
         </Link>
       </div>
@@ -224,13 +224,13 @@ export default function AdventurePage() {
 
       <div
         data-testid="adventure-progress"
-        className="mb-5 rounded-3xl border-2 border-moko-purple/20 bg-white p-4 shadow-xl"
+        className="mb-5 rounded-3xl border-2 border-[#f0d9c4] bg-[#fff8f0] p-4 shadow-[0_16px_36px_-20px_rgba(150,96,66,0.5)]"
       >
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="text-xs font-bold text-gray-500">闯关进度</div>
-            <div className="text-2xl font-black text-violet-900">
-              已通关 <span className="text-moko-purple">{summary.cleared}</span>
+            <div className="text-2xl font-black text-[#5b4032]">
+              已通关 <span className="text-[#d08a5c]">{summary.cleared}</span>
               <span className="text-gray-400"> / {summary.total}</span>
             </div>
           </div>
@@ -239,9 +239,9 @@ export default function AdventurePage() {
             <div className="text-xl font-black text-amber-500">{summary.stars}</div>
           </div>
         </div>
-        <div className="mt-2 h-3 overflow-hidden rounded-full bg-gray-100">
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#f2e3d4]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-moko-purple to-moko-pink transition-[width] duration-700"
+            className="h-full rounded-full bg-gradient-to-r from-[#f4a26a] to-[#e98a8a] transition-[width] duration-700"
             style={{ width: percent + '%' }}
           />
         </div>
@@ -259,7 +259,7 @@ export default function AdventurePage() {
           </div>
         )}
 
-        <div data-testid="adventure-next" className="mt-2 text-sm font-bold text-violet-900">
+        <div data-testid="adventure-next" className="mt-2 text-sm font-bold text-[#5b4032]">
           {nextGame && nextRow
             ? '🎯 下一关：' + nextRow.layerTitle + ' · ' + nextGame.title
             : summary.allCleared
@@ -284,17 +284,17 @@ export default function AdventurePage() {
           >
             <div
               className={
-                'relative overflow-hidden rounded-3xl bg-gradient-to-r p-3.5 text-white shadow-lg ' +
+                'relative overflow-hidden rounded-3xl bg-gradient-to-r p-3.5 text-[#4f3a2c] shadow-[0_14px_30px_-16px_rgba(150,96,66,0.55)] ' +
                 theme
               }
             >
               <div className="relative flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-black tracking-[0.2em] text-white/70">
+                  <div className="text-[10px] font-black tracking-[0.2em] text-[#5f4636]/75">
                     第 {layer.index} 区
                   </div>
                   <div className="text-lg font-black leading-tight">{layer.title}</div>
-                  <div className="text-[11px] text-white/80">{layer.subtitle}</div>
+                  <div className="text-[11px] text-[#5f4636]/85">{layer.subtitle}</div>
                 </div>
                 {art && (
                   <Image
@@ -313,7 +313,7 @@ export default function AdventurePage() {
                 )}
                 <div
                   data-testid={'layer-progress-' + layer.index}
-                  className="shrink-0 rounded-2xl bg-white/20 px-2.5 py-1 text-right"
+                  className="shrink-0 rounded-2xl bg-white/60 px-2.5 py-1 text-right ring-1 ring-white/50"
                 >
                   <div className="text-sm font-black leading-tight">
                     {layer.cleared}/{layer.total}
@@ -322,7 +322,7 @@ export default function AdventurePage() {
                 </div>
               </div>
               {!layer.unlocked && (
-                <div className="relative mt-2 rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-bold">
+                <div className="relative mt-2 rounded-xl bg-white/60 px-2.5 py-1.5 text-[11px] font-bold text-[#6b5040]">
                   {layer.blockedBy === 'cleared'
                     ? '🔒 上一层还要再通关 ' + layer.clearedShortfall + ' 关才开门'
                     : '🔒 城堡繁荣度还差 ' + layer.prosperityShortfall + ' 点'}
@@ -349,8 +349,8 @@ export default function AdventurePage() {
                     className={
                       'flex flex-col rounded-2xl border-2 bg-white p-2.5 shadow transition ' +
                       (row.unlocked
-                        ? 'border-moko-purple/25'
-                        : 'border-gray-200 bg-gray-50 opacity-80') +
+                        ? 'border-[#ecd6c1]'
+                        : 'border-[#ece3d8] bg-[#fbf7f1] opacity-80') +
                       (isNext ? ' ring-4 ring-rose-300/70' : '')
                     }
                   >
@@ -366,7 +366,7 @@ export default function AdventurePage() {
                         }
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-black text-violet-900">{g.title}</div>
+                        <div className="truncate text-sm font-black text-[#5b4032]">{g.title}</div>
                         <div className="line-clamp-2 text-[10px] leading-tight text-gray-500">
                           {g.desc}
                         </div>
@@ -404,8 +404,8 @@ export default function AdventurePage() {
                           className={
                             'block rounded-full py-1.5 text-center text-xs font-black text-white transition active:scale-95 ' +
                             (isNext
-                              ? 'bg-gradient-to-r from-rose-500 to-moko-pink'
-                              : 'bg-gradient-to-r from-moko-purple to-moko-violet')
+                              ? 'bg-gradient-to-r from-[#f29c6b] to-[#e98a8a]'
+                              : 'bg-gradient-to-r from-[#e8a978] to-[#d9917a]')
                           }
                         >
                           {row.cleared ? '🔁 再玩' : isNext ? '🎯 继续' : '▶ 开始'}
