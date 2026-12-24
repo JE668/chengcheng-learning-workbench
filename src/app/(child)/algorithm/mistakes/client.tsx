@@ -103,26 +103,26 @@ export function MistakesClient() {
 
       {/* 头部 */}
       <div className="mb-6 flex items-center text-sm">
-        <Link href="/algorithm" className="text-violet-900 font-bold hover:underline">
+        <Link href="/algorithm" className="text-[#5b4032] font-bold hover:underline">
           ‹ 萌可算法学院
         </Link>
-        <span className="mx-2 text-gray-500">/</span>
-        <span className="text-gray-700 font-black">错题回顾</span>
+        <span className="mx-2 text-[#6b5040]">/</span>
+        <span className="text-[#5b4032] font-black">错题回顾</span>
       </div>
 
       {/* 统计卡片 */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-moko-purple/15">
-          <div className="text-2xl font-black text-violet-900">{mistakes.length}</div>
-          <div className="text-xs text-gray-500 font-bold">总错题</div>
+          <div className="text-2xl font-black text-[#5b4032]">{mistakes.length}</div>
+          <div className="text-xs text-[#6b5040] font-bold">总错题</div>
         </div>
         <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-orange-200">
           <div className="text-2xl font-black text-orange-500">{unmasteredCount}</div>
-          <div className="text-xs text-gray-500 font-bold">待复习</div>
+          <div className="text-xs text-[#6b5040] font-bold">待复习</div>
         </div>
-        <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-emerald-200">
-          <div className="text-2xl font-black text-emerald-600">{masteredCount}</div>
-          <div className="text-xs text-gray-500 font-bold">已掌握</div>
+        <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-[#c9e3d4]">
+          <div className="text-2xl font-black text-[#2f7b62]">{masteredCount}</div>
+          <div className="text-xs text-[#6b5040] font-bold">已掌握</div>
         </div>
       </div>
 
@@ -133,7 +133,7 @@ export function MistakesClient() {
           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
             masteredFilter === '0'
               ? 'bg-orange-100 text-orange-600 border-2 border-orange-300'
-              : 'bg-white text-gray-600 border-2 border-gray-200'
+              : 'bg-white text-[#6b5040] border-2 border-[#f0dcc8]'
           }`}
         >
           待复习
@@ -142,8 +142,8 @@ export function MistakesClient() {
           onClick={() => setMasteredFilter('1')}
           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
             masteredFilter === '1'
-              ? 'bg-emerald-100 text-emerald-600 border-2 border-emerald-300'
-              : 'bg-white text-gray-600 border-2 border-gray-200'
+              ? 'bg-[#d9efe3] text-[#2f7b62] border-2 border-[#9ed1bb]'
+              : 'bg-white text-[#6b5040] border-2 border-[#f0dcc8]'
           }`}
         >
           已掌握
@@ -152,8 +152,8 @@ export function MistakesClient() {
           onClick={() => setMasteredFilter('all')}
           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
             masteredFilter === 'all'
-              ? 'bg-purple-600 text-white border-2 border-moko-purple'
-              : 'bg-white text-gray-600 border-2 border-gray-200'
+              ? 'bg-[#8a67ad] text-white border-2 border-moko-purple'
+              : 'bg-white text-[#6b5040] border-2 border-[#f0dcc8]'
           }`}
         >
           全部
@@ -162,7 +162,7 @@ export function MistakesClient() {
         <select
           value={topicFilter}
           onChange={(e) => setTopicFilter(e.target.value)}
-          className="px-3 py-1.5 rounded-full text-xs font-bold bg-white border-2 border-gray-200 text-gray-600"
+          className="px-3 py-1.5 rounded-full text-xs font-bold bg-white border-2 border-[#f0dcc8] text-[#6b5040]"
         >
           <option value="all">全部主题</option>
           {ALGORITHM_TOPICS.map((t) => (
@@ -178,14 +178,14 @@ export function MistakesClient() {
         <div className="flex gap-2 mb-4">
           <button
             onClick={toggleSelectAll}
-            className="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-gray-600 hover:border-moko-purple/30"
+            className="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#f0dcc8] text-xs font-bold text-[#6b5040] hover:border-moko-purple/30"
           >
             {selectedIds.size === mistakes.length ? '取消全选' : '全选'}
           </button>
           <button
             onClick={markMastered}
             disabled={selectedIds.size === 0}
-            className="flex-1 px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 px-3 py-2 rounded-xl bg-[#3f8a6c] text-white text-xs font-bold hover:bg-[#3f8a6c] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             标记已掌握 ({selectedIds.size})
           </button>
@@ -201,14 +201,14 @@ export function MistakesClient() {
 
       {/* 错题列表 */}
       {loading ? (
-        <div className="text-center py-12 text-gray-500 font-bold">加载中...</div>
+        <div className="text-center py-12 text-[#6b5040] font-bold">加载中...</div>
       ) : mistakes.length === 0 ? (
-        <div className="bg-white rounded-3xl p-8 text-center shadow border-2 border-emerald-200">
+        <div className="bg-white rounded-3xl p-8 text-center shadow border-2 border-[#c9e3d4]">
           <div className="text-6xl mb-4">🎉</div>
-          <h2 className="text-2xl font-black text-emerald-600 mb-2">
+          <h2 className="text-2xl font-black text-[#2f7b62] mb-2">
             {topicFilter === 'all' ? '暂无错题！' : '该主题暂无错题！'}
           </h2>
-          <p className="text-gray-500 mb-4">继续保持，加油！</p>
+          <p className="text-[#6b5040] mb-4">继续保持，加油！</p>
           <Link
             href="/algorithm"
             className="inline-block px-6 py-3 bg-gradient-to-r from-moko-purple to-moko-violet text-white rounded-full font-black shadow-lg"
@@ -227,7 +227,7 @@ export function MistakesClient() {
                   isSelected
                     ? 'border-moko-purple bg-moko-purple/5'
                     : m.isMastered
-                      ? 'border-emerald-200'
+                      ? 'border-[#c9e3d4]'
                       : 'border-orange-200'
                 }`}
               >
@@ -239,10 +239,10 @@ export function MistakesClient() {
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-black text-gray-800">{m.topicName}</span>
-                    <span className="text-xs text-gray-500">Lv.{m.level}</span>
+                    <span className="text-sm font-black text-[#4f3a2c]">{m.topicName}</span>
+                    <span className="text-xs text-[#6b5040]">Lv.{m.level}</span>
                     {m.isMastered ? (
-                      <span className="text-xs bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-xs bg-[#d9efe3] text-[#2f7b62] px-2 py-0.5 rounded-full font-bold">
                         ✓ 已掌握
                       </span>
                     ) : (
@@ -251,13 +251,13 @@ export function MistakesClient() {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-500 mt-0.5">
+                  <div className="text-xs text-[#6b5040] mt-0.5">
                     错 {m.wrongCount} 次 · {new Date(m.lastWrongAt).toLocaleDateString('zh-CN')}
                   </div>
                 </div>
                 <Link
                   href={`/algorithm/${m.topicId}/practice/${m.level}`}
-                  className="text-xs font-bold text-violet-900 bg-moko-purple/10 px-3 py-1.5 rounded-full hover:bg-moko-purple/20"
+                  className="text-xs font-bold text-[#5b4032] bg-moko-purple/10 px-3 py-1.5 rounded-full hover:bg-moko-purple/20"
                 >
                   去复习 →
                 </Link>

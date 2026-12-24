@@ -62,11 +62,11 @@ export function ToneModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-pink/30 text-center">
         <div className="flex items-center justify-center gap-4 mb-6">
-          <div className="text-8xl font-black text-rose-600">{item.mark}</div>
+          <div className="text-8xl font-black text-[#b0523a]">{item.mark}</div>
           <div className="text-4xl">{item.emoji}</div>
         </div>
-        <div className="text-lg font-bold text-gray-500 mb-2">这是什么声调？</div>
-        <div className="text-sm text-gray-500 mb-4">例字：{item.example.join('、')}</div>
+        <div className="text-lg font-bold text-[#6b5040] mb-2">这是什么声调？</div>
+        <div className="text-sm text-[#6b5040] mb-4">例字：{item.example.join('、')}</div>
 
         <button
           onClick={playTone}
@@ -90,8 +90,8 @@ export function ToneModule() {
                     : isCorrect
                       ? 'bg-moko-green text-white border border-moko-green'
                       : isSelected
-                        ? 'bg-rose-600 text-white border border-moko-rose'
-                        : 'bg-gray-50 border border-gray-100 opacity-50'
+                        ? 'bg-[#b0523a] text-white border border-moko-rose'
+                        : 'bg-[#fdf3e7] border border-[#f0dcc8] opacity-50'
                 }`}
               >
                 {opt}
@@ -112,7 +112,7 @@ export function ToneModule() {
         >
           下一题 →
         </button>
-        <div className="mt-2 text-xs text-gray-500">
+        <div className="mt-2 text-xs text-[#6b5040]">
           连对 <span className="font-bold text-moko-green">{streak}</span> 题 · 进度 {idx + 1}/
           {TONE_ITEMS.length}
         </div>

@@ -21,7 +21,7 @@ import { addDays, dateStr } from '@/lib/date';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import TimeGlassApproveList from '@/components/parent/TimeGlassApproveList';
 import GameReportCard from '@/components/parent/GameReportCard';
-import { ClayCard, type ClayCardTheme } from '@/components/design-system';
+import { FeltCard, type ClayCardTheme } from '@/components/design-system';
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -178,7 +178,7 @@ export default async function DashboardPage() {
    * 首屏 4 张统计卡。
    *
    * theme 显式标注成 ClayCardTheme 而不是让它从字面量推断 —— 这里曾经数组少写
-   * `as const`，theme 被宽化成 string 传进 ClayCard，而 ClayCard 当时有
+   * `as const`，theme 被宽化成 string 传进 FeltCard，而 FeltCard 当时有
    * `[key: string]: any`，于是 'rose'（THEME_MAP 里没有）一路编译通过，
    * 4 张卡里第 1 张静默变成白卡。类型标注在，护栏才在。
    */
@@ -203,17 +203,17 @@ export default async function DashboardPage() {
          * 原先是「已发布任务」「待审核兑换」（5 字）→ 已各去掉一个字。
          */}
         {statCards.map((s) => (
-          <ClayCard key={s.label} theme={s.theme} className="p-4 text-center">
+          <FeltCard key={s.label} theme={s.theme} className="p-4 text-center">
             <div className="text-4xl font-black">{s.value}</div>
             <div className="text-sm opacity-90 mt-1">{s.label}</div>
-          </ClayCard>
+          </FeltCard>
         ))}
       </div>
 
       {/* 👨‍👩‍👧 多娃对比 */}
       {allChildren.length > 1 && (
-        <ClayCard theme="purple" className="mb-6 p-4">
-          <h2 className="text-xl font-black text-violet-900 mb-3">👨‍👩‍👧 多娃对比</h2>
+        <FeltCard theme="purple" className="mb-6 p-4">
+          <h2 className="text-xl font-black text-[#5b4032] mb-3">👨‍👩‍👧 多娃对比</h2>
           <div className="space-y-3">
             {(() => {
               const maxPts = Math.max(...allChildren.map((c) => c.points), 1);
@@ -225,24 +225,24 @@ export default async function DashboardPage() {
                   return (
                     <div
                       key={ch.name}
-                      className={`${isCurrent ? 'bg-moko-purple/10 border-moko-purple/30' : 'bg-gray-50 border-gray-100'} rounded-2xl p-3 border-2`}
+                      className={`${isCurrent ? 'bg-moko-purple/10 border-moko-purple/30' : 'bg-[#fdf3e7] border-[#f0dcc8]'} rounded-2xl p-3 border-2`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold text-violet-900">
+                        <span className="font-bold text-[#5b4032]">
                           {i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} {ch.name}
                           {isCurrent && (
-                            <span className="text-xs text-violet-900 ml-1">（当前查看）</span>
+                            <span className="text-xs text-[#5b4032] ml-1">（当前查看）</span>
                           )}
                         </span>
-                        <span className="text-xs text-gray-500">🔥 {ch.streak} 天</span>
+                        <span className="text-xs text-[#6b5040]">🔥 {ch.streak} 天</span>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         <div>
-                          <div className="flex justify-between text-[11px] text-gray-500 mb-0.5">
+                          <div className="flex justify-between text-[11px] text-[#6b5040] mb-0.5">
                             <span>积分</span>
                             <span className="font-bold">{ch.points}</span>
                           </div>
-                          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div className="h-2 bg-[#f0e2d3] rounded-full overflow-hidden">
                             <div
                               className="h-full bg-moko-rose rounded-full"
                               style={{ width: `${(ch.points / maxPts) * 100}%` }}
@@ -250,11 +250,11 @@ export default async function DashboardPage() {
                           </div>
                         </div>
                         <div>
-                          <div className="flex justify-between text-[11px] text-gray-500 mb-0.5">
+                          <div className="flex justify-between text-[11px] text-[#6b5040] mb-0.5">
                             <span>萌可</span>
                             <span className="font-bold">{ch.mokoCount}</span>
                           </div>
-                          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div className="h-2 bg-[#f0e2d3] rounded-full overflow-hidden">
                             <div
                               className="h-full bg-moko-gold rounded-full"
                               style={{ width: `${(ch.mokoCount / maxMokos) * 100}%` }}
@@ -262,13 +262,13 @@ export default async function DashboardPage() {
                           </div>
                         </div>
                         <div>
-                          <div className="flex justify-between text-[11px] text-gray-500 mb-0.5">
+                          <div className="flex justify-between text-[11px] text-[#6b5040] mb-0.5">
                             <span>任务</span>
                             <span className="font-bold">
                               {ch.tasksDone}/{ch.tasksTotal}
                             </span>
                           </div>
-                          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div className="h-2 bg-[#f0e2d3] rounded-full overflow-hidden">
                             <div
                               className="h-full bg-moko-mint rounded-full"
                               style={{
@@ -285,7 +285,7 @@ export default async function DashboardPage() {
                 });
             })()}
           </div>
-        </ClayCard>
+        </FeltCard>
       )}
 
       {/* 今日学情摘要 */}
@@ -304,9 +304,9 @@ export default async function DashboardPage() {
           return (
             <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/20 mb-4 mt-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="font-bold text-violet-900">📋 今日学情</span>
+                <span className="font-bold text-[#5b4032]">📋 今日学情</span>
                 <span
-                  className={`text-sm font-bold px-3 py-1 rounded-full ${todayDone ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                  className={`text-sm font-bold px-3 py-1 rounded-full ${todayDone ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-[#f6e7d6] text-[#6b5040]'}`}
                 >
                   {todayDone ? '今日已完成 🎉' : `${doneCount}/3 科已打卡`}
                 </span>
@@ -315,7 +315,7 @@ export default async function DashboardPage() {
                 {subjects.map((s) => (
                   <div
                     key={s.name}
-                    className={`rounded-2xl p-3 text-center ${s.done ? s.color + ' text-white' : 'bg-gray-50 text-gray-500'}`}
+                    className={`rounded-2xl p-3 text-center ${s.done ? s.color + ' text-white' : 'bg-[#fdf3e7] text-[#6b5040]'}`}
                   >
                     <div className="text-2xl mb-1">{s.done ? '✅' : s.icon}</div>
                     <div className="font-bold text-sm">{s.name}</div>
@@ -326,20 +326,20 @@ export default async function DashboardPage() {
             </div>
           );
         })()}
-      <ClayCard theme="purple" className="mt-6 p-4">
-        <h2 className="text-xl font-bold text-violet-900 mb-2">💡 使用提示</h2>
-        <ul className="list-disc list-inside text-gray-600 space-y-1">
+      <FeltCard theme="purple" className="mt-6 p-4">
+        <h2 className="text-xl font-bold text-[#5b4032] mb-2">💡 使用提示</h2>
+        <ul className="list-disc list-inside text-[#6b5040] space-y-1">
           <li>孩子完成「今日一练」三科全对 → 自动打卡，解锁对应萌可 + 阳光能量</li>
           <li>三科全对 → 城堡繁荣度飙升，萌可开始产出星星币</li>
           <li>某天漏做 → 次日捣蛋萌可溜进城堡捣乱，可在下方「补作业」帮乐美把它们捉回去</li>
           <li>在「任务」发布学习任务，在「兑换」审核奖励，在「设置」改密码</li>
         </ul>
-      </ClayCard>
+      </FeltCard>
 
       {/* 本周积分趋势图 */}
       {weeklyPoints.length > 0 && (
-        <ClayCard theme="purple" className="mt-6 p-4">
-          <h2 className="text-xl font-bold text-violet-900 mb-3">📈 本周积分趋势</h2>
+        <FeltCard theme="purple" className="mt-6 p-4">
+          <h2 className="text-xl font-bold text-[#5b4032] mb-3">📈 本周积分趋势</h2>
           <div className="relative h-24">
             <svg viewBox="0 0 700 120" className="w-full h-full" preserveAspectRatio="none">
               {/* 网格线 */}
@@ -387,7 +387,7 @@ export default async function DashboardPage() {
                     .join(' L')
                 }
                 fill="none"
-                stroke="#8B5CF6"
+                stroke="#ee8f6b"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -399,7 +399,7 @@ export default async function DashboardPage() {
                 const y = 110 - (p.points / maxPts) * 80;
                 return (
                   <g key={i}>
-                    <circle cx={x} cy={y} r="5" fill="#8B5CF6" stroke="white" strokeWidth="2" />
+                    <circle cx={x} cy={y} r="5" fill="#ee8f6b" stroke="white" strokeWidth="2" />
                     <text
                       x={x}
                       y={125}
@@ -415,7 +415,7 @@ export default async function DashboardPage() {
                       y={y - 10}
                       textAnchor="middle"
                       className="text-[10px]"
-                      fill="#8B5CF6"
+                      fill="#ee8f6b"
                       fontSize="10"
                       fontWeight="bold"
                     >
@@ -426,17 +426,17 @@ export default async function DashboardPage() {
               })}
               <defs>
                 <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8B5CF6" />
+                  <stop offset="0%" stopColor="#ee8f6b" />
                   <stop offset="100%" stopColor="#C084FC" stopOpacity="0" />
                 </linearGradient>
               </defs>
             </svg>
           </div>
-          <div className="flex justify-between text-[10px] text-gray-500 mt-1">
+          <div className="flex justify-between text-[10px] text-[#6b5040] mt-1">
             <span>7 天前</span>
             <span>今天</span>
           </div>
-        </ClayCard>
+        </FeltCard>
       )}
 
       {/* ⏳ 时光沙漏申请审批 */}

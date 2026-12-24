@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ClayButton, ClayOverlay } from '@/components/design-system';
+import { FeltButton, ClayOverlay } from '@/components/design-system';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 
 /** 🌙 晚安模式遮罩：暗屏 + 当前集信息 + 停止按钮。
@@ -50,9 +50,9 @@ export function BedtimeOverlay({
             </div>
           </>
         )}
-        <ClayButton variant="brand" size="lg" onClick={onStop}>
+        <FeltButton variant="brand" size="lg" onClick={onStop}>
           ⏹ 停止，程程要睡觉啦
-        </ClayButton>
+        </FeltButton>
         <div className="text-white/30 text-xs">连播中 · 点击屏幕任意处也可以停止</div>
       </div>
     </ClayOverlay>

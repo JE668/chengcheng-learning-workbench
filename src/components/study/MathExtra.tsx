@@ -60,7 +60,7 @@ export function PositionModule() {
           <button
             key={p.word}
             onClick={() => speakZh(`${p.word}，${p.desc}。${p.example}`)}
-            className="rounded-2xl p-3 bg-gradient-to-br from-moko-blue to-sky-300 text-white shadow text-center active:scale-95 transition"
+            className="rounded-2xl p-3 bg-gradient-to-br from-moko-blue to-[#a9cde6] text-white shadow text-center active:scale-95 transition"
           >
             <div className="text-3xl">{p.emoji}</div>
             <div className="text-xl font-black">{p.word}</div>
@@ -70,17 +70,17 @@ export function PositionModule() {
       </div>
 
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20 text-center">
-        <div className="text-2xl font-black text-sky-700 mb-1">{blank}</div>
-        <div className="text-sm text-gray-500 mb-3">选一个字填进去～</div>
+        <div className="text-2xl font-black text-[#2f6b8a] mb-1">{blank}</div>
+        <div className="text-sm text-[#6b5040] mb-3">选一个字填进去～</div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {options.map((w) => {
             const isAnswer = w === item.word;
             const isPicked = w === picked;
-            let cls = 'bg-white text-sky-700 border-2 border-moko-blue';
+            let cls = 'bg-white text-[#2f6b8a] border-2 border-moko-blue';
             if (picked) {
-              if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
+              if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-sky-700 border-2 border-moko-blue opacity-60';
+              else cls = 'bg-white text-[#2f6b8a] border-2 border-moko-blue opacity-60';
             }
             return (
               <button
@@ -138,7 +138,7 @@ export function SolidShapeModule() {
           <button
             key={s.name}
             onClick={() => speakZh(`${s.name}，${s.desc}。${s.roll}。`)}
-            className="rounded-2xl p-4 bg-gradient-to-br from-moko-mint to-emerald-300 text-white shadow text-center active:scale-95 transition"
+            className="rounded-2xl p-4 bg-gradient-to-br from-moko-mint to-[#9ed1bb] text-white shadow text-center active:scale-95 transition"
           >
             <div className="text-5xl mb-1">{s.emoji}</div>
             <div className="text-xl font-black">{s.name}</div>
@@ -149,18 +149,16 @@ export function SolidShapeModule() {
       </div>
 
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-mint/30 text-center">
-        <div className="text-lg font-bold text-emerald-700 mb-3">
-          小测验：点一点「{target.name}」
-        </div>
+        <div className="text-lg font-bold text-[#2f6b55] mb-3">小测验：点一点「{target.name}」</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {options.map((name) => {
             const isAnswer = name === target.name;
             const isPicked = name === picked;
-            let cls = 'bg-white text-emerald-700 border-2 border-moko-mint';
+            let cls = 'bg-white text-[#2f6b55] border-2 border-moko-mint';
             if (picked) {
-              if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
+              if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-emerald-700 border-2 border-moko-mint opacity-60';
+              else cls = 'bg-white text-[#2f6b55] border-2 border-moko-mint opacity-60';
             }
             return (
               <button
@@ -187,7 +185,7 @@ export function Numbers1120Module() {
         <button
           key={n.num}
           onClick={() => speakZh(`${n.num}，${n.compose}，也就是 1 个十和 ${n.ones} 个一`)}
-          className="rounded-2xl p-4 bg-gradient-to-br from-moko-blue to-indigo-300 text-white shadow text-center active:scale-95 transition"
+          className="rounded-2xl p-4 bg-gradient-to-br from-moko-blue to-[#c9b0e0] text-white shadow text-center active:scale-95 transition"
         >
           <div className="text-4xl font-black">{n.num}</div>
           <div className="text-xs opacity-90 mt-1">1 个十 + {n.ones} 个一</div>
@@ -285,16 +283,16 @@ export function ClockModule() {
     <div className="space-y-5">
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
         <ClockFace hour={current.hour} />
-        <div className="text-center text-lg font-black text-sky-700 mt-2">现在几点？</div>
+        <div className="text-center text-lg font-black text-[#2f6b8a] mt-2">现在几点？</div>
         <div className="grid grid-cols-2 gap-3 mt-3">
           {choices.map((label) => {
             const isAnswer = label === current.label;
             const isPicked = label === picked;
-            let cls = 'bg-white text-sky-700 border-2 border-moko-blue';
+            let cls = 'bg-white text-[#2f6b8a] border-2 border-moko-blue';
             if (picked) {
-              if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
+              if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-sky-700 border-2 border-moko-blue opacity-60';
+              else cls = 'bg-white text-[#2f6b8a] border-2 border-moko-blue opacity-60';
             }
             return (
               <button
@@ -309,7 +307,7 @@ export function ClockModule() {
           })}
         </div>
       </div>
-      <p className="text-center text-sm text-gray-500">分针指着 12，时针指着几，就是几时。</p>
+      <p className="text-center text-sm text-[#6b5040]">分针指着 12，时针指着几，就是几时。</p>
     </div>
   );
 }

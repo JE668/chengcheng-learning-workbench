@@ -49,7 +49,7 @@ export default async function StudyPage() {
   return (
     <div className="max-w-4xl mx-auto fade-up">
       <h1 className="page-title mb-2">学习城堡 📚</h1>
-      <p className="text-gray-600 mb-4">选择一个学科，开启今天的萌可学习冒险！</p>
+      <p className="text-[#6b5040] mb-4">选择一个学科，开启今天的萌可学习冒险！</p>
       <StudyClient rec={rec} />
     </div>
   );

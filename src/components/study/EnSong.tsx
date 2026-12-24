@@ -80,7 +80,7 @@ export function EnSongModule() {
         <div className="text-center mb-3">
           <div className="text-4xl">{song.emoji}</div>
           <h3 className="text-xl font-black text-amber-700">{song.title}</h3>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#6b5040]">
             第 {idx + 1} 首 · 共 {EN_SONGS.length} 首
           </p>
           <button
@@ -99,7 +99,7 @@ export function EnSongModule() {
               className={`w-full text-left px-3 py-2 rounded-xl transition font-medium ${
                 tapped.has(i)
                   ? 'bg-moko-yellow text-amber-950 shadow'
-                  : 'bg-white text-gray-700 hover:bg-moko-yellow/20'
+                  : 'bg-white text-[#5b4032] hover:bg-moko-yellow/20'
               }`}
             >
               {line}
@@ -107,9 +107,9 @@ export function EnSongModule() {
           ))}
         </div>
 
-        <div className="mt-3 rounded-2xl bg-gray-50 p-3 text-sm">
+        <div className="mt-3 rounded-2xl bg-[#fdf3e7] p-3 text-sm">
           <p className="font-bold text-amber-700 mb-1">💬 中文大意：</p>
-          <p className="text-gray-600">{song.cn}</p>
+          <p className="text-[#6b5040]">{song.cn}</p>
         </div>
       </div>
 
@@ -123,7 +123,7 @@ export function EnSongModule() {
               onClick={() => readKeyword(k.en)}
               className="px-3 py-1.5 rounded-full bg-moko-yellow/15 border-2 border-moko-yellow/40 font-bold text-sm active:scale-95 transition"
             >
-              {k.en} <span className="text-gray-500 font-normal">{k.cn}</span>
+              {k.en} <span className="text-[#6b5040] font-normal">{k.cn}</span>
             </button>
           ))}
         </div>
@@ -133,7 +133,7 @@ export function EnSongModule() {
       <div className="flex justify-center gap-3">
         <button
           onClick={prev}
-          className="px-5 py-2 rounded-full bg-gray-100 text-gray-600 font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-[#f6e7d6] text-[#6b5040] font-bold text-sm active:scale-95 transition"
         >
           ⬅️ 上一首
         </button>
@@ -144,10 +144,10 @@ export function EnSongModule() {
           下一首 ➡️
         </button>
       </div>
-      <div className="text-center text-xs text-gray-500">
+      <div className="text-center text-xs text-[#6b5040]">
         点一下歌词，唱唱萌可念给你听～（用系统发音，来一起跟唱吧！）
       </div>
-      <div className="text-center text-xs text-gray-500">
+      <div className="text-center text-xs text-[#6b5040]">
         🎤 唱完整首儿歌 + 点一点关键词，就能集齐小星星！
       </div>
     </div>

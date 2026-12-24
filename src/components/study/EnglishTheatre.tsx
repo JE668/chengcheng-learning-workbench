@@ -29,7 +29,7 @@ export function EnglishTheatre() {
             ? '全对！你是英语小达人！'
             : `剧场演完啦！答对 ${rightCount} 课`}
         </div>
-        <p className="text-gray-500 text-sm mb-4">明天再来演一遍，口语会越来越棒哦～</p>
+        <p className="text-[#6b5040] text-sm mb-4">明天再来演一遍，口语会越来越棒哦～</p>
         <button
           onClick={() => {
             setIdx(0);
@@ -51,7 +51,7 @@ export function EnglishTheatre() {
         <span className="font-black text-amber-700">
           第 {idx + 1}/{DIALOGUE_SCENES.length} 课
         </span>
-        <span className="text-gray-500">答对 {rightCount}</span>
+        <span className="text-[#6b5040]">答对 {rightCount}</span>
       </div>
 
       {/* 情景卡 */}
@@ -63,10 +63,10 @@ export function EnglishTheatre() {
           onClick={() => void playTts(scene.mokoLine, 'en', { wsRate: 0.7, preferStatic: true })}
           className="w-full rounded-2xl px-4 py-3 bg-moko-yellow/10 border-2 border-moko-yellow/30 hover:bg-moko-yellow/20 transition"
         >
-          <div className="text-lg font-black text-gray-800">“{scene.mokoLine}”</div>
-          <div className="text-xs text-gray-500 mt-1">🔊 点我听唱唱萌可说</div>
+          <div className="text-lg font-black text-[#4f3a2c]">“{scene.mokoLine}”</div>
+          <div className="text-xs text-[#6b5040] mt-1">🔊 点我听唱唱萌可说</div>
         </button>
-        <div className="text-xs text-gray-500 mt-2">{scene.hint}</div>
+        <div className="text-xs text-[#6b5040] mt-2">{scene.hint}</div>
       </div>
 
       {/* 三个回应选项 */}
@@ -99,12 +99,12 @@ export function EnglishTheatre() {
             }}
             className={`w-full px-4 py-3 rounded-2xl font-bold text-base transition active:scale-95 ${
               picked === null
-                ? 'bg-white text-gray-700 border-2 border-gray-200 hover:border-moko-yellow/50 clay-card'
+                ? 'bg-white text-[#5b4032] border-2 border-[#f0dcc8] hover:border-moko-yellow/50 clay-card'
                 : i === scene.answer
-                  ? 'bg-green-100 text-green-700 border-2 border-green-400'
+                  ? 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]'
                   : picked === i
                     ? 'bg-red-100 text-red-500 border-2 border-red-300'
-                    : 'bg-white text-gray-500 border-2 border-gray-200 opacity-60'
+                    : 'bg-white text-[#6b5040] border-2 border-[#f0dcc8] opacity-60'
             }`}
           >
             {opt}
@@ -113,7 +113,7 @@ export function EnglishTheatre() {
       </div>
 
       {picked !== null && !ok && (
-        <div className="mt-3 text-center text-xs text-gray-500 rounded-xl bg-moko-yellow/10 p-2">
+        <div className="mt-3 text-center text-xs text-[#6b5040] rounded-xl bg-moko-yellow/10 p-2">
           💡 唱唱萌可说的是「{scene.hint}」——再听听，选合适的回应吧！
         </div>
       )}

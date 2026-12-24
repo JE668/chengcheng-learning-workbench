@@ -61,8 +61,8 @@ export function RepeatMachine({
     <div className="rounded-2xl p-4 bg-white clay-card clay-theme clay-violet">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">🔁</span>
-        <span className="font-black text-violet-900">{label ?? '萌可复读机'}</span>
-        <span className="text-xs text-gray-500 ml-auto">听范读 → 我来读 → 对比听</span>
+        <span className="font-black text-[#5b4032]">{label ?? '萌可复读机'}</span>
+        <span className="text-xs text-[#6b5040] ml-auto">听范读 → 我来读 → 对比听</span>
       </div>
 
       {/* 三步指示条 */}
@@ -76,31 +76,31 @@ export function RepeatMachine({
             <span
               className={`px-2 py-1 rounded-full ${
                 phase === st.key
-                  ? 'bg-purple-600 text-white scale-105'
-                  : 'bg-gray-100 text-gray-600'
+                  ? 'bg-[#8a67ad] text-white scale-105'
+                  : 'bg-[#f6e7d6] text-[#6b5040]'
               } transition`}
             >
               {st.icon} {st.label}
             </span>
-            {i < 2 && <span className="text-gray-500">→</span>}
+            {i < 2 && <span className="text-[#6b5040]">→</span>}
           </span>
         ))}
       </div>
 
-      <div className="text-lg font-black text-gray-700 mb-4 text-center px-2">{text}</div>
+      <div className="text-lg font-black text-[#5b4032] mb-4 text-center px-2">{text}</div>
 
       {phase === 'idle' && (
         <div className="flex justify-center gap-3">
           <button
             onClick={() => void playModel()}
             disabled={playingModel}
-            className="px-5 py-2.5 rounded-full bg-rose-600 text-white font-black clay-btn clay-theme clay-violet transition disabled:opacity-60"
+            className="px-5 py-2.5 rounded-full bg-[#b0523a] text-white font-black clay-btn clay-theme clay-violet transition disabled:opacity-60"
           >
             {playingModel ? '🔊 范读中…' : '🔊 听范读'}
           </button>
           <button
             onClick={() => void startRecord()}
-            className="px-5 py-2.5 rounded-full bg-pink-600 text-white font-black clay-btn clay-theme clay-pink transition"
+            className="px-5 py-2.5 rounded-full bg-[#b0523a] text-white font-black clay-btn clay-theme clay-pink transition"
           >
             🎙️ 我来读
           </button>
@@ -110,10 +110,10 @@ export function RepeatMachine({
       {phase === 'recording' && (
         <div className="text-center">
           <div className="text-4xl mb-2 animate-pulse">🎙️</div>
-          <div className="text-rose-600 font-black mb-3">正在录你的朗读…（读完自动停）</div>
+          <div className="text-[#b0523a] font-black mb-3">正在录你的朗读…（读完自动停）</div>
           <button
             onClick={() => rec.stop()}
-            className="px-6 py-2 rounded-full bg-gray-200 text-gray-700 font-black active:scale-95 transition"
+            className="px-6 py-2 rounded-full bg-[#f0e2d3] text-[#5b4032] font-black active:scale-95 transition"
           >
             ⏹ 说完了
           </button>
@@ -128,14 +128,14 @@ export function RepeatMachine({
                 const a = new Audio(rec.audioUrl!);
                 void a.play();
               }}
-              className="px-4 py-3 rounded-2xl bg-moko-mint/20 text-emerald-700 font-black clay-card transition"
+              className="px-4 py-3 rounded-2xl bg-moko-mint/20 text-[#2f6b55] font-black clay-card transition"
             >
               🎧 听我的
             </button>
             <button
               onClick={() => void playModel()}
               disabled={playingModel}
-              className="px-4 py-3 rounded-2xl bg-moko-violet/15 text-violet-900 font-black clay-card transition disabled:opacity-60"
+              className="px-4 py-3 rounded-2xl bg-moko-violet/15 text-[#5b4032] font-black clay-card transition disabled:opacity-60"
             >
               🔊 再听范读
             </button>
@@ -143,13 +143,13 @@ export function RepeatMachine({
           <div className="flex justify-center gap-3">
             <button
               onClick={() => void startRecord()}
-              className="px-5 py-2 rounded-full bg-pink-600 text-white font-bold text-sm clay-btn clay-theme clay-pink transition"
+              className="px-5 py-2 rounded-full bg-[#b0523a] text-white font-bold text-sm clay-btn clay-theme clay-pink transition"
             >
               🎙️ 再读一遍
             </button>
             <button
               onClick={reset}
-              className="px-5 py-2 rounded-full bg-gray-200 text-gray-600 font-bold text-sm transition active:scale-95"
+              className="px-5 py-2 rounded-full bg-[#f0e2d3] text-[#6b5040] font-bold text-sm transition active:scale-95"
             >
               ✅ 完成
             </button>

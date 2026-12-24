@@ -16,7 +16,7 @@ import { MokoCarousel } from '@/components/MokoCarousel';
 import { MokoAvatar } from '@/components/MokoAvatar';
 import { MokoIsland, type MokoIslandItem } from '@/components/MokoIsland';
 import { MOKO_NAV_ENTRIES } from '@/lib/moko-nav-mapping';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 import { SectionHeading } from '@/components/SectionHeading';
 
 export default async function HomePage() {
@@ -160,10 +160,7 @@ export default async function HomePage() {
     <div className="relative max-w-4xl mx-auto min-h-screen fade-up">
       <MokoGroupBg />
       {/* 顶部问候 */}
-      <ClayCard
-        theme="pink"
-        className="flex items-center gap-4 sm:gap-5 mb-6 bg-gradient-to-r from-moko-pink to-moko-rose text-white"
-      >
+      <FeltCard tone="peach" className="mb-6 flex items-center gap-4 sm:gap-5">
         <Image
           src="/moko/lemei.webp"
           alt="乐美"
@@ -179,7 +176,7 @@ export default async function HomePage() {
           </h1>
           <p className="text-sm sm:text-lg opacity-90 mt-1">今天也要和萌可们一起加油学习哦～</p>
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {/* 萌可灵动岛 —— 个性化推荐 */}
       {islandItems.length > 0 && <MokoIsland items={islandItems} />}
@@ -191,7 +188,7 @@ export default async function HomePage() {
       <SectionHeading title="我的成长看板 📊" />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
         {stats.map((s) => (
-          <ClayCard
+          <FeltCard
             key={s.label}
             theme={s.theme}
             className="p-3 sm:p-4 text-center hoverable cursor-pointer"
@@ -202,15 +199,15 @@ export default async function HomePage() {
               {s.value}
             </div>
             <div className="text-xs opacity-90 mt-1">{s.label} ›</div>
-          </ClayCard>
+          </FeltCard>
         ))}
       </div>
 
       {/* 今日学习进度 */}
       {todayModules.length > 0 && (
-        <ClayCard theme="violet" className="p-4 mb-6 bg-white">
+        <FeltCard tone="cream" className="p-4 mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="font-bold text-violet-900">
+            <span className="font-bold text-[#5b4032]">
               📚 今日已学 {todayModules.length} 个模块
             </span>
             <span className="text-sm font-bold text-amber-700">⭐ {todayStars}</span>
@@ -219,18 +216,18 @@ export default async function HomePage() {
             {todayModules.slice(0, 8).map((m) => (
               <span
                 key={m.subject + m.moduleKey}
-                className="px-2 py-1 rounded-full bg-moko-purple/10 text-violet-900 text-xs font-bold"
+                className="px-2 py-1 rounded-full bg-[#f3ecfa] text-[#5b4032] text-xs font-bold"
               >
                 {m.subject === 'chinese' ? '📖' : m.subject === 'math' ? '🔢' : '🔤'} {m.moduleKey}{' '}
                 {'⭐'.repeat(m.stars)}
               </span>
             ))}
           </div>
-        </ClayCard>
+        </FeltCard>
       )}
 
       {/* 今日一练 · 三科打卡（合并卡片：状态 + 入口合一） */}
-      <ClayCard className="mb-6">
+      <FeltCard className="mb-6">
         <SectionHeading
           title="今日一练 · 三科打卡"
           icon="🎯"
@@ -240,37 +237,37 @@ export default async function HomePage() {
         <div className="mt-3">
           {practice.completed ? (
             <div className="flex items-center justify-between">
-              <div className="text-rose-600 font-bold">
+              <div className="text-[#b0523a] font-bold">
                 今天已完成啦 🌟（已连续 {practice.practiceStreak} 天）
               </div>
-              <Link href="/daily-practice" className="text-sm font-bold text-rose-600">
+              <Link href="/daily-practice" className="text-sm font-bold text-[#b0523a]">
                 查看 ›
               </Link>
             </div>
           ) : (
-            <ClayButton variant="primary" size="xl" fullWidth href="/daily-practice">
+            <FeltButton variant="primary" size="xl" fullWidth href="/daily-practice">
               ▶ 开始今日一练（语文 · 数学 · 英语）
-            </ClayButton>
+            </FeltButton>
           )}
         </div>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           再坚持 {practice.nextMilestone} 天，解锁一只新萌可入驻城堡 🧸
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {/* 我的任务（家长布置，孩子端即时可见） */}
-      <ClayCard className="mb-6">
+      <FeltCard className="mb-6">
         <SectionHeading
           title="我的任务"
           icon="📝"
           action={
-            <Link href="/my-tasks" className="text-sm font-bold text-rose-600">
+            <Link href="/my-tasks" className="text-sm font-bold text-[#b0523a]">
               全部 ›
             </Link>
           }
         />
         {pendingTasks.length === 0 ? (
-          <p className="text-gray-500 text-sm">暂时没有新任务，去「每日一练」练一练吧～</p>
+          <p className="text-[#6b5040] text-sm">暂时没有新任务，去「每日一练」练一练吧～</p>
         ) : (
           <ul className="space-y-2">
             {pendingTasks.map((t) => (
@@ -288,38 +285,38 @@ export default async function HomePage() {
                           ? '🔤'
                           : '📝'}
                   </span>
-                  <span className="font-bold text-violet-900 truncate">{t.title}</span>
+                  <span className="font-bold text-[#5b4032] truncate">{t.title}</span>
                 </div>
-                <span className="flex-shrink-0 ml-2 text-sm text-rose-600 font-black">
+                <span className="flex-shrink-0 ml-2 text-sm text-[#b0523a] font-black">
                   +{t.points} 🏅
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </ClayCard>
+      </FeltCard>
 
       {/* 城堡快览 + 快捷入口 */}
       <div className="grid md:grid-cols-2 gap-6">
-        <ClayCard theme="violet" className="bg-gradient-to-br from-indigo-50 to-purple-50">
+        <FeltCard tone="lilac">
           <SectionHeading
             title="萌可城堡"
             icon="🏰"
             action={
-              <Link href="/castle" className="text-sm font-bold text-rose-600">
+              <Link href="/castle" className="text-sm font-bold text-[#b0523a]">
                 进入 ›
               </Link>
             }
           />
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-sm text-gray-600">繁荣度</span>
+            <span className="text-sm text-[#6b5040]">繁荣度</span>
             <div className="flex-1 h-3 rounded-full bg-white/70 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-moko-yellow to-moko-rose"
+                className="h-full bg-gradient-to-r from-[#f6c56b] to-[#f28f6b]"
                 style={{ width: `${Math.min(100, castle.prosperity * 4)}%` }}
               />
             </div>
-            <span className="text-sm font-bold text-violet-900">{castle.prosperity}</span>
+            <span className="text-sm font-bold text-[#5b4032]">{castle.prosperity}</span>
           </div>
           <div className="flex flex-wrap gap-2 mb-3">
             {castle.residents.slice(0, 6).map((r) => (
@@ -333,7 +330,7 @@ export default async function HomePage() {
               />
             ))}
             {castle.residents.length === 0 && (
-              <span className="text-sm text-gray-500">还没有萌可入驻，快去打卡吧！</span>
+              <span className="text-sm text-[#6b5040]">还没有萌可入驻，快去打卡吧！</span>
             )}
             {castle.troublemakers.length > 0 && (
               <p className="text-sm text-red-500 font-semibold mb-2">
@@ -349,11 +346,11 @@ export default async function HomePage() {
               }}
             />
           </div>
-        </ClayCard>
+        </FeltCard>
 
-        <ClayCard>
+        <FeltCard>
           <h2 className="section-title mb-1">🚀 按顺序做，资源越来越多！</h2>
-          <p className="text-xs text-gray-500 mb-3">从上往下点，每一步都能攒到东西～</p>
+          <p className="text-xs text-[#6b5040] mb-3">从上往下点，每一步都能攒到东西～</p>
           <div className="space-y-2">
             {/* ① 今日一练：积分+阳光+捕捉券+萌可 */}
             <Link
@@ -362,16 +359,16 @@ export default async function HomePage() {
             >
               <span className="text-2xl">①🎯</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-violet-900">
+                <div className="font-black text-[#5b4032]">
                   {practiceDone ? '做今日一练（已完成 ✓）' : '做今日一练'}
                 </div>
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-[#6b5040]">
                   {checkedSubjects.size > 0
                     ? `已打卡 ${checkedSubjects.size}/3 科`
                     : '积分 +10/科 · 阳光 +1/科 · 捕捉券 +1/科 · 萌可入驻'}
                 </div>
               </div>
-              <span className="text-xs text-gray-500">›</span>
+              <span className="text-xs text-[#6b5040]">›</span>
             </Link>
             {/* ② 学习：模块星 */}
             <Link
@@ -380,14 +377,14 @@ export default async function HomePage() {
             >
               <span className="text-2xl">②📚</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-violet-900">
+                <div className="font-black text-[#5b4032]">
                   {todayModules.length > 0
                     ? `去学习（已练 ${todayModules.length} 个模块）`
                     : '去学习'}
                 </div>
-                <div className="text-xs text-gray-500">做模块练习拿 ⭐学习星（解锁萌可剧情）</div>
+                <div className="text-xs text-[#6b5040]">做模块练习拿 ⭐学习星（解锁萌可剧情）</div>
               </div>
-              <span className="text-xs text-gray-500">›</span>
+              <span className="text-xs text-[#6b5040]">›</span>
             </Link>
             {/* ③ 游戏：积分 */}
             <Link
@@ -396,12 +393,12 @@ export default async function HomePage() {
             >
               <span className="text-2xl">③🎮</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-violet-900">
+                <div className="font-black text-[#5b4032]">
                   {playedGames > 0 ? `玩游戏（已玩 ${playedGames} 款）` : '玩游戏'}
                 </div>
-                <div className="text-xs text-gray-500">得分就是积分，每天每款 1 次</div>
+                <div className="text-xs text-[#6b5040]">得分就是积分，每天每款 1 次</div>
               </div>
-              <span className="text-xs text-gray-500">›</span>
+              <span className="text-xs text-[#6b5040]">›</span>
             </Link>
             {/* ④ 捕捉萌可：积分+城堡萌可 */}
             <Link
@@ -410,12 +407,12 @@ export default async function HomePage() {
             >
               <span className="text-2xl">④📜</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-violet-900">捕捉萌可</div>
-                <div className="text-xs text-gray-500">
+                <div className="font-black text-[#5b4032]">捕捉萌可</div>
+                <div className="text-xs text-[#6b5040]">
                   积分 +10/只 · 萌可入驻城堡（第 2 集起耗捕捉券）
                 </div>
               </div>
-              <span className="text-xs text-gray-500">›</span>
+              <span className="text-xs text-[#6b5040]">›</span>
             </Link>
             {/* ⑤ 城堡收获：星星币 */}
             <Link
@@ -424,10 +421,10 @@ export default async function HomePage() {
             >
               <span className="text-2xl">⑤🏰</span>
               <div className="flex-1 min-w-0">
-                <div className="font-black text-violet-900">城堡收获</div>
-                <div className="text-xs text-gray-500">好朋友萌可每天送 ⭐星星币 +5/只</div>
+                <div className="font-black text-[#5b4032]">城堡收获</div>
+                <div className="text-xs text-[#6b5040]">好朋友萌可每天送 ⭐星星币 +5/只</div>
               </div>
-              <span className="text-xs text-gray-500">›</span>
+              <span className="text-xs text-[#6b5040]">›</span>
             </Link>
             {/* ⑥ 兑换：花资源 */}
             <div className="grid grid-cols-2 gap-2">
@@ -437,8 +434,8 @@ export default async function HomePage() {
               >
                 <span className="text-xl">🛍️</span>
                 <div className="min-w-0">
-                  <div className="font-bold text-violet-900 text-sm">花星星币</div>
-                  <div className="text-[10px] text-gray-500">去商城</div>
+                  <div className="font-bold text-[#5b4032] text-sm">花星星币</div>
+                  <div className="text-[10px] text-[#6b5040]">去商城</div>
                 </div>
               </Link>
               <Link
@@ -447,18 +444,18 @@ export default async function HomePage() {
               >
                 <span className="text-xl">📊</span>
                 <div className="min-w-0">
-                  <div className="font-bold text-violet-900 text-sm">资源明细</div>
-                  <div className="text-[10px] text-gray-500">看怎么来的</div>
+                  <div className="font-bold text-[#5b4032] text-sm">资源明细</div>
+                  <div className="text-[10px] text-[#6b5040]">看怎么来的</div>
                 </div>
               </Link>
             </div>
             {/* 攻略说明 */}
             <GuideModal
-              className="w-full rounded-2xl p-3 shadow border-2 border-moko-cyan/30 bg-moko-cyan/5 hover:border-moko-cyan transition active:scale-95 text-center text-emerald-700 font-bold text-sm cursor-pointer"
+              className="w-full rounded-2xl p-3 shadow border-2 border-moko-cyan/30 bg-moko-cyan/5 hover:border-moko-cyan transition active:scale-95 text-center text-[#2f6b55] font-bold text-sm cursor-pointer"
               trigger="📖 看攻略：积分/星星币怎么攒？花在哪里？"
             />
           </div>
-        </ClayCard>
+        </FeltCard>
       </div>
     </div>
   );

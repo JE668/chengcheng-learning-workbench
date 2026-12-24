@@ -133,7 +133,7 @@ export default function PracticeLevelPage() {
   if (allDone) {
     return (
       <div className="relative max-w-2xl mx-auto min-h-screen pb-28 fade-up flex items-center justify-center p-6">
-        <div className="bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl p-8 text-center text-white shadow-2xl">
+        <div className="bg-gradient-to-br from-[#9ed1bb] to-[#7fbf9e] rounded-3xl p-8 text-center text-white shadow-2xl">
           <div className="text-7xl mb-4">🏆</div>
           <h2 className="text-3xl font-black mb-2">练习完成！</h2>
           <p className="text-lg mb-4">
@@ -146,7 +146,7 @@ export default function PracticeLevelPage() {
           <div className="flex gap-3 justify-center">
             <Link
               href={`/algorithm/${params.topicId}`}
-              className="px-6 py-3 bg-white text-violet-900 rounded-full font-black"
+              className="px-6 py-3 bg-white text-[#5b4032] rounded-full font-black"
             >
               再练一关 →
             </Link>
@@ -170,11 +170,11 @@ export default function PracticeLevelPage() {
       <div className="flex items-center justify-between mb-6">
         <Link
           href={`/algorithm/${params.topicId}`}
-          className="text-violet-900 font-bold hover:underline text-sm"
+          className="text-[#5b4032] font-bold hover:underline text-sm"
         >
           ‹ 返回{topic.name}
         </Link>
-        <div className="text-sm font-bold text-violet-900 bg-white/80 px-3 py-1 rounded-full">
+        <div className="text-sm font-bold text-[#5b4032] bg-white/80 px-3 py-1 rounded-full">
           第 {idx + 1} / {totalQuestions} 题
         </div>
       </div>
@@ -191,14 +191,14 @@ export default function PracticeLevelPage() {
       <div className="mb-4 rounded-2xl border-2 border-moko-purple/20 bg-white/90 overflow-hidden shadow">
         <button
           onClick={() => setHintOpen((v) => !v)}
-          className="w-full flex items-center justify-between px-4 py-2 text-sm font-black text-violet-900"
+          className="w-full flex items-center justify-between px-4 py-2 text-sm font-black text-[#5b4032]"
         >
           <span>💡 忘了怎么做？点我看口诀</span>
           <span>{hintOpen ? '收起 ▲' : '展开 ▼'}</span>
         </button>
         {hintOpen && (
-          <div className="px-4 pb-3 text-sm text-gray-700 space-y-2">
-            <p className="font-bold text-violet-900">
+          <div className="px-4 pb-3 text-sm text-[#5b4032] space-y-2">
+            <p className="font-bold text-[#5b4032]">
               {topic.mantraEmoji} {topic.mantra}
             </p>
             {topic.signals.length > 0 && (
@@ -206,7 +206,7 @@ export default function PracticeLevelPage() {
                 {topic.signals.map((sg, i) => (
                   <span
                     key={i}
-                    className="text-xs bg-moko-purple/10 text-gray-700 rounded-full px-2.5 py-1"
+                    className="text-xs bg-moko-purple/10 text-[#5b4032] rounded-full px-2.5 py-1"
                   >
                     {sg}
                   </span>

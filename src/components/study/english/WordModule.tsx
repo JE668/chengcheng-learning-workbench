@@ -51,7 +51,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
 
   return (
     <div
-      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-green-50 border-green-300' : 'bg-white border-moko-yellow/30'}`}
+      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-[#e9f5ee] border-[#9ed1bb]' : 'bg-white border-moko-yellow/30'}`}
     >
       <div className="text-5xl mb-2">{item.emoji}</div>
       <div
@@ -65,12 +65,12 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
           }
         }}
         onClick={() => speakEn(item.word)}
-        className="text-3xl font-black text-violet-900 cursor-pointer hover:scale-105 transition"
+        className="text-3xl font-black text-[#5b4032] cursor-pointer hover:scale-105 transition"
       >
         {item.word}
       </div>
-      <div className="text-sm text-gray-500 mb-3">{item.cn}</div>
-      {item.sentence && <div className="text-xs text-gray-500 mb-3 italic">{item.sentence}</div>}
+      <div className="text-sm text-[#6b5040] mb-3">{item.cn}</div>
+      {item.sentence && <div className="text-xs text-[#6b5040] mb-3 italic">{item.sentence}</div>}
       <div className="flex gap-2">
         <button
           onClick={() => speakEn(item.word)}
@@ -82,7 +82,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
           onClick={startRecord}
           disabled={recording}
           className={`flex-1 py-2 rounded-full font-bold text-sm active:scale-95 transition ${
-            recording ? 'bg-red-400 text-white' : 'bg-pink-600 text-white'
+            recording ? 'bg-red-400 text-white' : 'bg-[#b0523a] text-white'
           }`}
         >
           {recording ? '⏹ 录音' : '🎙️ 跟读'}
@@ -92,7 +92,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
         <button
           onClick={scorePronunciation}
           disabled={scoring}
-          className="flex-1 py-2 rounded-full bg-rose-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-60"
+          className="flex-1 py-2 rounded-full bg-[#b0523a] text-white font-bold text-sm active:scale-95 transition disabled:opacity-60"
         >
           {scoring ? '🎯 听…' : '🎯 评发音'}
         </button>
@@ -100,7 +100,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
           <button
             onClick={onDone}
             disabled={done}
-            className={`flex-1 py-2 rounded-full font-bold text-sm transition ${done ? 'bg-green-200 text-green-700' : 'bg-moko-yellow/15 text-amber-700 border-2 border-moko-yellow/40'}`}
+            className={`flex-1 py-2 rounded-full font-bold text-sm transition ${done ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-moko-yellow/15 text-amber-700 border-2 border-moko-yellow/40'}`}
           >
             {done ? '✅ 认识啦' : '👆 我认识'}
           </button>
@@ -110,13 +110,13 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
       {recordUrl && (
         <div className="mt-3">
           <audio src={recordUrl} controls className="w-full h-8" />
-          <p className="text-xs text-gray-500 mt-1">听听自己的发音吧～</p>
+          <p className="text-xs text-[#6b5040] mt-1">听听自己的发音吧～</p>
         </div>
       )}
       {score !== null && (
         <div className="mt-3 rounded-xl bg-moko-violet/5 p-2">
           <div className="text-2xl">{stars}</div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#6b5040]">
             {score >= 3
               ? '太棒了，发音很准！'
               : score === 2
@@ -177,18 +177,18 @@ export function WordModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveTopic(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-violet-900 font-bold text-sm shadow border-2 border-moko-violet/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-[#5b4032] font-bold text-sm shadow border-2 border-moko-violet/20 active:scale-95 transition"
           >
             ‹ 返回主题
           </button>
-          <h2 className="text-xl font-black text-violet-900">📚 {activeTopic}</h2>
-          <span className="text-sm font-bold text-gray-500">
+          <h2 className="text-xl font-black text-[#5b4032]">📚 {activeTopic}</h2>
+          <span className="text-sm font-bold text-[#6b5040]">
             已认识 {doneWords.size}/{activeWords.length}
           </span>
         </div>
 
         {celebrate === activeTopic && (
-          <div className="rounded-2xl p-4 bg-green-100 border-2 border-green-400 text-center text-green-700 font-black text-lg fade-up">
+          <div className="rounded-2xl p-4 bg-[#d9efe3] border-2 border-[#9ed1bb] text-center text-[#2f6b55] font-black text-lg fade-up">
             🎉「{activeTopic}」全部认识啦！唱唱萌可为你鼓掌～
           </div>
         )}
@@ -203,7 +203,7 @@ export function WordModule() {
             />
           ))}
         </div>
-        <p className="text-center text-xs text-gray-500">
+        <p className="text-center text-xs text-[#6b5040]">
           把每个词点成「我认识」，这一组就完成啦～
         </p>
       </div>
@@ -214,7 +214,7 @@ export function WordModule() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-yellow/20 text-center">
-        <p className="text-gray-600 text-sm">
+        <p className="text-[#6b5040] text-sm">
           单词按<span className="font-black text-amber-700"> 主题 </span>排队啦！一次认一组，认完 4
           组拿 1 颗⭐，全认完 3 颗星！
         </p>
@@ -230,22 +230,22 @@ export function WordModule() {
               onClick={() => setActiveTopic(topic)}
               className={`rounded-3xl p-4 text-center shadow-lg border-2 active:scale-95 transition ${
                 done
-                  ? 'bg-green-50 border-green-300'
+                  ? 'bg-[#e9f5ee] border-[#9ed1bb]'
                   : 'bg-white border-moko-yellow/30 hover:border-moko-yellow'
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : emoji}</div>
-              <div className={`font-black ${done ? 'text-green-600' : 'text-violet-900'}`}>
+              <div className={`font-black ${done ? 'text-[#2f7b62]' : 'text-[#5b4032]'}`}>
                 {topic}
               </div>
-              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mt-1 ${done ? 'text-[#2f7b62]' : 'text-[#6b5040]'}`}>
                 {done ? '完成啦' : `${words.length} 个词 · 点开认一认`}
               </div>
             </button>
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-500 font-bold">
+      <p className="text-center text-sm text-[#6b5040] font-bold">
         已认完 {doneTopics.size} / {topics.length} 组
       </p>
     </div>

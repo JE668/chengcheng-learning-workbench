@@ -38,10 +38,10 @@ export interface CapturePayload {
 const STEP_MS = 650;
 const PAD_BEAT = 650;
 const PADS = [
-  { icon: '⭐', cls: 'from-amber-300 to-orange-500' },
-  { icon: '🌙', cls: 'from-sky-300 to-indigo-500' },
-  { icon: '🍀', cls: 'from-emerald-300 to-teal-600' },
-  { icon: '💫', cls: 'from-fuchsia-300 to-purple-600' },
+  { icon: '⭐', cls: 'from-[#ffd9a8] to-[#f6b27a]' },
+  { icon: '🌙', cls: 'from-[#d6ecfb] to-[#a9cde6]' },
+  { icon: '🍀', cls: 'from-[#d9f0e2] to-[#9ed1bb]' },
+  { icon: '💫', cls: 'from-[#f6d7c4] to-[#e8a98c]' },
 ];
 
 type Stage = 'intro' | 'game' | 'won' | 'ceremony';
@@ -172,7 +172,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
   return (
     <ClayOverlay level={50} modal={false} className="overflow-hidden">
       {/* 遮罩 */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-[#4a2c1c]/35 backdrop-blur-xs transition-opacity duration-500" />
 
       {/* 演出舞台 */}
       <div
@@ -181,8 +181,8 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
         data-stage={stage}
       >
         {stage !== 'ceremony' ? (
-          <div className="w-full max-w-sm rounded-[2rem] bg-[#1b1740]/92 p-6 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-sm">
-            <p className="text-[11px] font-black tracking-[0.25em] text-amber-200">
+          <div className="w-full max-w-sm rounded-[2rem] border-2 border-[#f3d9c2] bg-[#fff6ec]/95 p-6 text-[#5b4032] shadow-[0_18px_40px_-16px_rgba(150,96,66,0.5)] ring-1 ring-white/60 backdrop-blur-sm">
+            <p className="text-[11px] font-black tracking-[0.25em] text-[#b0523a]">
               ✨ 星光收服仪式
             </p>
             <h2 className="mt-2 text-2xl font-black">
@@ -191,19 +191,19 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
 
             {stage === 'intro' ? (
               <>
-                <p className="mt-3 text-sm font-bold leading-relaxed text-white/80">
-                  记住星光依次亮起的 <b className="text-amber-200">{CAPTURE_SEQ_LEN}</b>{' '}
+                <p className="mt-3 text-sm font-bold leading-relaxed text-[#6b5040]">
+                  记住星光依次亮起的 <b className="text-[#b0523a]">{CAPTURE_SEQ_LEN}</b>{' '}
                   个位置，再按同样的顺序点亮它们，就能把{data.name}请出来。
                 </p>
                 <button
                   type="button"
                   data-testid="capture-start"
                   onClick={startGame}
-                  className="mt-5 w-full rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-400 px-6 py-3 text-base font-black text-white shadow-lg transition hover:scale-[1.02] active:scale-95"
+                  className="mt-5 w-full rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-6 py-3 text-base font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition hover:scale-[1.02] active:scale-95"
                 >
                   ▶ 开始收服
                 </button>
-                <p className="mt-3 text-[11px] font-bold text-white/55">
+                <p className="mt-3 text-[11px] font-bold text-[#8a7565]">
                   点错也没关系，星光会再闪一遍。
                 </p>
               </>
@@ -227,8 +227,8 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
                           'flex h-24 items-center justify-center rounded-3xl bg-gradient-to-br text-4xl shadow-lg ring-2 transition duration-150 ' +
                           p.cls +
                           (lit
-                            ? ' scale-110 brightness-150 ring-white shadow-[0_0_30px_rgba(255,236,170,0.95)]'
-                            : ' ring-white/20') +
+                            ? ' scale-110 ring-[#f2a66a] shadow-[0_0_24px_rgba(242,166,106,0.8)]'
+                            : ' ring-[#ecd6c1]') +
                           (shake === i ? ' animate-[mokoShake_0.4s_ease-in-out]' : '') +
                           (watching ? ' opacity-80' : ' active:scale-95')
                         }
@@ -240,28 +240,28 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
                 </div>
 
                 <p
-                  className="mt-3 text-xs font-black tracking-widest text-amber-100/90"
+                  className="mt-3 text-xs font-black tracking-widest text-[#8a7161]"
                   data-testid="capture-progress"
                 >
                   {'●'.repeat(inputPos)}
                   {'○'.repeat(Math.max(0, (seq.length || CAPTURE_SEQ_LEN) - inputPos))}
-                  <span className="ml-2 font-bold text-white/60">
+                  <span className="ml-2 font-bold text-[#8a7565]">
                     {inputPos}/{seq.length || CAPTURE_SEQ_LEN}
                   </span>
                 </p>
 
                 {stage === 'won' ? (
                   <div className="mt-3" data-testid="capture-won">
-                    <p className="text-lg font-black text-amber-200">✨ 收服成功！</p>
+                    <p className="text-lg font-black text-[#2f6b55]">✨ 收服成功！</p>
                     <p
                       data-testid="capture-stars"
                       data-stars={stars}
-                      className="mt-1 text-2xl tracking-widest text-amber-300"
+                      className="mt-1 text-2xl tracking-widest text-[#f0a63c]"
                     >
                       {'★'.repeat(stars)}
                       {'☆'.repeat(3 - stars)}
                     </p>
-                    <p className="mt-1 text-xs font-bold text-white/75">{capturePraise(tries)}</p>
+                    <p className="mt-1 text-xs font-bold text-[#8a7565]">{capturePraise(tries)}</p>
                   </div>
                 ) : null}
               </>
@@ -270,7 +270,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
             {stage === 'game' ? (
               <p
                 data-testid="capture-hint"
-                className="mt-2 min-h-[1.25rem] text-xs font-bold text-amber-100/90"
+                className="mt-2 min-h-[1.25rem] text-xs font-bold text-[#8a7161]"
               >
                 {hint}
               </p>
@@ -313,7 +313,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
 
             {/* 名字 + 星级 */}
             <h2
-              className={`mt-5 text-3xl font-black text-white drop-shadow-lg transition-all duration-500 md:text-4xl ${
+              className={`mt-5 text-3xl font-black text-[#5b4032] transition-all duration-500 md:text-4xl ${
                 showName ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
               }`}
             >
@@ -322,13 +322,13 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
             <p
               data-testid="capture-stars"
               data-stars={stars}
-              className={`mt-1 text-xl tracking-widest text-amber-300 drop-shadow transition-opacity duration-500 ${
+              className={`mt-1 text-xl tracking-widest text-[#f0a63c] transition-opacity duration-500 ${
                 showName ? 'opacity-100' : 'opacity-0'
               }`}
             >
               {'★'.repeat(stars)}
               {'☆'.repeat(3 - stars)}
-              <span className="ml-2 align-middle text-[11px] font-bold text-white/75">
+              <span className="ml-2 align-middle text-[11px] font-bold text-[#8a7565]">
                 {capturePraise(tries)}
               </span>
             </p>
@@ -339,7 +339,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
                 showLine ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
               }`}
             >
-              <p className="font-bold leading-relaxed text-gray-700">
+              <p className="font-bold leading-relaxed text-[#5b4032]">
                 {data.line ? `「${data.line}」` : '和我一起，陪你慢慢长大～'}
               </p>
             </div>
@@ -350,12 +350,12 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
                 data-testid="capture-recap"
                 data-missed={missed}
                 data-tag={data.tag ?? ''}
-                className={`mt-3 w-full max-w-sm rounded-2xl bg-white/90 px-4 py-3 text-left text-xs font-bold leading-relaxed text-[#3d1d5c] shadow-lg transition-all duration-500 ${
+                className={`mt-3 w-full max-w-sm rounded-2xl bg-white/90 px-4 py-3 text-left text-xs font-bold leading-relaxed text-[#5b4032] shadow-lg transition-all duration-500 ${
                   showLine ? 'opacity-100' : 'opacity-0'
                 }`}
               >
                 <p>
-                  📋 {data.name}记住了：这一集的题你试了 <b className="text-rose-500">{missed}</b>{' '}
+                  📋 {data.name}记住了：这一集的题你试了 <b className="text-[#b0523a]">{missed}</b>{' '}
                   次。
                 </p>
                 {data.tag ? (
@@ -375,7 +375,7 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
               <Link
                 href="/castle"
                 data-testid="capture-castle"
-                className="rounded-full bg-gradient-to-r from-moko-gold to-moko-yellow px-6 py-3 font-black text-white shadow transition hover:scale-105"
+                className="rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-6 py-3 font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition hover:scale-105"
               >
                 🏰 入住城堡
               </Link>
@@ -383,14 +383,14 @@ export function CaptureMoment({ data, onClose }: { data: CapturePayload; onClose
                 type="button"
                 onClick={onClose}
                 data-testid="capture-close"
-                className="rounded-full bg-white/25 px-6 py-3 font-black text-white shadow transition hover:scale-105"
+                className="rounded-full bg-white px-6 py-3 font-black text-[#5b4032] shadow-[0_3px_0_#ecd6c1] ring-1 ring-[#ecd6c1] transition hover:scale-105"
               >
                 再逛逛 ›
               </button>
             </div>
             <p
               data-testid="capture-bond-note"
-              className={`mt-4 text-[11px] font-bold text-white/70 transition-opacity duration-500 ${
+              className={`mt-4 text-[11px] font-bold text-[#8a7565] transition-opacity duration-500 ${
                 interactive ? 'opacity-100' : 'opacity-0'
               }`}
             >

@@ -32,7 +32,7 @@ export function QuizHeader({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-      <span className="text-xs font-bold text-gray-500">
+      <span className="text-xs font-bold text-[#6b5040]">
         已答对 {rightCount} · 正确率 {progressPct}%
         {moduleKey ? ` · 本轮第 ${Math.min(questionsAnswered + 1, roundSize)}/${roundSize} 题` : ''}
       </span>
@@ -75,9 +75,9 @@ export function QuizOptions({
           if (!answer) {
             // 服务端判分：答案还没回来 → 中性「等待判定」态，不提前泄露对错
             cls = isPicked
-              ? 'bg-moko-blue/10 text-sky-700 border-2 border-moko-blue animate-pulse'
+              ? 'bg-moko-blue/10 text-[#2f6b8a] border-2 border-moko-blue animate-pulse'
               : `bg-white ${textColor} border-2 border-moko-blue/30 opacity-50`;
-          } else if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
+          } else if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
           else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
           else cls = `bg-white ${textColor} border-2 border-moko-blue/30 opacity-50`;
         }
@@ -119,7 +119,7 @@ export function RoundSummary({
   return (
     <div className="space-y-4">
       <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
-        <div className="text-3xl font-black text-violet-900 mb-2">🎉 本轮闯关结束！</div>
+        <div className="text-3xl font-black text-[#5b4032] mb-2">🎉 本轮闯关结束！</div>
         <div className="flex justify-center gap-1 text-4xl mb-2">
           {[0, 1, 2].map((i) => (
             <span key={i} className={i < roundStars ? 'text-yellow-400' : 'text-gray-200'}>
@@ -127,13 +127,13 @@ export function RoundSummary({
             </span>
           ))}
         </div>
-        <p className="text-gray-600 mb-2">
+        <p className="text-[#6b5040] mb-2">
           正确率 {roundAcc}%，共答 {attempts} 题
         </p>
-        <p className="text-sm text-violet-900 font-bold mb-3">
+        <p className="text-sm text-[#5b4032] font-bold mb-3">
           🏰 封面累计：
           <span className="text-yellow-400">{'★'.repeat(displayStars)}</span>
-          <span className="text-gray-500">{'☆'.repeat(Math.max(0, 3 - displayStars))}</span>
+          <span className="text-[#6b5040]">{'☆'.repeat(Math.max(0, 3 - displayStars))}</span>
         </p>
         <button
           onClick={onContinue}
@@ -184,7 +184,9 @@ export function CorrectFeedback({
         ok={ok}
         text={line || (ok ? '真棒！' : '没关系，再试试～')}
       />
-      {!ok && <p className="text-center text-xs text-gray-500 mt-1">正确答案是「{item.answer}」</p>}
+      {!ok && (
+        <p className="text-center text-xs text-[#6b5040] mt-1">正确答案是「{item.answer}」</p>
+      )}
     </div>
   );
 }

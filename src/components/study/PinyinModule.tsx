@@ -49,15 +49,15 @@ function PinyinCard({
       }}
       className={`rounded-2xl p-4 shadow-lg active:scale-95 transition text-center ${
         done
-          ? 'bg-green-50 border-2 border-green-300'
+          ? 'bg-[#e9f5ee] border-2 border-[#9ed1bb]'
           : 'bg-gradient-to-br from-moko-pink to-moko-rose text-white'
       }`}
     >
-      <div className={`text-4xl font-black mb-1 ${done ? 'text-green-600' : ''}`}>
+      <div className={`text-4xl font-black mb-1 ${done ? 'text-[#2f7b62]' : ''}`}>
         {done ? '✅ ' : ''}
         {display}
       </div>
-      <div className={`text-sm ${done ? 'text-green-600' : 'opacity-90'}`}>
+      <div className={`text-sm ${done ? 'text-[#2f7b62]' : 'opacity-90'}`}>
         {show ? item.examples.join(' · ') : done ? '认识啦！' : '点我读一读'}
       </div>
 
@@ -84,7 +84,7 @@ function PinyinCard({
                     : active
                       ? 'bg-white/40 text-white'
                       : done
-                        ? 'bg-green-200 text-green-700 hover:bg-green-100'
+                        ? 'bg-[#d9efe3] text-[#2f6b55] hover:bg-[#d9efe3]'
                         : 'bg-white/15 text-white hover:bg-white/25')
                 }
               >
@@ -146,19 +146,19 @@ export default function PinyinModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveGroup(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-rose-600 font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-[#b0523a] font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
           >
             ‹ 返回拼音组
           </button>
-          <h2 className="text-xl font-black text-rose-600">🔤 {activeData.group}</h2>
-          <span className="text-sm font-bold text-gray-500">
+          <h2 className="text-xl font-black text-[#b0523a]">🔤 {activeData.group}</h2>
+          <span className="text-sm font-bold text-[#6b5040]">
             已会 {doneItems.size}/{activeData.items.length}
           </span>
         </div>
-        <p className="text-sm text-gray-500 -mt-2">{activeData.sub}</p>
+        <p className="text-sm text-[#6b5040] -mt-2">{activeData.sub}</p>
 
         {celebrate === activeData.group && (
-          <div className="rounded-2xl p-4 bg-green-100 border-2 border-green-400 text-center text-green-700 font-black text-lg fade-up">
+          <div className="rounded-2xl p-4 bg-[#d9efe3] border-2 border-[#9ed1bb] text-center text-[#2f6b55] font-black text-lg fade-up">
             🎉「{activeData.group}」全都学会啦！爱心萌可为你开心～
           </div>
         )}
@@ -173,7 +173,7 @@ export default function PinyinModule() {
             />
           ))}
         </div>
-        <p className="text-center text-xs text-gray-500">
+        <p className="text-center text-xs text-[#6b5040]">
           把每个拼音点一遍（听读音），这一组就会啦～
         </p>
       </div>
@@ -184,8 +184,8 @@ export default function PinyinModule() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/15 text-center">
-        <p className="text-gray-600 text-sm">
-          拼音按<span className="font-black text-rose-600"> 小组 </span>排队啦！一组一组学，学会 2
+        <p className="text-[#6b5040] text-sm">
+          拼音按<span className="font-black text-[#b0523a]"> 小组 </span>排队啦！一组一组学，学会 2
           组拿 1 颗⭐，全学会 3 颗星！
         </p>
       </div>
@@ -198,22 +198,22 @@ export default function PinyinModule() {
               onClick={() => setActiveGroup(g.group)}
               className={`rounded-3xl p-4 text-center shadow-lg border-2 active:scale-95 transition ${
                 done
-                  ? 'bg-green-50 border-green-300'
+                  ? 'bg-[#e9f5ee] border-[#9ed1bb]'
                   : 'bg-white border-moko-pink/30 hover:border-moko-rose'
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : '🔤'}</div>
-              <div className={`font-black ${done ? 'text-green-600' : 'text-rose-600'}`}>
+              <div className={`font-black ${done ? 'text-[#2f7b62]' : 'text-[#b0523a]'}`}>
                 {g.group}
               </div>
-              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mt-1 ${done ? 'text-[#2f7b62]' : 'text-[#6b5040]'}`}>
                 {done ? '学会啦' : `${g.items.length} 个 · ${g.sub ?? ''}`}
               </div>
             </button>
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-500 font-bold">
+      <p className="text-center text-sm text-[#6b5040] font-bold">
         已学会 {doneGroups.size} / {PINYIN_GROUPS.length} 组
       </p>
     </div>

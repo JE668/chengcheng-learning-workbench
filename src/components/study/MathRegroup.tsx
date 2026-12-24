@@ -89,12 +89,12 @@ export function BorrowModule() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-24 text-center text-3xl font-black text-violet-900 rounded-xl py-2"
+          className="w-24 text-center text-3xl font-black text-[#5b4032] rounded-xl py-2"
           placeholder="?"
         />
         <button
           onClick={check}
-          className="px-6 py-2 rounded-xl bg-white text-rose-600 font-black text-xl shadow active:scale-95 transition"
+          className="px-6 py-2 rounded-xl bg-white text-[#b0523a] font-black text-xl shadow active:scale-95 transition"
         >
           提交
         </button>
@@ -158,40 +158,40 @@ export function PictureEquationModule() {
 
   return (
     <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
-      <div className="text-sm font-bold text-sky-700 mb-3 text-center">
+      <div className="text-sm font-bold text-[#2f6b8a] mb-3 text-center">
         🖼️ 看图列式：把两堆合起来，一共几个？
       </div>
       <div className="flex items-center justify-center gap-4 text-4xl mb-4 flex-wrap">
         <div className="text-center">
           <div>{q.emoji.repeat(q.a)}</div>
-          <div className="text-xl font-black text-sky-700 mt-1">{q.a}</div>
+          <div className="text-xl font-black text-[#2f6b8a] mt-1">{q.a}</div>
         </div>
-        <div className="text-3xl text-gray-500">+</div>
+        <div className="text-3xl text-[#6b5040]">+</div>
         <div className="text-center">
           <div>{q.emoji.repeat(q.b)}</div>
-          <div className="text-xl font-black text-sky-700 mt-1">{q.b}</div>
+          <div className="text-xl font-black text-[#2f6b8a] mt-1">{q.b}</div>
         </div>
-        <div className="text-3xl text-gray-500">=</div>
+        <div className="text-3xl text-[#6b5040]">=</div>
         <input
           type="number"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-20 text-center text-3xl font-black text-violet-900 rounded-xl py-2 border-2 border-moko-blue/30"
+          className="w-20 text-center text-3xl font-black text-[#5b4032] rounded-xl py-2 border-2 border-moko-blue/30"
           placeholder="?"
         />
       </div>
       <div className="flex justify-center">
         <button
           onClick={check}
-          className="px-6 py-2 rounded-xl bg-sky-700 text-white font-black text-xl shadow active:scale-95 transition"
+          className="px-6 py-2 rounded-xl bg-[#2f6b8a] text-white font-black text-xl shadow active:scale-95 transition"
         >
           算一算
         </button>
       </div>
       {result !== 'idle' && (
         <p
-          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-green-600' : 'text-red-500'}`}
+          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-[#2f7b62]' : 'text-red-500'}`}
         >
           {result === 'right' ? '🎉 太棒了！' : '💡 再数数看'}
         </p>

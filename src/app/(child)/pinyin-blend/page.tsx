@@ -7,7 +7,7 @@ import { PINYIN_BLEND } from '@/lib/study-data/pinyin';
 
 import { speakPinyin, speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 /* 声母呼读音（朗读用近似汉字） */
@@ -175,73 +175,73 @@ export default function PinyinBlendPage() {
 
   return (
     <div className="relative max-w-3xl mx-auto min-h-screen p-4 fade-up">
-      <Link href="/home" className="text-sm text-rose-600 font-bold">
+      <Link href="/home" className="text-sm text-[#b0523a] font-bold">
         ‹ 返回首页
       </Link>
       <h1 className="page-title mt-2 mb-1">🀄 拼音拼读乐园</h1>
-      <p className="text-gray-500 mb-4">把声母和韵母拼起来，就能读出好多字啦！</p>
+      <p className="text-[#6b5040] mb-4">把声母和韵母拼起来，就能读出好多字啦！</p>
 
       {/* 模式切换 */}
       <div className="flex gap-2 mb-6">
-        <ClayButton
+        <FeltButton
           onClick={() => switchMode('blend')}
           variant={mode === 'blend' ? 'gold' : 'outline'}
           className="flex-1 py-3 rounded-2xl font-black"
         >
           🔤 拼一拼
-        </ClayButton>
-        <ClayButton
+        </FeltButton>
+        <FeltButton
           onClick={() => switchMode('pick')}
           variant={mode === 'pick' ? 'brand' : 'outline'}
           className="flex-1 py-3 rounded-2xl font-black"
         >
           🎯 选一选
-        </ClayButton>
+        </FeltButton>
       </div>
 
-      <ClayCard theme="purple">
+      <FeltCard theme="purple">
         {mode === 'blend' ? (
           <div className="text-center py-4">
             <div className="flex items-center justify-center gap-3 mb-6">
               <div className="w-28 h-28 rounded-3xl bg-moko-rose/20 flex flex-col items-center justify-center shadow">
-                <span className="text-5xl font-black text-rose-600">{cur.initial}</span>
-                <span className="text-sm text-gray-500 mt-1">声母</span>
+                <span className="text-5xl font-black text-[#b0523a]">{cur.initial}</span>
+                <span className="text-sm text-[#6b5040] mt-1">声母</span>
               </div>
-              <span className="text-4xl font-black text-violet-900">+</span>
+              <span className="text-4xl font-black text-[#5b4032]">+</span>
               <div className="w-28 h-28 rounded-3xl bg-moko-blue/20 flex flex-col items-center justify-center shadow">
-                <span className="text-5xl font-black text-sky-700">{cur.final}</span>
-                <span className="text-sm text-gray-500 mt-1">韵母</span>
+                <span className="text-5xl font-black text-[#2f6b8a]">{cur.final}</span>
+                <span className="text-sm text-[#6b5040] mt-1">韵母</span>
               </div>
-              <span className="text-4xl font-black text-violet-900">=</span>
+              <span className="text-4xl font-black text-[#5b4032]">=</span>
               <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-moko-gold to-moko-yellow flex flex-col items-center justify-center shadow text-white">
                 <span className="text-5xl font-black">{cur.syllable}</span>
                 <span className="text-sm mt-1 opacity-90">音节</span>
               </div>
             </div>
             <div className="flex flex-wrap justify-center gap-3 mb-4">
-              <ClayButton
+              <FeltButton
                 onClick={listenInitial}
                 variant="outline"
-                className="px-5 py-3 rounded-2xl border-2 border-moko-rose text-rose-600 font-black"
+                className="px-5 py-3 rounded-2xl border-2 border-moko-rose text-[#b0523a] font-black"
               >
                 🔊 听声母
-              </ClayButton>
-              <ClayButton
+              </FeltButton>
+              <FeltButton
                 onClick={listenFinal}
                 variant="outline"
-                className="px-5 py-3 rounded-2xl border-2 border-moko-blue text-sky-700 font-black"
+                className="px-5 py-3 rounded-2xl border-2 border-moko-blue text-[#2f6b8a] font-black"
               >
                 🔊 听韵母
-              </ClayButton>
-              <ClayButton
+              </FeltButton>
+              <FeltButton
                 onClick={listenSyllable}
                 variant="gold"
                 className="px-6 py-3 rounded-2xl font-black text-lg"
               >
                 🔊 拼一拼
-              </ClayButton>
+              </FeltButton>
             </div>
-            <p className="text-gray-500 text-sm">
+            <p className="text-[#6b5040] text-sm">
               提示：先听声母、再听韵母，最后点「拼一拼」跟读～
             </p>
           </div>
@@ -249,65 +249,65 @@ export default function PinyinBlendPage() {
           <div className="py-4">
             <div className="flex items-center justify-center gap-3 mb-5">
               <div className="px-6 py-4 rounded-3xl bg-moko-rose/20 shadow">
-                <span className="text-4xl font-black text-rose-600">{cur.initial}</span>
-                <span className="text-sm text-gray-500 ml-2">声母</span>
+                <span className="text-4xl font-black text-[#b0523a]">{cur.initial}</span>
+                <span className="text-sm text-[#6b5040] ml-2">声母</span>
               </div>
-              <span className="text-3xl font-black text-violet-900">+ ? =</span>
-              <ClayButton
+              <span className="text-3xl font-black text-[#5b4032]">+ ? =</span>
+              <FeltButton
                 onClick={listenSyllable}
                 variant="gold"
                 className="px-5 py-4 rounded-3xl font-black text-lg shadow"
               >
                 🔊 听一听
-              </ClayButton>
+              </FeltButton>
             </div>
             <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="text-sm text-gray-500">难度</span>
+              <span className="text-sm text-[#6b5040]">难度</span>
               <span className="text-amber-700">
                 {level >= 1 ? '⭐'.repeat(level) : ''}
                 {'☆'.repeat(3 - level)}
               </span>
             </div>
-            <p className="text-center text-gray-500 mb-4">
+            <p className="text-center text-[#6b5040] mb-4">
               听听这个音，选出正确的韵母吧！连对会升级，连错会降级哦～
             </p>
             <div className="grid grid-cols-2 gap-3 mb-4">
               {pickOptions.map((f) => {
                 const chosen = picked === f;
                 const correct = f === cur.final;
-                let cls = 'bg-white border-2 border-moko-blue text-sky-700';
+                let cls = 'bg-white border-2 border-moko-blue text-[#2f6b8a]';
                 if (picked != null) {
-                  if (chosen && correct) cls = 'bg-sky-700 text-white';
+                  if (chosen && correct) cls = 'bg-[#2f6b8a] text-white';
                   else if (chosen && !correct) cls = 'bg-red-400 text-white';
-                  else if (correct) cls = 'bg-sky-700 text-white';
-                  else cls = 'bg-white border-2 border-gray-200 text-gray-500';
+                  else if (correct) cls = 'bg-[#2f6b8a] text-white';
+                  else cls = 'bg-white border-2 border-[#f0dcc8] text-[#6b5040]';
                 }
                 return (
-                  <ClayButton
+                  <FeltButton
                     key={f}
                     onClick={() => onPick(f)}
                     disabled={picked != null}
                     className={`py-5 rounded-3xl font-black text-3xl shadow ${cls}`}
                   >
                     {f}
-                  </ClayButton>
+                  </FeltButton>
                 );
               })}
             </div>
-            {msg && <p className="text-center font-black text-violet-900 text-lg mb-2">{msg}</p>}
+            {msg && <p className="text-center font-black text-[#5b4032] text-lg mb-2">{msg}</p>}
           </div>
         )}
-      </ClayCard>
+      </FeltCard>
 
       <div className="text-center mt-6">
-        <ClayButton
+        <FeltButton
           onClick={next}
           variant="brand"
           size="lg"
           className="px-8 py-4 rounded-3xl font-black text-lg shadow hover:scale-105 transition"
         >
           ➡ 下一题
-        </ClayButton>
+        </FeltButton>
       </div>
     </div>
   );

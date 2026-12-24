@@ -88,16 +88,16 @@ export function SentenceBuildModule() {
 
   return (
     <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
-      <p className="text-gray-600 mb-3">🔤 把这些词语按正确顺序点一点，连成一句通顺的话！</p>
+      <p className="text-[#6b5040] mb-3">🔤 把这些词语按正确顺序点一点，连成一句通顺的话！</p>
       <div className="min-h-[64px] rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/40 p-3 flex flex-wrap gap-2 items-center justify-center">
         {selected.length === 0 ? (
-          <span className="text-gray-500 text-sm">点下面的词语，排到这里～</span>
+          <span className="text-[#6b5040] text-sm">点下面的词语，排到这里～</span>
         ) : (
           selected.map((origIdx, pos) => (
             <button
               key={pos}
               onClick={() => tapSelected(pos)}
-              className="px-3 py-1 rounded-xl bg-rose-600 text-white font-black text-xl shadow active:scale-95 transition"
+              className="px-3 py-1 rounded-xl bg-[#b0523a] text-white font-black text-xl shadow active:scale-95 transition"
             >
               {s.words[origIdx]}
             </button>
@@ -114,8 +114,8 @@ export function SentenceBuildModule() {
               onClick={() => tapWord(origIdx)}
               className={`py-3 rounded-xl font-black text-2xl shadow active:scale-95 transition ${
                 used
-                  ? 'bg-gray-100 text-gray-500'
-                  : 'bg-white text-rose-600 border-2 border-moko-rose'
+                  ? 'bg-[#f6e7d6] text-[#6b5040]'
+                  : 'bg-white text-[#b0523a] border-2 border-moko-rose'
               }`}
             >
               {s.words[origIdx]}
@@ -127,21 +127,21 @@ export function SentenceBuildModule() {
         <button
           onClick={() => setSelected([])}
           disabled={result !== 'idle'}
-          className="px-4 py-2 rounded-full bg-gray-100 text-gray-600 font-bold text-sm active:scale-95 transition"
+          className="px-4 py-2 rounded-full bg-[#f6e7d6] text-[#6b5040] font-bold text-sm active:scale-95 transition"
         >
           🧼 重排
         </button>
         <button
           onClick={check}
           disabled={selected.length === 0 || result !== 'idle'}
-          className="px-6 py-2 rounded-full bg-pink-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+          className="px-6 py-2 rounded-full bg-[#b0523a] text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
         >
           ✅ 检查
         </button>
       </div>
       {result !== 'idle' && (
         <p
-          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-green-600' : 'text-red-500'}`}
+          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-[#2f7b62]' : 'text-red-500'}`}
         >
           {result === 'right' ? `🎉 太棒了：${s.answer}` : '💡 顺序还不对，再试试～'}
         </p>

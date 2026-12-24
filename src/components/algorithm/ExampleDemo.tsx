@@ -114,8 +114,8 @@ export function ExampleDemo({
 
       {/* 题目卡 */}
       <div className="text-center bg-white rounded-3xl p-5 border-2 border-moko-purple/25 shadow-md">
-        <div className="text-4xl font-black text-violet-900 tracking-wide">{problem}</div>
-        <div className="text-xs text-gray-500 font-bold mt-1.5">👇 跟着萌可一步一步看思维图</div>
+        <div className="text-4xl font-black text-[#5b4032] tracking-wide">{problem}</div>
+        <div className="text-xs text-[#6b5040] font-bold mt-1.5">👇 跟着萌可一步一步看思维图</div>
       </div>
 
       {/* 进度点 */}
@@ -134,8 +134,8 @@ export function ExampleDemo({
                 i === sceneIdx
                   ? 'w-6 bg-moko-purple'
                   : i < sceneIdx
-                    ? 'w-2 bg-emerald-400 hover:bg-emerald-500'
-                    : 'w-2 bg-gray-200'
+                    ? 'w-2 bg-[#7fbf9e] hover:bg-[#3f8a6c]'
+                    : 'w-2 bg-[#f0e2d3]'
               } ${i < sceneIdx ? 'hover:scale-125' : ''}`}
             />
           </button>
@@ -149,13 +149,13 @@ export function ExampleDemo({
             <button
               key={i}
               onClick={() => handleReview(i)}
-              className="w-full flex items-center gap-2 text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-violet-900 hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
+              className="w-full flex items-center gap-2 text-xs text-[#6b5040] bg-[#fdf3e7] rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-[#5b4032] hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
             >
-              <span className="w-5 h-5 rounded-full bg-emerald-400 text-white flex items-center justify-center text-[10px] font-black flex-shrink-0">
+              <span className="w-5 h-5 rounded-full bg-[#7fbf9e] text-white flex items-center justify-center text-[10px] font-black flex-shrink-0">
                 ✓
               </span>
               <span className="font-bold truncate flex-1">{s.key || s.caption.slice(0, 24)}</span>
-              <span className="text-gray-500 text-[10px]">◀ 回看</span>
+              <span className="text-[#6b5040] text-[10px]">◀ 回看</span>
             </button>
           ))}
         </div>
@@ -173,7 +173,7 @@ export function ExampleDemo({
           <div
             className={`rounded-3xl p-5 border-2 shadow-lg ${
               scene.summary
-                ? 'bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-300'
+                ? 'bg-gradient-to-br from-[#e9f5ee] to-[#e9f5ee] border-[#9ed1bb]'
                 : 'bg-white border-moko-purple/25'
             }`}
           >
@@ -187,13 +187,13 @@ export function ExampleDemo({
                 className="w-11 h-11 rounded-xl border-2 border-moko-purple/30 object-cover flex-shrink-0"
               />
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-black text-violet-900 flex items-center gap-1">
+                <div className="text-xs font-black text-[#5b4032] flex items-center gap-1">
                   {moko.emoji && <span>{moko.emoji}</span>}
                   <span>{moko.name}：</span>
                   <span className="flex-1" />
                   <TtsButton text={`${moko.name}：${scene.caption}`} iconSize="text-xs" />
                 </div>
-                <p className="text-sm text-gray-700 leading-relaxed">{scene.caption}</p>
+                <p className="text-sm text-[#5b4032] leading-relaxed">{scene.caption}</p>
               </div>
             </div>
 
@@ -213,12 +213,12 @@ export function ExampleDemo({
                 className="mt-3 flex items-center justify-center gap-2"
                 style={{ animation: 'exPop .5s cubic-bezier(.34,1.56,.64,1) both' }}
               >
-                <div className="text-sm font-black text-emerald-600 bg-emerald-50 rounded-xl py-2 px-3 border border-emerald-200">
+                <div className="text-sm font-black text-[#2f7b62] bg-[#e9f5ee] rounded-xl py-2 px-3 border border-[#c9e3d4]">
                   🎉 {scene.quiz!.praise || '答对啦！'}
                 </div>
                 <button
                   onClick={handleReplay}
-                  className="text-xs font-bold text-violet-900 bg-moko-purple/10 rounded-xl py-2 px-3 border border-moko-purple/20 hover:bg-moko-purple/20 active:scale-95 transition"
+                  className="text-xs font-bold text-[#5b4032] bg-moko-purple/10 rounded-xl py-2 px-3 border border-moko-purple/20 hover:bg-moko-purple/20 active:scale-95 transition"
                 >
                   🔁 重看动画
                 </button>
@@ -233,7 +233,7 @@ export function ExampleDemo({
                     {scene.flow.map((s, i) => (
                       <span
                         key={i}
-                        className="rounded-xl border-2 border-emerald-300 bg-white px-3 py-1.5 text-base font-black text-emerald-700"
+                        className="rounded-xl border-2 border-[#9ed1bb] bg-white px-3 py-1.5 text-base font-black text-[#2f6b55]"
                         style={{
                           animation: 'exPop .55s cubic-bezier(.34,1.56,.64,1) both',
                           animationDelay: `${i * 0.25}s`,
@@ -245,14 +245,14 @@ export function ExampleDemo({
                   </div>
                 )}
                 {scene.answer !== undefined && (
-                  <div className="text-center bg-white rounded-2xl py-3 px-4 border-2 border-emerald-200">
-                    <div className="text-xs font-bold text-gray-500 mb-0.5">最终答案</div>
-                    <div className="text-4xl font-black text-emerald-600">{scene.answer}</div>
+                  <div className="text-center bg-white rounded-2xl py-3 px-4 border-2 border-[#c9e3d4]">
+                    <div className="text-xs font-bold text-[#6b5040] mb-0.5">最终答案</div>
+                    <div className="text-4xl font-black text-[#2f7b62]">{scene.answer}</div>
                   </div>
                 )}
                 <div className="text-center bg-moko-purple/8 rounded-2xl py-3 px-4 border border-moko-purple/15">
-                  <div className="text-xs font-black text-violet-900 mb-1">📝 速算口诀</div>
-                  <p className="text-sm font-bold text-gray-700 leading-relaxed">{mantra}</p>
+                  <div className="text-xs font-black text-[#5b4032] mb-1">📝 速算口诀</div>
+                  <p className="text-sm font-bold text-[#5b4032] leading-relaxed">{mantra}</p>
                 </div>
               </div>
             )}
@@ -263,7 +263,7 @@ export function ExampleDemo({
                   <div className="mt-4 text-center">
                     <Link
                       href={`/algorithm/${topicId}/practice/1`}
-                      className="inline-block px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-green-500 text-white font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition"
+                      className="inline-block px-7 py-3 rounded-full bg-gradient-to-r from-[#9ed1bb] to-[#7fbf9e] text-white font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition"
                     >
                       🎯 去练习闯关 →
                     </Link>
@@ -296,7 +296,7 @@ function SceneQuiz({ scene, onSolved }: { scene: ExampleScene; onSolved: () => v
 
   return (
     <div className="mt-3 bg-moko-purple/5 rounded-2xl p-3 border-2 border-moko-purple/15">
-      <div className="text-sm font-black text-violet-900 mb-3 flex items-center gap-1">
+      <div className="text-sm font-black text-[#5b4032] mb-3 flex items-center gap-1">
         <span className="text-base">🤔</span>
         <span>{quiz.prompt}</span>
       </div>
@@ -322,8 +322,8 @@ function SceneQuiz({ scene, onSolved }: { scene: ExampleScene; onSolved: () => v
                 isWrong
                   ? 'bg-red-100 border-red-300 text-red-500'
                   : isPicked
-                    ? 'bg-emerald-100 border-emerald-400 text-emerald-700'
-                    : 'bg-white border-moko-purple/30 text-gray-700 hover:bg-moko-purple/10 hover:border-moko-purple/50'
+                    ? 'bg-[#d9efe3] border-[#9ed1bb] text-[#2f6b55]'
+                    : 'bg-white border-moko-purple/30 text-[#5b4032] hover:bg-moko-purple/10 hover:border-moko-purple/50'
               }`}
               style={
                 isWrong

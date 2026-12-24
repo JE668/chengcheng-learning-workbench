@@ -40,10 +40,10 @@ function StrokeCard({
       onClick={() => speakZh(`${name}，${example.replace(/\s+/g, '')}。${dir}`)}
       className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-pink/20 text-center active:scale-95 transition"
     >
-      <div className="text-4xl font-black text-rose-600 mb-1">{stroke}</div>
-      <div className="text-sm font-bold text-gray-700">{name}</div>
-      <div className="text-[10px] text-gray-500 mt-0.5">{example}</div>
-      <div className="text-[10px] text-rose-600/70 mt-0.5">{dir}</div>
+      <div className="text-4xl font-black text-[#b0523a] mb-1">{stroke}</div>
+      <div className="text-sm font-bold text-[#5b4032]">{name}</div>
+      <div className="text-[10px] text-[#6b5040] mt-0.5">{example}</div>
+      <div className="text-[10px] text-[#b0523a] mt-0.5">{dir}</div>
     </button>
   );
 }
@@ -62,9 +62,9 @@ function RadicalCard({
       onClick={() => speakZh(`${name}，${examples.join('')}`)}
       className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-purple/20 text-center active:scale-95 transition"
     >
-      <div className="text-3xl font-black text-violet-900 mb-1">{radical}</div>
-      <div className="text-sm font-bold text-gray-700">{name}</div>
-      <div className="text-[11px] text-gray-500 mt-0.5">{examples.join(' ')}</div>
+      <div className="text-3xl font-black text-[#5b4032] mb-1">{radical}</div>
+      <div className="text-sm font-bold text-[#5b4032]">{name}</div>
+      <div className="text-[11px] text-[#6b5040] mt-0.5">{examples.join(' ')}</div>
     </button>
   );
 }
@@ -73,8 +73,8 @@ export function StrokeRadicalModule() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-black text-rose-600 mb-1">📏 笔顺规则口诀</h2>
-        <p className="text-sm text-gray-500 mb-3">记住口诀，写字就不容易写错顺序啦～</p>
+        <h2 className="text-xl font-black text-[#b0523a] mb-1">📏 笔顺规则口诀</h2>
+        <p className="text-sm text-[#6b5040] mb-3">记住口诀，写字就不容易写错顺序啦～</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           {STROKE_RULES.map((r) => (
             <div
@@ -82,16 +82,16 @@ export function StrokeRadicalModule() {
               className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-rose/20 text-center"
             >
               <div className="text-2xl mb-1">{r.emoji}</div>
-              <div className="font-bold text-rose-600 text-sm">{r.name}</div>
-              <div className="text-xs text-gray-500 mt-1 leading-relaxed">{r.rhyme}</div>
-              <div className="text-xs text-gray-500 mt-1">例字：{r.examples.join(' ')}</div>
+              <div className="font-bold text-[#b0523a] text-sm">{r.name}</div>
+              <div className="text-xs text-[#6b5040] mt-1 leading-relaxed">{r.rhyme}</div>
+              <div className="text-xs text-[#6b5040] mt-1">例字：{r.examples.join(' ')}</div>
             </div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="text-xl font-black text-rose-600 mb-1">✍️ 基本笔画</h2>
-        <p className="text-sm text-gray-500 mb-3">点一点，听一听每一笔怎么写～</p>
+        <h2 className="text-xl font-black text-[#b0523a] mb-1">✍️ 基本笔画</h2>
+        <p className="text-sm text-[#6b5040] mb-3">点一点，听一听每一笔怎么写～</p>
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
           {STROKES.map((s) => (
             <StrokeCard key={s.name} {...s} />
@@ -100,7 +100,7 @@ export function StrokeRadicalModule() {
       </section>
       <section>
         <h2 className="section-title mb-1">🧩 常用偏旁部首</h2>
-        <p className="text-sm text-gray-500 mb-3">认识偏旁，认字更快哦！</p>
+        <p className="text-sm text-[#6b5040] mb-3">认识偏旁，认字更快哦！</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           {RADICALS.map((r) => (
             <RadicalCard key={r.name} {...r} />
@@ -120,8 +120,8 @@ function TextCharCard({ item }: { item: TextCharItem }) {
       onClick={() => speakZh(`${item.char}，${item.phrase}`)}
       className="rounded-xl px-3 py-2 bg-moko-pink/10 border-2 border-moko-pink/30 text-center active:scale-95 transition"
     >
-      <div className="text-2xl font-black text-rose-600">{item.char}</div>
-      <div className="text-[10px] text-gray-500">{item.phrase}</div>
+      <div className="text-2xl font-black text-[#b0523a]">{item.char}</div>
+      <div className="text-[10px] text-[#6b5040]">{item.phrase}</div>
     </button>
   );
 }
@@ -136,7 +136,7 @@ export function TextCharModule() {
         >
           <div className="flex items-center gap-2 mb-3">
             <span className="text-2xl">{lesson.emoji}</span>
-            <h3 className="text-lg font-black text-rose-600">{lesson.title}</h3>
+            <h3 className="text-lg font-black text-[#b0523a]">{lesson.title}</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {lesson.items.map((it) => (
@@ -203,8 +203,8 @@ export function SplitModule() {
             onClick={() => setNum(s.num)}
             className={`w-11 h-11 rounded-full font-black text-lg transition active:scale-95 ${
               num === s.num
-                ? 'bg-sky-700 text-white shadow'
-                : 'bg-white text-sky-700 border-2 border-moko-blue'
+                ? 'bg-[#2f6b8a] text-white shadow'
+                : 'bg-white text-[#2f6b8a] border-2 border-moko-blue'
             }`}
           >
             {s.num}
@@ -213,22 +213,22 @@ export function SplitModule() {
       </div>
 
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
-        <h3 className="text-lg font-black text-sky-700 mb-3">🌟 {num} 的分与合</h3>
+        <h3 className="text-lg font-black text-[#2f6b8a] mb-3">🌟 {num} 的分与合</h3>
         <div className="flex flex-wrap gap-2">
           {split.pairs.map(([a, b], i) => (
             <button
               key={i}
               onClick={() => speakZh(`${num} 可以分成 ${a} 和 ${b}`)}
-              className="px-3 py-2 rounded-xl bg-moko-blue/10 border-2 border-moko-blue/30 font-bold text-sky-700 text-lg active:scale-95 transition"
+              className="px-3 py-2 rounded-xl bg-moko-blue/10 border-2 border-moko-blue/30 font-bold text-[#2f6b8a] text-lg active:scale-95 transition"
             >
               {num} = {a} + {b}
             </button>
           ))}
         </div>
-        <p className="text-xs text-gray-500 mt-2">点一点，听「{num} 可以分成几和几」。</p>
+        <p className="text-xs text-[#6b5040] mt-2">点一点，听「{num} 可以分成几和几」。</p>
       </div>
 
-      <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-sky-300 text-white shadow-lg">
+      <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-[#a9cde6] text-white shadow-lg">
         <div className="text-center text-xl font-black mb-1">正正萌可分糖果 🍬</div>
         <p className="text-center text-sm opacity-90 mb-4">
           把 {num} 颗糖果分成 {q.known} 和 几？
@@ -237,11 +237,11 @@ export function SplitModule() {
           {q.opts.map((o) => {
             const isAnswer = o === q.ans;
             const isPicked = o === picked;
-            let cls = 'bg-white text-emerald-700 border-2 border-white';
+            let cls = 'bg-white text-[#2f6b55] border-2 border-white';
             if (picked !== null) {
-              if (isAnswer) cls = 'bg-green-100 text-green-700 border-2 border-green-500';
+              if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
               else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-              else cls = 'bg-white text-emerald-700 border-2 border-white opacity-60';
+              else cls = 'bg-white text-[#2f6b55] border-2 border-white opacity-60';
             }
             return (
               <button
@@ -287,7 +287,7 @@ function ReaderCard({ book }: { book: RazBook }) {
           <div className="flex gap-2">
             <button
               onClick={() => speakEn(book.title)}
-              className="flex-1 py-2 rounded-full bg-white text-violet-900 font-bold text-sm active:scale-95 transition"
+              className="flex-1 py-2 rounded-full bg-white text-[#5b4032] font-bold text-sm active:scale-95 transition"
             >
               🔊 读标题
             </button>
@@ -296,7 +296,7 @@ function ReaderCard({ book }: { book: RazBook }) {
                 href={mediaUrl(`/raz/books/${book.id}.pdf`)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 text-center py-2 rounded-full bg-white text-violet-900 font-bold text-sm active:scale-95 transition"
+                className="flex-1 text-center py-2 rounded-full bg-white text-[#5b4032] font-bold text-sm active:scale-95 transition"
               >
                 ↗ 新窗口读绘本
               </a>
@@ -327,7 +327,7 @@ function ReaderCard({ book }: { book: RazBook }) {
 export function RazReaderModule({ books }: { books: RazBook[] }) {
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-[#6b5040]">
         🎵 唱唱萌可带你读 RAZ AA
         绘本～点开一本书，先看动画听发音，再翻绘本跟读；点「读标题」听单词发音！
       </p>

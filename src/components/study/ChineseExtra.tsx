@@ -1,7 +1,7 @@
 'use client';
 
 import { TEXTS, type TextItem } from '@/lib/study-data/texts';
-import { ClayButton } from '@/components/design-system';
+import { FeltButton } from '@/components/design-system';
 import { GRADE1_CHAR_UNITS, type CharUnit } from '@/lib/study-data/units';
 
 import { speakZh } from '@/lib/speak';
@@ -12,30 +12,30 @@ function LessonCard({ unit }: { unit: CharUnit }) {
     <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-2xl">{unit.emoji}</span>
-        <h3 className="text-lg font-black text-rose-600">{unit.unit}</h3>
+        <h3 className="text-lg font-black text-[#b0523a]">{unit.unit}</h3>
       </div>
-      <p className="text-sm text-gray-500 mb-3">{unit.text}</p>
+      <p className="text-sm text-[#6b5040] mb-3">{unit.text}</p>
 
-      <div className="mb-1 text-xs font-bold text-rose-600/70">生字（点一点听读音）</div>
+      <div className="mb-1 text-xs font-bold text-[#b0523a]">生字（点一点听读音）</div>
       <div className="flex flex-wrap gap-2 mb-3">
         {unit.chars.map((c) => (
           <button
             key={c}
             onClick={() => speakZh(c)}
-            className="rounded-xl w-11 h-11 bg-moko-pink/10 border-2 border-moko-pink/30 text-2xl font-black text-rose-600 active:scale-95 transition"
+            className="rounded-xl w-11 h-11 bg-moko-pink/10 border-2 border-moko-pink/30 text-2xl font-black text-[#b0523a] active:scale-95 transition"
           >
             {c}
           </button>
         ))}
       </div>
 
-      <div className="mb-1 text-xs font-bold text-violet-900/80">词语（和听写是同一份）</div>
+      <div className="mb-1 text-xs font-bold text-[#5b4032]">词语（和听写是同一份）</div>
       <div className="flex flex-wrap gap-2">
         {unit.words.map((w) => (
           <button
             key={w}
             onClick={() => speakZh(w)}
-            className="rounded-full px-3 py-1.5 bg-moko-violet/10 border border-moko-violet/30 text-sm text-violet-900 active:scale-95 transition"
+            className="rounded-full px-3 py-1.5 bg-moko-violet/10 border border-moko-violet/30 text-sm text-[#5b4032] active:scale-95 transition"
           >
             {w}
           </button>
@@ -63,16 +63,16 @@ function TextCard({ item }: { item: TextItem }) {
         <h3 className="section-title">
           {item.emoji} {item.title}
         </h3>
-        <ClayButton variant="violet" size="sm" onClick={() => speakZh(item.lines.join(''))}>
+        <FeltButton variant="violet" size="sm" onClick={() => speakZh(item.lines.join(''))}>
           🔊 读全文
-        </ClayButton>
+        </FeltButton>
       </div>
       <div className="space-y-1">
         {item.lines.map((line, i) => (
           <button
             key={i}
             onClick={() => speakZh(line)}
-            className="block w-full text-left text-base leading-relaxed text-gray-700 hover:bg-moko-purple/10 rounded-lg px-2 py-1 transition"
+            className="block w-full text-left text-base leading-relaxed text-[#5b4032] hover:bg-moko-purple/10 rounded-lg px-2 py-1 transition"
           >
             {line}
           </button>

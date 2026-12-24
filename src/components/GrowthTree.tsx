@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 import type { ModuleProgressRow } from '@/lib/progress-store';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const SUBJ_META: Record<string, { label: string; color: string; text: string; emoji: string }> = {
-  chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-rose-600', emoji: '❤️' },
-  math: { label: '数学', color: 'bg-moko-blue', text: 'text-sky-700', emoji: '🔢' },
+  chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-[#b0523a]', emoji: '❤️' },
+  math: { label: '数学', color: 'bg-moko-blue', text: 'text-[#2f6b8a]', emoji: '🔢' },
   english: { label: '英语', color: 'bg-moko-yellow', text: 'text-amber-700', emoji: '🔤' },
 };
 
@@ -147,9 +147,9 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
 
   if (!loaded) {
     return (
-      <ClayCard theme="violet" className="text-center text-gray-500 py-6">
+      <FeltCard theme="violet" className="text-center text-[#6b5040] py-6">
         正在长出成长树…
-      </ClayCard>
+      </FeltCard>
     );
   }
 
@@ -157,31 +157,31 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
     <div>
       {/* 统计条 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-        <ClayCard theme="violet" className="text-center">
+        <FeltCard theme="violet" className="text-center">
           <div className="text-3xl font-black text-amber-700">🌟 {summary.totalStars}</div>
-          <div className="text-gray-500 text-sm">收集星星</div>
-        </ClayCard>
-        <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-rose-600">🏅 {summary.totalMastered}</div>
-          <div className="text-gray-500 text-sm">满星模块</div>
-        </ClayCard>
-        <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-sky-700">🌱 {summary.week}</div>
-          <div className="text-gray-500 text-sm">本周在学</div>
-        </ClayCard>
-        <ClayCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-violet-900">
+          <div className="text-[#6b5040] text-sm">收集星星</div>
+        </FeltCard>
+        <FeltCard theme="violet" className="text-center">
+          <div className="text-3xl font-black text-[#b0523a]">🏅 {summary.totalMastered}</div>
+          <div className="text-[#6b5040] text-sm">满星模块</div>
+        </FeltCard>
+        <FeltCard theme="violet" className="text-center">
+          <div className="text-3xl font-black text-[#2f6b8a]">🌱 {summary.week}</div>
+          <div className="text-[#6b5040] text-sm">本周在学</div>
+        </FeltCard>
+        <FeltCard theme="violet" className="text-center">
+          <div className="text-3xl font-black text-[#5b4032]">
             {summary.strongest ? SUBJ_META[summary.strongest]?.emoji : '—'}
           </div>
-          <div className="text-gray-500 text-sm">最强学科</div>
-        </ClayCard>
+          <div className="text-[#6b5040] text-sm">最强学科</div>
+        </FeltCard>
       </div>
 
       {/* 成长树 */}
-      <div className="rounded-3xl p-5 bg-gradient-to-b from-sky-50 to-green-50 border-2 border-green-200 shadow">
+      <div className="rounded-3xl p-5 bg-gradient-to-b from-[#eaf4fb] to-[#e9f5ee] border-2 border-[#c9e3d4] shadow">
         <div className="flex items-center justify-center gap-2 mb-3">
           <span className="text-2xl">🌳</span>
-          <h3 className="text-lg font-black text-violet-900">程程的成长树</h3>
+          <h3 className="text-lg font-black text-[#5b4032]">程程的成长树</h3>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           {summary.per.map((subj) => {
@@ -195,7 +195,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
                   {meta.emoji}
                 </div>
                 <div className={`mt-1 font-black ${meta.text}`}>{meta.label}</div>
-                <div className="text-xs text-gray-500 mb-2">
+                <div className="text-xs text-[#6b5040] mb-2">
                   {subj.got}/{subj.count} 个模块 · {subj.total}★
                 </div>
                 {/* 叶子 */}
@@ -208,7 +208,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
                         key={md.key}
                         title={`${md.label} · ${stars}★`}
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold shadow-sm ${
-                          on ? `${meta.color} text-white` : 'bg-gray-200 text-gray-600'
+                          on ? `${meta.color} text-white` : 'bg-[#f0e2d3] text-[#6b5040]'
                         }`}
                       >
                         {md.emoji} {'★'.repeat(stars) || '☆'}
@@ -224,22 +224,22 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
         <div className="flex justify-center mt-3">
           <div className="w-8 h-10 bg-gradient-to-b from-amber-700 to-amber-900 rounded-b-xl" />
         </div>
-        <div className="h-2 bg-green-300 rounded-full opacity-70 mt-1" />
-        <p className="text-center text-xs text-gray-500 mt-2">
+        <div className="h-2 bg-[#a8dcc1] rounded-full opacity-70 mt-1" />
+        <p className="text-center text-xs text-[#6b5040] mt-2">
           每认真玩一个模块，树上就会多一片发光的叶子；集满三颗星，叶子就熟透啦！
         </p>
         {/* 本周新学会：不只看星数，还展示最近真正学进去的内容 */}
         {summary.newThisWeek.length > 0 && (
-          <div className="mt-4 rounded-2xl p-4 bg-white/70 border border-green-200">
+          <div className="mt-4 rounded-2xl p-4 bg-white/70 border border-[#c9e3d4]">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-xl">🌟</span>
-              <h4 className="font-black text-green-700">本周新学会</h4>
+              <h4 className="font-black text-[#2f6b55]">本周新学会</h4>
             </div>
             <div className="flex flex-wrap gap-2">
               {summary.newThisWeek.map((w, i) => (
                 <span
                   key={i}
-                  className={`px-3 py-1.5 rounded-full text-sm font-bold shadow-sm ${SUBJ_META[w.subject]?.color || 'bg-gray-300'} text-white`}
+                  className={`px-3 py-1.5 rounded-full text-sm font-bold shadow-sm ${SUBJ_META[w.subject]?.color || 'bg-[#e2cdb8]'} text-white`}
                 >
                   {w.emoji} {w.label} {'★'.repeat(w.stars)}
                 </span>

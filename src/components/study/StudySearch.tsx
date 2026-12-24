@@ -40,20 +40,20 @@ export default function StudySearch({
             placeholder="🔍 搜索学习模块，比如「拼音」「古诗」「字母」…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full px-5 py-3 rounded-2xl border-2 border-gray-200 text-lg focus:border-moko-pink outline-none transition bg-white/70"
+            className="w-full px-5 py-3 rounded-2xl border-2 border-[#f0dcc8] text-lg focus:border-moko-pink outline-none transition bg-white/70"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
               aria-label="清空搜索"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-rose-600 text-xl"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b5040] hover:text-[#b0523a] text-xl"
             >
               ✕
             </button>
           )}
         </div>
         {query && (
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-[#6b5040] mt-1">
             找到 {Object.values(filtered).reduce((s, a) => s + a.length, 0)} 个模块
           </p>
         )}

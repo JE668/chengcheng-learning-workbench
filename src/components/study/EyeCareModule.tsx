@@ -96,7 +96,7 @@ export default function EyeCareModule() {
         {SECTIONS.map((s, i) => (
           <span
             key={i}
-            className={`w-3 h-3 rounded-full transition ${i < step || done ? 'bg-moko-mint' : i === step && running ? 'bg-moko-cyan animate-pulse' : 'bg-gray-200'}`}
+            className={`w-3 h-3 rounded-full transition ${i < step || done ? 'bg-moko-mint' : i === step && running ? 'bg-moko-cyan animate-pulse' : 'bg-[#f0e2d3]'}`}
           />
         ))}
       </div>
@@ -104,11 +104,11 @@ export default function EyeCareModule() {
       {done ? (
         <div className="text-center py-8">
           <div className="text-6xl mb-3">🌟</div>
-          <h3 className="text-2xl font-black text-violet-900 mb-2">四节都做完啦！</h3>
-          <p className="text-gray-600 mb-5">眼睛放松一下，看看远处绿绿的树吧～</p>
+          <h3 className="text-2xl font-black text-[#5b4032] mb-2">四节都做完啦！</h3>
+          <p className="text-[#6b5040] mb-5">眼睛放松一下，看看远处绿绿的树吧～</p>
           <button
             onClick={restart}
-            className="rounded-2xl px-6 py-3 bg-emerald-600 text-white font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-6 py-3 bg-[#3f8a6c] text-white font-black shadow hover:scale-105 transition"
           >
             🔄 再做一次
           </button>
@@ -117,20 +117,20 @@ export default function EyeCareModule() {
         <>
           <div className="text-center">
             <div className="text-6xl mb-2">{cur.emoji}</div>
-            <h3 className="text-xl font-black text-violet-900 mb-1">{cur.name}</h3>
-            <p className="text-sm text-gray-500 mb-3">📍 {cur.where}</p>
-            <p className="text-gray-600 leading-relaxed max-w-md mx-auto mb-4">{cur.how}</p>
+            <h3 className="text-xl font-black text-[#5b4032] mb-1">{cur.name}</h3>
+            <p className="text-sm text-[#6b5040] mb-3">📍 {cur.where}</p>
+            <p className="text-[#6b5040] leading-relaxed max-w-md mx-auto mb-4">{cur.how}</p>
           </div>
 
           {/* 倒计时进度 */}
           <div className="max-w-xs mx-auto mb-4">
-            <div className="flex items-center justify-between text-sm text-gray-500 mb-1">
+            <div className="flex items-center justify-between text-sm text-[#6b5040] mb-1">
               <span>
                 第 {step + 1} / {SECTIONS.length} 节
               </span>
               <span>{running ? `${secs} 秒` : '准备好了吗？'}</span>
             </div>
-            <div className="h-3 rounded-full bg-gray-100 overflow-hidden">
+            <div className="h-3 rounded-full bg-[#f6e7d6] overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-moko-mint to-moko-cyan transition-all"
                 style={{ width: `${running ? progress : 0}%` }}
@@ -142,21 +142,21 @@ export default function EyeCareModule() {
             {!running ? (
               <button
                 onClick={start}
-                className="rounded-2xl px-8 py-3 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
+                className="rounded-2xl px-8 py-3 bg-[#b0523a] text-white font-black shadow hover:scale-105 transition"
               >
                 ▶️ 开始做眼保健操
               </button>
             ) : (
               <button
                 onClick={() => setRunning(false)}
-                className="rounded-2xl px-8 py-3 bg-gray-300 text-gray-700 font-black shadow hover:scale-105 transition"
+                className="rounded-2xl px-8 py-3 bg-[#e2cdb8] text-[#5b4032] font-black shadow hover:scale-105 transition"
               >
                 ⏸ 暂停
               </button>
             )}
           </div>
           {running && (
-            <p className="text-center text-xs text-gray-500 mt-3">
+            <p className="text-center text-xs text-[#6b5040] mt-3">
               闭眼放松，跟着节奏轻轻按揉，做完这一节自动进入下一节 💆
             </p>
           )}

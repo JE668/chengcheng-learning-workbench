@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { playTts } from '@/lib/speak';
 import { useOfflineStore } from '@/lib/stores';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 import { MISTAKE_ERROR_TYPES, mistakeErrorTypeLabel } from '@/lib/mistake-error-types';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
@@ -131,18 +131,18 @@ export default function ReviewPage() {
   return (
     <div className="max-w-3xl mx-auto pb-28 fade-up">
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/study" className="text-violet-900 font-bold hover:underline">
+        <Link href="/study" className="text-[#5b4032] font-bold hover:underline">
           ‹ 学习首页
         </Link>
       </div>
       <h1 className="page-title mb-2">🏫 萌可小课堂</h1>
-      <p className="text-gray-600 mb-4">
-        萌可们有些题还没弄懂，程程来当<b className="text-violet-900">小老师</b>教教它们吧！
+      <p className="text-[#6b5040] mb-4">
+        萌可们有些题还没弄懂，程程来当<b className="text-[#5b4032]">小老师</b>教教它们吧！
         想一想正确答案是哪个，点出来讲给萌可听～
       </p>
       <Link
         href="/study/mistake-quest"
-        className="mb-6 block rounded-2xl bg-gradient-to-r from-moko-purple to-moko-violet p-4 text-white shadow-lg transition hover:scale-[1.02]"
+        className="mb-6 block rounded-2xl border-2 border-[#f0dcc8] bg-[#fff3e2] p-4 text-[#5b4032] shadow-[0_4px_0_#ecd6c1] transition hover:-translate-y-0.5"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -156,7 +156,7 @@ export default function ReviewPage() {
       </Link>
 
       {loading ? (
-        <div className="text-center text-gray-500 py-16 flex flex-col items-center justify-center gap-3">
+        <div className="text-center text-[#6b5040] py-16 flex flex-col items-center justify-center gap-3">
           <span className="moko-loader">
             <span></span>
             <span></span>
@@ -165,10 +165,10 @@ export default function ReviewPage() {
           萌可正在翻找你的错题本…
         </div>
       ) : loadError ? (
-        <ClayCard theme="violet" className="p-10 text-center">
+        <FeltCard theme="violet" className="p-10 text-center">
           <div className="text-5xl mb-3">📡</div>
-          <div className="text-lg font-black text-violet-900 mb-4">{loadError}</div>
-          <ClayButton
+          <div className="text-lg font-black text-[#5b4032] mb-4">{loadError}</div>
+          <FeltButton
             variant="mint"
             onClick={() => {
               setLoading(true);
@@ -176,31 +176,31 @@ export default function ReviewPage() {
             }}
           >
             重试 🔄
-          </ClayButton>
-        </ClayCard>
+          </FeltButton>
+        </FeltCard>
       ) : items.length === 0 ? (
-        <ClayCard theme="violet" className="p-10 text-center">
+        <FeltCard theme="violet" className="p-10 text-center">
           <div className="text-6xl mb-3">🎉</div>
-          <div className="text-xl font-black text-violet-900">萌可们全都学会了，没有要教的题！</div>
-          <p className="text-gray-500 mt-2">去学科里多学一点，攒更多知识当小老师吧～</p>
-        </ClayCard>
+          <div className="text-xl font-black text-[#5b4032]">萌可们全都学会了，没有要教的题！</div>
+          <p className="text-[#6b5040] mt-2">去学科里多学一点，攒更多知识当小老师吧～</p>
+        </FeltCard>
       ) : (
         <>
-          <div className="text-sm text-gray-500 mb-3">
+          <div className="text-sm text-[#6b5040] mb-3">
             今日待复习 {items.length} 个 · 已复习 {done} 个
           </div>
           <div className="space-y-3">
             {items.map((it) => (
-              <ClayCard key={it.id} className="p-4">
+              <FeltCard key={it.id} className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <span>{subjectEmoji[it.subject] || '📘'}</span>
-                  <span className="font-bold text-violet-900">{it.subject}</span>
-                  <span className="text-xs text-gray-500">· {it.kind}</span>
+                  <span className="font-bold text-[#5b4032]">{it.subject}</span>
+                  <span className="text-xs text-[#6b5040]">· {it.kind}</span>
                 </div>
-                <div className="text-lg font-black text-gray-700">{it.prompt}</div>
+                <div className="text-lg font-black text-[#5b4032]">{it.prompt}</div>
                 {revealed[it.id] ? (
                   <div className="mt-2 text-sm">
-                    <span className="text-green-600 font-bold">正确答案：{it.answer}</span>
+                    <span className="text-[#2f7b62] font-bold">正确答案：{it.answer}</span>
                     {it.wrong && (
                       <span className="text-red-400 ml-2">（上次写错：{it.wrong}）</span>
                     )}
@@ -208,7 +208,7 @@ export default function ReviewPage() {
                       <span className="text-red-500 ml-2">（这次选了：{pickedAns[it.id]}）</span>
                     )}
                     {it.error_type && (
-                      <div className="mt-1 text-xs text-violet-900">
+                      <div className="mt-1 text-xs text-[#5b4032]">
                         上次错误原因：{mistakeErrorTypeLabel(it.error_type)}
                       </div>
                     )}
@@ -224,8 +224,8 @@ export default function ReviewPage() {
                           onClick={() => setPickedAns((p) => ({ ...p, [it.id]: opt }))}
                           className={`w-full text-left px-3 py-2 rounded-xl font-bold text-sm transition ${
                             pickedAns[it.id] === opt
-                              ? 'bg-moko-purple/10 text-violet-900 border-2 border-moko-purple/40'
-                              : 'bg-gray-50 text-gray-700 border-2 border-gray-200 hover:border-moko-purple/30'
+                              ? 'bg-moko-purple/10 text-[#5b4032] border-2 border-moko-purple/40'
+                              : 'bg-[#fdf3e7] text-[#5b4032] border-2 border-[#f0dcc8] hover:border-moko-purple/30'
                           }`}
                         >
                           {opt}
@@ -235,7 +235,7 @@ export default function ReviewPage() {
                   </div>
                 )}
                 {pickedAns[it.id] && !revealed[it.id] && (
-                  <p className="mt-2 text-xs text-gray-500">
+                  <p className="mt-2 text-xs text-[#6b5040]">
                     选好啦！现在确认一下，把正确答案讲给萌可听。
                   </p>
                 )}
@@ -244,7 +244,7 @@ export default function ReviewPage() {
                     className="mt-3 p-3 rounded-2xl bg-moko-purple/5 border border-moko-purple/10"
                     data-testid="error-type-picker"
                   >
-                    <div className="text-xs font-bold text-violet-900 mb-2">
+                    <div className="text-xs font-bold text-[#5b4032] mb-2">
                       这次是因为什么没听懂呀？
                     </div>
                     <div className="grid grid-cols-3 gap-2">
@@ -257,8 +257,8 @@ export default function ReviewPage() {
                           }}
                           className={`px-2 py-2 rounded-xl text-xs font-bold transition ${
                             errorType[it.id] === key
-                              ? 'bg-purple-600 text-white'
-                              : 'bg-white text-violet-900 border border-moko-purple/20 hover:bg-moko-purple/10'
+                              ? 'bg-[#8a67ad] text-white'
+                              : 'bg-white text-[#5b4032] border border-moko-purple/20 hover:bg-moko-purple/10'
                           }`}
                         >
                           {label}
@@ -268,7 +268,7 @@ export default function ReviewPage() {
                   </div>
                 )}
                 <div className="flex gap-2 mt-3">
-                  <ClayButton
+                  <FeltButton
                     variant="mint"
                     size="sm"
                     fullWidth
@@ -292,20 +292,20 @@ export default function ReviewPage() {
                     }}
                   >
                     揭示正确答案 👀
-                  </ClayButton>
+                  </FeltButton>
                   {revealed[it.id] ? (
                     <>
-                      <ClayButton
+                      <FeltButton
                         variant="mint"
                         size="sm"
                         fullWidth
                         onClick={() => review(it.id, true)}
                       >
                         听懂啦 ✅
-                      </ClayButton>
+                      </FeltButton>
                     </>
                   ) : (
-                    <ClayButton
+                    <FeltButton
                       variant="ghost"
                       size="sm"
                       fullWidth
@@ -315,18 +315,18 @@ export default function ReviewPage() {
                       }}
                     >
                       直接讲给我 💡
-                    </ClayButton>
+                    </FeltButton>
                   )}
                 </div>
                 {it.source_module && (
                   <Link
                     href={`/study/${subjectKey[it.subject] ?? 'chinese'}/${it.source_module}`}
-                    className="mt-2 inline-block text-xs px-3 py-1.5 rounded-full bg-moko-purple/10 text-violet-900 font-bold hover:bg-moko-purple/20 transition"
+                    className="mt-2 inline-block text-xs px-3 py-1.5 rounded-full bg-moko-purple/10 text-[#5b4032] font-bold hover:bg-moko-purple/20 transition"
                   >
                     📚 去练同类题
                   </Link>
                 )}
-              </ClayCard>
+              </FeltCard>
             ))}
           </div>
         </>

@@ -43,21 +43,21 @@ function trendText(row: GameReportRow): string {
 }
 
 function trendTone(row: GameReportRow): string {
-  if (row.trend.direction === 'up') return 'bg-emerald-50 text-emerald-700';
-  if (row.trend.direction === 'down') return 'bg-rose-50 text-rose-700';
-  return 'bg-gray-100 text-gray-500';
+  if (row.trend.direction === 'up') return 'bg-[#e9f5ee] text-[#2f6b55]';
+  if (row.trend.direction === 'down') return 'bg-[#fdeee9] text-[#9a4632]';
+  return 'bg-[#f6e7d6] text-[#6b5040]';
 }
 
 function Row({ row, rank }: { row: GameReportRow; rank: number }) {
   const medal = rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : `${rank + 1}.`;
   return (
     <li
-      className="flex items-center gap-2 rounded-2xl bg-gray-50 px-3 py-2"
+      className="flex items-center gap-2 rounded-2xl bg-[#fdf3e7] px-3 py-2"
       data-testid={`report-row-${rank}`}
     >
       <span className="w-6 shrink-0 text-center text-sm">{medal}</span>
-      <span className="min-w-0 flex-1 truncate font-bold text-violet-900">{row.title}</span>
-      <span className="shrink-0 text-xs text-gray-500">
+      <span className="min-w-0 flex-1 truncate font-bold text-[#5b4032]">{row.title}</span>
+      <span className="shrink-0 text-xs text-[#6b5040]">
         {row.plays} 局 · 最高 {row.best} 分
       </span>
       <span
@@ -85,40 +85,40 @@ export default function GameReportCard({ report }: { report: GameReport }) {
       data-testid="game-report"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-bold text-violet-900">🎮 游戏乐园战绩</span>
-        <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-900">
+        <span className="font-bold text-[#5b4032]">🎮 游戏乐园战绩</span>
+        <span className="rounded-full bg-[#f3ecfa] px-3 py-1 text-xs font-bold text-[#5b4032]">
           近 {GAME_REPORT_WINDOW_DAYS} 天
         </span>
       </div>
 
       {totalPlays === 0 ? (
-        <p className="text-sm text-gray-500" data-testid="report-empty">
+        <p className="text-sm text-[#6b5040]" data-testid="report-empty">
           这段时间还没有闯关记录。孩子端「游戏乐园」里的 {games.length} 个小游戏都会自动记战绩。
         </p>
       ) : (
         <>
           <div className="mb-3 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-2xl bg-moko-rose/10 py-2">
-              <div className="text-xl font-black text-violet-900" data-testid="report-today">
+              <div className="text-xl font-black text-[#5b4032]" data-testid="report-today">
                 {todayPlays}
               </div>
-              <div className="text-[11px] text-gray-500">今日局数</div>
+              <div className="text-[11px] text-[#6b5040]">今日局数</div>
             </div>
             <div className="rounded-2xl bg-moko-blue/10 py-2">
-              <div className="text-xl font-black text-violet-900" data-testid="report-week">
+              <div className="text-xl font-black text-[#5b4032]" data-testid="report-week">
                 {weekPlays}
               </div>
-              <div className="text-[11px] text-gray-500">近 7 天局数</div>
+              <div className="text-[11px] text-[#6b5040]">近 7 天局数</div>
             </div>
             <div className="rounded-2xl bg-moko-gold/10 py-2">
-              <div className="text-xl font-black text-violet-900" data-testid="report-games">
+              <div className="text-xl font-black text-[#5b4032]" data-testid="report-games">
                 {gamesPlayed}
               </div>
-              <div className="text-[11px] text-gray-500">玩过游戏</div>
+              <div className="text-[11px] text-[#6b5040]">玩过游戏</div>
             </div>
           </div>
 
-          <p className="mb-3 text-xs text-gray-500" data-testid="report-stars">
+          <p className="mb-3 text-xs text-[#6b5040]" data-testid="report-stars">
             ⭐ 累计 {totalStars} / {maxStars} 星（每个游戏玩够局数并升档才满星）
           </p>
 
@@ -130,17 +130,17 @@ export default function GameReportCard({ report }: { report: GameReport }) {
 
           {recent.length > 0 && (
             <div className="mt-4">
-              <div className="mb-1 text-xs font-bold text-gray-500">最近玩的</div>
+              <div className="mb-1 text-xs font-bold text-[#6b5040]">最近玩的</div>
               <ul className="space-y-1">
                 {recent.map((r, i) => (
                   <li
                     key={`${r.gameId}-${r.day}-${i}`}
-                    className="flex items-center gap-2 text-xs text-gray-600"
+                    className="flex items-center gap-2 text-xs text-[#6b5040]"
                     data-testid={`report-recent-${i}`}
                   >
-                    <span className="w-14 shrink-0 text-gray-400">{shortDay(r.day)}</span>
+                    <span className="w-14 shrink-0 text-[#8a7565]">{shortDay(r.day)}</span>
                     <span className="min-w-0 flex-1 truncate">{r.title}</span>
-                    <span className="shrink-0 font-bold text-violet-900">{r.score} 分</span>
+                    <span className="shrink-0 font-bold text-[#5b4032]">{r.score} 分</span>
                   </li>
                 ))}
               </ul>

@@ -43,15 +43,17 @@ export function NeutralToneModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
         <div className="text-5xl mb-3">{item.emoji}</div>
-        <div className="text-lg font-bold text-gray-500 mb-4">这个词哪个字读轻声？</div>
+        <div className="text-lg font-bold text-[#6b5040] mb-4">这个词哪个字读轻声？</div>
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="rounded-2xl bg-moko-yellow/10 border-2 border-moko-yellow/30 px-6 py-4">
             <div className="text-4xl font-black text-amber-700">{item.word[0]}</div>
-            <div className="text-sm text-gray-500 mt-1">{item.normal[0]}</div>
+            <div className="text-sm text-[#6b5040] mt-1">{item.normal[0]}</div>
           </div>
           <div className="rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/30 px-6 py-4">
-            <div className="text-4xl font-black text-rose-600">{item.word[1]}</div>
-            <div className="text-sm text-gray-500 mt-1">{showAnswer ? item.light[1] : '? ? ?'}</div>
+            <div className="text-4xl font-black text-[#b0523a]">{item.word[1]}</div>
+            <div className="text-sm text-[#6b5040] mt-1">
+              {showAnswer ? item.light[1] : '? ? ?'}
+            </div>
           </div>
         </div>
         <button
@@ -65,7 +67,7 @@ export function NeutralToneModule() {
           disabled={showAnswer}
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
           }`}
         >
@@ -73,7 +75,7 @@ export function NeutralToneModule() {
         </button>
         {showAnswer && (
           <div className="mt-4 rounded-xl p-4 bg-gradient-to-r from-moko-green/10 to-moko-mint/10 border-2 border-dashed border-moko-green/30">
-            <div className="text-sm text-gray-600">{item.tip}</div>
+            <div className="text-sm text-[#6b5040]">{item.tip}</div>
           </div>
         )}
         <button
@@ -82,7 +84,7 @@ export function NeutralToneModule() {
         >
           下一个词 →
         </button>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           已学会 <span className="font-bold text-moko-green">{streak}</span> /{' '}
           {NEUTRAL_TONE_WORDS.length} 个 · 进度 {idx + 1}/{NEUTRAL_TONE_WORDS.length}
         </div>

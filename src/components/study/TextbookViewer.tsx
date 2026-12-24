@@ -77,11 +77,11 @@ function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chap
     <div className="mt-4 rounded-3xl bg-gradient-to-br from-moko-yellow to-moko-orange p-5 shadow-lg border-2 border-moko-yellow/30">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">📝</span>
-        <h3 className="text-lg font-black text-violet-900">
+        <h3 className="text-lg font-black text-[#5b4032]">
           {subject} · {chapterTitle} · 练一练
         </h3>
       </div>
-      <p className="text-sm text-gray-600 mb-3">读完这一章，来巩固一下今天学到的知识吧～</p>
+      <p className="text-sm text-[#6b5040] mb-3">读完这一章，来巩固一下今天学到的知识吧～</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {modules.map((m) => (
           <a
@@ -90,7 +90,7 @@ function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chap
             className="rounded-2xl bg-white/80 border-2 border-moko-purple/15 p-3 text-center hover:scale-[1.03] hover:shadow transition active:scale-95"
           >
             <div className="text-2xl mb-1">{m.emoji}</div>
-            <div className="text-sm font-bold text-gray-700">{m.label}</div>
+            <div className="text-sm font-bold text-[#5b4032]">{m.label}</div>
           </a>
         ))}
       </div>
@@ -196,7 +196,7 @@ export default function TextbookViewer() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setBook(null)}
-          className="px-4 py-2 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-violet-900 font-bold hover:bg-moko-purple/5"
+          className="px-4 py-2 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-[#5b4032] font-bold hover:bg-moko-purple/5"
         >
           ‹ 返回书单
         </button>
@@ -207,7 +207,7 @@ export default function TextbookViewer() {
           href={mediaUrl(openFile || book.chapters[0].file)}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto px-4 py-2 rounded-2xl bg-rose-600 text-white font-bold shadow hover:opacity-90"
+          className="ml-auto px-4 py-2 rounded-2xl bg-[#b0523a] text-white font-bold shadow hover:opacity-90"
         >
           在新标签打开 ↗
         </a>
@@ -215,7 +215,7 @@ export default function TextbookViewer() {
 
       <div className="grid md:grid-cols-[260px_1fr] gap-4">
         <aside className="rounded-2xl bg-white shadow border-2 border-moko-purple/15 p-3 max-h-[80vh] overflow-auto">
-          <div className="text-xs font-black text-gray-500 mb-2 px-1">目录（点击加载该章）</div>
+          <div className="text-xs font-black text-[#6b5040] mb-2 px-1">目录（点击加载该章）</div>
           {book.chapters.map((c) => {
             const active = openFile === c.file;
             const isLast = progress[book.key] === c.idx;
@@ -224,13 +224,13 @@ export default function TextbookViewer() {
                 key={c.idx}
                 onClick={() => openChapter(book, c)}
                 className={`w-full text-left text-sm rounded-xl px-3 py-2 mb-1 flex items-center gap-2 ${
-                  active ? 'bg-purple-600 text-white' : 'hover:bg-moko-purple/10 text-gray-700'
+                  active ? 'bg-[#8a67ad] text-white' : 'hover:bg-moko-purple/10 text-[#5b4032]'
                 }`}
               >
                 <span className="font-black opacity-70">{c.idx}.</span>
                 <span className="flex-1 truncate">{c.title}</span>
                 {isLast && !active && (
-                  <span className="text-[10px] bg-moko-yellow/80 text-gray-800 rounded px-1">
+                  <span className="text-[10px] bg-moko-yellow/80 text-[#4f3a2c] rounded px-1">
                     上次
                   </span>
                 )}
@@ -249,7 +249,7 @@ export default function TextbookViewer() {
               <PdfViewer url={mediaUrl(openFile)} className="w-full" />
             </div>
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-gray-500">
+            <div className="w-full h-full flex items-center justify-center text-[#6b5040]">
               从左侧目录选择一章开始阅读
             </div>
           )}
@@ -265,7 +265,7 @@ export default function TextbookViewer() {
         </div>
       )}
 
-      <p className="text-xs text-gray-500 text-center">
+      <p className="text-xs text-[#6b5040] text-center">
         {openTitle} · 共 {openPages} 页；按章加载更省流量，进度会自动记住（下次打开直接续上）
       </p>
     </div>

@@ -230,17 +230,17 @@ export function AlgorithmQuiz({
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition ${
                     done
-                      ? 'bg-green-400 text-white'
+                      ? 'bg-[#7fbf9e] text-white'
                       : active
-                        ? 'bg-sky-700 text-white ring-4 ring-moko-blue/25'
-                        : 'bg-gray-200 text-gray-600'
+                        ? 'bg-[#2f6b8a] text-white ring-4 ring-moko-blue/25'
+                        : 'bg-[#f0e2d3] text-[#6b5040]'
                   }`}
                 >
                   {done ? '✓' : i + 1}
                 </span>
                 {i < question.stepFields.length - 1 && (
                   <span
-                    className={`h-1 flex-1 rounded-full min-w-4 ${done ? 'bg-green-300' : 'bg-gray-200'}`}
+                    className={`h-1 flex-1 rounded-full min-w-4 ${done ? 'bg-[#a8dcc1]' : 'bg-[#f0e2d3]'}`}
                   />
                 )}
               </div>
@@ -252,23 +252,23 @@ export function AlgorithmQuiz({
       {/* C 算式阶梯链：已完成的步骤逐环挂上，孩子能指着链子复述算理 */}
       {chainLinks.length > 0 && (
         <FadeIn duration={0.3}>
-          <div className="bg-white/80 rounded-2xl px-4 py-3 border-2 border-emerald-200 shadow-sm">
-            <div className="text-xs font-black text-emerald-600 mb-2 text-center">
+          <div className="bg-white/80 rounded-2xl px-4 py-3 border-2 border-[#c9e3d4] shadow-sm">
+            <div className="text-xs font-black text-[#2f7b62] mb-2 text-center">
               🪜 我走过的步骤
             </div>
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               {chainLinks.map((link, i) => (
                 <span key={`${link}-${i}`} className="flex items-center gap-1.5">
-                  {i > 0 && <span className="text-emerald-400 font-black">→</span>}
+                  {i > 0 && <span className="text-[#2f7b62] font-black">→</span>}
                   <span
-                    className="inline-block rounded-xl border-2 border-emerald-300 bg-emerald-50 text-emerald-700 px-2.5 py-1 text-sm sm:text-base font-black"
+                    className="inline-block rounded-xl border-2 border-[#9ed1bb] bg-[#e9f5ee] text-[#2f6b55] px-2.5 py-1 text-sm sm:text-base font-black"
                     style={{ animation: 'exPop .5s cubic-bezier(.34,1.56,.64,1) both' }}
                   >
                     {link}
                   </span>
                 </span>
               ))}
-              {!completed && <span className="text-emerald-400 font-black animate-pulse">→ ?</span>}
+              {!completed && <span className="text-[#2f7b62] font-black animate-pulse">→ ?</span>}
             </div>
           </div>
         </FadeIn>
@@ -290,13 +290,13 @@ export function AlgorithmQuiz({
 
           {/* 大题目提示 + 语音开关（自动朗读可静音） */}
           <div className="text-center">
-            <div className="text-4xl sm:text-5xl font-black text-violet-900 mb-2">
+            <div className="text-4xl sm:text-5xl font-black text-[#5b4032] mb-2">
               {question.prompt}
             </div>
             <button
               onClick={toggleMuted}
               aria-pressed={muted}
-              className="text-xs font-bold text-violet-900 bg-moko-purple/10 px-3 py-1 rounded-full hover:bg-moko-purple/20 transition mt-1"
+              className="text-xs font-bold text-[#5b4032] bg-moko-purple/10 px-3 py-1 rounded-full hover:bg-moko-purple/20 transition mt-1"
             >
               {muted ? '🔇 语音已关，点我打开' : '🔊 语音读题中，点我静音'}
             </button>
@@ -319,10 +319,10 @@ export function AlgorithmQuiz({
           <div className="bg-gradient-to-br from-moko-blue/10 to-moko-cyan/10 rounded-3xl p-5 border-2 border-moko-blue/25 shadow-lg">
             {/* 步骤标题 + 重听本步 */}
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-8 h-8 rounded-full bg-sky-700 text-white flex items-center justify-center font-black text-sm flex-shrink-0">
+              <span className="w-8 h-8 rounded-full bg-[#2f6b8a] text-white flex items-center justify-center font-black text-sm flex-shrink-0">
                 {stepIdx + 1}
               </span>
-              <h3 className="text-lg font-black text-sky-700 flex-1">{currentStep.title}</h3>
+              <h3 className="text-lg font-black text-[#2f6b8a] flex-1">{currentStep.title}</h3>
               <button
                 onClick={() => {
                   cancelTts();
@@ -332,7 +332,7 @@ export function AlgorithmQuiz({
                     { wsRate: 0.95, pitch: 1.1 }
                   );
                 }}
-                className="text-xs font-bold text-violet-900 bg-white/70 px-2.5 py-1 rounded-full hover:bg-white transition flex-shrink-0"
+                className="text-xs font-bold text-[#5b4032] bg-white/70 px-2.5 py-1 rounded-full hover:bg-white transition flex-shrink-0"
                 aria-label="重听这一步"
               >
                 🔊 重听
@@ -341,14 +341,14 @@ export function AlgorithmQuiz({
 
             {/* 步骤描述 */}
             {/* 为什么这样做：带 💭 标记的引导条，与步骤算式区在视觉上分层 */}
-            <p className="text-sm text-gray-700 leading-relaxed mb-4 font-medium bg-moko-blue/5 rounded-xl px-3 py-2 border border-moko-blue/10">
+            <p className="text-sm text-[#5b4032] leading-relaxed mb-4 font-medium bg-moko-blue/5 rounded-xl px-3 py-2 border border-moko-blue/10">
               <span className="mr-1">💭</span>
               {currentStep.description}
             </p>
 
             {/* 展示区域：本步算式，超大字居中——孩子跟着读「9 加 1 等于 10」 */}
             {currentStep.display && (
-              <div className="text-2xl sm:text-3xl font-black text-center my-4 text-violet-900 bg-gradient-to-b from-moko-purple/10 to-moko-blue/10 rounded-2xl py-4 px-4 border-2 border-moko-purple/15 tracking-wider">
+              <div className="text-2xl sm:text-3xl font-black text-center my-4 text-[#5b4032] bg-gradient-to-b from-moko-purple/10 to-moko-blue/10 rounded-2xl py-4 px-4 border-2 border-moko-purple/15 tracking-wider">
                 {currentStep.display}
               </div>
             )}
@@ -368,7 +368,7 @@ export function AlgorithmQuiz({
                       <div className="flex items-center justify-center gap-2 flex-wrap">
                         {/* 前缀 */}
                         {input.prefix && (
-                          <span className="text-2xl font-black text-gray-700">{input.prefix}</span>
+                          <span className="text-2xl font-black text-[#5b4032]">{input.prefix}</span>
                         )}
 
                         {/* 输入框 */}
@@ -432,7 +432,7 @@ export function AlgorithmQuiz({
             {currentStep.inputs.length === 0 && (
               <button
                 onClick={handleSubmitStep}
-                className="w-full mt-4 py-3 rounded-full bg-sky-700 text-white font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
+                className="w-full mt-4 py-3 rounded-full bg-[#2f6b8a] text-white font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
               >
                 我懂了，下一步 →
               </button>
@@ -457,7 +457,7 @@ export function AlgorithmQuiz({
       {/* 完成卡片 */}
       {completed && (
         <FadeIn duration={0.4}>
-          <div className="bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl p-8 text-white shadow-2xl">
+          <div className="bg-gradient-to-br from-[#9ed1bb] to-[#7fbf9e] rounded-3xl p-8 text-white shadow-2xl">
             <div className="text-center space-y-3">
               <div className="text-7xl">🎉</div>
               <h2 className="text-3xl font-black">全部完成！</h2>
@@ -496,7 +496,7 @@ export function AlgorithmQuiz({
               {/* 下一题按钮 */}
               <button
                 onClick={onNext}
-                className="mt-4 px-8 py-3 rounded-full bg-white text-violet-900 font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
+                className="mt-4 px-8 py-3 rounded-full bg-white text-[#5b4032] font-black text-lg shadow-lg hover:scale-105 active:scale-95 transition"
               >
                 下一题 →
               </button>
@@ -540,10 +540,10 @@ function StepInputBox({
       placeholder={input.placeholder ?? '?'}
       className={`w-20 h-16 text-3xl text-center font-black rounded-2xl border-4 transition-all outline-none ${
         isCorrect
-          ? 'bg-green-50 border-green-400 text-green-700'
+          ? 'bg-[#e9f5ee] border-[#9ed1bb] text-[#2f6b55]'
           : hasValue
             ? 'bg-red-50 border-red-400 text-red-700'
-            : 'border-moko-purple/30 text-gray-700 bg-white'
+            : 'border-moko-purple/30 text-[#5b4032] bg-white'
       }`}
       disabled={disabled || isCorrect}
       autoFocus={autoFocus}

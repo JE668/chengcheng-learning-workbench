@@ -7,10 +7,10 @@ import type { Subject } from '@/lib/types';
 import { MokoAvatar } from '@/components/MokoAvatar';
 import { mokoChars, subjectMokoKey } from '@/lib/moko';
 
-const SUBJECTS: { key: Subject; label: string; grad: string }[] = [
-  { key: '语文', label: '语文', grad: 'from-pink-600 to-rose-600' },
-  { key: '数学', label: '数学', grad: 'from-sky-700 to-blue-600' },
-  { key: '英语', label: '英语', grad: 'from-amber-700 to-orange-700' },
+const SUBJECTS: { key: Subject; label: string; tone: string }[] = [
+  { key: '语文', label: '语文', tone: 'border-[#f3c9b8] bg-[#fdeee9]' },
+  { key: '数学', label: '数学', tone: 'border-[#cfe3f2] bg-[#eaf4fb]' },
+  { key: '英语', label: '英语', tone: 'border-[#f6d48a] bg-[#fff6e0]' },
 ];
 
 /**
@@ -29,7 +29,7 @@ export function CheckinPanel({ initial }: { initial: Record<Subject, string> }) 
         return (
           <div
             key={s.key}
-            className={`flex flex-col items-center rounded-3xl p-4 bg-gradient-to-br ${s.grad} text-white shadow-lg`}
+            className={`flex flex-col items-center rounded-3xl border-2 p-4 shadow-[0_4px_0_#ecd6c1] ${s.tone} text-[#5b4032]`}
           >
             <MokoAvatar
               img={m?.img}
@@ -42,7 +42,7 @@ export function CheckinPanel({ initial }: { initial: Record<Subject, string> }) 
             <div className="text-xs opacity-90 mb-3">{m?.name ?? ''}</div>
             <div
               className={`w-full mt-auto py-1.5 rounded-xl font-bold text-sm text-center whitespace-nowrap ${
-                done ? 'bg-white/30' : 'bg-white text-rose-600'
+                done ? 'bg-white/70 text-[#2f6b55]' : 'bg-white text-[#b0523a]'
               }`}
             >
               {done ? '已完成 🌟' : '待完成'}
@@ -103,28 +103,28 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
       <div className="rounded-2xl bg-white/80 border-2 border-moko-gold/40 p-3 shadow-sm">
         {/* 可收获数量 */}
         <div className="flex items-center justify-between mb-2">
-          <span className="font-bold text-violet-900 text-sm">⭐ 星星币收获</span>
-          <span className="font-black text-amber-700 text-lg">{harvestableStars} 颗</span>
+          <span className="text-sm font-bold text-[#5b4032]">⭐ 星星币收获</span>
+          <span className="text-lg font-black text-[#a35f0f]">{harvestableStars} 颗</span>
         </div>
 
         {/* 进度条：萌可好友收获进度 */}
         <div className="relative">
-          <div className="h-3 rounded-full bg-amber-100 overflow-hidden border border-amber-200">
+          <div className="h-3 overflow-hidden rounded-full border border-[#f6d48a] bg-[#fff6e0]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-moko-gold to-amber-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#f6c56b] to-[#f28f6b] transition-all duration-500"
               style={{ width: harvestProgress + '%' }}
             />
           </div>
-          <span className="absolute -right-1 -top-4 text-[10px] font-bold text-amber-600">
+          <span className="absolute -right-1 -top-4 text-[10px] font-bold text-[#a35f0f]">
             {Math.round(harvestProgress)}%
           </span>
         </div>
 
         {/* 状态说明 */}
-        <div className="mt-2 text-xs text-gray-500">
+        <div className="mt-2 text-xs text-[#8a7565]">
           {hasFriends ? (
             canHarvest ? (
-              <span className="text-amber-700 font-semibold">
+              <span className="font-semibold text-[#a35f0f]">
                 {'🎯 ' +
                   unharvestedCount +
                   ' 只萌可好友可以收获，共 ' +
@@ -153,8 +153,8 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
           className={
             'btn font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg transition-all ' +
             (canHarvest
-              ? 'bg-gradient-to-r from-moko-gold to-amber-400 text-white hover:scale-105 active:scale-95'
-              : 'bg-gray-200 text-gray-600 cursor-default')
+              ? 'bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] text-[#4a2c1c] shadow-[0_3px_0_#c97c48] hover:scale-105 active:scale-95'
+              : 'cursor-default bg-[#f0e2d3] text-[#8a7565]')
           }
         >
           {busy
@@ -163,7 +163,7 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
               ? '⭐ 收获 ' + harvestableStars + ' 颗星星币'
               : '⭐ 收获星星币'}
         </button>
-        {msg && <span className="text-xs text-violet-900 font-semibold">{msg}</span>}
+        {msg && <span className="text-xs text-[#5b4032] font-semibold">{msg}</span>}
       </div>
     </div>
   );

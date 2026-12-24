@@ -58,14 +58,16 @@ export function PinyinTipsModule() {
         <div className="flex items-center gap-3 mb-4">
           <div className="text-5xl">{tip.emoji}</div>
           <div className="flex-1">
-            <h3 className="text-xl font-black text-rose-600">{tip.title}</h3>
-            <p className="text-sm text-gray-500">
+            <h3 className="text-xl font-black text-[#b0523a]">{tip.title}</h3>
+            <p className="text-sm text-[#6b5040]">
               第 {idx + 1} / {PINYIN_TIPS.length} 个口诀
             </p>
           </div>
         </div>
         <div className="rounded-xl p-4 bg-gradient-to-r from-moko-pink/5 to-moko-rose/5 border-2 border-dashed border-moko-pink/30 mb-4">
-          <p className="text-base font-bold text-gray-700 leading-relaxed text-center">{tip.tip}</p>
+          <p className="text-base font-bold text-[#5b4032] leading-relaxed text-center">
+            {tip.tip}
+          </p>
         </div>
         <div className="flex gap-2 justify-center">
           <button
@@ -87,7 +89,7 @@ export function PinyinTipsModule() {
         >
           下一个口诀 →
         </button>
-        <div className="mt-3 text-xs text-gray-500 text-center">
+        <div className="mt-3 text-xs text-[#6b5040] text-center">
           已记住 <span className="font-bold text-moko-green">{streak}</span> / {PINYIN_TIPS.length}{' '}
           个
         </div>

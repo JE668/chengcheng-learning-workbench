@@ -258,21 +258,21 @@ export const sceneColors = {
 export const subjectThemes = {
   chinese: {
     label: '语文',
-    gradient: 'from-rose-100 via-pink-50 to-rose-100',
+    gradient: 'from-[#fdeee9] via-[#fff6ec] to-[#fff1e2]',
     gradientDark: 'from-rose-900 via-pink-950 to-rose-900',
     accent: '#ff6fa5',
     emoji: '📖',
   },
   math: {
     label: '数学',
-    gradient: 'from-sky-100 via-blue-50 to-sky-100',
+    gradient: 'from-[#e3f0fa] via-[#fff6ec] to-[#fff1e2]',
     gradientDark: 'from-sky-900 via-blue-950 to-sky-900',
     accent: '#38bdf8',
     emoji: '🔢',
   },
   english: {
     label: '英语',
-    gradient: 'from-amber-100 via-yellow-50 to-amber-100',
+    gradient: 'from-[#fff1c9] via-[#fff6ec] to-[#ffe9d2]',
     gradientDark: 'from-amber-900 via-yellow-950 to-amber-900',
     accent: '#fcd34d',
     emoji: '🔤',

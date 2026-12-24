@@ -28,7 +28,7 @@ export function NumberSenseModule() {
           onClick={() => speakZh(String(n.num))}
           className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-blue/20 text-center active:scale-95 transition"
         >
-          <div className="text-4xl font-black text-sky-700 mb-1">{n.num}</div>
+          <div className="text-4xl font-black text-[#2f6b8a] mb-1">{n.num}</div>
           <div className="text-lg">{n.finger}</div>
         </button>
       ))}
@@ -73,12 +73,12 @@ export function CompareModule() {
       <div className="flex items-center justify-center gap-6 text-4xl mb-4">
         <div className="text-center">
           <div>{q.leftIcon.repeat(q.left)}</div>
-          <div className="text-2xl font-black text-sky-700 mt-1">{q.left}</div>
+          <div className="text-2xl font-black text-[#2f6b8a] mt-1">{q.left}</div>
         </div>
-        <div className="text-3xl text-gray-500">?</div>
+        <div className="text-3xl text-[#6b5040]">?</div>
         <div className="text-center">
           <div>{q.rightIcon.repeat(q.right)}</div>
-          <div className="text-2xl font-black text-sky-700 mt-1">{q.right}</div>
+          <div className="text-2xl font-black text-[#2f6b8a] mt-1">{q.right}</div>
         </div>
       </div>
       <div className="flex justify-center gap-3">
@@ -86,7 +86,7 @@ export function CompareModule() {
           <button
             key={op}
             onClick={() => pick(op)}
-            className="w-16 h-16 rounded-2xl bg-sky-700 text-white text-3xl font-black shadow active:scale-95 transition"
+            className="w-16 h-16 rounded-2xl bg-[#2f6b8a] text-white text-3xl font-black shadow active:scale-95 transition"
           >
             {op}
           </button>
@@ -94,7 +94,7 @@ export function CompareModule() {
       </div>
       {result !== 'idle' && (
         <p
-          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-green-600' : 'text-red-500'}`}
+          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-[#2f7b62]' : 'text-red-500'}`}
         >
           {result === 'right' ? '🎉 太棒了！' : '💡 再试一次'}
         </p>
@@ -108,7 +108,7 @@ function ShapeCard({ item }: { item: (typeof SHAPES)[number] }) {
   return (
     <button
       onClick={() => speakZh(`${item.name}，${item.desc}`)}
-      className="rounded-2xl p-4 bg-gradient-to-br from-moko-mint to-emerald-300 text-white shadow-lg text-center active:scale-95 transition"
+      className="rounded-2xl p-4 bg-gradient-to-br from-moko-mint to-[#9ed1bb] text-white shadow-lg text-center active:scale-95 transition"
     >
       <div className="text-5xl mb-1">{item.emoji}</div>
       <div className="text-2xl font-black">{item.name}</div>
@@ -134,8 +134,8 @@ export function ShapeModule() {
 function AngleCard({ item }: { item: AngleItem }) {
   const colors: Record<string, string> = {
     锐角: 'from-moko-yellow to-amber-300',
-    直角: 'from-moko-mint to-emerald-300',
-    钝角: 'from-moko-purple to-violet-300',
+    直角: 'from-moko-mint to-[#9ed1bb]',
+    钝角: 'from-moko-purple to-[#c9b0e0]',
   };
   return (
     <button
@@ -244,7 +244,7 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
   const meta = LEVEL_META[level];
 
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-sky-300 text-white shadow-lg">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-[#a9cde6] text-white shadow-lg">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-bold bg-white/25 rounded-full px-3 py-1">
           难度：{meta.emoji} {meta.label}
@@ -260,12 +260,12 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-24 text-center text-3xl font-black text-violet-900 rounded-xl py-2"
+          className="w-24 text-center text-3xl font-black text-[#5b4032] rounded-xl py-2"
           placeholder="?"
         />
         <button
           onClick={check}
-          className="px-6 py-2 rounded-xl bg-white text-emerald-700 font-black text-xl shadow active:scale-95 transition"
+          className="px-6 py-2 rounded-xl bg-white text-[#2f6b55] font-black text-xl shadow active:scale-95 transition"
         >
           提交
         </button>

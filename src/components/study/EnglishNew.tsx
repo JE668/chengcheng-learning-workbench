@@ -24,8 +24,8 @@ export function EnglishPhonicsModule() {
     return {
       prompt: (
         <div className="space-y-1">
-          <div className="text-3xl font-black text-violet-900 tracking-[0.2em]">{c.sound}</div>
-          <div className="text-xs text-gray-500">听一听，选出对应的图</div>
+          <div className="text-3xl font-black text-[#5b4032] tracking-[0.2em]">{c.sound}</div>
+          <div className="text-xs text-[#6b5040]">听一听，选出对应的图</div>
         </div>
       ),
       speakEn: c.word,
@@ -39,7 +39,7 @@ export function EnglishPhonicsModule() {
       items={items}
       subject="英语"
       color="bg-moko-yellow"
-      textColor="text-violet-900"
+      textColor="text-[#5b4032]"
       autoSpeak="en"
       moduleKey="phonics"
     />
@@ -54,7 +54,7 @@ export function EnglishSentenceModule() {
     const parts = s.sentence.split('___');
     return {
       prompt: (
-        <div className="text-2xl font-black text-violet-900 leading-relaxed">
+        <div className="text-2xl font-black text-[#5b4032] leading-relaxed">
           {parts[0]}
           <span className="inline-block min-w-[3rem] border-b-4 border-moko-yellow mx-1 align-middle">
             &nbsp;
@@ -73,7 +73,7 @@ export function EnglishSentenceModule() {
       items={items}
       subject="英语"
       color="bg-moko-violet"
-      textColor="text-violet-900"
+      textColor="text-[#5b4032]"
       autoSpeak="en"
       moduleKey="sentences"
     />

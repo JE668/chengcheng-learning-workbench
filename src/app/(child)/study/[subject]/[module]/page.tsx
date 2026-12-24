@@ -50,11 +50,11 @@ export default async function StudyModulePage({
         }}
       />
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/study" className="text-violet-900 font-bold hover:underline">
+        <Link href="/study" className="text-[#5b4032] font-bold hover:underline">
           ‹ 学习首页
         </Link>
-        <span className="text-gray-500">/</span>
-        <Link href={`/study/${subject}`} className="text-violet-900 font-bold hover:underline">
+        <span className="text-[#6b5040]">/</span>
+        <Link href={`/study/${subject}`} className="text-[#5b4032] font-bold hover:underline">
           {subj?.label ?? subject}
         </Link>
       </div>
@@ -66,10 +66,10 @@ export default async function StudyModulePage({
         variant="banner"
       />
       <div className="flex items-center justify-between mt-3">
-        <h1 className={`text-2xl font-black ${subj?.color ?? 'text-violet-900'}`}>{mod.label}</h1>
+        <h1 className={`text-2xl font-black ${subj?.color ?? 'text-[#5b4032]'}`}>{mod.label}</h1>
         <ModuleStars subject={subject} moduleKey={moduleKey} size="lg" stars={stars} />
       </div>
-      <p className="text-gray-600 mb-6">{mod.desc}</p>
+      <p className="text-[#6b5040] mb-6">{mod.desc}</p>
       <StudyModuleProvider
         subject={subject}
         moduleKey={moduleKey}

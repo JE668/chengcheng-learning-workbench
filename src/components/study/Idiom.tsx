@@ -54,7 +54,7 @@ export function IdiomModule() {
                   ? showAnswer
                     ? 'w-16 h-16 bg-moko-green text-white text-3xl ring-4 ring-moko-green/30'
                     : 'w-16 h-16 bg-moko-yellow/20 border-2 border-dashed border-moko-yellow text-3xl text-amber-700'
-                  : 'w-16 h-16 bg-moko-rose/5 text-rose-600 text-3xl'
+                  : 'w-16 h-16 bg-moko-rose/5 text-[#b0523a] text-3xl'
               }`}
             >
               {i === item.position && !showAnswer ? '?' : c}
@@ -72,7 +72,7 @@ export function IdiomModule() {
           disabled={showAnswer}
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
           }`}
         >
@@ -83,8 +83,8 @@ export function IdiomModule() {
             <div className="text-lg font-bold text-moko-green mb-2">
               「{item.idiom}」缺的是「{item.blank}」
             </div>
-            <div className="text-sm text-gray-600 mb-2">{item.meaning}</div>
-            <div className="text-xs text-gray-500">例：{item.example}</div>
+            <div className="text-sm text-[#6b5040] mb-2">{item.meaning}</div>
+            <div className="text-xs text-[#6b5040]">例：{item.example}</div>
           </div>
         )}
         <button
@@ -93,7 +93,7 @@ export function IdiomModule() {
         >
           下一个成语 →
         </button>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           已补全 <span className="font-bold text-moko-green">{streak}</span> / {IDIOMS.length} 个 ·
           进度 {idx + 1}/{IDIOMS.length}
         </div>

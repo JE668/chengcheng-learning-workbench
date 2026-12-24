@@ -71,44 +71,44 @@ function StrokeOrderCard({
       <div className="relative mx-auto w-[220px] h-[220px]">
         <div ref={elRef} className="w-full h-full" />
         {loadState === 'loading' && (
-          <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
+          <div className="absolute inset-0 flex items-center justify-center text-[#6b5040] text-sm">
             ✍️ 笔画加载中…
           </div>
         )}
         {loadState === 'error' && (
-          <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm px-4">
+          <div className="absolute inset-0 flex items-center justify-center text-[#6b5040] text-sm px-4">
             😢「{item.char}」的笔画数据加载失败，请刷新重试
           </div>
         )}
       </div>
-      <div className="text-2xl font-black text-rose-600 mt-1">
-        {item.char} <span className="text-sm text-gray-500">{item.py}</span>
+      <div className="text-2xl font-black text-[#b0523a] mt-1">
+        {item.char} <span className="text-sm text-[#6b5040]">{item.py}</span>
       </div>
-      <div className="text-sm text-gray-500 mb-3">{item.mean}</div>
+      <div className="text-sm text-[#6b5040] mb-3">{item.mean}</div>
       <div className="flex justify-center gap-2 flex-wrap">
         <button
           onClick={() => loadState === 'ready' && writerRef.current?.animateCharacter()}
           disabled={loadState !== 'ready'}
-          className="px-3 py-1 rounded-full bg-pink-600 text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1 rounded-full bg-[#b0523a] text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           ▶️ 写一写
         </button>
         <button
           onClick={() => loadState === 'ready' && writerRef.current?.loopCharacterAnimation()}
           disabled={loadState !== 'ready'}
-          className="px-3 py-1 rounded-full bg-rose-600 text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1 rounded-full bg-[#b0523a] text-white font-bold text-xs active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           👀 笔顺
         </button>
         <button
           onClick={() => speakZh(item.char)}
-          className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 font-bold text-xs active:scale-95 transition"
+          className="px-3 py-1 rounded-full bg-[#f6e7d6] text-[#6b5040] font-bold text-xs active:scale-95 transition"
         >
           🔊 读字
         </button>
         <button
           onClick={() => onLearned?.()}
-          className={`px-3 py-1 rounded-full font-bold text-xs active:scale-95 transition ${learned ? 'bg-green-500 text-white' : 'bg-moko-blue/80 text-white'}`}
+          className={`px-3 py-1 rounded-full font-bold text-xs active:scale-95 transition ${learned ? 'bg-[#3f8a6c] text-white' : 'bg-moko-blue/80 text-white'}`}
         >
           {learned ? '✅ 已学会' : '✓ 我会写啦'}
         </button>
@@ -143,8 +143,8 @@ export function StrokeOrderModule() {
           onClick={() => pickChapter(0)}
           className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
             chapter === 0
-              ? 'bg-rose-600 text-white'
-              : 'bg-white text-rose-600 border-2 border-moko-rose/40'
+              ? 'bg-[#b0523a] text-white'
+              : 'bg-white text-[#b0523a] border-2 border-moko-rose/40'
           }`}
         >
           📚 全册 {STROKE_ORDER_CHARS.length} 字
@@ -155,8 +155,8 @@ export function StrokeOrderModule() {
             onClick={() => pickChapter(u.chapter)}
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
               chapter === u.chapter
-                ? 'bg-rose-600 text-white'
-                : 'bg-white text-rose-600 border-2 border-moko-rose/40'
+                ? 'bg-[#b0523a] text-white'
+                : 'bg-white text-[#b0523a] border-2 border-moko-rose/40'
             }`}
           >
             {u.emoji} 第{u.chapter}单元 {u.count}
@@ -171,21 +171,21 @@ export function StrokeOrderModule() {
       <div className="flex items-center justify-center gap-3">
         <button
           onClick={() => setIdx((i) => i - 1 + chars.length)}
-          className="px-5 py-2 rounded-full bg-moko-pink/20 text-rose-600 font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-pink/20 text-[#b0523a] font-bold text-sm active:scale-95 transition"
         >
           ‹ 上一个
         </button>
-        <span className="text-xs text-gray-500 font-bold">
+        <span className="text-xs text-[#6b5040] font-bold">
           {(idx % chars.length) + 1} / {chars.length}
         </span>
         <button
           onClick={() => setIdx((i) => i + 1)}
-          className="px-5 py-2 rounded-full bg-moko-pink/20 text-rose-600 font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-moko-pink/20 text-[#b0523a] font-bold text-sm active:scale-95 transition"
         >
           下一个 ›
         </button>
       </div>
-      <div className="rounded-2xl p-4 bg-white shadow border-2 border-moko-pink/10 text-center text-sm text-gray-500">
+      <div className="rounded-2xl p-4 bg-white shadow border-2 border-moko-pink/10 text-center text-sm text-[#6b5040]">
         记住每一笔的先后顺序，写字会更漂亮哦～
       </div>
     </div>

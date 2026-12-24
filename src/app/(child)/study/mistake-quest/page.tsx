@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { ClayButton, ClayCard } from '@/components/design-system';
+import { FeltButton, FeltCard } from '@/components/design-system';
 import GaHud from '@/components/games/GaHud';
 import MokoCoach from '@/components/games/MokoCoach';
 import { seedFromUrl } from '@/lib/ga-engine';
@@ -188,18 +188,18 @@ export default function MistakeQuestPage() {
   return (
     <div className="mx-auto max-w-3xl pb-28 fade-up">
       <div className="mb-4 flex items-center gap-3">
-        <Link href="/study/review" className="font-bold text-violet-900 hover:underline">
+        <Link href="/study/review" className="font-bold text-[#5b4032] hover:underline">
           ‹ 萌可小课堂
         </Link>
       </div>
       <h1 className="page-title mb-2">🎮 错题闯关</h1>
-      <p className="mb-6 text-gray-600">
+      <p className="mb-6 text-[#6b5040]">
         今天的错题就是这一关的题目：答对前进一关，连对得分更多。
         每一题都会按你的作答，安排下次复习的时间。
       </p>
 
       {phase === 'loading' && (
-        <div className="flex flex-col items-center justify-center gap-3 py-16 text-center text-gray-500">
+        <div className="flex flex-col items-center justify-center gap-3 py-16 text-center text-[#6b5040]">
           <span className="moko-loader">
             <span></span>
             <span></span>
@@ -210,80 +210,80 @@ export default function MistakeQuestPage() {
       )}
 
       {phase === 'error' && (
-        <ClayCard theme="violet" className="p-10 text-center">
+        <FeltCard theme="violet" className="p-10 text-center">
           <div className="mb-3 text-5xl">📡</div>
-          <div className="mb-4 text-lg font-black text-violet-900">
+          <div className="mb-4 text-lg font-black text-[#5b4032]">
             错题本加载失败，请检查网络后重试
           </div>
-          <ClayButton variant="mint" onClick={() => void load()}>
+          <FeltButton variant="mint" onClick={() => void load()}>
             重试 🔄
-          </ClayButton>
-        </ClayCard>
+          </FeltButton>
+        </FeltCard>
       )}
 
       {phase === 'ready' && questions.length === 0 && (
-        <ClayCard theme="violet" className="p-10 text-center">
+        <FeltCard theme="violet" className="p-10 text-center">
           <div className="mb-3 text-6xl">🎉</div>
-          <div className="text-xl font-black text-violet-900">今天没有到期错题，先休息一下吧！</div>
-          <p className="mt-2 text-gray-500">去学点新知识，错题本才会长出新的关卡～</p>
+          <div className="text-xl font-black text-[#5b4032]">今天没有到期错题，先休息一下吧！</div>
+          <p className="mt-2 text-[#6b5040]">去学点新知识，错题本才会长出新的关卡～</p>
           <div className="mt-4">
-            <Link href="/study" className="font-bold text-violet-900 hover:underline">
+            <Link href="/study" className="font-bold text-[#5b4032] hover:underline">
               去学习 ›
             </Link>
           </div>
-        </ClayCard>
+        </FeltCard>
       )}
 
       {phase === 'ready' && questions.length > 0 && finished && (
         <div className="space-y-4" data-testid="quest-result">
-          <ClayCard theme="violet" className="p-6 text-center">
+          <FeltCard theme="violet" className="p-6 text-center">
             <div className="mb-2 text-5xl">🏁</div>
-            <h2 className="text-2xl font-black text-violet-900">错题闯关完成！</h2>
-            <p className="mt-2 font-bold text-gray-700">
+            <h2 className="text-2xl font-black text-[#5b4032]">错题闯关完成！</h2>
+            <p className="mt-2 font-bold text-[#5b4032]">
               答对 {correctTotal} / {questions.length} 题
             </p>
-            <p className="mt-1 text-2xl font-black text-rose-600">本局得分 {finalScore}</p>
-            <p className="mt-1 text-sm text-gray-500">{run.summary()}</p>
+            <p className="mt-1 text-2xl font-black text-[#b0523a]">本局得分 {finalScore}</p>
+            <p className="mt-1 text-sm text-[#6b5040]">{run.summary()}</p>
             {dueTotal > questions.length && (
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-[#6b5040]">
                 今天还有 {dueTotal - questions.length} 道到期错题，点「再闯一局」继续。
               </p>
             )}
             {reward && (
-              <p className="mt-2 text-sm font-bold text-violet-900" data-testid="quest-reward">
+              <p className="mt-2 text-sm font-bold text-[#5b4032]" data-testid="quest-reward">
                 {reward}
               </p>
             )}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <ClayButton variant="mint" onClick={() => void load()}>
+              <FeltButton variant="mint" onClick={() => void load()}>
                 再闯一局 🔁
-              </ClayButton>
+              </FeltButton>
               <Link
                 href="/study/review"
-                className="rounded-xl px-3 py-2 font-bold text-violet-900 hover:underline"
+                className="rounded-xl px-3 py-2 font-bold text-[#5b4032] hover:underline"
               >
                 回小课堂
               </Link>
               <Link
                 href="/study"
-                className="rounded-xl px-3 py-2 font-bold text-violet-900 hover:underline"
+                className="rounded-xl px-3 py-2 font-bold text-[#5b4032] hover:underline"
               >
                 学习首页
               </Link>
             </div>
-          </ClayCard>
+          </FeltCard>
           {wrongList.length > 0 && (
-            <ClayCard className="p-5">
-              <h3 className="mb-2 font-black text-violet-900">📒 这一局要记住的题</h3>
+            <FeltCard className="p-5">
+              <h3 className="mb-2 font-black text-[#5b4032]">📒 这一局要记住的题</h3>
               <ul className="space-y-2">
                 {wrongList.map((x) => (
-                  <li key={x.id} className="rounded-xl bg-rose-50 px-3 py-2 text-sm">
-                    <span className="font-bold text-gray-800">{x.prompt}</span>
-                    <span className="ml-2 font-bold text-emerald-700">→ {x.answer}</span>
+                  <li key={x.id} className="rounded-xl bg-[#fdeee9] px-3 py-2 text-sm">
+                    <span className="font-bold text-[#4f3a2c]">{x.prompt}</span>
+                    <span className="ml-2 font-bold text-[#2f6b55]">→ {x.answer}</span>
                   </li>
                 ))}
               </ul>
-            </ClayCard>
+            </FeltCard>
           )}
         </div>
       )}
@@ -294,12 +294,12 @@ export default function MistakeQuestPage() {
             {questions.map((qq, i) => {
               const cls =
                 outcomes[qq.id] === true
-                  ? 'bg-emerald-400'
+                  ? 'bg-[#7fbf9e]'
                   : outcomes[qq.id] === false
-                    ? 'bg-rose-400'
+                    ? 'bg-[#e98a8a]'
                     : i === idx
-                      ? 'bg-violet-400'
-                      : 'bg-gray-200';
+                      ? 'bg-[#b99ad6]'
+                      : 'bg-[#f0e2d3]';
               return <span key={qq.id} className={'h-2 flex-1 rounded-full ' + cls} />;
             })}
           </div>
@@ -311,23 +311,23 @@ export default function MistakeQuestPage() {
             extra={'第 ' + (idx + 1) + '/' + questions.length + ' 题'}
           />
           <MokoCoach gameId={MISTAKE_QUEST_GAME_ID} mokoKey="curiousping" />
-          <ClayCard className="p-5">
+          <FeltCard className="p-5">
             <div className="mb-3 flex items-center gap-2 text-sm">
               <span aria-hidden>{SUBJECT_EMOJI[q.subject] ?? '📘'}</span>
-              <span className="font-bold text-violet-900">{q.subject}</span>
-              {q.kind && <span className="text-gray-500">· {q.kind}</span>}
+              <span className="font-bold text-[#5b4032]">{q.subject}</span>
+              {q.kind && <span className="text-[#6b5040]">· {q.kind}</span>}
             </div>
-            <div className="mb-4 text-xl font-black text-gray-800">{q.prompt}</div>
+            <div className="mb-4 text-xl font-black text-[#4f3a2c]">{q.prompt}</div>
             <div className="grid gap-2 sm:grid-cols-2" data-testid="quest-options">
               {q.options.map((opt) => {
                 const isAnswer = reveal !== null && opt === reveal.answer;
                 const isPicked = picked === opt;
                 let cls =
-                  'border-violet-200 bg-white text-violet-900 hover:border-violet-400 hover:bg-violet-50';
+                  'border-[#e3d6ec] bg-white text-[#5b4032] hover:border-[#b99ad6] hover:bg-[#f3ecfa]';
                 if (picked) {
-                  if (isAnswer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900';
-                  else if (isPicked) cls = 'border-rose-500 bg-rose-50 text-rose-900';
-                  else cls = 'border-gray-200 bg-gray-50 text-gray-400';
+                  if (isAnswer) cls = 'border-emerald-500 bg-[#e9f5ee] text-emerald-900';
+                  else if (isPicked) cls = 'border-rose-500 bg-[#fdeee9] text-rose-900';
+                  else cls = 'border-[#f0dcc8] bg-[#fdf3e7] text-[#8a7565]';
                 }
                 return (
                   <button
@@ -345,37 +345,37 @@ export default function MistakeQuestPage() {
               })}
             </div>
             {answerError && (
-              <p className="mt-3 text-sm font-bold text-rose-700" role="alert">
+              <p className="mt-3 text-sm font-bold text-[#9a4632]" role="alert">
                 {answerError}
               </p>
             )}
             {picked && reveal && (
               <div
-                className="mt-4 rounded-2xl bg-violet-50 p-4"
+                className="mt-4 rounded-2xl bg-[#f3ecfa] p-4"
                 data-testid="quest-feedback"
                 role="status"
               >
                 {isCorrect ? (
-                  <p className="font-black text-emerald-700">✅ 答对啦！+{lastGain} 分</p>
+                  <p className="font-black text-[#2f6b55]">✅ 答对啦！+{lastGain} 分</p>
                 ) : (
-                  <p className="font-black text-rose-700">
+                  <p className="font-black text-[#9a4632]">
                     ❌ 差一点点～正确答案是「{reveal.answer}」。
                     {reveal.wrong ? `上次你写的是「${reveal.wrong}」。` : ''}
                   </p>
                 )}
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-[#6b5040]">
                   答对的题会隔几天再见；答错的题明天还会回来找你复习。
                 </p>
               </div>
             )}
             <div className="mt-4 flex justify-end">
               {picked && (
-                <ClayButton variant="mint" onClick={next}>
+                <FeltButton variant="mint" onClick={next}>
                   {idx + 1 >= questions.length ? '看看闯关成绩 🏁' : '下一题 ▶'}
-                </ClayButton>
+                </FeltButton>
               )}
             </div>
-          </ClayCard>
+          </FeltCard>
         </div>
       )}
     </div>

@@ -37,7 +37,7 @@ export function SchoolPrepModule() {
 
   return (
     <div className="space-y-4">
-      <p className="text-gray-600 text-sm">
+      <p className="text-[#6b5040] text-sm">
         🎒 明天要上学啦！点一点，把要带的东西放进书包，不用的留在家里。
       </p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -49,17 +49,17 @@ export function SchoolPrepModule() {
             <div
               key={it.name}
               className={`rounded-2xl p-3 bg-white shadow border-2 text-center ${
-                correct ? 'border-green-500' : wrong ? 'border-red-500' : 'border-moko-blue/20'
+                correct ? 'border-[#9ed1bb]' : wrong ? 'border-red-500' : 'border-moko-blue/20'
               }`}
             >
               <div className="text-4xl">{it.emoji}</div>
-              <div className="font-black text-sky-700 mb-2">{it.name}</div>
+              <div className="font-black text-[#2f6b8a] mb-2">{it.name}</div>
               <div className="flex gap-1">
                 <button
                   onClick={() => assign(it.name, 'bag')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'bag' ? 'bg-sky-700 text-white' : 'bg-moko-blue/10 text-sky-700'
+                    c === 'bag' ? 'bg-[#2f6b8a] text-white' : 'bg-moko-blue/10 text-[#2f6b8a]'
                   }`}
                 >
                   🎒 书包
@@ -68,7 +68,7 @@ export function SchoolPrepModule() {
                   onClick={() => assign(it.name, 'home')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'home' ? 'bg-pink-600 text-white' : 'bg-moko-pink/10 text-rose-600'
+                    c === 'home' ? 'bg-[#b0523a] text-white' : 'bg-moko-pink/10 text-[#b0523a]'
                   }`}
                 >
                   🏠 家里
@@ -83,14 +83,14 @@ export function SchoolPrepModule() {
           <button
             onClick={check}
             disabled={!allAssigned()}
-            className="px-6 py-2 rounded-full bg-sky-700 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+            className="px-6 py-2 rounded-full bg-[#2f6b8a] text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
           >
             ✅ 检查一下
           </button>
         ) : (
           <button
             onClick={reset}
-            className="px-6 py-2 rounded-full bg-moko-blue/10 text-sky-700 font-bold text-sm active:scale-95 transition"
+            className="px-6 py-2 rounded-full bg-moko-blue/10 text-[#2f6b8a] font-bold text-sm active:scale-95 transition"
           >
             🔄 再整理一次
           </button>
@@ -100,7 +100,7 @@ export function SchoolPrepModule() {
         <p
           className={`text-center font-bold ${
             SCHOOL_ITEMS.every((it) => choice[it.name] === (it.bring ? 'bag' : 'home'))
-              ? 'text-green-600'
+              ? 'text-[#2f7b62]'
               : 'text-red-500'
           }`}
         >

@@ -79,19 +79,19 @@ function DemoShell({
     <div className="mt-4 bg-gradient-to-r from-moko-purple/5 to-moko-blue/5 rounded-2xl p-3 border border-moko-purple/15">
       <style>{STEP_DEMO_KF}</style>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-black text-violet-900">👀 看萌可摆一摆</span>
+        <span className="text-xs font-black text-[#5b4032]">👀 看萌可摆一摆</span>
         <div className="flex items-center gap-1">
           {canReplay && (
             <button
               onClick={onReplay}
-              className="text-xs font-bold text-violet-900 bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
+              className="text-xs font-bold text-[#5b4032] bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
             >
               🔁 再看一遍
             </button>
           )}
           <button
             onClick={() => setOpen((v) => !v)}
-            className="text-xs font-bold text-gray-500 bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
+            className="text-xs font-bold text-[#6b5040] bg-white/70 px-2 py-0.5 rounded-full hover:bg-white transition"
           >
             {open ? '收起' : '展开'}
           </button>
@@ -121,7 +121,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
           <div
             className={`grid grid-cols-5 gap-1 rounded-2xl border-2 p-1.5 transition-colors ${
               reveal >= 1
-                ? 'border-emerald-400 bg-emerald-50'
+                ? 'border-[#9ed1bb] bg-[#e9f5ee]'
                 : 'border-moko-purple/30 bg-moko-purple/5'
             }`}
             style={reveal >= 1 ? { animation: 'exGlowRing 1.6s ease-in-out infinite' } : {}}
@@ -131,9 +131,12 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
               const movedIn = reveal >= 1 && i >= a && i < a + need;
               return (
                 <div key={i} className={CELL_CLS}>
-                  {filled && <span className={`${DOT_CLS} bg-pink-400`} />}
+                  {filled && <span className={`${DOT_CLS} bg-[#f0a3a3]`} />}
                   {movedIn && (
-                    <span className={`${DOT_CLS} bg-sky-400`} style={pop(0.15 + (i - a) * 0.12)} />
+                    <span
+                      className={`${DOT_CLS} bg-[#7fb5de]`}
+                      style={pop(0.15 + (i - a) * 0.12)}
+                    />
                   )}
                   {!filled && !movedIn && (
                     <span
@@ -145,9 +148,9 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
               );
             })}
           </div>
-          <div className="text-xs font-black text-gray-500">
+          <div className="text-xs font-black text-[#6b5040]">
             {reveal >= 1 ? (
-              <span className="text-emerald-600" style={pop(0.8)}>
+              <span className="text-[#2f7b62]" style={pop(0.8)}>
                 凑成 10 啦 ✨
               </span>
             ) : (
@@ -185,7 +188,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
         </svg>
 
         <div className="flex flex-col items-center gap-1">
-          <div className="grid grid-cols-5 gap-1 rounded-2xl border-2 border-sky-300 bg-sky-50 p-1.5">
+          <div className="grid grid-cols-5 gap-1 rounded-2xl border-2 border-[#a9cde6] bg-[#eaf4fb] p-1.5">
             {Array.from({ length: Math.max(10, b) }, (_, i) => {
               const has = i < b;
               const movedOut = reveal >= 1 && i < need;
@@ -193,7 +196,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
                 <div key={i} className={CELL_CLS}>
                   {has && (
                     <span
-                      className={`${DOT_CLS} ${movedOut ? 'border-2 border-dashed border-sky-300 bg-transparent' : 'bg-sky-400'}`}
+                      className={`${DOT_CLS} ${movedOut ? 'border-2 border-dashed border-[#a9cde6] bg-transparent' : 'bg-[#7fb5de]'}`}
                       style={movedOut ? { transition: 'all .4s ease .3s' } : {}}
                     />
                   )}
@@ -201,7 +204,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
               );
             })}
           </div>
-          <div className="text-xs font-black text-gray-500">
+          <div className="text-xs font-black text-[#6b5040]">
             {reveal >= 1 ? `${b} − ${need} = ${b2} 颗` : `${b} 颗`}
           </div>
         </div>
@@ -212,7 +215,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
         {reveal >= 2 && <Chip text={`${a} + ${need} = 10`} tone="violet" delay={0.1} />}
         {reveal >= 3 && <Chip text={`10 + ${b2} = ${a + b}`} tone="green" delay={0.1} />}
         {reveal < 2 && (
-          <span className="text-xs font-black text-gray-500">答对步骤，萌可继续摆给你看 ✨</span>
+          <span className="text-xs font-black text-[#6b5040]">答对步骤，萌可继续摆给你看 ✨</span>
         )}
       </div>
     </div>
@@ -235,11 +238,11 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
       {/* 拆数树：a → 10 + ones */}
       <div className="flex items-center gap-2">
         <Chip text={`${a}`} tone="violet" delay={0} />
-        <span className="text-violet-900 font-black">→</span>
+        <span className="text-[#5b4032] font-black">→</span>
         {reveal >= 1 ? (
           <>
             <Chip text="10" tone="orange" delay={0.15} />
-            <span className="text-xs font-black text-gray-500">和</span>
+            <span className="text-xs font-black text-[#6b5040]">和</span>
             <Chip text={`${ones}`} tone="blue" delay={0.3} />
           </>
         ) : (
@@ -255,12 +258,12 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
             return (
               <span key={i} className={`${CELL_CLS} ${crossed ? 'opacity-60' : ''}`}>
                 <span
-                  className={`${DOT_CLS} ${crossed ? 'bg-gray-300' : reveal >= 1 ? 'bg-emerald-400' : 'bg-moko-purple/60'}`}
+                  className={`${DOT_CLS} ${crossed ? 'bg-[#e2cdb8]' : reveal >= 1 ? 'bg-[#7fbf9e]' : 'bg-moko-purple/60'}`}
                   style={crossed ? { transition: 'all .3s ease' } : {}}
                 />
                 {crossed && (
                   <span
-                    className="absolute text-rose-500 font-black text-lg select-none"
+                    className="absolute text-[#b0523a] font-black text-lg select-none"
                     style={pop(0.2 + i * 0.08)}
                   >
                     ✕
@@ -270,9 +273,9 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
             );
           })}
         </div>
-        <div className="text-xs font-black text-gray-500">
+        <div className="text-xs font-black text-[#6b5040]">
           {reveal >= 2 ? (
-            <span className="text-rose-500">
+            <span className="text-[#b0523a]">
               10 颗划掉 {b} 颗 → 剩 {sub1} 颗
             </span>
           ) : (
@@ -285,7 +288,7 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
         {reveal >= 2 && <Chip text={`10 − ${b} = ${sub1}`} tone="violet" delay={0.2} />}
         {reveal >= 3 && <Chip text={`${sub1} + ${ones} = ${a - b}`} tone="green" delay={0.2} />}
         {reveal < 2 && (
-          <span className="text-xs font-black text-gray-500">答对步骤，萌可继续划给你看 ✨</span>
+          <span className="text-xs font-black text-[#6b5040]">答对步骤，萌可继续划给你看 ✨</span>
         )}
       </div>
     </div>
@@ -310,7 +313,7 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
         <Chip text={`${a}`} tone="violet" delay={0} />
         {reveal >= 1 && (
           <>
-            <span className="text-violet-900 font-black">−{ones}→</span>
+            <span className="text-[#5b4032] font-black">−{ones}→</span>
             <Chip text="10" tone="orange" delay={0.2} />
           </>
         )}
@@ -318,7 +321,7 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
             泄露给正要做「10 − b2 = ?」的孩子 */}
         {reveal >= 3 && (
           <>
-            <span className="text-violet-900 font-black">−{b2}→</span>
+            <span className="text-[#5b4032] font-black">−{b2}→</span>
             <Chip text={`${a - b}`} tone="green" delay={0.2} />
           </>
         )}
@@ -326,9 +329,9 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
 
       {/* b 拆两段 */}
       <div className="flex items-center gap-2 text-sm font-black">
-        <span className="text-gray-500">{b} 拆成</span>
+        <span className="text-[#6b5040]">{b} 拆成</span>
         {reveal >= 1 ? <Chip text={`${ones}`} tone="orange" delay={0.3} /> : <Ghost size="sm" />}
-        <span className="text-gray-500">+</span>
+        <span className="text-[#6b5040]">+</span>
         {/* b2 是第三步的减数（10 − b2），第三步（reveal>=3）才揭晓 */}
         {reveal >= 3 ? <Chip text={`${b2}`} tone="blue" delay={0.3} /> : <Ghost size="sm" />}
       </div>
@@ -340,16 +343,16 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
           return (
             <span key={i} className={`${CELL_CLS} scale-90`}>
               <span
-                className={`${DOT_CLS} ${crossedFirst ? 'bg-gray-300' : i % 10 === 9 ? 'bg-emerald-400' : 'bg-moko-purple/50'}`}
+                className={`${DOT_CLS} ${crossedFirst ? 'bg-[#e2cdb8]' : i % 10 === 9 ? 'bg-[#7fbf9e]' : 'bg-moko-purple/50'}`}
               />
               {crossedFirst && (
-                <span className="absolute text-rose-500 font-black select-none">✕</span>
+                <span className="absolute text-[#b0523a] font-black select-none">✕</span>
               )}
             </span>
           );
         })}
       </div>
-      <div className="text-xs font-black text-gray-500">
+      <div className="text-xs font-black text-[#6b5040]">
         {reveal >= 1 ? `先划 ${ones} 颗，正好到 10` : '先划掉几个正好到 10？'}
       </div>
     </div>
@@ -368,14 +371,14 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     commutative: (
       <>
         <span className="text-lg">45+38</span>
-        <span className="text-violet-900">⇄</span>
+        <span className="text-[#5b4032]">⇄</span>
         <span className="text-lg">38+45</span>
       </>
     ),
     associative: (
       <>
         <span>8+62+47</span>
-        <span className="text-violet-900">→</span>
+        <span className="text-[#5b4032]">→</span>
         <span>(8+62)</span>
         <span>+47</span>
       </>
@@ -383,14 +386,14 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     'subtraction-parens': (
       <>
         <span>100-(35+18)</span>
-        <span className="text-violet-900">→</span>
+        <span className="text-[#5b4032]">→</span>
         <span>100-35-18</span>
       </>
     ),
     'addition-parens': (
       <>
         <span>27+13+47</span>
-        <span className="text-violet-900">→</span>
+        <span className="text-[#5b4032]">→</span>
         <span>(27+47)</span>
         <span>+13</span>
       </>
@@ -398,22 +401,22 @@ function MiniAidInline({ topicId }: { topicId: string }) {
     rounding: (
       <>
         <span className="text-lg">88+17</span>
-        <span className="text-violet-900">→</span>
+        <span className="text-[#5b4032]">→</span>
         <span>(87+13)</span>
-        <span className="text-emerald-600">=100</span>
+        <span className="text-[#2f7b62]">=100</span>
       </>
     ),
     'symbol-move': (
       <>
         <span>56+24-18</span>
-        <span className="text-violet-900">→</span>
+        <span className="text-[#5b4032]">→</span>
         <span>56-18+24</span>
       </>
     ),
   };
   return (
     <div className="flex items-center justify-center gap-2 text-sm font-black">
-      {VIEWS[topicId] ?? <span className="text-gray-500">思维图</span>}
+      {VIEWS[topicId] ?? <span className="text-[#6b5040]">思维图</span>}
     </div>
   );
 }
@@ -428,10 +431,10 @@ function Chip({
   delay: number;
 }) {
   const CLS: Record<string, string> = {
-    violet: 'bg-moko-purple/10 border-moko-purple/30 text-violet-900',
-    green: 'bg-emerald-50 border-emerald-300 text-emerald-700',
+    violet: 'bg-moko-purple/10 border-moko-purple/30 text-[#5b4032]',
+    green: 'bg-[#e9f5ee] border-[#9ed1bb] text-[#2f6b55]',
     orange: 'bg-orange-50 border-orange-300 text-orange-600',
-    blue: 'bg-sky-50 border-sky-300 text-sky-600',
+    blue: 'bg-[#eaf4fb] border-[#a9cde6] text-[#2f6b8a]',
   };
   return (
     <span

@@ -21,35 +21,35 @@ function renderMiniVisual(topicId: string) {
       return (
         <div className="flex items-center gap-1 text-sm font-black">
           <span className="text-lg">🟢🟢🟢🟢🟢</span>
-          <span className="text-violet-900">+1</span>
+          <span className="text-[#5b4032]">+1</span>
           <span className="text-lg">🟢🟢🟢🟢🟢🟢</span>
-          <span className="text-emerald-600">=10</span>
+          <span className="text-[#2f7b62]">=10</span>
         </div>
       );
     case 'breaking-ten':
       return (
         <div className="flex items-center gap-2 text-sm font-black">
           <span className="text-lg">10</span>
-          <span className="text-violet-900">→</span>
-          <span className="text-lg text-sky-700">🟢🟢🟢🟢🟢</span>
+          <span className="text-[#5b4032]">→</span>
+          <span className="text-lg text-[#2f6b8a]">🟢🟢🟢🟢🟢</span>
           <span>+</span>
-          <span className="text-lg text-sky-700">🟢🟢🟢🟢🟢</span>
+          <span className="text-lg text-[#2f6b8a]">🟢🟢🟢🟢🟢</span>
         </div>
       );
     case 'leveling-ten':
       return (
         <div className="flex items-center gap-1 text-sm font-black">
           <span className="text-lg">27</span>
-          <span className="text-violet-900">→</span>
+          <span className="text-[#5b4032]">→</span>
           <span className="text-lg">20</span>
-          <span className="text-emerald-600">+7</span>
+          <span className="text-[#2f7b62]">+7</span>
         </div>
       );
     case 'commutative':
       return (
         <div className="flex items-center gap-2 text-sm font-black">
           <span className="text-lg">45+38</span>
-          <span className="text-violet-900">⇄</span>
+          <span className="text-[#5b4032]">⇄</span>
           <span className="text-lg">38+45</span>
         </div>
       );
@@ -57,17 +57,17 @@ function renderMiniVisual(topicId: string) {
       return (
         <div className="flex items-center gap-1 text-sm font-black">
           <span>8+62+47</span>
-          <span className="text-violet-900">→</span>
+          <span className="text-[#5b4032]">→</span>
           <span>(8+62)</span>
           <span>+47</span>
-          <span className="text-emerald-600">=117</span>
+          <span className="text-[#2f7b62]">=117</span>
         </div>
       );
     case 'subtraction-parens':
       return (
         <div className="flex items-center gap-2 text-sm font-black">
           <span>100-(35+18)</span>
-          <span className="text-violet-900">→</span>
+          <span className="text-[#5b4032]">→</span>
           <span>100-35-18</span>
         </div>
       );
@@ -75,7 +75,7 @@ function renderMiniVisual(topicId: string) {
       return (
         <div className="flex items-center gap-2 text-sm font-black">
           <span>27+13+47</span>
-          <span className="text-violet-900">→</span>
+          <span className="text-[#5b4032]">→</span>
           <span>(27+47)</span>
           <span>+13</span>
         </div>
@@ -84,20 +84,20 @@ function renderMiniVisual(topicId: string) {
       return (
         <div className="flex items-center gap-2 text-sm font-black">
           <span className="text-lg">88+17</span>
-          <span className="text-violet-900">→</span>
+          <span className="text-[#5b4032]">→</span>
           <span>(87+13)</span>
-          <span className="text-emerald-600">=100</span>
+          <span className="text-[#2f7b62]">=100</span>
         </div>
       );
     case 'symbol-move':
       return (
         <div className="flex items-center gap-2 text-sm font-black">
           <span>56+24-18</span>
-          <span className="text-violet-900">→</span>
+          <span className="text-[#5b4032]">→</span>
           <span>56-18+24</span>
         </div>
       );
     default:
-      return <span className="text-sm text-gray-500">思维图</span>;
+      return <span className="text-sm text-[#6b5040]">思维图</span>;
   }
 }

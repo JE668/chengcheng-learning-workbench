@@ -32,7 +32,7 @@ export default function DatabaseErrorFallback({ error }: DatabaseErrorFallbackPr
           margin: 0,
           fontFamily: 'system-ui, -apple-system, sans-serif',
           background: '#fdf2f8',
-          color: '#7c3aed',
+          color: '#5b4032',
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
@@ -69,7 +69,7 @@ export default function DatabaseErrorFallback({ error }: DatabaseErrorFallbackPr
           style={{
             padding: '12px 24px',
             borderRadius: 16,
-            background: '#7c3aed',
+            background: '#ee8f6b',
             color: '#fff',
             fontWeight: 700,
             border: 'none',

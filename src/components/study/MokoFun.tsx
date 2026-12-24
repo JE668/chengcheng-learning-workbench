@@ -127,7 +127,7 @@ export function ProverbModule() {
         items={items}
         subject="语文"
         color="bg-moko-purple"
-        textColor="text-violet-900"
+        textColor="text-[#5b4032]"
         autoSpeak="zh"
         moduleKey="proverbs"
         roundSize={5}
@@ -155,7 +155,7 @@ export function AntonymModule() {
         items={items}
         subject="语文"
         color="bg-moko-rose"
-        textColor="text-rose-600"
+        textColor="text-[#b0523a]"
         autoSpeak="zh"
         moduleKey="antonyms"
         roundSize={8}
@@ -183,7 +183,7 @@ export function QuantifierModule() {
         items={items}
         subject="语文"
         color="bg-moko-violet"
-        textColor="text-violet-900"
+        textColor="text-[#5b4032]"
         autoSpeak="zh"
         moduleKey="quantifiers"
         roundSize={8}
@@ -211,7 +211,7 @@ export function RiddleModule() {
         items={items}
         subject="语文"
         color="bg-moko-cyan"
-        textColor="text-emerald-700"
+        textColor="text-[#2f6b55]"
         autoSpeak="zh"
         moduleKey="riddles"
         roundSize={6}

@@ -24,15 +24,15 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
     <div className="mt-3 rounded-2xl p-3 bg-moko-purple/5 border-2 border-moko-purple/15">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-xl">🌙</span>
-        <span className="font-black text-violet-900 text-sm">诗意小问答</span>
+        <span className="font-black text-[#5b4032] text-sm">诗意小问答</span>
         <button
           onClick={() => void playTtsEnd(quiz.q, 'zh', { wsRate: 0.75, preferStatic: true })}
-          className="ml-auto text-xs px-2 py-1 rounded-full bg-moko-purple/10 text-violet-900 font-bold active:scale-95 transition"
+          className="ml-auto text-xs px-2 py-1 rounded-full bg-moko-purple/10 text-[#5b4032] font-bold active:scale-95 transition"
         >
           🔊 听问题
         </button>
       </div>
-      <div className="text-sm font-bold text-gray-700 mb-2">{quiz.q}</div>
+      <div className="text-sm font-bold text-[#5b4032] mb-2">{quiz.q}</div>
       <div className="grid grid-cols-1 gap-1.5">
         {quiz.options.map((opt, i) => (
           <button
@@ -46,12 +46,12 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
             }}
             className={`text-left px-3 py-2 rounded-xl font-bold text-sm transition active:scale-95 ${
               picked === null
-                ? 'bg-white border-2 border-gray-200 hover:border-moko-purple/30'
+                ? 'bg-white border-2 border-[#f0dcc8] hover:border-moko-purple/30'
                 : i === quiz.answer
-                  ? 'bg-green-100 text-green-700 border-2 border-green-400'
+                  ? 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]'
                   : picked === i
                     ? 'bg-red-100 text-red-500 border-2 border-red-300'
-                    : 'bg-white border-2 border-gray-200 opacity-50'
+                    : 'bg-white border-2 border-[#f0dcc8] opacity-50'
             }`}
           >
             {opt}
@@ -60,7 +60,7 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
       </div>
       {picked !== null && (
         <div
-          className={`mt-2 text-xs rounded-xl p-2 ${ok ? 'bg-green-50 text-green-700' : 'bg-moko-yellow/10 text-gray-600'}`}
+          className={`mt-2 text-xs rounded-xl p-2 ${ok ? 'bg-[#e9f5ee] text-[#2f6b55]' : 'bg-moko-yellow/10 text-[#6b5040]'}`}
         >
           {ok ? `✅ ${quiz.explain}` : '💡 再想一想，试试别的答案吧～'}
         </div>

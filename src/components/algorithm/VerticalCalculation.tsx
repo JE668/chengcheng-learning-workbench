@@ -117,10 +117,10 @@ export function VerticalCalculation({
           +
         </span>
         {needHundreds && (
-          <span className={`${cell} text-gray-700`}>{aHundreds > 0 ? aHundreds : ''}</span>
+          <span className={`${cell} text-[#5b4032]`}>{aHundreds > 0 ? aHundreds : ''}</span>
         )}
         <span
-          className={`${cell} text-gray-700 relative ${colActiveCls(tensActive)}`}
+          className={`${cell} text-[#5b4032] relative ${colActiveCls(tensActive)}`}
           aria-label={`${aTens}个十`}
         >
           {borrow && showCarry ? (
@@ -130,7 +130,7 @@ export function VerticalCalculation({
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="block w-full h-0.5 bg-red-400 rotate-[-12deg] rounded" />
                 </span>
-                <span className="text-gray-500">{aTens > 0 ? aTens : '0'}</span>
+                <span className="text-[#6b5040]">{aTens > 0 ? aTens : '0'}</span>
               </span>
               <span className="absolute -top-3 -right-1 text-xs text-red-500 font-black bg-red-50 rounded px-0.5 leading-4 border border-red-200">
                 {aTens - 1 < 0 ? 9 : aTens - 1}
@@ -143,7 +143,7 @@ export function VerticalCalculation({
           )}
         </span>
         <span
-          className={`${cell} relative ${colActiveCls(onesActive)} ${borrow && showCarry ? 'text-red-500' : 'text-gray-700'}`}
+          className={`${cell} relative ${colActiveCls(onesActive)} ${borrow && showCarry ? 'text-red-500' : 'text-[#5b4032]'}`}
           aria-label={`${aOnes}个一`}
         >
           {aOnes}
@@ -160,16 +160,16 @@ export function VerticalCalculation({
 
       {/* 加数/减数（带运算符列） */}
       <div className="flex justify-end items-center mt-1">
-        <span className={`${opCls} font-black w-7 sm:w-8 text-center text-violet-900`}>
+        <span className={`${opCls} font-black w-7 sm:w-8 text-center text-[#5b4032]`}>
           {operator}
         </span>
         {needHundreds && (
-          <span className={`${cell} text-gray-700`}>{bHundreds > 0 ? bHundreds : ''}</span>
+          <span className={`${cell} text-[#5b4032]`}>{bHundreds > 0 ? bHundreds : ''}</span>
         )}
-        <span className={`${cell} text-gray-700 ${colActiveCls(tensActive)}`}>
+        <span className={`${cell} text-[#5b4032] ${colActiveCls(tensActive)}`}>
           {bTens > 0 ? bTens : ''}
         </span>
-        <span className={`${cell} text-gray-700 ${colActiveCls(onesActive)}`}>{bOnes}</span>
+        <span className={`${cell} text-[#5b4032] ${colActiveCls(onesActive)}`}>{bOnes}</span>
       </div>
 
       {/* 横线 */}
@@ -185,13 +185,13 @@ export function VerticalCalculation({
             =
           </span>
           {needHundreds && (
-            <span className={`${cell} text-rose-600`}>{ansHundreds! > 0 ? ansHundreds : ''}</span>
+            <span className={`${cell} text-[#b0523a]`}>{ansHundreds! > 0 ? ansHundreds : ''}</span>
           )}
           {/* 十位：答案 >=10 或需要补位时显示 */}
-          <span className={`${cell} text-rose-600 ${colActiveCls(tensActive)}`}>
+          <span className={`${cell} text-[#b0523a] ${colActiveCls(tensActive)}`}>
             {(answer ?? 0) >= 10 || carryIn === 1 ? ansTens : ''}
           </span>
-          <span className={`${cell} text-rose-600 relative ${colActiveCls(onesActive)}`}>
+          <span className={`${cell} text-[#b0523a] relative ${colActiveCls(onesActive)}`}>
             {ansOnes}
             {carryIn > 0 && showCarry && (
               <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] text-orange-400 font-black whitespace-nowrap">
@@ -205,8 +205,8 @@ export function VerticalCalculation({
       {/* 中间步骤（只在分步演示时显示） */}
       {showIntermediate && intermediateValue !== undefined && (
         <div className="mt-2 pt-2 border-t border-dashed border-moko-purple/30">
-          <div className="text-sm text-gray-500 font-bold">第一步结果：</div>
-          <div className="text-2xl font-black text-violet-900 text-center mt-1">
+          <div className="text-sm text-[#6b5040] font-bold">第一步结果：</div>
+          <div className="text-2xl font-black text-[#5b4032] text-center mt-1">
             {intermediateValue}
           </div>
         </div>

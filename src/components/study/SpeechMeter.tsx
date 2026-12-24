@@ -43,13 +43,16 @@ export function SpeechMeter({
   return (
     <div
       data-testid="speech-meter"
-      className="mt-4 rounded-2xl bg-white/80 p-3 text-left ring-1 ring-violet-200"
+      className="mt-4 rounded-2xl bg-white/80 p-3 text-left ring-1 ring-[#e3d6ec]"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-black text-violet-900">
+        <p className="text-sm font-black text-[#5b4032]">
           {recording ? '🎙️ 正在听你说…' : '🎙️ ' + title}
         </p>
-        <span data-testid="speech-seconds" className="text-xs font-bold text-gray-500 tabular-nums">
+        <span
+          data-testid="speech-seconds"
+          className="text-xs font-bold text-[#6b5040] tabular-nums"
+        >
           {recording
             ? '已说 ' + voicedSeconds(shown ?? EMPTY_SPEECH) + ' 秒'
             : stats
@@ -61,7 +64,7 @@ export function SpeechMeter({
       <svg
         aria-hidden
         viewBox={'0 0 ' + W + ' ' + H}
-        className="mt-2 h-20 w-full rounded-xl bg-violet-50"
+        className="mt-2 h-20 w-full rounded-xl bg-[#f3ecfa]"
       >
         {[0.25, 0.5, 0.75].map((y) => (
           <line
@@ -78,7 +81,7 @@ export function SpeechMeter({
           data-testid="speech-curve"
           points={contourPoints(contour, W, H)}
           fill="none"
-          stroke={score && score.stars === 3 ? '#10b981' : '#8b5cf6'}
+          stroke={score && score.stars === 3 ? '#3f8a6c' : '#ee8f6b'}
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -91,20 +94,20 @@ export function SpeechMeter({
             <span data-testid="speech-stars" data-stars={score!.stars} className="text-lg">
               {'⭐'.repeat(score!.stars) + '☆'.repeat(3 - score!.stars)}
             </span>
-            <span data-testid="speech-verdict" className="text-sm font-black text-violet-900">
+            <span data-testid="speech-verdict" className="text-sm font-black text-[#5b4032]">
               {speechVerdict(score!)}
             </span>
           </div>
           <ul className="mt-1 space-y-1">
             {score!.tips.map((t, i) => (
-              <li key={i} data-testid={'speech-tip-' + i} className="text-xs text-gray-600">
+              <li key={i} data-testid={'speech-tip-' + i} className="text-xs text-[#6b5040]">
                 · {t}
               </li>
             ))}
           </ul>
         </div>
       ) : (
-        <p data-testid="speech-hint" className="mt-2 text-xs text-gray-500">
+        <p data-testid="speech-hint" className="mt-2 text-xs text-[#6b5040]">
           {recording ? '大声说、慢慢说，说得越连贯越好听。' : idleHint}
         </p>
       )}

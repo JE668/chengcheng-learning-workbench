@@ -106,8 +106,8 @@ export function EnSpellModule() {
     return (
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
         <div className="text-4xl mb-2">🎉</div>
-        <h2 className="text-xl font-black text-violet-900 mb-2">拼写练习完成！</h2>
-        <p className="text-gray-500 mb-4">一共拼对了 {correct} / 8 个字母</p>
+        <h2 className="text-xl font-black text-[#5b4032] mb-2">拼写练习完成！</h2>
+        <p className="text-[#6b5040] mb-4">一共拼对了 {correct} / 8 个字母</p>
         <button
           onClick={() => {
             setRoundDone(false);
@@ -133,25 +133,25 @@ export function EnSpellModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
         <div className="text-5xl mb-3">{item.emoji}</div>
-        <div className="text-lg font-bold text-gray-500 mb-1">{item.cn}</div>
-        <div className="text-3xl font-black tracking-[0.2em] text-violet-900 mb-1">{display}</div>
-        <div className="text-xs text-gray-500 mb-4">少了一个字母，点选正确的填上</div>
+        <div className="text-lg font-bold text-[#6b5040] mb-1">{item.cn}</div>
+        <div className="text-3xl font-black tracking-[0.2em] text-[#5b4032] mb-1">{display}</div>
+        <div className="text-xs text-[#6b5040] mb-4">少了一个字母，点选正确的填上</div>
         <div className="flex justify-center gap-3">
           {options.map((c) => {
             const isAns = c === item.word[blankIdx];
             const isPicked = c === picked;
             let cls =
-              'w-12 h-12 rounded-2xl bg-moko-yellow/10 text-violet-900 border-2 border-moko-yellow/30 text-2xl font-black';
+              'w-12 h-12 rounded-2xl bg-moko-yellow/10 text-[#5b4032] border-2 border-moko-yellow/30 text-2xl font-black';
             if (picked) {
               if (isAns)
                 cls =
-                  'w-12 h-12 rounded-2xl bg-green-100 text-green-700 border-2 border-green-500 text-2xl font-black';
+                  'w-12 h-12 rounded-2xl bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb] text-2xl font-black';
               else if (isPicked)
                 cls =
                   'w-12 h-12 rounded-2xl bg-red-100 text-red-600 border-2 border-red-500 text-2xl font-black';
               else
                 cls =
-                  'w-12 h-12 rounded-2xl bg-gray-100 text-gray-500 border-2 border-gray-200 text-2xl font-black';
+                  'w-12 h-12 rounded-2xl bg-[#f6e7d6] text-[#6b5040] border-2 border-[#f0dcc8] text-2xl font-black';
             }
             return (
               <button
@@ -173,7 +173,7 @@ export function EnSpellModule() {
           🔊 听完整单词
         </button>
       </div>
-      <p className="text-center text-xs text-gray-500">第 {done + 1} / 8 题（共 8 题一轮）</p>
+      <p className="text-center text-xs text-[#6b5040]">第 {done + 1} / 8 题（共 8 题一轮）</p>
     </div>
   );
 }

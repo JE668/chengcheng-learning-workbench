@@ -45,11 +45,11 @@ export function LetterDiscriminateModule() {
         <div className="text-5xl mb-4">{pair.emoji}</div>
         <div className="flex items-center justify-center gap-8 mb-6">
           <div className="rounded-2xl bg-moko-violet/5 border-2 border-moko-violet/20 w-32 h-32 flex items-center justify-center">
-            <span className="text-7xl font-black text-violet-900">{pair.a}</span>
+            <span className="text-7xl font-black text-[#5b4032]">{pair.a}</span>
           </div>
-          <div className="text-3xl text-gray-500">vs</div>
+          <div className="text-3xl text-[#6b5040]">vs</div>
           <div className="rounded-2xl bg-moko-pink/5 border-2 border-moko-pink/20 w-32 h-32 flex items-center justify-center">
-            <span className="text-7xl font-black text-rose-600">{pair.b}</span>
+            <span className="text-7xl font-black text-[#b0523a]">{pair.b}</span>
           </div>
         </div>
 
@@ -65,7 +65,7 @@ export function LetterDiscriminateModule() {
           disabled={showHint}
           className={`px-6 py-3 rounded-full font-black transition ${
             showHint
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-cyan to-moko-blue text-white hover:scale-105'
           }`}
         >
@@ -75,10 +75,10 @@ export function LetterDiscriminateModule() {
         {showHint && (
           <div className="mt-4 space-y-2 text-left">
             <div className="rounded-xl p-3 bg-moko-violet/5 border border-moko-violet/20">
-              <span className="font-bold text-violet-900">「{pair.a}」</span>：{pair.aName}
+              <span className="font-bold text-[#5b4032]">「{pair.a}」</span>：{pair.aName}
             </div>
             <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
-              <span className="font-bold text-rose-600">「{pair.b}」</span>：{pair.bName}
+              <span className="font-bold text-[#b0523a]">「{pair.b}」</span>：{pair.bName}
             </div>
             <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow to-moko-orange text-white font-bold">
               💡 {pair.tip}
@@ -92,7 +92,7 @@ export function LetterDiscriminateModule() {
         >
           下一组 →
         </button>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           已辨别 <span className="font-bold text-moko-green">{streak}</span> / {LETTER_PAIRS.length}{' '}
           组 · 进度 {idx + 1}/{LETTER_PAIRS.length}
         </div>

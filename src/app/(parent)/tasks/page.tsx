@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
 import { EmptyState } from '@/components/EmptyState';
-import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
+import { FeltCard, FeltButton, ClayInput } from '@/components/design-system';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 type PTask = {
@@ -170,7 +170,7 @@ export default function TasksPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/dictation"
-            className="px-4 py-2 rounded-2xl bg-gradient-to-r from-moko-rose to-moko-pink text-white font-black shadow hover:scale-105 transition text-sm"
+            className="px-4 py-2 rounded-2xl bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] text-sm font-black text-[#4a2c1c] shadow-[0_3px_0_#c97c48] transition hover:scale-105"
           >
             🎤 布置听写/口算
           </Link>
@@ -178,21 +178,21 @@ export default function TasksPage() {
         </div>
       </div>
 
-      <ClayCard theme="purple" className="mb-6 p-6">
+      <FeltCard theme="purple" className="mb-6 p-6">
         {editing ? (
           <form onSubmit={saveEdit} className="space-y-4">
-            <div className="font-black text-violet-900">编辑：{editing.title}</div>
+            <div className="font-black text-[#5b4032]">编辑：{editing.title}</div>
             <ClayInput
               label="任务名称"
               value={eTitle}
               onChange={(e) => setETitle(e.target.value)}
             />
             <div>
-              <label className="block font-bold text-gray-700 mb-1">学科</label>
+              <label className="block font-bold text-[#5b4032] mb-1">学科</label>
               <select
                 value={eSubject}
                 onChange={(e) => setESubject(e.target.value)}
-                className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="w-full rounded-xl h-10 px-4 text-base border-2 border-[#f0dcc8] bg-white text-[#4f3a2c] placeholder:text-[#6b5040] focus:outline-none focus:ring-2 focus:border-[#f2a66a] focus:ring-[#f2a66a]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
                 {SUBJECTS.map((s) => (
                   <option key={s}>{s}</option>
@@ -213,11 +213,11 @@ export default function TasksPage() {
             />
             {childrenOpts.length > 0 && (
               <div>
-                <label className="block font-bold text-gray-700 mb-1">指派给孩子</label>
+                <label className="block font-bold text-[#5b4032] mb-1">指派给孩子</label>
                 <select
                   value={eAssignedTo}
                   onChange={(e) => setEAssignedTo(e.target.value)}
-                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-[#f0dcc8] bg-white text-[#4f3a2c] placeholder:text-[#6b5040] focus:outline-none focus:ring-2 focus:border-[#f2a66a] focus:ring-[#f2a66a]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 >
                   <option value="">👨‍👩‍👧 全家（谁都能做）</option>
                   {childrenOpts.map((c) => (
@@ -229,12 +229,12 @@ export default function TasksPage() {
               </div>
             )}
             <div className="flex gap-2">
-              <ClayButton variant="brand" size="lg" fullWidth type="submit">
+              <FeltButton variant="brand" size="lg" fullWidth type="submit">
                 保存修改
-              </ClayButton>
-              <ClayButton variant="ghost" size="lg" fullWidth onClick={() => setEditing(null)}>
+              </FeltButton>
+              <FeltButton variant="ghost" size="lg" fullWidth onClick={() => setEditing(null)}>
                 取消
-              </ClayButton>
+              </FeltButton>
             </div>
           </form>
         ) : (
@@ -243,7 +243,7 @@ export default function TasksPage() {
               {msg && (
                 <div
                   className={`mb-2 p-3 rounded-2xl text-white font-bold text-center ${
-                    msgType === 'ok' ? 'bg-moko-mint' : 'bg-moko-red'
+                    msgType === 'ok' ? 'bg-[#3f8a6c]' : 'bg-[#c9584b]'
                   }`}
                 >
                   {msg}
@@ -256,11 +256,11 @@ export default function TasksPage() {
                 required
               />
               <div>
-                <label className="block font-bold text-gray-700 mb-1">学科</label>
+                <label className="block font-bold text-[#5b4032] mb-1">学科</label>
                 <select
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full rounded-xl h-10 px-4 text-base border-2 border-[#f0dcc8] bg-white text-[#4f3a2c] placeholder:text-[#6b5040] focus:outline-none focus:ring-2 focus:border-[#f2a66a] focus:ring-[#f2a66a]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s}>{s}</option>
@@ -282,11 +282,11 @@ export default function TasksPage() {
               />
               {childrenOpts.length > 0 && (
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">指派给孩子</label>
+                  <label className="block font-bold text-[#5b4032] mb-1">指派给孩子</label>
                   <select
                     value={assignedTo}
                     onChange={(e) => setAssignedTo(e.target.value)}
-                    className="w-full rounded-xl h-10 px-4 text-base border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-moko-pink/20 focus:border-moko-pink transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                    className="w-full rounded-xl h-10 px-4 text-base border-2 border-[#f0dcc8] bg-white text-[#4f3a2c] placeholder:text-[#6b5040] focus:outline-none focus:ring-2 focus:border-[#f2a66a] focus:ring-[#f2a66a]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                   >
                     <option value="">👨‍👩‍👧 全家（谁都能做）</option>
                     {childrenOpts.map((c) => (
@@ -297,11 +297,11 @@ export default function TasksPage() {
                   </select>
                 </div>
               )}
-              <ClayButton variant="brand" size="xl" fullWidth type="submit" disabled={submitting}>
+              <FeltButton variant="brand" size="xl" fullWidth type="submit" disabled={submitting}>
                 {submitting ? '发布中…' : '发布任务'}
-              </ClayButton>
+              </FeltButton>
               {/* 一键布置每日一练 */}
-              <ClayButton
+              <FeltButton
                 variant="gold"
                 size="sm"
                 fullWidth
@@ -324,60 +324,60 @@ export default function TasksPage() {
                 }}
               >
                 ⚡ 一键布置「完成今日一练」（+10 积分）
-              </ClayButton>
+              </FeltButton>
             </form>
           </div>
         )}
-      </ClayCard>
-      <h2 className="text-2xl font-black text-violet-900 mb-3">已发布任务（{tasks.length}）</h2>
+      </FeltCard>
+      <h2 className="text-2xl font-black text-[#5b4032] mb-3">已发布任务（{tasks.length}）</h2>
       {loadError && (
-        <div className="mb-3 p-3 rounded-2xl bg-moko-red/10 text-rose-600 font-bold text-sm flex items-center justify-between gap-3">
+        <div className="mb-3 rounded-2xl bg-[#fdeee9] p-3 text-[#b0523a] font-bold text-sm flex items-center justify-between gap-3">
           <span>任务列表加载失败</span>
-          <ClayButton variant="outline" size="sm" onClick={() => void load()}>
+          <FeltButton variant="outline" size="sm" onClick={() => void load()}>
             重试
-          </ClayButton>
+          </FeltButton>
         </div>
       )}
       <div className="space-y-2">
         {tasks.map((t) => (
-          <ClayCard
+          <FeltCard
             key={t.id}
             theme="purple"
             className="flex items-center justify-between gap-3 p-4"
           >
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-violet-900 truncate">
+              <div className="font-bold text-[#5b4032] truncate">
                 {t.title}{' '}
-                <span className="text-xs text-gray-500 font-normal">
+                <span className="text-xs text-[#6b5040] font-normal">
                   · {t.subject} · {t.points}分
                   {t.assigned_to != null &&
                     ` · 🎯 指派给${childrenOpts.find((c) => c.id === t.assigned_to)?.name ?? '孩子'}`}
                 </span>
               </div>
               {t.description && (
-                <div className="text-sm text-gray-500 truncate">{t.description}</div>
+                <div className="text-sm text-[#6b5040] truncate">{t.description}</div>
               )}
             </div>
             {confirmId === t.id ? (
               <div className="flex gap-2 shrink-0">
-                <ClayButton variant="destructive" size="sm" onClick={() => remove(t.id)}>
+                <FeltButton variant="destructive" size="sm" onClick={() => remove(t.id)}>
                   确定
-                </ClayButton>
-                <ClayButton variant="ghost" size="sm" onClick={() => setConfirmId(null)}>
+                </FeltButton>
+                <FeltButton variant="ghost" size="sm" onClick={() => setConfirmId(null)}>
                   取消
-                </ClayButton>
+                </FeltButton>
               </div>
             ) : (
               <div className="flex gap-2 shrink-0">
-                <ClayButton variant="outline" size="sm" onClick={() => startEdit(t)}>
+                <FeltButton variant="outline" size="sm" onClick={() => startEdit(t)}>
                   编辑
-                </ClayButton>
-                <ClayButton variant="destructive" size="sm" onClick={() => setConfirmId(t.id)}>
+                </FeltButton>
+                <FeltButton variant="destructive" size="sm" onClick={() => setConfirmId(t.id)}>
                   删除
-                </ClayButton>
+                </FeltButton>
               </div>
             )}
-          </ClayCard>
+          </FeltCard>
         ))}
         {tasks.length === 0 && (
           <EmptyState

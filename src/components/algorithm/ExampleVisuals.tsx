@@ -43,13 +43,13 @@ export function ExampleVisualStyle() {
 type Tone = 'gray' | 'violet' | 'pink' | 'orange' | 'blue' | 'green' | 'rose';
 
 const TONE_CLS: Record<Tone, string> = {
-  gray: 'bg-gray-100 text-gray-700 border-gray-300',
-  violet: 'bg-moko-purple/15 text-violet-900 border-moko-purple/40',
-  pink: 'bg-pink-100 text-pink-600 border-pink-300',
+  gray: 'bg-[#f6e7d6] text-[#5b4032] border-[#ecd6c1]',
+  violet: 'bg-moko-purple/15 text-[#5b4032] border-moko-purple/40',
+  pink: 'bg-[#fbe0d8] text-[#b0523a] border-[#e6a696]',
   orange: 'bg-orange-100 text-orange-600 border-orange-300',
-  blue: 'bg-sky-100 text-sky-600 border-sky-300',
-  green: 'bg-emerald-100 text-emerald-600 border-emerald-300',
-  rose: 'bg-rose-100 text-rose-600 border-rose-300',
+  blue: 'bg-[#dcecf7] text-[#2f6b8a] border-[#a9cde6]',
+  green: 'bg-[#d9efe3] text-[#2f7b62] border-[#9ed1bb]',
+  rose: 'bg-[#fbe0d8] text-[#b0523a] border-[#e6a696]',
 };
 
 function Tile({
@@ -83,7 +83,7 @@ function Tile({
 
 function OpMark({ o, style }: { o: string; style?: React.CSSProperties }) {
   return (
-    <span className="text-2xl font-black text-violet-900 select-none" style={style}>
+    <span className="text-2xl font-black text-[#5b4032] select-none" style={style}>
       {o}
     </span>
   );
@@ -122,9 +122,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
         <div className="flex flex-col items-center gap-1">
           <div
             className={`grid grid-cols-5 gap-1 rounded-2xl border-2 p-1.5 transition-colors ${
-              unlocked
-                ? 'border-emerald-400 bg-emerald-50'
-                : 'border-moko-purple/30 bg-moko-purple/5'
+              unlocked ? 'border-[#9ed1bb] bg-[#e9f5ee]' : 'border-moko-purple/30 bg-moko-purple/5'
             }`}
             style={unlocked ? { animation: 'exGlowRing 1.6s ease-in-out infinite' } : {}}
           >
@@ -133,8 +131,8 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
               const movedIn = unlocked && i >= a && i < a + need;
               return (
                 <div key={i} className={cellCls}>
-                  {filled && <span className={`${dotCls} bg-pink-400`} />}
-                  {movedIn && <span className={`${dotCls} bg-sky-400`} style={pop(0.8)} />}
+                  {filled && <span className={`${dotCls} bg-[#f0a3a3]`} />}
+                  {movedIn && <span className={`${dotCls} bg-[#7fb5de]`} style={pop(0.8)} />}
                   {!filled && !movedIn && (
                     <span
                       className="w-4 h-4 rounded-full border-2 border-dashed border-orange-300"
@@ -145,9 +143,9 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
               );
             })}
           </div>
-          <div className="text-xs font-black text-gray-500">
+          <div className="text-xs font-black text-[#6b5040]">
             {unlocked ? (
-              <span className="text-emerald-600" style={fadeUp(1)}>
+              <span className="text-[#2f7b62]" style={fadeUp(1)}>
                 凑成 10 啦 ✨
               </span>
             ) : (
@@ -185,7 +183,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
 
         {/* 右框：b 颗，搬走的变虚影 */}
         <div className="flex flex-col items-center gap-1">
-          <div className="grid grid-cols-5 gap-1 rounded-2xl border-2 border-sky-300 bg-sky-50 p-1.5">
+          <div className="grid grid-cols-5 gap-1 rounded-2xl border-2 border-[#a9cde6] bg-[#eaf4fb] p-1.5">
             {Array.from({ length: Math.max(10, b) }, (_, i) => {
               const has = i < b;
               const movedOut = unlocked && i < need;
@@ -193,7 +191,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
                 <div key={i} className={cellCls}>
                   {has && (
                     <span
-                      className={`${dotCls} ${movedOut ? 'border-2 border-dashed border-sky-300 bg-transparent' : 'bg-sky-400'}`}
+                      className={`${dotCls} ${movedOut ? 'border-2 border-dashed border-[#a9cde6] bg-transparent' : 'bg-[#7fb5de]'}`}
                       style={movedOut ? { transition: 'all .4s ease .7s' } : {}}
                     />
                   )}
@@ -201,7 +199,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
               );
             })}
           </div>
-          <div className="text-xs font-black text-gray-500">
+          <div className="text-xs font-black text-[#6b5040]">
             {unlocked ? `${b} − ${need} = ${b - need} 颗` : `${b} 颗`}
           </div>
         </div>
@@ -214,7 +212,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
           <Chip text={`10 + ${b - need} = ${a + b}`} delay={1.7} tone="green" />
         </div>
       ) : (
-        <div className="text-sm font-black text-gray-500">
+        <div className="text-sm font-black text-[#6b5040]">
           答对上面的小问题，萌可就搬豆子给你看 ✨
         </div>
       )}
@@ -377,7 +375,7 @@ function NumberBondVisual({
         <div className="absolute" style={{ left: 182, top: 100 }}>
           {unlocked ? <Tile n={p2} tone="blue" style={pop(0.65)} /> : <Ghost />}
         </div>
-        <div className="absolute text-gray-500 text-sm font-black" style={{ left: 153, top: 116 }}>
+        <div className="absolute text-[#6b5040] text-sm font-black" style={{ left: 153, top: 116 }}>
           和
         </div>
       </div>
@@ -414,9 +412,9 @@ function DotTakeVisual({
               <span
                 className={`w-5 h-5 rounded-full transition-colors duration-300 ${
                   unlocked && crossed
-                    ? 'bg-gray-300'
+                    ? 'bg-[#e2cdb8]'
                     : unlocked
-                      ? 'bg-emerald-400'
+                      ? 'bg-[#7fbf9e]'
                       : crossed
                         ? 'bg-rose-300'
                         : 'bg-moko-purple/60'
@@ -427,7 +425,7 @@ function DotTakeVisual({
               />
               {unlocked && crossed && (
                 <span
-                  className="absolute inset-0 flex items-center justify-center text-rose-500 font-black text-lg"
+                  className="absolute inset-0 flex items-center justify-center text-[#b0523a] font-black text-lg"
                   style={pop(0.15 + i * 0.1)}
                 >
                   ✕
@@ -440,12 +438,12 @@ function DotTakeVisual({
       {unlocked ? (
         <div className="flex items-center gap-2 flex-wrap justify-center">
           <Chip text={`${total} − ${take} = ${left}`} delay={0.4 + take * 0.1} tone="green" />
-          <span className="text-sm font-black text-emerald-600" style={fadeUp(0.7 + take * 0.1)}>
+          <span className="text-sm font-black text-[#2f7b62]" style={fadeUp(0.7 + take * 0.1)}>
             还剩 {left} 颗！
           </span>
         </div>
       ) : (
-        <div className="text-sm font-black text-gray-500">
+        <div className="text-sm font-black text-[#6b5040]">
           数一数：{total} 颗豆，划掉 {take} 颗，还剩几颗？
         </div>
       )}
@@ -590,7 +588,7 @@ function NumberLineVisual({
           )}
         </svg>
         <div
-          className="absolute text-[11px] font-black text-pink-500"
+          className="absolute text-[11px] font-black text-[#b0523a]"
           style={{ left: x(from) - 14, top: 30 }}
         >
           出发
@@ -598,7 +596,7 @@ function NumberLineVisual({
         {unlocked && (
           <div className="absolute" style={{ left: x(final) - 26, top: 2 }}>
             <span
-              className="rounded-full bg-emerald-500 text-white text-sm font-black px-2.5 py-0.5"
+              className="rounded-full bg-[#3f8a6c] text-white text-sm font-black px-2.5 py-0.5"
               style={pop(0.7 + jumps.length * 0.9)}
             >
               = {final}
@@ -627,13 +625,13 @@ function SwapPairVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
         <div className="absolute left-1/2 -translate-x-1/2 top-0">
           {unlocked ? (
             <span
-              className="inline-block rounded-full bg-purple-600 text-white text-sm font-black px-3 py-1"
+              className="inline-block rounded-full bg-[#8a67ad] text-white text-sm font-black px-3 py-1"
               style={pop(0.1)}
             >
               ⇄ 交换位置
             </span>
           ) : (
-            <span className="inline-block rounded-full bg-gray-100 text-gray-600 text-sm font-black px-3 py-1">
+            <span className="inline-block rounded-full bg-[#f6e7d6] text-[#6b5040] text-sm font-black px-3 py-1">
               ⇄
             </span>
           )}
@@ -728,13 +726,13 @@ function BraceGroupVisual({
         {mode === 'bracket' && unlocked && (
           <>
             <span
-              className="absolute text-6xl font-black text-violet-900"
+              className="absolute text-6xl font-black text-[#5b4032]"
               style={{ left: lefts[g0] - 28, top: tops - 10, ...pop(0.2) }}
             >
               (
             </span>
             <span
-              className="absolute text-6xl font-black text-violet-900"
+              className="absolute text-6xl font-black text-[#5b4032]"
               style={{ left: lefts[g1] + 64, top: tops - 10, ...pop(0.2) }}
             >
               )
@@ -781,14 +779,14 @@ function BraceGroupVisual({
       {unlocked ? (
         <div className="flex items-center gap-2 flex-wrap justify-center">
           {mode === 'bracket' && (
-            <span className="text-sm font-black text-violet-900" style={fadeUp(0.4)}>
+            <span className="text-sm font-black text-[#5b4032]" style={fadeUp(0.4)}>
               🎀 添上括号！
             </span>
           )}
           <Chip text={`${nums[g0]} + ${nums[g1]} = ${sum}`} delay={0.6} tone="green" />
         </div>
       ) : (
-        <div className="text-sm font-black text-gray-500">
+        <div className="text-sm font-black text-[#6b5040]">
           哪两个数是好朋友？答对上面的小问题看看～
         </div>
       )}
@@ -837,10 +835,10 @@ function ParenFlipVisual({
 
   const tokenCls = (t: string) =>
     t === '(' || t === ')'
-      ? 'w-7 h-11 text-3xl text-violet-900 font-black inline-flex items-center justify-center select-none'
+      ? 'w-7 h-11 text-3xl text-[#5b4032] font-black inline-flex items-center justify-center select-none'
       : isSign(t)
-        ? 'w-9 h-9 text-xl rounded-xl bg-moko-purple/15 text-violet-900 border-2 border-moko-purple/40 font-black inline-flex items-center justify-center select-none'
-        : 'w-11 h-11 text-xl rounded-xl bg-gray-100 text-gray-700 border-2 border-gray-300 font-black inline-flex items-center justify-center select-none';
+        ? 'w-9 h-9 text-xl rounded-xl bg-moko-purple/15 text-[#5b4032] border-2 border-moko-purple/40 font-black inline-flex items-center justify-center select-none'
+        : 'w-11 h-11 text-xl rounded-xl bg-[#f6e7d6] text-[#5b4032] border-2 border-[#ecd6c1] font-black inline-flex items-center justify-center select-none';
 
   return (
     <div
@@ -873,7 +871,7 @@ function ParenFlipVisual({
           : after.map((t, i) => {
               const isChanged = i === changedAfterIdx;
               const changedCls =
-                isChanged && flip ? 'bg-rose-100 text-rose-600 border-rose-300' : '';
+                isChanged && flip ? 'bg-[#fbe0d8] text-[#b0523a] border-[#e6a696]' : '';
               return (
                 <span
                   key={i}
@@ -890,13 +888,13 @@ function ParenFlipVisual({
       {phase === 'after' && (
         <div className="flex flex-col items-center gap-2">
           <span
-            className={`rounded-full text-sm font-black px-3 py-1 ${flip ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'}`}
+            className={`rounded-full text-sm font-black px-3 py-1 ${flip ? 'bg-[#fbe0d8] text-[#b0523a]' : 'bg-[#d9efe3] text-[#2f7b62]'}`}
             style={pop(0.1)}
           >
             {flip ? '🔄 减号前开括号，符号翻跟头变号！' : '✓ 加号前开括号，不变号直接拆'}
           </span>
           <span
-            className="rounded-xl border-2 border-emerald-300 bg-emerald-50 px-3 py-1.5 text-lg font-black text-emerald-700"
+            className="rounded-xl border-2 border-[#9ed1bb] bg-[#e9f5ee] px-3 py-1.5 text-lg font-black text-[#2f6b55]"
             style={pop(0.3)}
           >
             {after.join(' ')}
@@ -904,7 +902,7 @@ function ParenFlipVisual({
         </div>
       )}
       {!unlocked && (
-        <div className="text-sm font-black text-gray-500">
+        <div className="text-sm font-black text-[#6b5040]">
           {flip ? '括号前面是减号…里面的符号会发生什么？' : '括号前面是加号…里面的符号会变吗？'}
         </div>
       )}
@@ -978,13 +976,13 @@ function HundredPairVisual({ a, b, unlocked }: { a: number; b: number; unlocked:
         {unlocked && (
           <>
             <span
-              className="absolute rounded-full bg-moko-purple/15 text-violet-900 text-xs font-black px-2 py-0.5"
+              className="absolute rounded-full bg-moko-purple/15 text-[#5b4032] text-xs font-black px-2 py-0.5"
               style={{ left: 116, top: 4, ...pop(0.6) }}
             >
               {aT} + {bT} = 9 💜 十位
             </span>
             <span
-              className="absolute rounded-full bg-sky-100 text-sky-600 text-xs font-black px-2 py-0.5"
+              className="absolute rounded-full bg-[#dcecf7] text-[#2f6b8a] text-xs font-black px-2 py-0.5"
               style={{ left: 150, top: 122, ...pop(1.1) }}
             >
               {aO} + {bO} = 10 💙 个位
@@ -1086,12 +1084,12 @@ function SignMoveVisual({
               }}
             >
               <div
-                className={`relative rounded-2xl border-2 bg-white flex items-center justify-center h-16 ${moving && unlocked ? 'border-rose-400 shadow-lg' : 'border-gray-200'}`}
+                className={`relative rounded-2xl border-2 bg-white flex items-center justify-center h-16 ${moving && unlocked ? 'border-rose-400 shadow-lg' : 'border-[#f0dcc8]'}`}
               >
                 {/* 符号小背包 */}
                 <span
                   className={`absolute -top-2.5 -left-2.5 w-7 h-7 rounded-full text-white text-base font-black flex items-center justify-center border-2 border-white shadow ${
-                    t.sign === '-' ? 'bg-rose-500' : 'bg-emerald-500'
+                    t.sign === '-' ? 'bg-[#b0523a]' : 'bg-[#3f8a6c]'
                   }`}
                   style={
                     moving && unlocked ? { animation: 'exPulseSoft 1s ease-in-out infinite' } : {}
@@ -1100,7 +1098,7 @@ function SignMoveVisual({
                 >
                   {t.sign === '-' ? '−' : '+'}
                 </span>
-                <span className="text-2xl font-black text-gray-700">{t.n}</span>
+                <span className="text-2xl font-black text-[#5b4032]">{t.n}</span>
                 {moving && !unlocked && (
                   <span
                     className="absolute -bottom-2 right-1 text-lg"
@@ -1127,7 +1125,7 @@ function SignMoveVisual({
               .join(' ')}
             delay={0.9}
           />
-          <span className="text-sm font-black text-rose-500" style={fadeUp(1.1)}>
+          <span className="text-sm font-black text-[#b0523a]" style={fadeUp(1.1)}>
             符号背包一起搬走啦！
           </span>
         </div>
@@ -1151,16 +1149,16 @@ function CalcStripVisual({ steps, unlocked }: { steps: string[]; unlocked: boole
         <div
           key={i}
           className={`flex items-center gap-2 rounded-2xl border-2 px-4 py-2 transition-colors duration-300 ${
-            unlocked ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-gray-50 opacity-50'
+            unlocked ? 'border-[#9ed1bb] bg-[#e9f5ee]' : 'border-[#f0dcc8] bg-[#fdf3e7] opacity-50'
           }`}
           style={{ transitionDelay: unlocked ? `${i * 0.45}s` : '0s' }}
         >
           <span
-            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white ${unlocked ? 'bg-emerald-500' : 'bg-gray-300'}`}
+            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white ${unlocked ? 'bg-[#3f8a6c]' : 'bg-[#e2cdb8]'}`}
           >
             {i + 1}
           </span>
-          <span className={`text-xl font-black ${unlocked ? 'text-emerald-700' : 'text-gray-500'}`}>
+          <span className={`text-xl font-black ${unlocked ? 'text-[#2f6b55]' : 'text-[#6b5040]'}`}>
             {s}
           </span>
           {unlocked && <span style={pop(i * 0.45 + 0.25)}>✅</span>}

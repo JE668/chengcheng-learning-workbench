@@ -77,11 +77,13 @@ test.describe('学习模块完整流程', () => {
       await expect(buttons.first()).toBeVisible({ timeout: 10000 });
       await buttons.first().click();
       // 点击后断言**可观测的状态变化**：StudyQuiz 在选中任一选项后会给
-      // 正确项加 bg-green-100、选错的加 bg-red-100，并把全部选项 disabled。
+      // 正确项加毛毡薄荷底、选错的加 bg-red-100，并把全部选项 disabled。
       // 原实现只有 waitForTimeout(500)，零断言 —— 无论点对点错都算通过，
       // 等于没测。这里改为断言「确实产生了选中反馈」。
       await buttons.first().click();
-      await expect(page.locator('button.bg-green-100, button.bg-red-100').first()).toBeVisible({
+      await expect(
+        page.locator('button[class*="bg-[#d9efe3]"], button[class*="bg-red-100"]').first()
+      ).toBeVisible({
         timeout: 10000,
       });
     });
@@ -107,7 +109,7 @@ test.describe('学习模块完整流程', () => {
       await expect(optionButtons.first()).toBeVisible({ timeout: 10000 });
 
       // 验证基本交互：点击第一个选项后，断言**可观测的状态变化** ——
-      // StudyQuiz 在选中后会给正确项加 bg-green-100、选错的加 bg-red-100。
+      // StudyQuiz 在选中后会给正确项加毛毡薄荷底、选错的加 bg-red-100。
       // （更早的实现只有 waitForTimeout(500) 且零断言，点对点错都算通过，等于没测。）
       //
       // ⚠️ 但「click 一次 → 断言」在 CI 上偶发失败（三次重试全挂），
@@ -121,7 +123,9 @@ test.describe('学习模块完整流程', () => {
       await expect(async () => {
         const btn = optionButtons.first();
         if (await btn.isEnabled()) await btn.click();
-        await expect(page.locator('button.bg-green-100, button.bg-red-100').first()).toBeVisible({
+        await expect(
+          page.locator('button[class*="bg-[#d9efe3]"], button[class*="bg-red-100"]').first()
+        ).toBeVisible({
           timeout: 1500,
         });
       }).toPass({ timeout: 15000 });
@@ -142,11 +146,13 @@ test.describe('学习模块完整流程', () => {
       await expect(buttons.first()).toBeVisible({ timeout: 10000 });
       await buttons.first().click();
       // 点击后断言**可观测的状态变化**：StudyQuiz 在选中任一选项后会给
-      // 正确项加 bg-green-100、选错的加 bg-red-100，并把全部选项 disabled。
+      // 正确项加毛毡薄荷底、选错的加 bg-red-100，并把全部选项 disabled。
       // 原实现只有 waitForTimeout(500)，零断言 —— 无论点对点错都算通过，
       // 等于没测。这里改为断言「确实产生了选中反馈」。
       await buttons.first().click();
-      await expect(page.locator('button.bg-green-100, button.bg-red-100').first()).toBeVisible({
+      await expect(
+        page.locator('button[class*="bg-[#d9efe3]"], button[class*="bg-red-100"]').first()
+      ).toBeVisible({
         timeout: 10000,
       });
     });
@@ -165,11 +171,13 @@ test.describe('学习模块完整流程', () => {
       await expect(buttons.first()).toBeVisible({ timeout: 10000 });
       await buttons.first().click();
       // 点击后断言**可观测的状态变化**：StudyQuiz 在选中任一选项后会给
-      // 正确项加 bg-green-100、选错的加 bg-red-100，并把全部选项 disabled。
+      // 正确项加毛毡薄荷底、选错的加 bg-red-100，并把全部选项 disabled。
       // 原实现只有 waitForTimeout(500)，零断言 —— 无论点对点错都算通过，
       // 等于没测。这里改为断言「确实产生了选中反馈」。
       await buttons.first().click();
-      await expect(page.locator('button.bg-green-100, button.bg-red-100').first()).toBeVisible({
+      await expect(
+        page.locator('button[class*="bg-[#d9efe3]"], button[class*="bg-red-100"]').first()
+      ).toBeVisible({
         timeout: 10000,
       });
     });

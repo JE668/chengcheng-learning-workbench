@@ -50,27 +50,27 @@ export function PrincipleCard({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-black text-sky-700 flex items-center gap-2">
+              <h3 className="text-lg font-black text-[#2f6b8a] flex items-center gap-2">
                 <span>💡</span>
                 <span>为什么要这样算？</span>
               </h3>
               <button
                 onClick={() => setExpanded(!expanded)}
-                className="text-xs text-violet-900 font-bold hover:underline"
+                className="text-xs text-[#5b4032] font-bold hover:underline"
               >
                 {expanded ? '收起 ▲' : '展开 ▼'}
               </button>
             </div>
-            <p className="text-sm text-gray-700 leading-relaxed mb-3 line-clamp-3">{principle}</p>
+            <p className="text-sm text-[#5b4032] leading-relaxed mb-3 line-clamp-3">{principle}</p>
 
             {signals.length > 0 && (
               <div className="bg-moko-purple/5 rounded-2xl p-3">
-                <div className="text-xs font-black text-violet-900 mb-2">🔍 看到这些，就用这招</div>
+                <div className="text-xs font-black text-[#5b4032] mb-2">🔍 看到这些，就用这招</div>
                 <div className="flex flex-wrap gap-1.5">
                   {signals.map((s, i) => (
                     <span
                       key={i}
-                      className="text-xs bg-white text-gray-700 rounded-full px-2.5 py-1 border border-moko-purple/20"
+                      className="text-xs bg-white text-[#5b4032] rounded-full px-2.5 py-1 border border-moko-purple/20"
                     >
                       {s}
                     </span>
@@ -83,11 +83,11 @@ export function PrincipleCard({
               <FadeIn duration={0.2}>
                 <div className="space-y-2 mt-2">
                   <div className="bg-moko-blue/5 rounded-2xl p-3">
-                    <div className="text-xs font-black text-sky-700 mb-2">🎯 关键点</div>
+                    <div className="text-xs font-black text-[#2f6b8a] mb-2">🎯 关键点</div>
                     <ul className="space-y-1">
                       {keyPoints.map((point, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                          <span className="text-rose-600 font-black flex-shrink-0">{i + 1}.</span>
+                        <li key={i} className="flex items-start gap-2 text-sm text-[#5b4032]">
+                          <span className="text-[#b0523a] font-black flex-shrink-0">{i + 1}.</span>
                           <span>{point}</span>
                         </li>
                       ))}
@@ -98,7 +98,7 @@ export function PrincipleCard({
                       <div className="text-xs font-black text-amber-700 mb-2">⚠️ 容易踩的坑</div>
                       <ul className="space-y-1">
                         {pitfalls.map((p, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+                          <li key={i} className="flex items-start gap-2 text-sm text-[#5b4032]">
                             <span className="text-amber-500 flex-shrink-0">·</span>
                             <span>{p}</span>
                           </li>

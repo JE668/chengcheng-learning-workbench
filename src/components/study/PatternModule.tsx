@@ -122,7 +122,7 @@ export function FindPatternModule() {
 
   return (
     <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
-      <p className="text-gray-600 mb-3">
+      <p className="text-[#6b5040] mb-3">
         🔍 看清楚前面排好的顺序，找出规律，把「❓」换成正确的那一个吧！
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2 mb-5">
@@ -147,10 +147,10 @@ export function FindPatternModule() {
             disabled={result !== 'idle'}
             className={`w-16 h-16 rounded-2xl text-3xl font-black shadow active:scale-95 transition ${
               result !== 'idle' && i === p.answer
-                ? 'bg-green-500 text-white'
+                ? 'bg-[#3f8a6c] text-white'
                 : result === 'wrong' && i === picked
                   ? 'bg-red-400 text-white'
-                  : 'bg-sky-700 text-white'
+                  : 'bg-[#2f6b8a] text-white'
             }`}
           >
             {o}
@@ -159,7 +159,7 @@ export function FindPatternModule() {
       </div>
       {result !== 'idle' && (
         <p
-          className={`text-center mt-4 font-bold ${result === 'right' ? 'text-green-600' : 'text-red-500'}`}
+          className={`text-center mt-4 font-bold ${result === 'right' ? 'text-[#2f7b62]' : 'text-red-500'}`}
         >
           {result === 'right' ? '🎉 你找到规律啦！' : '💡 看看前面的顺序，再试一次～'}
         </p>

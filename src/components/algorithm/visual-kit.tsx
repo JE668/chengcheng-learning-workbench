@@ -58,10 +58,10 @@ export const CELL_CLS =
 // ── 小组件 ─────────────────────────────────────────────────
 
 const CHIP_CLS: Record<ChipTone, string> = {
-  violet: 'bg-moko-purple/10 border-moko-purple/30 text-violet-900',
-  green: 'bg-emerald-50 border-emerald-300 text-emerald-700',
+  violet: 'bg-moko-purple/10 border-moko-purple/30 text-[#5b4032]',
+  green: 'bg-[#e9f5ee] border-[#9ed1bb] text-[#2f6b55]',
   orange: 'bg-orange-50 border-orange-300 text-orange-600',
-  blue: 'bg-sky-50 border-sky-300 text-sky-600',
+  blue: 'bg-[#eaf4fb] border-[#a9cde6] text-[#2f6b8a]',
 };
 
 export type ChipTone = 'violet' | 'green' | 'orange' | 'blue';

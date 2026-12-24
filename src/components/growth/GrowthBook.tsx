@@ -48,7 +48,7 @@ const SUBJECT_TONE: Record<string, { chip: string; bar: string; ring: string }> 
   },
   英语: {
     chip: 'bg-[#ebe0f7] text-[#5a3a86]',
-    bar: 'from-[#c9a9ff] to-[#8b5cf6]',
+    bar: 'from-[#ffd9a8] to-[#f2a66a]',
     ring: '',
   },
   科学: {

@@ -27,16 +27,14 @@ function CharacterCard({
   const [showStrokes, setShowStrokes] = useState(false);
   return (
     <div
-      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-green-50 border-green-300' : 'bg-white border-moko-pink/20'}`}
+      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-[#e9f5ee] border-[#9ed1bb]' : 'bg-white border-moko-pink/20'}`}
     >
-      <div className="text-xs text-rose-600/70 font-bold tracking-wide">
+      <div className="text-xs text-[#b0523a] font-bold tracking-wide">
         {item.pinyin}
-        {item.altPinyin ? (
-          <span className="text-violet-900/80"> · 又读 {item.altPinyin}</span>
-        ) : null}
+        {item.altPinyin ? <span className="text-[#5b4032]"> · 又读 {item.altPinyin}</span> : null}
       </div>
-      <div className="text-5xl font-black text-rose-600 mb-2">{item.char}</div>
-      <div className="text-sm text-gray-600">{item.meaning}</div>
+      <div className="text-5xl font-black text-[#b0523a] mb-2">{item.char}</div>
+      <div className="text-sm text-[#6b5040]">{item.meaning}</div>
       {/* 📚 组词（③号内容升级 2026-10-21）：字不离词——点词牌单独读该词 */}
       {CHARACTER_WORDS[item.char] && (
         <div className="flex gap-1.5 mt-1.5 flex-wrap justify-center">
@@ -44,14 +42,14 @@ function CharacterCard({
             <button
               key={w}
               onClick={() => void playTts(w, 'zh', { wsRate: 0.7, preferStatic: true })}
-              className="text-xs px-2 py-0.5 rounded-full bg-moko-rose/10 text-rose-700 font-black active:scale-95 transition"
+              className="text-xs px-2 py-0.5 rounded-full bg-moko-rose/10 text-[#9a4632] font-black active:scale-95 transition"
             >
               {w}
             </button>
           ))}
         </div>
       )}
-      <div className="text-xs text-gray-500 mt-1">
+      <div className="text-xs text-[#6b5040] mt-1">
         {item.strokeCount} 画 · {item.phrase}
       </div>
       <div className="flex gap-1.5 mt-2">
@@ -67,21 +65,21 @@ function CharacterCard({
               speakZh(`${item.char}，${item.meaning}。${item.phrase}`);
             }
           }}
-          className="flex-1 text-xs px-2 py-1 rounded-full bg-pink-600 text-white font-bold"
+          className="flex-1 text-xs px-2 py-1 rounded-full bg-[#b0523a] text-white font-bold"
         >
           🔊 读一读
         </button>
         <button
           onClick={() => hasStrokes(item.char) && setShowStrokes(true)}
           disabled={!hasStrokes(item.char)}
-          className="flex-1 text-xs px-2 py-1 rounded-full bg-moko-violet/10 text-violet-900 border-2 border-moko-violet/30 font-bold text-center inline-flex items-center justify-center disabled:opacity-40"
+          className="flex-1 text-xs px-2 py-1 rounded-full bg-moko-violet/10 text-[#5b4032] border-2 border-moko-violet/30 font-bold text-center inline-flex items-center justify-center disabled:opacity-40"
         >
           ✍️ 看笔顺
         </button>
         <button
           onClick={onDone}
           disabled={done}
-          className={`flex-1 text-xs px-2 py-1 rounded-full font-bold transition ${done ? 'bg-green-200 text-green-700' : 'bg-moko-pink/10 text-rose-600 border-2 border-moko-pink/30'}`}
+          className={`flex-1 text-xs px-2 py-1 rounded-full font-bold transition ${done ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-moko-pink/10 text-[#b0523a] border-2 border-moko-pink/30'}`}
         >
           {done ? '✅ 认识啦' : '👆 我认识'}
         </button>
@@ -170,20 +168,20 @@ export function CharacterModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveCat(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-rose-600 font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-[#b0523a] font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
           >
             ‹ 返回分类
           </button>
-          <h2 className="text-xl font-black text-rose-600">
+          <h2 className="text-xl font-black text-[#b0523a]">
             {CAT_EMOJI[activeCat] ?? CAT_FALLBACK} {activeCat}
           </h2>
-          <span className="text-sm font-bold text-gray-500">
+          <span className="text-sm font-bold text-[#6b5040]">
             已认识 {doneChars.size}/{items.length}
           </span>
         </div>
 
         {celebrate === activeCat && (
-          <div className="rounded-2xl p-4 bg-green-100 border-2 border-green-400 text-center text-green-700 font-black text-lg fade-up">
+          <div className="rounded-2xl p-4 bg-[#d9efe3] border-2 border-[#9ed1bb] text-center text-[#2f6b55] font-black text-lg fade-up">
             🎉「{activeCat}」全部认完啦！爱心萌可为你开心～
           </div>
         )}
@@ -198,7 +196,7 @@ export function CharacterModule() {
             />
           ))}
         </div>
-        <p className="text-center text-xs text-gray-500">
+        <p className="text-center text-xs text-[#6b5040]">
           把每个字点成「我认识」，这一组就完成啦～
         </p>
       </div>
@@ -209,10 +207,10 @@ export function CharacterModule() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/15 text-center">
-        <p className="text-gray-600 text-sm">
-          字宝宝按<span className="font-black text-rose-600"> 小分类 </span>
+        <p className="text-[#6b5040] text-sm">
+          字宝宝按<span className="font-black text-[#b0523a]"> 小分类 </span>
           排队啦！先挑一组，认完这一组再去下一组，
-          <span className="font-bold text-rose-600">认满 3 组就拿 1 颗⭐</span>，全认完 3 颗星！
+          <span className="font-bold text-[#b0523a]">认满 3 组就拿 1 颗⭐</span>，全认完 3 颗星！
         </p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -226,20 +224,22 @@ export function CharacterModule() {
               onClick={() => enterCat(cat)}
               className={`rounded-3xl p-4 text-center shadow-lg border-2 active:scale-95 transition ${
                 done
-                  ? 'bg-green-50 border-green-300'
+                  ? 'bg-[#e9f5ee] border-[#9ed1bb]'
                   : 'bg-white border-moko-pink/30 hover:border-moko-rose'
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : (CAT_EMOJI[cat] ?? CAT_FALLBACK)}</div>
-              <div className={`font-black ${done ? 'text-green-600' : 'text-rose-600'}`}>{cat}</div>
-              <div className={`text-xs mt-1 ${done ? 'text-green-500' : 'text-gray-500'}`}>
+              <div className={`font-black ${done ? 'text-[#2f7b62]' : 'text-[#b0523a]'}`}>
+                {cat}
+              </div>
+              <div className={`text-xs mt-1 ${done ? 'text-[#2f7b62]' : 'text-[#6b5040]'}`}>
                 {done ? '完成啦' : `${items.length} 个字 · 点开认一认`}
               </div>
             </button>
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-500 font-bold">
+      <p className="text-center text-sm text-[#6b5040] font-bold">
         已认完 {doneCats.size} /{' '}
         {CHARACTER_CATEGORIES.filter((c) => CHARACTERS.some((x) => x.category === c)).length} 组
       </p>

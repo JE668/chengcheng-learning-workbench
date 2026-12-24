@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { speakZh } from '@/lib/speak';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { EmptyState } from '@/components/EmptyState';
-import { ClayCard, ClayButton, ClayOverlay } from '@/components/design-system';
+import { FeltCard, FeltButton, ClayOverlay } from '@/components/design-system';
 
 interface Child {
   id: string;
@@ -87,27 +87,27 @@ export default function CoOpPage() {
 
   return (
     <div className="max-w-3xl mx-auto pb-28 fade-up">
-      <Link href="/home" className="text-violet-900 font-black no-underline">
+      <Link href="/home" className="text-[#5b4032] font-black no-underline">
         ‹ 返回首页
       </Link>
       <h1 className="page-title mt-2 mb-1">萌可帮帮忙 🤝</h1>
-      <p className="text-gray-600 mb-6">和家里的兄弟姐妹一起学习、互相加油，学习更有劲！</p>
+      <p className="text-[#6b5040] mb-6">和家里的兄弟姐妹一起学习、互相加油，学习更有劲！</p>
 
       {/* 🤝 今日组队挑战 */}
       {challenge && (
-        <ClayCard
+        <FeltCard
           theme="gold"
           className={`mb-8 border-2 ${challenge.rewarded ? 'border-moko-mint' : 'border-moko-gold/40'}`}
         >
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h2 className="section-title">🤝 今日组队挑战</h2>
             {challenge.rewarded && (
-              <span className="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-1">
+              <span className="rounded-full bg-[#3f8a6c] text-white text-xs font-black px-3 py-1">
                 已达成，各 +5 星星币 🎉
               </span>
             )}
           </div>
-          <p className="font-bold text-violet-900 mb-3">
+          <p className="font-bold text-[#5b4032] mb-3">
             今天一起完成「{challenge.moduleLabel || challenge.moduleKey}」，全都完成就有奖励！
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -115,24 +115,26 @@ export default function CoOpPage() {
               <div
                 key={ch.id}
                 className={`rounded-xl p-3 text-center border-2 ${
-                  ch.completed ? 'bg-moko-mint/10 border-moko-mint' : 'bg-gray-50 border-gray-200'
+                  ch.completed
+                    ? 'bg-moko-mint/10 border-moko-mint'
+                    : 'bg-[#fdf3e7] border-[#f0dcc8]'
                 }`}
               >
                 <div className="text-2xl mb-0.5">{ch.completed ? '✅' : '⏳'}</div>
-                <div className="font-bold text-violet-900 text-sm">{ch.name}</div>
-                <div className="text-xs text-gray-500">{ch.completed ? '完成啦' : '还没完成'}</div>
+                <div className="font-bold text-[#5b4032] text-sm">{ch.name}</div>
+                <div className="text-xs text-[#6b5040]">{ch.completed ? '完成啦' : '还没完成'}</div>
               </div>
             ))}
           </div>
-        </ClayCard>
+        </FeltCard>
       )}
 
       {/* 家庭成员 */}
       <h2 className="section-title mb-3">👨‍👩‍👧 我的家庭成员</h2>
       {loading ? (
-        <ClayCard
+        <FeltCard
           theme="purple"
-          className="text-center text-gray-500 py-4 flex flex-col items-center justify-center gap-2"
+          className="text-center text-[#6b5040] py-4 flex flex-col items-center justify-center gap-2"
         >
           <span className="moko-loader">
             <span></span>
@@ -140,7 +142,7 @@ export default function CoOpPage() {
             <span></span>
           </span>
           萌可正在准备帮帮忙…
-        </ClayCard>
+        </FeltCard>
       ) : children.length === 0 ? (
         <EmptyState
           emoji="👧"
@@ -150,34 +152,34 @@ export default function CoOpPage() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
           {children.map((c) => (
-            <ClayCard
+            <FeltCard
               key={c.id}
-              theme="purple"
-              className={`p-4 bg-white shadow border-2 text-center ${cheer === c.name ? 'border-moko-gold animate-bounce' : ''}`}
+              tone="cream"
+              className={`p-4 text-center ${cheer === c.name ? 'animate-bounce ring-2 ring-[#f2a66a]' : ''}`}
             >
               <div className="text-4xl mb-1">{c.selected ? '🌟' : '🧒'}</div>
-              <div className="font-black text-violet-900">{c.name}</div>
+              <div className="font-black text-[#5b4032]">{c.name}</div>
               {c.selected && <div className="text-xs text-amber-700 font-bold">就是我</div>}
-              <ClayButton
+              <FeltButton
                 variant="gold"
                 size="sm"
                 className="mt-2 w-full"
                 onClick={() => cheerFor(c.name)}
               >
                 👏 加油
-              </ClayButton>
+              </FeltButton>
               {/* ⭐ 星星币互赠：给自己的兄弟姐妹送礼物（不是自己才显示） */}
               {!c.selected && (
-                <ClayButton
+                <FeltButton
                   variant="violet"
                   size="sm"
                   className="mt-1 block w-full"
                   onClick={() => setGiftTo({ id: c.id, name: c.name })}
                 >
                   🎁 送星星币
-                </ClayButton>
+                </FeltButton>
               )}
-            </ClayCard>
+            </FeltCard>
           ))}
         </div>
       )}
@@ -195,14 +197,14 @@ export default function CoOpPage() {
           onClick={() => setGiftTo(null)}
         >
           <div className="max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
-            <ClayCard theme="purple" className="p-4">
-              <h3 className="font-black text-violet-900 mb-1">🎁 送星星币给 {giftTo.name}</h3>
-              <p className="text-xs text-gray-500 mb-3">
+            <FeltCard tone="lilac" className="p-4">
+              <h3 className="font-black text-[#5b4032] mb-1">🎁 送星星币给 {giftTo.name}</h3>
+              <p className="text-xs text-[#6b5040] mb-3">
                 用自己的星星币给家人买份小礼物，分享最快乐～
               </p>
               <div className="flex gap-2 flex-wrap mb-3">
                 {[5, 10, 20].map((n) => (
-                  <ClayButton
+                  <FeltButton
                     key={n}
                     variant={giftAmount === n ? 'gold' : 'outline'}
                     size="sm"
@@ -210,10 +212,10 @@ export default function CoOpPage() {
                     onClick={() => setGiftAmount(n)}
                   >
                     {n} ⭐
-                  </ClayButton>
+                  </FeltButton>
                 ))}
               </div>
-              <ClayButton
+              <FeltButton
                 variant="gold"
                 className="w-full py-3 rounded-2xl font-black shadow hover:scale-105 transition disabled:opacity-50"
                 disabled={giftBusy}
@@ -241,8 +243,8 @@ export default function CoOpPage() {
                 }}
               >
                 {giftBusy ? '送出中…' : `送出 ${giftAmount} ⭐`}
-              </ClayButton>
-            </ClayCard>
+              </FeltButton>
+            </FeltCard>
           </div>
         </ClayOverlay>
       )}
@@ -254,26 +256,26 @@ export default function CoOpPage() {
           <Link
             key={t.title}
             href={t.href}
-            className="flex items-center gap-4 rounded-2xl p-4 shadow-lg border-2 border-moko-purple/20 bg-white hover:scale-[1.02] transition block"
+            className="block flex items-center gap-4 rounded-2xl border-2 border-[#f0dcc8] bg-[#fffdf8] p-4 shadow-[0_4px_0_#ecd6c1] transition hover:-translate-y-0.5"
           >
             <span className="text-4xl">{t.emoji}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="font-black text-violet-900">{t.title}</h3>
-              <p className="text-sm text-gray-600">{t.desc}</p>
+              <h3 className="font-black text-[#5b4032]">{t.title}</h3>
+              <p className="text-sm text-[#6b5040]">{t.desc}</p>
             </div>
-            <span className="text-violet-900 font-black">一起去 ›</span>
+            <span className="text-[#5b4032] font-black">一起去 ›</span>
           </Link>
         ))}
       </div>
 
-      <ClayCard theme="gold" className="p-5">
-        <h3 className="text-lg font-black text-violet-900 mb-2">💡 怎么玩合作？</h3>
-        <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
+      <FeltCard tone="sand" className="p-5">
+        <h3 className="text-lg font-black text-[#5b4032] mb-2">💡 怎么玩合作？</h3>
+        <ul className="text-[#6b5040] text-sm space-y-1 list-disc list-inside">
           <li>点家庭成员的「加油」，给兄弟姐妹打气，萌可也会一起喊加油！</li>
           <li>选一个「合作任务」，和兄弟姐妹各自完成，再比比谁更棒。</li>
           <li>互相帮助、不吵架，就是最棒的萌可小队～</li>
         </ul>
-      </ClayCard>
+      </FeltCard>
     </div>
   );
 }

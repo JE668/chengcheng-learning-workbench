@@ -38,7 +38,7 @@ interface Props {
   items: QuizItem[];
   subject: '语文' | '数学' | '英语';
   color?: string; // 主色 bg token（如 bg-moko-blue）
-  textColor?: string; // 选项文字色 token（如 text-sky-700）
+  textColor?: string; // 选项文字色 token（如 text-[#2f6b8a]）
   shuffleOptions?: boolean; // 选项是否打乱（默认 true）
   autoSpeak?: 'zh' | 'en'; // 进入每题自动朗读题目
   randomOrder?: boolean; // 题目是否随机顺序循环（默认 true）
@@ -93,7 +93,7 @@ export function StudyQuiz({
   items,
   subject,
   color = 'bg-moko-blue',
-  textColor = 'text-sky-700',
+  textColor = 'text-[#2f6b8a]',
   shuffleOptions = true,
   autoSpeak,
   randomOrder = true,
@@ -458,7 +458,7 @@ export function StudyQuiz({
       <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-blue/10 text-center">
         {runError ? (
           <>
-            <p className="text-sm font-bold text-rose-600 mb-3">{runError}</p>
+            <p className="text-sm font-bold text-[#b0523a] mb-3">{runError}</p>
             <button
               onClick={startRun}
               disabled={starting}
@@ -468,7 +468,7 @@ export function StudyQuiz({
             </button>
           </>
         ) : (
-          <p className="text-sm font-bold text-gray-500" role="status">
+          <p className="text-sm font-bold text-[#6b5040]" role="status">
             正在准备题目…
           </p>
         )}
@@ -510,7 +510,7 @@ export function StudyQuiz({
             viewItem.speak ? speakZh(viewItem.speak) : viewItem.speakEn && speakEn(viewItem.speakEn)
           }
         />
-        <div className="text-center mb-4 text-lg font-bold text-gray-700">{viewItem.prompt}</div>
+        <div className="text-center mb-4 text-lg font-bold text-[#5b4032]">{viewItem.prompt}</div>
         <QuizOptions
           options={options}
           answer={viewItem.answer}
@@ -519,12 +519,12 @@ export function StudyQuiz({
           onPick={pick}
         />
         {judging && (
-          <p className="text-center text-xs text-gray-400 font-bold mt-2" role="status">
+          <p className="text-center text-xs text-[#8a7565] font-bold mt-2" role="status">
             正在判定…
           </p>
         )}
         {notice && (
-          <p className="text-center text-xs text-rose-500 font-bold mt-2" role="alert">
+          <p className="text-center text-xs text-[#b0523a] font-bold mt-2" role="alert">
             {notice}
           </p>
         )}

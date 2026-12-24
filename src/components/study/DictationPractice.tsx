@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 import { CHARACTERS } from '@/lib/study-data/characters';
 import { GRADE1_CHAR_UNITS } from '@/lib/study-data/units';
@@ -165,20 +165,20 @@ export default function DictationPractice() {
 
   if (phase === 'setup') {
     return (
-      <ClayCard theme="violet" className="space-y-4">
+      <FeltCard theme="violet" className="space-y-4">
         <div className="flex gap-2">
           {(['char', 'pinyin'] as Mode[]).map((m) => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-rose-600 text-white' : 'bg-white text-rose-600 border-2 border-rose-600/20'}`}
+              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-[#b0523a] text-white' : 'bg-white text-[#b0523a] border-2 border-rose-600/20'}`}
             >
               {m === 'char' ? '✍️ 听写汉字' : '🔤 听写拼音'}
             </button>
           ))}
         </div>
 
-        <label className="block text-sm font-bold text-rose-600">
+        <label className="block text-sm font-bold text-[#b0523a]">
           选择单元：
           <select
             value={unit}
@@ -194,7 +194,7 @@ export default function DictationPractice() {
           </select>
         </label>
 
-        <label className="block text-sm font-bold text-rose-600">
+        <label className="block text-sm font-bold text-[#b0523a]">
           题数：
           <input
             type="number"
@@ -212,11 +212,11 @@ export default function DictationPractice() {
         >
           🎧 开始听写
         </button>
-        <p className="text-xs text-gray-500 text-center">
+        <p className="text-xs text-[#6b5040] text-center">
           {mode === 'pinyin' ? '听读音，写出拼音（声调可省略）' : '听读音，写出听到的字或词'}
           {' · '}写错的小题会自动进复习本
         </p>
-      </ClayCard>
+      </FeltCard>
     );
   }
 
@@ -226,7 +226,7 @@ export default function DictationPractice() {
     return (
       <div className="space-y-4">
         <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
-          <div className="text-3xl font-black text-rose-600 mb-2">🎉 听写完成！</div>
+          <div className="text-3xl font-black text-[#b0523a] mb-2">🎉 听写完成！</div>
           <div className="flex justify-center gap-1 text-4xl mb-2">
             {[0, 1, 2].map((i) => (
               <span key={i} className={i < stars ? 'text-yellow-400' : 'text-gray-200'}>
@@ -234,10 +234,10 @@ export default function DictationPractice() {
               </span>
             ))}
           </div>
-          <p className="text-gray-600 mb-1">
+          <p className="text-[#6b5040] mb-1">
             写对了 {score} / {items.length} 个，正确率 {acc}%
           </p>
-          <div className="flex items-center justify-center gap-1 mb-4 text-sm text-violet-900">
+          <div className="flex items-center justify-center gap-1 mb-4 text-sm text-[#5b4032]">
             <span>累计星星</span>
             <ModuleStars subject="chinese" moduleKey="dictation" />
           </div>
@@ -258,7 +258,7 @@ export default function DictationPractice() {
     <div className="space-y-4">
       <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-rose/10">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-bold text-gray-500">
+          <span className="text-xs font-bold text-[#6b5040]">
             第 {idx + 1} / {items.length} 题 · 已对 {score}
           </span>
           <button
@@ -271,11 +271,11 @@ export default function DictationPractice() {
 
         {mode === 'pinyin' ? (
           <div className="text-center mb-4">
-            <div className="text-6xl font-black text-rose-600 mb-1">{item.text}</div>
-            <div className="text-xs text-gray-500">听读音，写出它的拼音</div>
+            <div className="text-6xl font-black text-[#b0523a] mb-1">{item.text}</div>
+            <div className="text-xs text-[#6b5040]">听读音，写出它的拼音</div>
           </div>
         ) : (
-          <div className="text-center mb-4 text-lg font-bold text-gray-500">
+          <div className="text-center mb-4 text-lg font-bold text-[#6b5040]">
             听一听，写出你听到的字或词
           </div>
         )}
@@ -289,7 +289,7 @@ export default function DictationPractice() {
             if (e.key === 'Enter') submit();
           }}
           placeholder={mode === 'pinyin' ? '例如 tiān' : '在这里写下来'}
-          className="w-full rounded-2xl border-2 border-moko-rose/30 p-4 text-center text-2xl font-black text-rose-600 focus:outline-none focus:border-moko-rose"
+          className="w-full rounded-2xl border-2 border-moko-rose/30 p-4 text-center text-2xl font-black text-[#b0523a] focus:outline-none focus:border-moko-rose"
         />
 
         {!revealed ? (
@@ -303,7 +303,7 @@ export default function DictationPractice() {
         ) : (
           <div className="mt-3 space-y-2">
             <div
-              className={`rounded-2xl p-3 text-center font-black ${correct ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}
+              className={`rounded-2xl p-3 text-center font-black ${correct ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-red-100 text-red-600'}`}
             >
               {correct ? '✅ 写对啦！' : `✏️ 正确答案：${item.answer}`}
             </div>
@@ -311,7 +311,7 @@ export default function DictationPractice() {
                 此前这里无论成败都显示同一句承诺，等于对孩子说谎。 */}
             {!correct && (
               <p
-                className={`text-center text-xs font-bold ${wrongLogged ? 'text-violet-900' : 'text-amber-600'}`}
+                className={`text-center text-xs font-bold ${wrongLogged ? 'text-[#5b4032]' : 'text-amber-600'}`}
               >
                 {wrongLogged ? '📕 已记入复习本' : '📡 网络不稳，联网后会自动补记到复习本'}
               </p>
@@ -325,7 +325,7 @@ export default function DictationPractice() {
           </div>
         )}
       </div>
-      <div className="rounded-2xl p-3 bg-rose-600 text-white text-center text-sm font-bold shadow">
+      <div className="rounded-2xl p-3 bg-[#b0523a] text-white text-center text-sm font-bold shadow">
         慢慢写，写错也没关系，复习本会帮你记着～
       </div>
     </div>

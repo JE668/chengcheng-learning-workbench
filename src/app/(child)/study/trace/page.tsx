@@ -8,7 +8,7 @@ import { TRACE_CHARS } from '@/lib/study-data/texts';
 
 import { speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const CHAR_INFO = new Map(CHARACTERS.map((c) => [c.char, c]));
@@ -131,15 +131,15 @@ export default function TracePage() {
 
   return (
     <div className="max-w-3xl mx-auto fade-up">
-      <Link href="/study" className="text-violet-900 font-black no-underline">
+      <Link href="/study" className="text-[#5b4032] font-black no-underline">
         ‹ 返回学习城堡
       </Link>
       <h1 className="page-title mt-2 mb-1">描红跟写 ✍️</h1>
-      <p className="text-gray-600 mb-5">
+      <p className="text-[#6b5040] mb-5">
         沿着灰色范字一笔一画描红，写完点「下一个」换字。共 {TRACE_CHARS.length} 个字可以练。
       </p>
 
-      <ClayCard theme="violet" className="p-6 flex flex-col items-center">
+      <FeltCard theme="violet" className="p-6 flex flex-col items-center">
         <div className="relative">
           <canvas
             ref={canvasRef}
@@ -158,48 +158,48 @@ export default function TracePage() {
         </div>
 
         <div className="text-center mt-4">
-          <div className="text-5xl font-black text-violet-900">{char}</div>
+          <div className="text-5xl font-black text-[#5b4032]">{char}</div>
           {info && (
-            <div className="text-gray-600 mt-1">
+            <div className="text-[#6b5040] mt-1">
               {info.meaning} · 共 {info.strokeCount} 画
             </div>
           )}
-          {info?.phrase && <div className="text-sm text-gray-500 mt-1">词语：{info.phrase}</div>}
+          {info?.phrase && <div className="text-sm text-[#6b5040] mt-1">词语：{info.phrase}</div>}
         </div>
 
         <div className="flex flex-wrap gap-3 justify-center mt-5">
-          <ClayButton variant="brand" size="lg" onClick={read}>
+          <FeltButton variant="brand" size="lg" onClick={read}>
             🔊 听读音
-          </ClayButton>
-          <ClayButton variant="mint" size="lg" onClick={readPhrase}>
+          </FeltButton>
+          <FeltButton variant="mint" size="lg" onClick={readPhrase}>
             📖 听词语
-          </ClayButton>
-          <ClayButton variant="outline" size="lg" onClick={clear}>
+          </FeltButton>
+          <FeltButton variant="outline" size="lg" onClick={clear}>
             🧽 重写
-          </ClayButton>
+          </FeltButton>
         </div>
 
         <div className="flex items-center gap-6 mt-6">
-          <ClayButton variant="gold" size="xl" onClick={prev}>
+          <FeltButton variant="gold" size="xl" onClick={prev}>
             ‹
-          </ClayButton>
-          <span className="text-gray-500 font-black">
+          </FeltButton>
+          <span className="text-[#6b5040] font-black">
             {idx + 1} / {TRACE_CHARS.length}
           </span>
-          <ClayButton variant="brand" size="xl" onClick={next}>
+          <FeltButton variant="brand" size="xl" onClick={next}>
             ›
-          </ClayButton>
+          </FeltButton>
         </div>
-      </ClayCard>
+      </FeltCard>
 
-      <ClayCard className="mt-6 p-5">
-        <h3 className="text-lg font-black text-violet-900 mb-2">💡 描红小窍门</h3>
-        <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
+      <FeltCard className="mt-6 p-5">
+        <h3 className="text-lg font-black text-[#5b4032] mb-2">💡 描红小窍门</h3>
+        <ul className="text-[#6b5040] text-sm space-y-1 list-disc list-inside">
           <li>用指尖或鼠标顺着灰色字慢慢写，笔顺和范字一样才漂亮。</li>
           <li>写之前先听两遍读音，记住这个字怎么读、什么意思。</li>
           <li>写歪了没关系，点「重写」再来一次就好。</li>
         </ul>
-      </ClayCard>
+      </FeltCard>
     </div>
   );
 }

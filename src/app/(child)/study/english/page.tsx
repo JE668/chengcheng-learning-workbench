@@ -5,7 +5,7 @@ import { EnglishTheatre } from '@/components/study/EnglishTheatre';
 import { EN_UNITS } from '@/lib/study-data/english';
 
 import { RAZ_VOCAB, RAZ_ALL_WORDS } from '@/lib/raz-vocab';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 export default async function EnglishStudyPage() {
   return (
@@ -19,15 +19,15 @@ export default async function EnglishStudyPage() {
           <h2 className="section-title mb-3">📘 按单元学</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {EN_UNITS.map((u) => (
-              <ClayCard key={u.unit} theme="yellow" className="p-4">
+              <FeltCard key={u.unit} theme="yellow" className="p-4">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{u.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[11px] text-gray-500 font-bold">
+                    <div className="text-[11px] text-[#6b5040] font-bold">
                       {u.unit}
                       {u.extra ? '（拓展）' : ''}
                     </div>
-                    <div className="text-sm font-black text-gray-800 truncate">{u.title}</div>
+                    <div className="text-sm font-black text-[#4f3a2c] truncate">{u.title}</div>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2.5">
@@ -63,7 +63,7 @@ export default async function EnglishStudyPage() {
                     🎙️ 口语跟读
                   </Link>
                 </div>
-              </ClayCard>
+              </FeltCard>
             ))}
           </div>
         </section>
@@ -71,19 +71,19 @@ export default async function EnglishStudyPage() {
       featured={
         <>
           <h2 className="section-title mb-3">🎭 萌可英语小剧场</h2>
-          <p className="text-xs text-gray-500 mb-3">
+          <p className="text-xs text-[#6b5040] mb-3">
             16 课生活情景对话 · 听唱唱萌可说，选出合适的回应 · 口语启蒙
           </p>
-          <ClayCard theme="yellow" className="mb-8">
+          <FeltCard theme="yellow" className="mb-8">
             <EnglishTheatre />
-          </ClayCard>
+          </FeltCard>
           <section className="mb-8">
             <h2 className="section-title mb-3">📖 RAZ 词汇练习</h2>
-            <p className="text-xs text-gray-500 mb-3">
+            <p className="text-xs text-[#6b5040] mb-3">
               {RAZ_ALL_WORDS.length} 个核心词汇 · {Object.keys(RAZ_VOCAB).length} 个主题分类 ·
               听音认词（绘本阅读见「课本」页）
             </p>
-            <ClayCard
+            <FeltCard
               theme="violet"
               href="/study/english/raz-vocab"
               className="hoverable p-0 overflow-hidden"
@@ -93,10 +93,10 @@ export default async function EnglishStudyPage() {
                 <h3 className="font-black text-white">词汇练习</h3>
                 <p className="text-xs text-white/80 mt-1">按主题分类，听音认词</p>
               </div>
-              <div className="p-3 text-xs text-gray-500">
+              <div className="p-3 text-xs text-[#6b5040]">
                 {RAZ_ALL_WORDS.length} 个词 · {Object.keys(RAZ_VOCAB).length} 个主题
               </div>
-            </ClayCard>
+            </FeltCard>
           </section>
         </>
       }

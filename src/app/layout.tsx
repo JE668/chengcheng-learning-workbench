@@ -87,15 +87,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Sentry.ErrorBoundary
           fallback={({ error, resetError }) => (
             <div className="flex flex-col items-center justify-center min-h-[300px] p-4 text-center">
-              <h2 className="text-xl font-semibold text-red-600 mb-2">出错了 😢</h2>
-              <p className="text-gray-600 mb-4">
+              <h2 className="mb-2 text-xl font-semibold text-[#b0523a]">出错了 😢</h2>
+              <p className="mb-4 text-[#6b5040]">
                 {error && typeof error === 'object' && 'message' in error
                   ? String((error as { message: string }).message)
                   : '未知错误'}
               </p>
               <button
                 onClick={resetError}
-                className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                className="rounded-xl border-2 border-[#c97c48] bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-4 py-2 font-bold text-[#4a2c1c] transition-colors hover:brightness-105"
               >
                 重试
               </button>

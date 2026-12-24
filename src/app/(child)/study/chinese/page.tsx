@@ -26,11 +26,11 @@ export default async function ChineseStudyPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{u.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[11px] text-gray-500 font-bold">第 {u.chapter} 单元</div>
-                    <div className="text-sm font-black text-gray-800 truncate">{u.unit}</div>
+                    <div className="text-[11px] text-[#6b5040] font-bold">第 {u.chapter} 单元</div>
+                    <div className="text-sm font-black text-[#4f3a2c] truncate">{u.unit}</div>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-1.5 leading-snug">{u.goal}</p>
+                <p className="text-xs text-[#6b5040] mt-1.5 leading-snug">{u.goal}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                   {u.moduleKeys.map((k) => {
                     const m = labelOf.get(k);
@@ -39,7 +39,7 @@ export default async function ChineseStudyPage() {
                       <Link
                         key={k}
                         href={`/study/chinese/${k}`}
-                        className="px-2.5 py-1 rounded-full bg-moko-rose/10 text-rose-700 text-xs font-bold hover:bg-moko-rose/20 transition"
+                        className="px-2.5 py-1 rounded-full bg-moko-rose/10 text-[#9a4632] text-xs font-bold hover:bg-moko-rose/20 transition"
                       >
                         {m.emoji} {m.label}
                       </Link>

@@ -53,10 +53,10 @@ export function TextComprehensionModule() {
         <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/30">
           <div className="flex items-center gap-2 mb-3">
             <span className="text-3xl">{text.emoji}</span>
-            <h3 className="text-lg font-black text-violet-900">《{text.title}》</h3>
-            <span className="text-sm text-gray-500">— {text.author}</span>
+            <h3 className="text-lg font-black text-[#5b4032]">《{text.title}》</h3>
+            <span className="text-sm text-[#6b5040]">— {text.author}</span>
           </div>
-          <div className="text-center text-lg font-bold text-gray-700 space-y-1 mb-3">
+          <div className="text-center text-lg font-bold text-[#5b4032] space-y-1 mb-3">
             {text.lines.map((line, i) => (
               <div key={i}>{line}</div>
             ))}
@@ -72,7 +72,7 @@ export function TextComprehensionModule() {
 
       <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-cyan/30">
         <div className="text-3xl mb-2">{q.emoji}</div>
-        <div className="text-base font-bold text-gray-700 mb-4">{q.question}</div>
+        <div className="text-base font-bold text-[#5b4032] mb-4">{q.question}</div>
         <div className="space-y-2">
           {q.options.map((opt, i) => {
             const isCorrect = i === q.answer;
@@ -88,8 +88,8 @@ export function TextComprehensionModule() {
                     : isCorrect
                       ? 'bg-moko-green text-white border border-moko-green'
                       : isSelected
-                        ? 'bg-rose-600 text-white border border-moko-rose'
-                        : 'bg-gray-50 border border-gray-100 opacity-50'
+                        ? 'bg-[#b0523a] text-white border border-moko-rose'
+                        : 'bg-[#fdf3e7] border border-[#f0dcc8] opacity-50'
                 }`}
               >
                 <span className="mr-2">{String.fromCharCode(65 + i)}.</span>
@@ -101,7 +101,7 @@ export function TextComprehensionModule() {
         {showExplain && (
           <div className="mt-3 rounded-xl p-3 bg-gradient-to-r from-moko-yellow/10 to-moko-orange/10 border border-moko-yellow/30 text-sm">
             <span className="font-bold">💡 </span>
-            <span className="text-gray-600">{q.explain}</span>
+            <span className="text-[#6b5040]">{q.explain}</span>
           </div>
         )}
         <button
@@ -110,7 +110,7 @@ export function TextComprehensionModule() {
         >
           下一题 →
         </button>
-        <div className="mt-2 text-xs text-gray-500 text-center">
+        <div className="mt-2 text-xs text-[#6b5040] text-center">
           连对 <span className="font-bold text-moko-green">{streak}</span> 题 · 进度 {idx + 1}/
           {TEXT_COMPREHENSION_QS.length}
         </div>

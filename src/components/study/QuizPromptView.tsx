@@ -56,16 +56,16 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
         <span>
           {spec.text}
           {spec.sub ? (
-            <span className="block text-xs text-gray-500 font-normal mt-1">{spec.sub}</span>
+            <span className="block text-xs text-[#6b5040] font-normal mt-1">{spec.sub}</span>
           ) : null}
         </span>
       );
     case 'wordForm':
       return (
         <span>
-          给「<b className="text-rose-600">{spec.char}</b>」组一个词，下面哪个对？
+          给「<b className="text-[#b0523a]">{spec.char}</b>」组一个词，下面哪个对？
           {spec.chapter !== undefined && spec.unit ? (
-            <span className="block text-xs text-gray-500 font-normal mt-1">
+            <span className="block text-xs text-[#6b5040] font-normal mt-1">
               课本第 {spec.chapter} 单元 · {spec.unit}
             </span>
           ) : null}
@@ -74,13 +74,13 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
     case 'phonics':
       return (
         <div className="space-y-1">
-          <div className="text-3xl font-black text-violet-900 tracking-[0.2em]">{spec.sound}</div>
-          <div className="text-xs text-gray-500">听一听，选出对应的图</div>
+          <div className="text-3xl font-black text-[#5b4032] tracking-[0.2em]">{spec.sound}</div>
+          <div className="text-xs text-[#6b5040]">听一听，选出对应的图</div>
         </div>
       );
     case 'sentenceBlank':
       return (
-        <div className="text-2xl font-black text-violet-900 leading-relaxed">
+        <div className="text-2xl font-black text-[#5b4032] leading-relaxed">
           <span>{spec.before}</span>
           <span className="inline-block min-w-[3rem] border-b-4 border-moko-yellow mx-1 align-middle">
             &nbsp;
@@ -101,21 +101,21 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
               </span>
             ))}
           </div>
-          <div className="font-black text-lg text-sky-700 text-center">{spec.question}</div>
+          <div className="font-black text-lg text-[#2f6b8a] text-center">{spec.question}</div>
         </div>
       );
     case 'clock':
       return (
         <div className="space-y-3">
           <ClockHalfFace hour={spec.hour} />
-          <div className="font-black text-emerald-700">现在几点半？</div>
+          <div className="font-black text-[#2f6b55]">现在几点半？</div>
         </div>
       );
     case 'compare':
       return (
         <div className="flex items-center justify-center gap-4">
           <span className="text-6xl">{spec.a}</span>
-          <span className="text-2xl text-gray-500">VS</span>
+          <span className="text-2xl text-[#6b5040]">VS</span>
           <span className="text-6xl">{spec.b}</span>
         </div>
       );
@@ -161,26 +161,26 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
     case 'feihua':
       return (
         <span>
-          哪句诗里有「<b className="text-rose-600">{spec.kw}</b>」字？
+          哪句诗里有「<b className="text-[#b0523a]">{spec.kw}</b>」字？
         </span>
       );
     case 'poemOrder':
       return (
         <div className="space-y-2">
-          <div className="text-xs text-violet-900 font-bold">
+          <div className="text-xs text-[#5b4032] font-bold">
             《{spec.title}》· {spec.author}
           </div>
           <div className="space-y-1">
             {spec.placed.map((line, i) => (
               <div
                 key={i}
-                className="text-base bg-moko-purple/5 rounded-xl px-3 py-1.5 text-gray-700"
+                className="text-base bg-moko-purple/5 rounded-xl px-3 py-1.5 text-[#5b4032]"
               >
                 {line}
               </div>
             ))}
           </div>
-          <div className="font-black text-violet-900">下一句是哪一句？</div>
+          <div className="font-black text-[#5b4032]">下一句是哪一句？</div>
         </div>
       );
     case 'pinyinBlend':
@@ -192,10 +192,10 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
     case 'reading':
       return (
         <div className="space-y-2">
-          <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-gray-700 leading-relaxed">
+          <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-[#5b4032] leading-relaxed">
             📖 {spec.passage}
           </div>
-          <div className="font-black text-violet-900">
+          <div className="font-black text-[#5b4032]">
             {spec.emoji} {spec.question}
           </div>
         </div>

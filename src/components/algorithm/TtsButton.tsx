@@ -47,8 +47,8 @@ export function TtsButton({
       onClick={handleClick}
       className={`inline-flex items-center gap-1 ${iconSize} font-bold transition ${
         state === 'playing'
-          ? 'text-violet-900 bg-moko-purple/20'
-          : 'text-violet-900 bg-moko-purple/10 hover:bg-moko-purple/20'
+          ? 'text-[#5b4032] bg-moko-purple/20'
+          : 'text-[#5b4032] bg-moko-purple/10 hover:bg-moko-purple/20'
       } ${className}`}
       aria-label={state === 'playing' ? '停止朗读' : '朗读'}
     >

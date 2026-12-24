@@ -143,7 +143,7 @@ export function EnTprModule() {
       <div className="rounded-3xl p-6 bg-white shadow-xl text-center">
         <div className="text-6xl mb-3">{cur.emoji}</div>
         <div className="text-2xl font-black text-amber-700 mb-1">{cur.en}</div>
-        <div className="text-gray-500 mb-4">中文：{cur.zh}（听完英文，照着做一做吧！）</div>
+        <div className="text-[#6b5040] mb-4">中文：{cur.zh}（听完英文，照着做一做吧！）</div>
         <button
           onClick={() => speakEn(cur.en, 0.7)}
           className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold mr-2 active:scale-95 transition"
@@ -157,7 +157,7 @@ export function EnTprModule() {
           我做对啦！✅
         </button>
       </div>
-      <p className="text-center text-sm text-gray-500">TPR 全身反应法：听英语做动作，记得更牢～</p>
+      <p className="text-center text-sm text-[#6b5040]">TPR 全身反应法：听英语做动作，记得更牢～</p>
     </div>
   );
 }

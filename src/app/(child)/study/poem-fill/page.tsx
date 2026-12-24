@@ -11,7 +11,7 @@ import { trackActivity } from '@/lib/activity';
 import { useModuleProgress } from '@/lib/module-progress';
 import { makeRng } from '@/lib/ga-engine';
 import { ModuleStars } from '@/components/study/ModuleStars';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 const PUNCT = new Set(['，', '。', '？', '！', '、', '；', '：', '“', '”', '《', '》']);
 
@@ -148,22 +148,22 @@ export default function PoemFillPage() {
 
   return (
     <div className="max-w-3xl mx-auto fade-up">
-      <Link href="/study" className="text-violet-900 font-black no-underline">
+      <Link href="/study" className="text-[#5b4032] font-black no-underline">
         ‹ 返回学习城堡
       </Link>
       <div className="flex items-center justify-between mt-2 mb-1">
         <h1 className="page-title">古诗填空背诵 📜</h1>
         <ModuleStars subject="chinese" moduleKey="poem-fill" />
       </div>
-      <p className="text-gray-600 mb-4">
+      <p className="text-[#6b5040] mb-4">
         把缺少的字从下方字卡里点出来补上，全部填对就能听萌可念整首诗啦！
       </p>
 
-      <ClayCard theme="gold" className="p-6">
+      <FeltCard theme="gold" className="p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-black text-violet-900">{poem.title}</h2>
-            <p className="text-sm text-gray-500">〔{poem.author}〕</p>
+            <h2 className="text-2xl font-black text-[#5b4032]">{poem.title}</h2>
+            <p className="text-sm text-[#6b5040]">〔{poem.author}〕</p>
           </div>
           <button
             onClick={readAll}
@@ -179,13 +179,13 @@ export default function PoemFillPage() {
               {toks.map((t, ci) => {
                 if (t.kind === 'punct')
                   return (
-                    <span key={ci} className="text-gray-500 mx-0.5">
+                    <span key={ci} className="text-[#6b5040] mx-0.5">
                       {t.text}
                     </span>
                   );
                 if (t.kind === 'char')
                   return (
-                    <span key={ci} className="text-violet-900">
+                    <span key={ci} className="text-[#5b4032]">
                       {t.text}
                     </span>
                   );
@@ -196,10 +196,10 @@ export default function PoemFillPage() {
                     key={ci}
                     className={`inline-flex items-center justify-center w-9 h-10 rounded-lg border-2 mx-0.5 ${
                       isWrong
-                        ? 'border-moko-pink bg-moko-pink/15 text-rose-600'
+                        ? 'border-moko-pink bg-moko-pink/15 text-[#b0523a]'
                         : filled
-                          ? 'border-moko-cyan bg-moko-cyan/10 text-violet-900'
-                          : 'border-dashed border-gray-300 text-gray-500'
+                          ? 'border-moko-cyan bg-moko-cyan/10 text-[#5b4032]'
+                          : 'border-dashed border-[#ecd6c1] text-[#6b5040]'
                     }`}
                   >
                     {filled ?? '＿'}
@@ -209,19 +209,19 @@ export default function PoemFillPage() {
             </div>
           ))}
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {solved && (
-        <ClayCard theme="gold" className="p-4 text-center">
+        <FeltCard theme="gold" className="p-4 text-center">
           <div className="text-4xl mb-1">🎉🌟🎉</div>
-          <p className="text-violet-900 font-black">
+          <p className="text-[#5b4032] font-black">
             太棒啦！这首诗你填对啦，跟着萌可一起背一遍吧～
           </p>
-        </ClayCard>
+        </FeltCard>
       )}
 
-      <ClayCard className="mt-5 p-5" theme="purple">
-        <h3 className="text-lg font-black text-violet-900 mb-3">🔤 字卡（点一点补到上面）</h3>
+      <FeltCard className="mt-5 p-5" theme="purple">
+        <h3 className="text-lg font-black text-[#5b4032] mb-3">🔤 字卡（点一点补到上面）</h3>
         <div className="flex flex-wrap gap-3">
           {candidates.map((c, ci) => (
             <button
@@ -230,8 +230,8 @@ export default function PoemFillPage() {
               onClick={() => tapCard(ci, c)}
               className={`w-14 h-14 rounded-2xl text-2xl font-black shadow transition ${
                 consumed.has(ci) || solved
-                  ? 'bg-gray-100 text-gray-500'
-                  : 'bg-moko-cyan/15 text-violet-900 hover:scale-110 active:scale-95'
+                  ? 'bg-[#f6e7d6] text-[#6b5040]'
+                  : 'bg-moko-cyan/15 text-[#5b4032] hover:scale-110 active:scale-95'
               }`}
             >
               {c}
@@ -241,7 +241,7 @@ export default function PoemFillPage() {
         <div className="mt-4 flex gap-3">
           <button
             onClick={reset}
-            className="rounded-2xl px-5 py-2 bg-gray-200 text-gray-700 font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-5 py-2 bg-[#f0e2d3] text-[#5b4032] font-black shadow hover:scale-105 transition"
           >
             🧽 重填
           </button>
@@ -253,21 +253,21 @@ export default function PoemFillPage() {
           </button>
           <button
             onClick={nextPoem}
-            className="rounded-2xl px-5 py-2 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-5 py-2 bg-[#b0523a] text-white font-black shadow hover:scale-105 transition"
           >
             下一首 ›
           </button>
         </div>
 
         <div className="mt-5 p-5">
-          <h3 className="text-lg font-black text-violet-900 mb-3">💡 背诵小帮手</h3>
-          <ul className="text-gray-600 text-sm space-y-1 list-disc list-inside">
+          <h3 className="text-lg font-black text-[#5b4032] mb-3">💡 背诵小帮手</h3>
+          <ul className="text-[#6b5040] text-sm space-y-1 list-disc list-inside">
             <li>先点「朗读全诗」听两遍，脑子里有画面再填空更容易。</li>
             <li>点错的字卡会变红一下，别急，换一张试试。</li>
             <li>填对全部空后，跟着萌可大声背出来，比死记硬背记得牢。</li>
           </ul>
         </div>
-      </ClayCard>
+      </FeltCard>
     </div>
   );
 }

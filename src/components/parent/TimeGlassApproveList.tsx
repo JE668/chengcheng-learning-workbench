@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 /**
  * 家长端时光沙漏申请审批列表。
@@ -46,40 +46,40 @@ export default function TimeGlassApproveList({
   if (list.length === 0) return null;
 
   return (
-    <ClayCard theme="violet" className="mt-6">
+    <FeltCard theme="violet" className="mt-6">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">⏳</span>
-        <h2 className="text-xl font-bold text-violet-900">时光沙漏申请</h2>
+        <h2 className="text-xl font-bold text-[#5b4032]">时光沙漏申请</h2>
       </div>
-      {msg && <div className="text-sm font-bold text-rose-600 mb-2">{msg}</div>}
+      {msg && <div className="text-sm font-bold text-[#b0523a] mb-2">{msg}</div>}
       <div className="space-y-3">
         {list.map((req) => (
           <div
             key={req.id}
-            className="rounded-2xl p-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200 flex items-center gap-3"
+            className="rounded-2xl p-3 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-[#e3d6ec] flex items-center gap-3"
           >
             <span className="text-2xl">⏳</span>
             <div className="flex-1">
-              <div className="font-bold text-violet-900 text-sm">
+              <div className="font-bold text-[#5b4032] text-sm">
                 {req.text.includes('（补')
                   ? `孩子申请时光沙漏补 ${extractDay(req.text) || '打卡'}`
                   : '孩子申请了时光沙漏'}
               </div>
-              <div className="text-xs text-gray-500">申请时间：{req.createdAt}</div>
-              <div className="text-xs text-gray-500 mt-0.5">
+              <div className="text-xs text-[#6b5040]">申请时间：{req.createdAt}</div>
+              <div className="text-xs text-[#6b5040] mt-0.5">
                 批准后孩子背包会收到 1 个时光沙漏，可用于补打卡、恢复萌可心情
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
               <button
                 onClick={() => handleAction(req.id, 'approve')}
-                className="px-4 py-2 rounded-xl bg-green-500 text-white font-bold text-sm shadow hover:bg-green-600 active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-[#3f8a6c] text-white font-bold text-sm shadow hover:bg-[#3f8a6c] active:scale-95 transition-all"
               >
                 批准 ✅
               </button>
               <button
                 onClick={() => handleAction(req.id, 'reject')}
-                className="px-4 py-2 rounded-xl bg-gray-300 text-gray-600 font-bold text-sm shadow hover:bg-gray-400 active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-[#e2cdb8] text-[#6b5040] font-bold text-sm shadow hover:bg-gray-400 active:scale-95 transition-all"
               >
                 拒绝
               </button>
@@ -87,6 +87,6 @@ export default function TimeGlassApproveList({
           </div>
         ))}
       </div>
-    </ClayCard>
+    </FeltCard>
   );
 }

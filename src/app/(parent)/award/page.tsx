@@ -5,7 +5,7 @@ import { getCertData, getCertRequests, parsePref } from '@/lib/cert';
 import Certificate from '@/components/Certificate';
 import PrintButton from '@/components/PrintButton';
 import CertApproveClient from '@/components/parent/CertApproveClient';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 export default async function ParentCertPage() {
   const user = await getCurrentUser();
@@ -30,31 +30,31 @@ export default async function ParentCertPage() {
         <ChildSwitcher />
       </div>
 
-      <p className="text-gray-600 mb-4">
+      <p className="text-[#6b5040] mb-4">
         这里是孩子申请颁发的奖状。审批通过后，由你（爸爸妈妈）在这里打印实物奖状交给孩子——孩子端不能自己打印哦。
       </p>
 
       {/* 奖状预览（家长打印） */}
-      <ClayCard theme="purple" className="p-4 mb-6">
+      <FeltCard theme="purple" className="p-4 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-black text-violet-900">奖状预览</h2>
+          <h2 className="text-lg font-black text-[#5b4032]">奖状预览</h2>
           <PrintButton variant="gold" className="text-sm" />
         </div>
         <Certificate data={data} editable={false} initialPref={initialPref} />
-      </ClayCard>
+      </FeltCard>
 
       {/* 申请记录 */}
-      <h2 className="text-2xl font-black text-violet-900 mb-3">颁发申请记录</h2>
+      <h2 className="text-2xl font-black text-[#5b4032] mb-3">颁发申请记录</h2>
       <div className="space-y-3">
         {requests.map((r) => (
-          <ClayCard
+          <FeltCard
             key={r.id}
             theme="purple"
             className="flex flex-col md:flex-row justify-between md:items-center gap-3 p-4"
           >
             <div>
               <div className="font-bold text-lg">第 {r.id} 次申请</div>
-              <div className="text-sm text-gray-500">
+              <div className="text-sm text-[#6b5040]">
                 {r.createdAt}
                 {r.status === 'pending'
                   ? ' · 待审批'
@@ -64,12 +64,12 @@ export default async function ParentCertPage() {
               </div>
             </div>
             <CertApproveClient requestId={r.id} initialStatus={r.status} />
-          </ClayCard>
+          </FeltCard>
         ))}
         {requests.length === 0 && (
-          <ClayCard theme="purple" className="text-gray-500">
+          <FeltCard theme="purple" className="text-[#6b5040]">
             孩子还没有提交奖状申请～孩子端点「申请颁发奖状」后，这里就会出现待审批记录。
-          </ClayCard>
+          </FeltCard>
         )}
       </div>
     </div>

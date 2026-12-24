@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { speakZh } from '@/lib/speak';
 import { trackActivity } from '@/lib/activity';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 
 interface Picto {
   char: string;
@@ -48,15 +48,15 @@ export default function PictoPage() {
 
   return (
     <div className="relative max-w-3xl mx-auto min-h-screen p-4 fade-up">
-      <Link href="/study" className="text-sm text-rose-600 font-bold">
+      <Link href="/study" className="text-sm text-[#b0523a] font-bold">
         ‹ 返回学习
       </Link>
       <h1 className="page-title mt-2 mb-1">🌟 象形字变变变</h1>
-      <p className="text-gray-500 mb-4">
+      <p className="text-[#6b5040] mb-4">
         很多汉字最早就是照着东西的样子画出来的，看看它们怎么从「画」变成「字」！
       </p>
 
-      <ClayCard theme="violet" className="text-center py-6">
+      <FeltCard theme="violet" className="text-center py-6">
         <div className="relative h-44 flex items-center justify-center mb-4">
           <span
             className={`absolute text-8xl transition-all duration-700 ${showChar ? 'opacity-0 scale-50' : 'opacity-100 scale-100'}`}
@@ -64,26 +64,26 @@ export default function PictoPage() {
             {p.emoji}
           </span>
           <span
-            className={`absolute text-8xl font-black text-rose-600 transition-all duration-700 ${showChar ? 'opacity-100 scale-100' : 'opacity-0 scale-150'}`}
+            className={`absolute text-8xl font-black text-[#b0523a] transition-all duration-700 ${showChar ? 'opacity-100 scale-100' : 'opacity-0 scale-150'}`}
           >
             {p.char}
           </span>
         </div>
-        <p className="text-gray-600 mb-4 px-4">{p.desc}</p>
+        <p className="text-[#6b5040] mb-4 px-4">{p.desc}</p>
         <div className="flex justify-center gap-3">
-          <ClayButton variant="brand" size="lg" onClick={play}>
+          <FeltButton variant="brand" size="lg" onClick={play}>
             ✨ 看演变 + 听读音
-          </ClayButton>
-          <ClayButton variant="outline" size="lg" onClick={() => setShowChar(false)}>
+          </FeltButton>
+          <FeltButton variant="outline" size="lg" onClick={() => setShowChar(false)}>
             ↺ 回到画画
-          </ClayButton>
+          </FeltButton>
         </div>
-      </ClayCard>
+      </FeltCard>
 
-      <h2 className="text-lg font-black text-violet-900 mt-6 mb-2">挑一个字看看：</h2>
+      <h2 className="text-lg font-black text-[#5b4032] mt-6 mb-2">挑一个字看看：</h2>
       <div className="grid grid-cols-5 gap-2">
         {PICTO.map((x, i) => (
-          <ClayButton
+          <FeltButton
             key={x.char}
             variant={i === idx ? 'brand' : 'outline'}
             size="lg"
@@ -91,14 +91,14 @@ export default function PictoPage() {
             className="py-3"
           >
             {x.char}
-          </ClayButton>
+          </FeltButton>
         ))}
       </div>
 
       <div className="text-center mt-6">
-        <ClayButton variant="brand" size="xl" onClick={next}>
+        <FeltButton variant="brand" size="xl" onClick={next}>
           ➡ 下一个字
-        </ClayButton>
+        </FeltButton>
       </div>
     </div>
   );

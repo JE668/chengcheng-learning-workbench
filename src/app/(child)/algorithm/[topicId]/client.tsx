@@ -10,7 +10,7 @@ import { MantraCard } from '@/components/algorithm/MantraCard';
 import { ExampleDemo } from '@/components/algorithm/ExampleDemo';
 import { PrincipleCard } from '@/components/algorithm/PrincipleCard';
 import { FadeIn, FloatY } from '@/components/algorithm/LazyMotion';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 export interface PracticeSetSummary {
   id: string;
@@ -89,15 +89,15 @@ export function AlgorithmTopicClient({
 
       {/* 头部 */}
       <div className="mb-6 flex items-center text-sm">
-        <Link href="/algorithm" className="text-violet-900 font-bold hover:underline">
+        <Link href="/algorithm" className="text-[#5b4032] font-bold hover:underline">
           ‹ 萌可算法学院
         </Link>
-        <span className="mx-2 text-gray-500">/</span>
-        <span className="text-gray-700 font-black">{topic.name}</span>
+        <span className="mx-2 text-[#6b5040]">/</span>
+        <span className="text-[#5b4032] font-black">{topic.name}</span>
       </div>
 
       {/* 主题卡片（萌可教练角色 + 口诀） */}
-      <ClayCard
+      <FeltCard
         theme="violet"
         className="mb-6 p-6"
         style={{
@@ -125,12 +125,12 @@ export function AlgorithmTopicClient({
             </p>
           </div>
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {/* 跟着萌可做例题（先看具体例题，再讲抽象原理，适合低龄孩子） */}
       <FadeIn duration={0.3}>
         <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-moko-purple/20 mb-6">
-          <h3 className="text-lg font-black text-violet-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-black text-[#5b4032] mb-4 flex items-center gap-2">
             <span>📖</span>
             <span>跟着萌可做例题</span>
           </h3>
@@ -189,12 +189,12 @@ export function AlgorithmTopicClient({
               className="w-14 h-14 rounded-2xl border-2 border-white shadow object-cover shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <div className="font-black text-gray-800 text-sm sm:text-base">
+              <div className="font-black text-[#4f3a2c] text-sm sm:text-base">
                 {suggested.hasHistory
                   ? `${topic.moko.name}教练建议：去挑战练习 ${suggested.level}！`
                   : `从练习 ${suggested.level} 开始吧！`}
               </div>
-              <div className="text-xs text-gray-500 mt-0.5 truncate">{suggested.reason}</div>
+              <div className="text-xs text-[#6b5040] mt-0.5 truncate">{suggested.reason}</div>
             </div>
             <span className="shrink-0 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-black text-white shadow">
               去练习 →
@@ -217,7 +217,7 @@ export function AlgorithmTopicClient({
                 isSuggested
                   ? 'border-amber-400 ring-2 ring-amber-200'
                   : completed
-                    ? 'border-emerald-300 bg-emerald-50'
+                    ? 'border-[#9ed1bb] bg-[#e9f5ee]'
                     : 'border-moko-purple/15 hover:border-moko-purple'
               }`}
             >
@@ -227,7 +227,7 @@ export function AlgorithmTopicClient({
                 </span>
               )}
               <div className="text-3xl mb-1">{completed ? '🏆' : '🎪'}</div>
-              <div className="font-black text-gray-800">{set.title}</div>
+              <div className="font-black text-[#4f3a2c]">{set.title}</div>
               <div className="mt-2 flex justify-center gap-0.5">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <span
@@ -238,7 +238,7 @@ export function AlgorithmTopicClient({
                   </span>
                 ))}
               </div>
-              <div className="text-xs text-gray-500 mt-1">
+              <div className="text-xs text-[#6b5040] mt-1">
                 {completed ? `${p?.correctCount}/${p?.totalCount} ✓` : `${set.questionCount} 道题`}
               </div>
             </Link>

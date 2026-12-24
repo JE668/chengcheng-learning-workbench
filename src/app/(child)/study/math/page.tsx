@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { STUDY_MODULES } from '@/lib/study-modules';
 import { SubjectStudyPage } from '@/components/study/SubjectStudyPage';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 import { MATH_UNITS } from '@/lib/study-data/units';
 
@@ -20,15 +20,15 @@ export default async function MathStudyPage() {
           <h2 className="section-title mb-3">📘 跟着课本走</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {MATH_UNITS.map((u) => (
-              <ClayCard key={u.chapter} theme="blue" className="p-4">
+              <FeltCard key={u.chapter} theme="blue" className="p-4">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{u.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[11px] text-gray-500 font-bold">第 {u.chapter} 单元</div>
-                    <div className="text-sm font-black text-gray-800 truncate">{u.unit}</div>
+                    <div className="text-[11px] text-[#6b5040] font-bold">第 {u.chapter} 单元</div>
+                    <div className="text-sm font-black text-[#4f3a2c] truncate">{u.unit}</div>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-1.5 leading-snug">{u.goal}</p>
+                <p className="text-xs text-[#6b5040] mt-1.5 leading-snug">{u.goal}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                   {u.moduleKeys.map((k) => {
                     const m = labelOf.get(k);
@@ -37,14 +37,14 @@ export default async function MathStudyPage() {
                       <Link
                         key={k}
                         href={`/study/math/${k}`}
-                        className="px-2.5 py-1 rounded-full bg-moko-blue/10 text-sky-700 text-xs font-bold hover:bg-moko-blue/20 transition"
+                        className="px-2.5 py-1 rounded-full bg-moko-blue/10 text-[#2f6b8a] text-xs font-bold hover:bg-moko-blue/20 transition"
                       >
                         {m.emoji} {m.label}
                       </Link>
                     );
                   })}
                 </div>
-              </ClayCard>
+              </FeltCard>
             ))}
           </div>
         </section>

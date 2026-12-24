@@ -94,8 +94,8 @@ export default async function ParentMistakesPage({
       href={href}
       className={`px-3 py-1.5 rounded-full text-sm font-bold transition ${
         active
-          ? 'bg-purple-600 text-white shadow'
-          : 'bg-white text-violet-900 border border-moko-violet/30 hover:bg-moko-violet/10'
+          ? 'bg-[#8a67ad] text-white shadow'
+          : 'bg-white text-[#5b4032] border border-moko-violet/30 hover:bg-moko-violet/10'
       }`}
     >
       {emoji ? emoji + ' ' : ''}
@@ -109,7 +109,7 @@ export default async function ParentMistakesPage({
         <h1 className="page-title">📕 错题本</h1>
         <ChildSwitcher />
       </div>
-      <p className="text-gray-600 mb-4">
+      <p className="text-[#6b5040] mb-4">
         这里收集了{childName}在各科练习中做错的小题，点「去练习」就能直接回到出错的模块巩固。
       </p>
 
@@ -168,7 +168,7 @@ export default async function ParentMistakesPage({
             title="还没有错题记录"
             desc="孩子的掌握情况很棒！做错的题会自动出现在这里，方便针对性复习。"
           />
-          <p className="text-gray-500 mt-2">程程练习时做错的小题会自动出现在这里哦～</p>
+          <p className="text-[#6b5040] mt-2">程程练习时做错的小题会自动出现在这里哦～</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -181,33 +181,33 @@ export default async function ParentMistakesPage({
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span>{SUBJECT_EMOJI[m.subject] || '📘'}</span>
-                  <span className="font-bold text-violet-900">{m.subject}</span>
-                  <span className="text-xs text-gray-500">· {m.kind}</span>
+                  <span className="font-bold text-[#5b4032]">{m.subject}</span>
+                  <span className="text-xs text-[#6b5040]">· {m.kind}</span>
                   {m.resolved === 0 ? (
-                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-moko-rose/15 text-rose-600 font-bold">
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-moko-rose/15 text-[#b0523a] font-bold">
                       待复习
                     </span>
                   ) : (
-                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600 font-bold">
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-[#d9efe3] text-[#2f7b62] font-bold">
                       已掌握
                     </span>
                   )}
                 </div>
                 {label && (
-                  <div className="text-xs text-violet-900/80 mb-1">
+                  <div className="text-xs text-[#5b4032] mb-1">
                     来源：{label}
                     {m.chapter ? ` · ${m.chapter}` : ''}
                   </div>
                 )}
-                <div className="text-lg font-black text-gray-700">{m.prompt}</div>
+                <div className="text-lg font-black text-[#5b4032]">{m.prompt}</div>
                 <div className="mt-2 text-sm">
-                  <span className="text-green-600 font-bold">正确答案：{m.answer}</span>
+                  <span className="text-[#2f7b62] font-bold">正确答案：{m.answer}</span>
                   {m.wrong && <span className="text-red-400 ml-2">（写成了：{m.wrong}）</span>}
                 </div>
                 <div className="mt-3 flex gap-2">
                   <Link
                     href={practiceHref(m)}
-                    className="flex-1 text-center py-2 rounded-full bg-rose-600 text-white font-bold text-sm active:scale-95 transition"
+                    className="flex-1 text-center py-2 rounded-full bg-[#b0523a] text-white font-bold text-sm active:scale-95 transition"
                   >
                     去练习 ›
                   </Link>

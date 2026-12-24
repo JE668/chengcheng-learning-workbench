@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { ChildSwitcher } from '@/components/ChildSwitcher';
-import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
+import { FeltCard, FeltButton, ClayInput } from '@/components/design-system';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 interface Exemption {
@@ -152,10 +152,10 @@ export default function SettingsPage() {
         <ChildSwitcher />
       </div>
 
-      <ClayCard theme="purple" className="p-6">
-        <h2 className="text-xl font-bold text-violet-900 mb-4">修改孩子密码</h2>
+      <FeltCard theme="purple" className="p-6">
+        <h2 className="text-xl font-bold text-[#5b4032] mb-4">修改孩子密码</h2>
         {msg && (
-          <div className="mb-4 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
+          <div className="mb-4 p-3 rounded-2xl bg-[#3f8a6c] text-white font-bold text-center">
             {msg}
           </div>
         )}
@@ -173,33 +173,33 @@ export default function SettingsPage() {
             onChange={(e) => setNewPassword(e.target.value)}
             className="w-full"
           />
-          <ClayButton
+          <FeltButton
             onClick={save}
             disabled={newPassword.length < 4 || saving}
             variant="gold"
             className="w-full py-3 text-xl font-extrabold shadow hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {saving ? '保存中…' : '保存修改'}
-          </ClayButton>
+          </FeltButton>
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {/* 💾 数据备份与恢复 */}
-      <ClayCard theme="blue" className="mt-6 p-6">
-        <h2 className="text-xl font-bold text-violet-900 mb-2">💾 数据备份与恢复</h2>
-        <p className="text-sm text-gray-600 mb-4">
+      <FeltCard theme="blue" className="mt-6 p-6">
+        <h2 className="text-xl font-bold text-[#5b4032] mb-2">💾 数据备份与恢复</h2>
+        <p className="text-sm text-[#6b5040] mb-4">
           导出全部学习数据（积分、萌可、任务、错题本等，含账号密码）为 JSON 文件；换设备 /
           重装后可一键恢复。
         </p>
         {/* 备份卡片自己的提示：避免跑到上面「修改孩子密码」卡片里显示（错位 bug） */}
         {backupMsg && (
-          <div className="mb-3 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
+          <div className="mb-3 p-3 rounded-2xl bg-[#3f8a6c] text-white font-bold text-center">
             {backupMsg}
           </div>
         )}
         <div className="flex flex-col gap-3">
           {/* 导出 — 后端在 GET /api/backup，需要家长密码闸 */}
-          <ClayButton
+          <FeltButton
             onClick={async () => {
               try {
                 // 与 POST 导入对齐：导出全量 PII 前校验家长密码（后端 2026-11-28 加闸）
@@ -234,7 +234,7 @@ export default function SettingsPage() {
             className="w-full py-3 text-base font-extrabold shadow hover:scale-[1.02] transition active:scale-95"
           >
             📤 导出数据（下载备份）
-          </ClayButton>
+          </FeltButton>
 
           {/* 导入 */}
           <div className="flex items-center gap-2">
@@ -242,35 +242,37 @@ export default function SettingsPage() {
               ref={backupFileRef}
               type="file"
               accept="application/json,.json"
-              className="flex-1 text-sm text-gray-500 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-moko-violet/10 file:text-violet-900 file:font-bold file:cursor-pointer"
+              className="flex-1 text-sm text-[#6b5040] file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-moko-violet/10 file:text-[#5b4032] file:font-bold file:cursor-pointer"
             />
-            <ClayButton
+            <FeltButton
               onClick={restoreFromFile}
               disabled={restoring}
               variant="violet"
               className="shrink-0 whitespace-nowrap px-5 py-2 rounded-xl font-bold text-sm shadow hover:scale-105 transition active:scale-95 disabled:opacity-50"
             >
               {restoring ? '恢复中…' : '📥 恢复'}
-            </ClayButton>
+            </FeltButton>
           </div>
           {/* 导入恢复专用提示：显示在导入按钮附近，不干扰备份导出区域 */}
           {restoreMsg && (
-            <div className="mb-3 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
+            <div className="mb-3 p-3 rounded-2xl bg-[#3f8a6c] text-white font-bold text-center">
               {restoreMsg}
             </div>
           )}
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-[#6b5040] mt-3">
           ⚠️ 恢复会<strong>覆盖当前全部数据</strong>
           （含账号），操作前请先导出备份。恢复后建议刷新页面。
         </p>
-      </ClayCard>
+      </FeltCard>
 
       {/* CSV 导出 */}
-      <ClayCard theme="blue" className="mt-6 p-6">
-        <h2 className="text-xl font-bold text-violet-900 mb-2">📊 导出学习数据</h2>
-        <p className="text-sm text-gray-600 mb-4">下载学习记录为 CSV 文件，可在 Excel 中打开分析</p>
-        <ClayButton
+      <FeltCard theme="blue" className="mt-6 p-6">
+        <h2 className="text-xl font-bold text-[#5b4032] mb-2">📊 导出学习数据</h2>
+        <p className="text-sm text-[#6b5040] mb-4">
+          下载学习记录为 CSV 文件，可在 Excel 中打开分析
+        </p>
+        <FeltButton
           onClick={async () => {
             try {
               // GET /api/backup 现在带密码闸（与 JSON 备份同端点、同校验）
@@ -320,13 +322,13 @@ export default function SettingsPage() {
           className="w-full py-3 text-base font-extrabold shadow hover:scale-[1.02] transition active:scale-95"
         >
           📥 下载 CSV 学习数据
-        </ClayButton>
-      </ClayCard>
+        </FeltButton>
+      </FeltCard>
 
       {/* 🌴 节假日豁免 */}
-      <ClayCard theme="violet" className="mt-6 p-6">
-        <h2 className="text-xl font-bold text-violet-900 mb-2">🌴 节假日豁免</h2>
-        <p className="text-sm text-gray-600 mb-4">
+      <FeltCard theme="violet" className="mt-6 p-6">
+        <h2 className="text-xl font-bold text-[#5b4032] mb-2">🌴 节假日豁免</h2>
+        <p className="text-sm text-[#6b5040] mb-4">
           出游、生病、走亲戚的日子加进豁免表，当天不会结算惩罚（捣蛋萌可不进城堡，连胜和冰冻徽章也不受影响）。
           注意：只对未来结算生效，已经结算过的日期补加不会追溯。
         </p>
@@ -345,7 +347,7 @@ export default function SettingsPage() {
             placeholder="如：三亚旅行"
             className="flex-1 min-w-[150px]"
           />
-          <ClayButton
+          <FeltButton
             onClick={async () => {
               if (!exDay) {
                 setMsg('先选一个日期哦');
@@ -367,10 +369,10 @@ export default function SettingsPage() {
             className="px-5 py-2.5 rounded-2xl font-black shadow hover:scale-105 transition"
           >
             ➕ 添加豁免日
-          </ClayButton>
+          </FeltButton>
         </div>
         {exemptions.length === 0 ? (
-          <p className="text-sm text-gray-500">还没有豁免日。有出游计划时提前加上～</p>
+          <p className="text-sm text-[#6b5040]">还没有豁免日。有出游计划时提前加上～</p>
         ) : (
           <ul className="space-y-2">
             {exemptions.map((ex) => (
@@ -378,13 +380,13 @@ export default function SettingsPage() {
                 key={ex.day}
                 className="flex items-center justify-between gap-3 rounded-xl bg-white border-2 border-moko-purple/10 px-3 py-2"
               >
-                <span className="font-bold text-violet-900">
+                <span className="font-bold text-[#5b4032]">
                   {ex.day}
                   {ex.note && (
-                    <span className="text-gray-500 font-normal text-sm"> · {ex.note}</span>
+                    <span className="text-[#6b5040] font-normal text-sm"> · {ex.note}</span>
                   )}
                 </span>
-                <ClayButton
+                <FeltButton
                   variant="outline"
                   size="sm"
                   onClick={async () => {
@@ -398,21 +400,21 @@ export default function SettingsPage() {
                   }}
                 >
                   移除
-                </ClayButton>
+                </FeltButton>
               </li>
             ))}
           </ul>
         )}
-      </ClayCard>
+      </FeltCard>
 
-      <ClayCard theme="secondary" className="mt-6 p-6 border-2 border-red-300">
+      <FeltCard theme="secondary" className="mt-6 p-6 border-2 border-red-300">
         <h2 className="text-xl font-bold text-red-500 mb-2">还原出厂设置 🏭</h2>
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="text-sm text-[#6b5040] mb-4">
           清空该家长名下所有孩子的学习数据（萌可图鉴、错题本、城堡进度、奖状、任务等），账号保留。
           测试完成后可用它一键还原，再正式给孩子使用。需要输入家长密码确认。
         </p>
         {resetMsg && (
-          <div className="mb-4 p-3 rounded-2xl bg-emerald-600 text-white font-bold text-center">
+          <div className="mb-4 p-3 rounded-2xl bg-[#3f8a6c] text-white font-bold text-center">
             {resetMsg}
           </div>
         )}
@@ -425,16 +427,16 @@ export default function SettingsPage() {
             placeholder="请输入家长密码"
             className="w-full"
           />
-          <ClayButton
+          <FeltButton
             onClick={resetFactory}
             disabled={resetting}
             variant="destructive"
             className="w-full py-3 text-xl font-extrabold shadow hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             还原出厂设置
-          </ClayButton>
+          </FeltButton>
         </div>
-      </ClayCard>
+      </FeltCard>
     </div>
   );
 }

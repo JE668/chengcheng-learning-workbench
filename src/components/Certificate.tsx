@@ -24,14 +24,14 @@ const THEMES: Theme[] = [
     name: '梦幻紫',
     border: 'border-moko-violet',
     bg: 'from-moko-cream to-white',
-    accent: 'text-violet-900',
+    accent: 'text-[#5b4032]',
   },
   {
     key: 'rose',
     name: '爱心粉',
     border: 'border-moko-rose',
-    bg: 'from-pink-50 to-white',
-    accent: 'text-rose-600',
+    bg: 'from-[#fdeee9] to-white',
+    accent: 'text-[#b0523a]',
   },
   {
     key: 'blue',
@@ -190,16 +190,16 @@ export default function Certificate({
           <div className="text-5xl">🏆</div>
           <MokoAvatar img={lemei.img} emoji={lemei.emoji} name="乐美" size={72} />
         </div>
-        <h2 className="text-2xl font-black text-violet-900">学 习 之 星 奖 状</h2>
+        <h2 className="text-2xl font-black text-[#5b4032]">学 习 之 星 奖 状</h2>
         <div className="text-sm text-gray-500 mb-6">Certificate of Achievement</div>
         <p className="text-lg text-gray-700 leading-relaxed mb-4">
-          亲爱的 <span className="font-black text-rose-600 text-xl">{shownName}</span> 小朋友：
+          亲爱的 <span className="font-black text-[#b0523a] text-xl">{shownName}</span> 小朋友：
         </p>
         <p className="text-base text-gray-700 leading-relaxed mb-6 text-left mx-auto max-w-md">
           在 <span className="font-bold">{data.weekLabel}</span> 这一周里，你表现超棒！ 本周获得{' '}
-          <span className="font-black text-rose-600">{data.pointsWeek}</span> 积分， 全勤{' '}
+          <span className="font-black text-[#b0523a]">{data.pointsWeek}</span> 积分， 全勤{' '}
           <span className="font-black text-sky-700">{data.fullDays}</span> 天， 攻克了{' '}
-          <span className="font-black text-violet-900">{data.resolvedCount}</span> 道错题， 还收集了{' '}
+          <span className="font-black text-[#5b4032]">{data.resolvedCount}</span> 道错题， 还收集了{' '}
           <span className="font-black text-emerald-700">{data.mokoCount}</span> 只萌可、点亮{' '}
           <span className="font-black text-amber-700">{data.earnedBadges.length}</span> 枚徽章！
           你用努力换来了城堡的繁荣，{moko.name}为你骄傲！🌟

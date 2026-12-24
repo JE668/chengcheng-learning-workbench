@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef } from 'react';
-import { ClayButton, ClayOverlay } from '@/components/design-system';
+import { FeltButton, ClayOverlay } from '@/components/design-system';
 import { useEscapeToClose } from '@/lib/use-escape-key';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
@@ -73,7 +73,7 @@ export default function EyeRest() {
       {!showModal && (
         <button
           onClick={() => setShowSettings(true)}
-          className="flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur shadow-lg px-3 py-1.5 text-sm font-bold text-violet-900 border border-moko-pink/40 hover:scale-105 transition"
+          className="flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur shadow-lg px-3 py-1.5 text-sm font-bold text-[#5b4032] border border-moko-pink/40 hover:scale-105 transition"
           title="护眼休息提醒设置"
         >
           <span>👀</span>
@@ -82,7 +82,7 @@ export default function EyeRest() {
               {mm}:{ss}
             </span>
           ) : (
-            <span className="text-gray-500">已关</span>
+            <span className="text-[#6b5040]">已关</span>
           )}
         </button>
       )}
@@ -104,34 +104,34 @@ export default function EyeRest() {
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="section-title mb-3">👀 护眼休息提醒</h3>
-            <p className="text-sm text-gray-500 mb-4">
+            <p className="text-sm text-[#6b5040] mb-4">
               学习一会儿就让眼睛休息一下，保护视力～（20-20-20 法则：每 20 分钟，看 20 英尺外 20
               秒）
             </p>
             <div className="flex items-center justify-between mb-4">
-              <span className="font-bold text-violet-900">提醒开关</span>
+              <span className="font-bold text-[#5b4032]">提醒开关</span>
               <button
                 onClick={toggleEnabled}
-                className={`px-4 py-1.5 rounded-full font-bold text-sm ${enabled ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'}`}
+                className={`px-4 py-1.5 rounded-full font-bold text-sm ${enabled ? 'bg-[#3f8a6c] text-white' : 'bg-[#f0e2d3] text-[#6b5040]'}`}
               >
                 {enabled ? '已开启' : '已关闭'}
               </button>
             </div>
             <div className="mb-5">
-              <div className="font-bold text-violet-900 mb-2">每隔多久提醒</div>
+              <div className="font-bold text-[#5b4032] mb-2">每隔多久提醒</div>
               <div className="flex gap-2">
                 {DURATIONS.map((d) => (
                   <button
                     key={d}
                     onClick={() => changeMinutes(d)}
-                    className={`flex-1 py-2 rounded-2xl font-bold text-sm ${minutes === d ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-600'}`}
+                    className={`flex-1 py-2 rounded-2xl font-bold text-sm ${minutes === d ? 'bg-[#b0523a] text-white' : 'bg-[#f6e7d6] text-[#6b5040]'}`}
                   >
                     {d} 分
                   </button>
                 ))}
               </div>
             </div>
-            <ClayButton
+            <FeltButton
               variant="violet"
               fullWidth
               onClick={() => {
@@ -140,7 +140,7 @@ export default function EyeRest() {
               }}
             >
               确定
-            </ClayButton>
+            </FeltButton>
           </div>
         </ClayOverlay>
       )}
@@ -162,13 +162,13 @@ export default function EyeRest() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-5xl mb-3">🌿</div>
-            <h3 className="text-2xl font-extrabold text-violet-900 mb-2">该让眼睛休息一下啦！</h3>
-            <p className="text-gray-600 mb-4 leading-relaxed">
+            <h3 className="text-2xl font-extrabold text-[#5b4032] mb-2">该让眼睛休息一下啦！</h3>
+            <p className="text-[#6b5040] mb-4 leading-relaxed">
               已专注 {minutes} 分钟～抬头看远处 20 秒、转转眼球、喝口水
             </p>
             <button
               onClick={resetTimer}
-              className="px-6 py-2.5 rounded-full bg-rose-600 text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
+              className="px-6 py-2.5 rounded-full bg-[#b0523a] text-white font-bold text-base shadow hover:scale-105 active:scale-95 transition"
             >
               休息好啦 💪
             </button>

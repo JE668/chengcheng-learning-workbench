@@ -101,10 +101,10 @@ export function FingerReadModule() {
                 onClick={() => tapChar(i)}
                 className={`px-1 rounded-lg transition cursor-pointer select-none ${
                   on
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-[#b0523a] text-white'
                     : isPunct
-                      ? 'text-gray-500'
-                      : 'text-gray-700 hover:bg-moko-pink/20'
+                      ? 'text-[#6b5040]'
+                      : 'text-[#5b4032] hover:bg-moko-pink/20'
                 }`}
               >
                 {c}
@@ -116,18 +116,18 @@ export function FingerReadModule() {
           <button
             onClick={playSentence}
             disabled={playing}
-            className="px-5 py-2 rounded-full bg-rose-600 text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+            className="px-5 py-2 rounded-full bg-[#b0523a] text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
           >
             🔊 {playing ? '听读中…' : '听读（点我跟读）'}
           </button>
           <button
             onClick={next}
-            className="px-5 py-2 rounded-full bg-moko-purple/10 text-violet-900 font-bold text-sm active:scale-95 transition"
+            className="px-5 py-2 rounded-full bg-moko-purple/10 text-[#5b4032] font-bold text-sm active:scale-95 transition"
           >
             下一句 ›
           </button>
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-[#6b5040] mt-3">
           点字会单独读，标点符号不发声；「听读」会一句一句带你读。
         </p>
       </div>

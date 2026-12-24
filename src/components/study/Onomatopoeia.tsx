@@ -48,7 +48,7 @@ export function OnomatopoeiaModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
         <div className="text-6xl mb-3">{item.emoji}</div>
-        <div className="text-lg font-bold text-gray-500 mb-4">猜猜这是什么动物的声音？</div>
+        <div className="text-lg font-bold text-[#6b5040] mb-4">猜猜这是什么动物的声音？</div>
         <button
           onClick={playSound}
           className="rounded-2xl px-10 py-6 bg-gradient-to-r from-moko-yellow to-moko-orange text-white text-3xl font-black shadow-lg hover:scale-105 transition active:scale-95 mb-4"
@@ -66,8 +66,8 @@ export function OnomatopoeiaModule() {
           disabled={showAnswer}
           className={`mt-3 px-6 py-2 rounded-full font-bold text-sm transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
-              : 'bg-purple-600 text-white hover:scale-105'
+              ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
+              : 'bg-[#8a67ad] text-white hover:scale-105'
           }`}
         >
           {showAnswer ? '已显示' : '💡 显示答案'}
@@ -78,7 +78,7 @@ export function OnomatopoeiaModule() {
         >
           下一个 →
         </button>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           连对 <span className="font-bold text-moko-green">{streak}</span> 个 · 进度 {idx + 1}/
           {ONOMATOPOEIA.length}
         </div>

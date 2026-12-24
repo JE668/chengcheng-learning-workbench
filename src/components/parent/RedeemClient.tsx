@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 import { REWARD_TEMPLATES } from '@/lib/moko';
 import { EmptyState } from '@/components/EmptyState';
 
@@ -17,8 +17,8 @@ interface Wish {
   status: 'pending' | 'approved' | 'fulfilled';
 }
 const WISH_META: Record<Wish['status'], { label: string; cls: string }> = {
-  pending: { label: '待同意', cls: 'bg-gray-100 text-gray-500' },
-  approved: { label: '已同意', cls: 'bg-emerald-600 text-white' },
+  pending: { label: '待同意', cls: 'bg-[#f6e7d6] text-[#6b5040]' },
+  approved: { label: '已同意', cls: 'bg-[#3f8a6c] text-white' },
   fulfilled: { label: '已实现', cls: 'bg-moko-gold text-amber-950' },
 };
 
@@ -150,8 +150,8 @@ export function RedeemClient({ childId }: { childId: number }) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <ClayCard theme="violet" className="mb-6">
-        <h2 className="text-xl font-bold text-violet-900 mb-3">直接给孩子发奖励</h2>
+      <FeltCard theme="violet" className="mb-6">
+        <h2 className="text-xl font-bold text-[#5b4032] mb-3">直接给孩子发奖励</h2>
         {msg && (
           <div
             className={`mb-3 p-2 rounded-xl text-white font-bold text-center ${
@@ -165,51 +165,51 @@ export function RedeemClient({ childId }: { childId: number }) {
           <input
             value={reward}
             onChange={(e) => setReward(e.target.value)}
-            className="flex-1 rounded-2xl border-2 border-gray-200 px-4 py-2 focus:border-moko-pink outline-none"
+            className="flex-1 rounded-2xl border-2 border-[#f0dcc8] px-4 py-2 focus:border-moko-pink outline-none"
           />
           <input
             type="number"
             value={cost}
             onChange={(e) => setCost(Number(e.target.value))}
-            className="w-24 rounded-2xl border-2 border-gray-200 px-4 py-2 focus:border-moko-pink outline-none"
+            className="w-24 rounded-2xl border-2 border-[#f0dcc8] px-4 py-2 focus:border-moko-pink outline-none"
           />
-          <ClayButton variant="brand" onClick={create} disabled={creating}>
+          <FeltButton variant="brand" onClick={create} disabled={creating}>
             {creating ? '发放中…' : '发放'}
-          </ClayButton>
+          </FeltButton>
         </div>
         <div className="mt-3">
-          <div className="text-xs text-gray-500 mb-1.5">快捷模板（点一下填好奖励名和积分）：</div>
+          <div className="text-xs text-[#6b5040] mb-1.5">快捷模板（点一下填好奖励名和积分）：</div>
           <div className="flex flex-wrap gap-2">
             {REWARD_TEMPLATES.map((t) => (
               <button
                 key={t.name}
                 onClick={() => applyTemplate(t.name, t.cost)}
-                className="px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 hover:bg-moko-pink/20 hover:text-rose-600 transition"
+                className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#f6e7d6] text-[#6b5040] hover:bg-moko-pink/20 hover:text-[#b0523a] transition"
               >
                 {t.name} · {t.cost}分
               </button>
             ))}
           </div>
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {/* 🐷 愿望存钱罐 */}
-      <h2 className="text-2xl font-black text-violet-900 mb-3">愿望存钱罐 🐷</h2>
+      <h2 className="text-2xl font-black text-[#5b4032] mb-3">愿望存钱罐 🐷</h2>
       {loading && (
-        <ClayCard theme="violet" className="text-gray-500">
+        <FeltCard theme="violet" className="text-[#6b5040]">
           加载中…
-        </ClayCard>
+        </FeltCard>
       )}
       {loadError && !loading && (
-        <ClayCard theme="violet" className="text-rose-600 font-bold">
+        <FeltCard theme="violet" className="text-[#b0523a] font-bold">
           数据加载失败，请刷新页面重试
-        </ClayCard>
+        </FeltCard>
       )}
       <div className="space-y-3 mb-6">
         {wishes.map((w) => {
           const m = WISH_META[w.status];
           return (
-            <ClayCard
+            <FeltCard
               key={w.id}
               theme="violet"
               className="flex flex-col md:flex-row justify-between md:items-center gap-3"
@@ -218,85 +218,85 @@ export function RedeemClient({ childId }: { childId: number }) {
                 <span className="text-lg">💡</span>
                 <div>
                   <div className="font-bold text-lg">{w.text}</div>
-                  <div className="text-sm text-gray-500">{m.label}</div>
+                  <div className="text-sm text-[#6b5040]">{m.label}</div>
                 </div>
               </div>
               {w.status === 'pending' && (
                 <div className="flex gap-2">
-                  <ClayButton
+                  <FeltButton
                     variant="mint"
                     size="sm"
                     disabled={busyId !== null}
                     onClick={() => updateWish(w.id, 'approved')}
                   >
                     {busyId === w.id ? '处理中…' : '同意兑换目标'}
-                  </ClayButton>
-                  <ClayButton
+                  </FeltButton>
+                  <FeltButton
                     variant="gold"
                     size="sm"
                     disabled={busyId !== null}
                     onClick={() => updateWish(w.id, 'fulfilled')}
                   >
                     已实现
-                  </ClayButton>
+                  </FeltButton>
                 </div>
               )}
               {w.status === 'approved' && (
-                <ClayButton
+                <FeltButton
                   variant="gold"
                   size="sm"
                   disabled={busyId !== null}
                   onClick={() => updateWish(w.id, 'fulfilled')}
                 >
                   {busyId === w.id ? '处理中…' : '已实现'}
-                </ClayButton>
+                </FeltButton>
               )}
-            </ClayCard>
+            </FeltCard>
           );
         })}
         {!loading && !loadError && wishes.length === 0 && (
-          <ClayCard theme="violet" className="text-gray-500">
+          <FeltCard theme="violet" className="text-[#6b5040]">
             孩子还没往存钱罐里放愿望～
-          </ClayCard>
+          </FeltCard>
         )}
       </div>
 
-      <h2 className="text-2xl font-black text-violet-900 mb-3">兑换申请</h2>
+      <h2 className="text-2xl font-black text-[#5b4032] mb-3">兑换申请</h2>
       <div className="space-y-3">
         {items.map((r) => (
-          <ClayCard
+          <FeltCard
             key={r.id}
             theme="violet"
             className="flex flex-col md:flex-row justify-between md:items-center gap-3"
           >
             <div>
               <div className="font-bold text-lg">{r.reward_name}</div>
-              <div className="text-sm text-gray-500">
+              <div className="text-sm text-[#6b5040]">
                 -{r.cost} 积分 ·{' '}
                 {r.status === 'pending' ? '待审核' : r.status === 'approved' ? '已通过' : '已拒绝'}
               </div>
             </div>
             {r.status === 'pending' && (
               <div className="flex gap-2">
-                <ClayButton
+                <FeltButton
                   variant="mint"
                   size="sm"
                   disabled={busyId !== null}
                   onClick={() => update(r.id, 'approved')}
                 >
                   {busyId === r.id ? '处理中…' : '通过'}
-                </ClayButton>
-                <ClayButton
+                </FeltButton>
+                <FeltButton
                   variant="destructive"
                   size="sm"
                   disabled={busyId !== null}
                   onClick={() => update(r.id, 'rejected')}
                 >
                   拒绝
-                </ClayButton>
+                </FeltButton>
               </div>
             )}
-          </ClayCard>
+          </FeltCard>
         ))}
         {items.length === 0 && (
           <EmptyState

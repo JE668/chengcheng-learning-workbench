@@ -7,7 +7,7 @@ import { ALL_EN_WORDS } from '@/lib/study-data-en';
 import { CHARACTERS } from '@/lib/study-data/characters';
 import { SPLITS } from '@/lib/study-data/math';
 import { GRADE1_CHAR_UNITS } from '@/lib/study-data/units';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 
 type Mode = 'char' | 'math' | 'en' | 'ai';
 
@@ -211,15 +211,15 @@ export default function DictationPage() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <Link href="/tasks" className="text-violet-900 font-black no-underline">
+      <Link href="/tasks" className="text-[#5b4032] font-black no-underline">
         ‹ 返回任务
       </Link>
       <h1 className="page-title mt-2 mb-1">布置听写 / 口算 📝</h1>
-      <p className="text-gray-600 mb-4">
+      <p className="text-[#6b5040] mb-4">
         选好科目和内容，孩子端会用语音读出来，写完点「会了/还不会」，不会的自动进错题本。
       </p>
 
-      <ClayCard theme="purple" className="mb-4 p-4">
+      <FeltCard theme="purple" className="mb-4 p-4">
         <div className="flex gap-2 mb-4">
           {MODE_META_ENTRIES.map(([m, metaVal]) => (
             <button
@@ -229,14 +229,14 @@ export default function DictationPage() {
                 setPreview([]);
                 setUnit('');
               }}
-              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-purple-600 text-white' : 'bg-white text-violet-900 border-2 border-moko-purple/20'}`}
+              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-[#8a67ad] text-white' : 'bg-white text-[#5b4032] border-2 border-moko-purple/20'}`}
             >
               {metaVal.label}
             </button>
           ))}
         </div>
 
-        <p className="text-sm text-gray-600 mb-2">{meta.tip}</p>
+        <p className="text-sm text-[#6b5040] mb-2">{meta.tip}</p>
 
         {mode !== 'math' && mode !== 'ai' && (
           <textarea
@@ -244,7 +244,7 @@ export default function DictationPage() {
             onChange={(e) => setManual(e.target.value)}
             rows={4}
             placeholder={meta.placeholder}
-            className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-violet-900 font-bold"
+            className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] font-bold"
           />
         )}
 
@@ -257,8 +257,8 @@ export default function DictationPage() {
                   onClick={() => setAiSubject(s)}
                   className={`px-4 py-2 rounded-2xl font-black text-sm ${
                     aiSubject === s
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white text-violet-900 border-2 border-moko-purple/20'
+                      ? 'bg-[#8a67ad] text-white'
+                      : 'bg-white text-[#5b4032] border-2 border-moko-purple/20'
                   }`}
                 >
                   {AI_SUBJECT_META[s].label}
@@ -270,9 +270,9 @@ export default function DictationPage() {
               onChange={(e) => setAiContext(e.target.value)}
               rows={2}
               placeholder="补充要求（可不填）：比如「围绕第三单元的形近字」「出比大小应用题」「带情境的加法题」"
-              className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-violet-900 font-bold text-sm"
+              className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] font-bold text-sm"
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#6b5040]">
               AI 每次最多 5 题；需要配置 NVIDIA_API_KEY 才能生成，没配置会提示失败。
             </p>
           </div>
@@ -280,12 +280,12 @@ export default function DictationPage() {
 
         {mode === 'char' && (
           <div className="mt-3">
-            <label className="text-sm font-bold text-violet-900">
+            <label className="text-sm font-bold text-[#5b4032]">
               按单元一键听写：
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="ml-2 rounded-xl border-2 border-moko-purple/20 px-3 py-2 text-violet-900 font-bold bg-white"
+                className="ml-2 rounded-xl border-2 border-moko-purple/20 px-3 py-2 text-[#5b4032] font-bold bg-white"
               >
                 <option value="">不按单元（手动 / 随机）</option>
                 {GRADE1_CHAR_UNITS.map((u) => (
@@ -295,14 +295,14 @@ export default function DictationPage() {
                 ))}
               </select>
             </label>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-[#6b5040] mt-1">
               选好单元后点「随机生成」，自动按该单元生字/词语布置听写，和课本进度对齐～
             </p>
           </div>
         )}
 
         <div className="flex items-center gap-3 mt-3 flex-wrap">
-          <label className="text-sm font-bold text-violet-900">
+          <label className="text-sm font-bold text-[#5b4032]">
             {mode === 'ai' ? '题数（≤5）' : mode === 'math' ? '题数' : '随机抽数量'}：
             <input
               type="number"
@@ -316,90 +316,90 @@ export default function DictationPage() {
             />
           </label>
           {mode === 'ai' ? (
-            <ClayButton
+            <FeltButton
               onClick={generateAi}
               disabled={aiBusy}
               variant="violet"
               className="px-4 py-2 rounded-2xl font-black shadow hover:scale-105 transition disabled:opacity-50"
             >
               {aiBusy ? '🤖 AI 出题中…' : '🤖 让 AI 出题'}
-            </ClayButton>
+            </FeltButton>
           ) : (
             <>
-              <ClayButton
+              <FeltButton
                 onClick={onGenRandom}
                 variant="mint"
                 className="px-4 py-2 rounded-2xl font-black shadow hover:scale-105 transition"
               >
                 🎲 随机生成 {mode === 'math' ? '口算' : '内容'}
-              </ClayButton>
-              <ClayButton
+              </FeltButton>
+              <FeltButton
                 onClick={onPreview}
                 variant="outline"
-                className="px-4 py-2 rounded-2xl border-2 border-moko-violet text-violet-900 font-black hover:scale-105 transition"
+                className="px-4 py-2 rounded-2xl border-2 border-moko-violet text-[#5b4032] font-black hover:scale-105 transition"
               >
                 👀 预览
-              </ClayButton>
+              </FeltButton>
             </>
           )}
         </div>
-      </ClayCard>
+      </FeltCard>
 
       {preview.length > 0 && (
-        <ClayCard theme="purple" className="mb-4 p-4">
-          <h2 className="font-black text-violet-900 mb-2">预览（{preview.length} 题）</h2>
-          <ul className="text-sm text-gray-600 space-y-2 max-h-64 overflow-auto">
+        <FeltCard theme="purple" className="mb-4 p-4">
+          <h2 className="font-black text-[#5b4032] mb-2">预览（{preview.length} 题）</h2>
+          <ul className="text-sm text-[#6b5040] space-y-2 max-h-64 overflow-auto">
             {preview.map((it, i) => (
               <li key={i}>
                 {i + 1}. {it.prompt}
                 {it.options && it.options.length > 0 ? (
-                  <span className="text-gray-500">
+                  <span className="text-[#6b5040]">
                     {' '}
                     （
                     {it.options.map((o) => o.replace(/[ABCD][.、\s]*/, '').slice(0, 6)).join(' / ')}
                     … ✓{it.answer.slice(0, 8)}）
                   </span>
                 ) : mode === 'math' ? (
-                  <span className="text-gray-500"> = {it.answer}</span>
+                  <span className="text-[#6b5040]"> = {it.answer}</span>
                 ) : null}
               </li>
             ))}
           </ul>
-        </ClayCard>
+        </FeltCard>
       )}
 
-      <ClayCard theme="purple" className="mb-4 p-4 flex flex-wrap gap-3 items-end">
+      <FeltCard theme="purple" className="mb-4 p-4 flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[160px]">
-          <span className="text-sm font-bold text-violet-900">任务名称</span>
+          <span className="text-sm font-bold text-[#5b4032]">任务名称</span>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`${meta.label}（${preview.length || count} 题）`}
-            className="w-full mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-violet-900 font-bold"
+            className="w-full mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] font-bold"
           />
         </label>
         <label>
-          <span className="text-sm font-bold text-violet-900">积分</span>
+          <span className="text-sm font-bold text-[#5b4032]">积分</span>
           <input
             type="number"
             min={1}
             value={points}
             onChange={(e) => setPoints(Math.max(1, Number(e.target.value) || 1))}
-            className="w-20 mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-center text-violet-900 font-bold"
+            className="w-20 mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-center text-[#5b4032] font-bold"
           />
         </label>
-        <ClayButton
+        <FeltButton
           onClick={submit}
           disabled={busy}
           variant="gold"
           className="px-6 py-3 rounded-2xl font-black shadow hover:scale-105 transition disabled:opacity-50"
         >
           {busy ? '布置中…' : '📤 布置给孩子'}
-        </ClayButton>
-      </ClayCard>
+        </FeltButton>
+      </FeltCard>
 
       {msg && (
-        <div className="rounded-2xl p-3 bg-moko-gold/15 text-violet-900 font-bold text-center">
+        <div className="rounded-2xl p-3 bg-moko-gold/15 text-[#5b4032] font-bold text-center">
           {msg}
         </div>
       )}

@@ -45,7 +45,7 @@ function buildFeihuaItems(): QuizItem[] {
       items.push({
         prompt: (
           <span>
-            哪句诗里有「<b className="text-rose-600">{kw}</b>」字？
+            哪句诗里有「<b className="text-[#b0523a]">{kw}</b>」字？
           </span>
         ),
         speak: `哪句诗里有${kw}字`,
@@ -88,8 +88,8 @@ export function PoemFunModule() {
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 rounded-full font-bold text-sm active:scale-95 transition ${
               tab === t.key
-                ? 'bg-purple-600 text-white shadow'
-                : 'bg-white text-violet-900 border-2 border-moko-violet/30'
+                ? 'bg-[#8a67ad] text-white shadow'
+                : 'bg-white text-[#5b4032] border-2 border-moko-violet/30'
             }`}
           >
             {t.emoji} {t.label}
@@ -102,7 +102,7 @@ export function PoemFunModule() {
           items={pictureItems}
           subject="语文"
           color="bg-moko-purple"
-          textColor="text-violet-900"
+          textColor="text-[#5b4032]"
           autoSpeak="zh"
           moduleKey="poem-fun"
           variant="picture"
@@ -117,7 +117,7 @@ export function PoemFunModule() {
           items={[]}
           subject="语文"
           color="bg-moko-purple"
-          textColor="text-violet-900"
+          textColor="text-[#5b4032]"
           autoSpeak="zh"
           moduleKey="poem-fun"
           variant="order"
@@ -129,7 +129,7 @@ export function PoemFunModule() {
           items={feihuaItems}
           subject="语文"
           color="bg-moko-purple"
-          textColor="text-violet-900"
+          textColor="text-[#5b4032]"
           autoSpeak="zh"
           moduleKey="poem-fun"
           variant="feihua"

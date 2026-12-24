@@ -59,14 +59,14 @@ export function SimilarCharModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-cyan/30 text-center">
         <div className="text-5xl mb-2">{g.emoji}</div>
-        <div className="text-lg font-bold text-gray-500 mb-4">看看这一组：哪个是哪个？</div>
+        <div className="text-lg font-bold text-[#6b5040] mb-4">看看这一组：哪个是哪个？</div>
         <div className="flex items-center justify-center gap-8 mb-6">
           <button
             onClick={() => pick('a')}
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'a'
                 ? 'bg-moko-green text-white ring-4 ring-moko-green/30'
-                : 'bg-moko-cyan/10 text-sky-700 hover:bg-moko-cyan/20'
+                : 'bg-moko-cyan/10 text-[#2f6b8a] hover:bg-moko-cyan/20'
             }`}
           >
             {g.a}
@@ -75,8 +75,8 @@ export function SimilarCharModule() {
             onClick={() => pick('b')}
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'b'
-                ? 'bg-rose-600 text-white ring-4 ring-moko-rose/30'
-                : 'bg-moko-pink/10 text-rose-600 hover:bg-moko-pink/20'
+                ? 'bg-[#b0523a] text-white ring-4 ring-moko-rose/30'
+                : 'bg-moko-pink/10 text-[#b0523a] hover:bg-moko-pink/20'
             }`}
           >
             {g.b}
@@ -85,10 +85,10 @@ export function SimilarCharModule() {
         {picked && (
           <div className="space-y-2 mb-4 text-left">
             <div className="rounded-xl p-3 bg-moko-cyan/5 border border-moko-cyan/20">
-              <span className="font-bold text-sky-700">「{g.a}」</span>：{g.aMean}
+              <span className="font-bold text-[#2f6b8a]">「{g.a}」</span>：{g.aMean}
             </div>
             <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
-              <span className="font-bold text-rose-600">「{g.b}」</span>：{g.bMean}
+              <span className="font-bold text-[#b0523a]">「{g.b}」</span>：{g.bMean}
             </div>
           </div>
         )}
@@ -103,7 +103,7 @@ export function SimilarCharModule() {
         >
           下一组 →
         </button>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           连对 <span className="font-bold text-moko-green">{streak}</span> 组 · 进度 {idx + 1}/
           {SIMILAR_CHARS.length}
         </div>

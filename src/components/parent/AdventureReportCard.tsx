@@ -33,15 +33,15 @@ function LayerRow({ row }: { row: AdventureReport['layers'][number] }) {
       data-testid={'adv-layer-' + row.index}
       data-unlocked={row.unlocked ? '1' : '0'}
       data-claimed={row.claimed ? '1' : '0'}
-      className="rounded-2xl bg-gray-50 px-3 py-2"
+      className="rounded-2xl bg-[#fdf3e7] px-3 py-2"
     >
       <div className="flex items-center gap-2">
         <span className="w-5 shrink-0 text-center text-sm">{row.index}</span>
-        <span className="min-w-0 flex-1 truncate font-bold text-violet-900">
+        <span className="min-w-0 flex-1 truncate font-bold text-[#5b4032]">
           {row.title}
           {row.unlocked ? '' : ' 🔒'}
         </span>
-        <span className="shrink-0 text-xs text-gray-500">
+        <span className="shrink-0 text-xs text-[#6b5040]">
           {row.cleared}/{row.total} 关
         </span>
         <span className="shrink-0 text-sm text-moko-gold">
@@ -73,34 +73,34 @@ export default function AdventureReportCard({ report }: { report: AdventureRepor
       data-testid="adventure-report"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-bold text-violet-900">🗺️ 冒险地图进度</span>
-        <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-900">
+        <span className="font-bold text-[#5b4032]">🗺️ 冒险地图进度</span>
+        <span className="rounded-full bg-[#f3ecfa] px-3 py-1 text-xs font-bold text-[#5b4032]">
           已通关 {cleared}/{total}
         </span>
       </div>
 
       <div className="mb-3 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-moko-rose/10 py-2">
-          <div className="text-xl font-black text-violet-900" data-testid="adv-cleared">
+          <div className="text-xl font-black text-[#5b4032]" data-testid="adv-cleared">
             {cleared}
           </div>
-          <div className="text-[11px] text-gray-500">已通关关卡</div>
+          <div className="text-[11px] text-[#6b5040]">已通关关卡</div>
         </div>
         <div className="rounded-2xl bg-amber-50 py-2">
-          <div className="text-xl font-black text-violet-900" data-testid="adv-stars">
+          <div className="text-xl font-black text-[#5b4032]" data-testid="adv-stars">
             {stars}
           </div>
-          <div className="text-[11px] text-gray-500">累计星星 / {maxStars}</div>
+          <div className="text-[11px] text-[#6b5040]">累计星星 / {maxStars}</div>
         </div>
-        <div className="rounded-2xl bg-violet-50 py-2">
-          <div className="text-xl font-black text-violet-900" data-testid="adv-rewards">
+        <div className="rounded-2xl bg-[#f3ecfa] py-2">
+          <div className="text-xl font-black text-[#5b4032]" data-testid="adv-rewards">
             {claimedRewards}/{totalRewards}
           </div>
-          <div className="text-[11px] text-gray-500">层奖励已领</div>
+          <div className="text-[11px] text-[#6b5040]">层奖励已领</div>
         </div>
       </div>
 
-      <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-gray-100">
+      <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-[#f6e7d6]">
         <div
           className="h-full rounded-full bg-gradient-to-r from-moko-purple to-moko-pink"
           style={{ width: percent + '%' }}
@@ -113,8 +113,8 @@ export default function AdventureReportCard({ report }: { report: AdventureRepor
         ))}
       </ul>
 
-      <p className="mt-3 text-xs text-gray-500">
-        城堡繁荣度 <span className="font-bold text-violet-900">{prosperity}</span>
+      <p className="mt-3 text-xs text-[#6b5040]">
+        城堡繁荣度 <span className="font-bold text-[#5b4032]">{prosperity}</span>
         {report.nextTitle ? ' · 下一个：' + report.nextTitle : ' · 全部通关 🎉'}
       </p>
     </section>

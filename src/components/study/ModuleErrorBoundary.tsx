@@ -35,8 +35,8 @@ export class ModuleErrorBoundary extends Component<Props, State> {
       return (
         <div className="rounded-3xl p-8 bg-white shadow-lg border-2 border-red-200 text-center">
           <div className="text-6xl mb-3">🤖</div>
-          <h2 className="text-xl font-black text-gray-800 mb-2">萌可遇到了小问题</h2>
-          <p className="text-sm text-gray-500 mb-4">
+          <h2 className="text-xl font-black text-[#4f3a2c] mb-2">萌可遇到了小问题</h2>
+          <p className="text-sm text-[#6b5040] mb-4">
             {this.state.error?.message || '这个模块暂时无法加载，请重试'}
           </p>
           <div className="flex gap-3 justify-center">
@@ -48,12 +48,12 @@ export class ModuleErrorBoundary extends Component<Props, State> {
             </button>
             <Link
               href={`/study/${this.props.subject}`}
-              className="px-5 py-2.5 rounded-full bg-gray-100 text-gray-600 font-bold text-sm hover:bg-gray-200 transition"
+              className="px-5 py-2.5 rounded-full bg-[#f6e7d6] text-[#6b5040] font-bold text-sm hover:bg-[#f0e2d3] transition"
             >
               返回科目页
             </Link>
           </div>
-          <div className="mt-4 text-xs text-gray-500">
+          <div className="mt-4 text-xs text-[#6b5040]">
             模块: {this.props.moduleKey} · 错误详情已记录
           </div>
         </div>

@@ -10,7 +10,7 @@ import type { TalkKeywordGroup } from '@/lib/speech-content';
 import { SpeechMeter } from '@/components/study/SpeechMeter';
 import { TalkContentPanel } from '@/components/study/TalkContentPanel';
 import { recognizeSpeech } from '@/components/study/useRecorder';
-import { ClayCard, ClayButton } from '@/components/design-system';
+import { FeltCard, FeltButton } from '@/components/design-system';
 
 interface Scene {
   id: string;
@@ -216,54 +216,54 @@ export default function TalkPage() {
 
   return (
     <div className="relative max-w-3xl mx-auto min-h-screen p-4 fade-up">
-      <Link href="/study" className="text-sm text-rose-600 font-bold">
+      <Link href="/study" className="text-sm text-[#b0523a] font-bold">
         ‹ 返回学习
       </Link>
       <h1 className="page-title mt-2 mb-1">🗣️ 看图说话</h1>
-      <p className="text-gray-500 mb-4">
+      <p className="text-[#6b5040] mb-4">
         看看下面的图，试着说 3 句话吧！说给爸爸妈妈听，也可以录下来回放。
       </p>
 
-      <ClayCard theme="violet" className="text-center py-6">
+      <FeltCard theme="violet" className="text-center py-6">
         <div className="text-center">
           <div className="text-7xl mb-3">{scene.emoji}</div>
-          <div className="text-xl font-black text-violet-900 mb-4">场景：{scene.title}</div>
+          <div className="text-xl font-black text-[#5b4032] mb-4">场景：{scene.title}</div>
         </div>
         <div className="bg-moko-cyan/10 rounded-2xl p-4 mb-4">
-          <div className="text-sm text-gray-500 mb-2">小提示（照着这 3 个问题说就行）：</div>
-          <ul className="space-y-1 text-violet-900 font-bold">
+          <div className="text-sm text-[#6b5040] mb-2">小提示（照着这 3 个问题说就行）：</div>
+          <ul className="space-y-1 text-[#5b4032] font-bold">
             {scene.questions.map((q) => (
               <li key={q}>· {q}</li>
             ))}
           </ul>
         </div>
 
-        <label className="block text-sm text-gray-500 mb-1">
+        <label className="block text-sm text-[#6b5040] mb-1">
           我说的话（让爸爸妈妈帮忙记下来）：
         </label>
         <textarea
           value={said}
           onChange={(e) => setSaid(e.target.value)}
           placeholder="例如：小男孩在公园的草地上放风筝。"
-          className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-gray-700 focus:outline-none focus:border-moko-violet"
+          className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] focus:outline-none focus:border-moko-violet"
           rows={3}
         />
 
         <div className="flex flex-wrap gap-3 mt-4">
-          <ClayButton variant="brand" size="lg" onClick={readExample}>
+          <FeltButton variant="brand" size="lg" onClick={readExample}>
             🔊 听范文
-          </ClayButton>
+          </FeltButton>
           {!recording ? (
-            <ClayButton variant="brand" size="lg" onClick={startRec}>
+            <FeltButton variant="brand" size="lg" onClick={startRec}>
               🎤 开始录音
-            </ClayButton>
+            </FeltButton>
           ) : (
-            <ClayButton variant="destructive" size="lg" onClick={stopRec}>
+            <FeltButton variant="destructive" size="lg" onClick={stopRec}>
               ⏹ 停止录音
-            </ClayButton>
+            </FeltButton>
           )}
           {audioUrl && (
-            <ClayButton
+            <FeltButton
               variant="outline"
               size="lg"
               as="a"
@@ -272,7 +272,7 @@ export default function TalkPage() {
               rel="noreferrer"
             >
               ▶ 回放我的声音
-            </ClayButton>
+            </FeltButton>
           )}
         </div>
         {micError && <p className="text-sm text-red-500 mt-2">{micError}</p>}
@@ -286,12 +286,12 @@ export default function TalkPage() {
           />
           <SpeechMeter stats={stats} live={live} recording={recording} />
         </div>
-      </ClayCard>
+      </FeltCard>
 
       <div className="text-center mt-6">
-        <ClayButton variant="brand" size="xl" onClick={next}>
+        <FeltButton variant="brand" size="xl" onClick={next}>
           ➡ 换一个场景
-        </ClayButton>
+        </FeltButton>
       </div>
     </div>
   );

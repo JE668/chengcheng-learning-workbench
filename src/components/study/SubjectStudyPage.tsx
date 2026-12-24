@@ -51,10 +51,10 @@ export async function SubjectStudyPage({
 
   return (
     <div
-      className={`max-w-4xl mx-auto pb-28 fade-up bg-gradient-to-b ${theme.gradient} dark:${theme.gradientDark}`}
+      className={`mx-auto max-w-4xl rounded-[2rem] bg-gradient-to-b px-3 pb-28 pt-4 sm:px-5 ${theme.gradient}`}
     >
       <div className="flex items-center gap-3 mb-4">
-        <Link href="/study" className="text-violet-900 font-bold hover:underline">
+        <Link href="/study" className="text-[#5b4032] font-bold hover:underline">
           ‹ 学习首页
         </Link>
       </div>
@@ -63,10 +63,10 @@ export async function SubjectStudyPage({
           meta.label.startsWith('语文') ? '语文' : meta.label.startsWith('数学') ? '数学' : '英语'
         }
       />
-      <h1 className={`text-3xl font-black ${meta.color} mb-2`}>
+      <h1 className="mb-2 text-3xl font-black text-[#5b4032]">
         {meta.emoji} {meta.label}
       </h1>
-      <p className="text-gray-600 mb-6">{meta.sub}</p>
+      <p className="text-[#6b5040] mb-6">{meta.sub}</p>
 
       {unitsSection}
 
@@ -75,17 +75,17 @@ export async function SubjectStudyPage({
       {/* 趣味拓展（不在课本单元内的萌可主题模块） */}
       <section className="mb-8">
         <h2 className="section-title mb-3">{funTitle}</h2>
-        <p className="text-xs text-gray-500 mb-3">{funHint}</p>
+        <p className="text-xs text-[#6b5040] mb-3">{funHint}</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-3">
           {modules.filter(funFilter).map((m) => (
             <Link
               key={m.key}
               href={`/study/${subject}/${m.key}`}
-              className="rounded-2xl overflow-hidden shadow-lg border-2 border-moko-purple/10 bg-white hover:scale-[1.03] transition block"
+              className="block overflow-hidden rounded-2xl border-2 border-[#f0dcc8] bg-[#fffdf8] shadow-[0_4px_0_#ecd6c1] transition hover:-translate-y-0.5"
             >
               <ModuleCover subject={subject} moduleKey={m.key} emoji={m.emoji} color={m.color} />
               <div className="p-2.5 min-w-0">
-                <h3 className="text-sm font-black text-gray-800 truncate">{m.label}</h3>
+                <h3 className="text-sm font-black text-[#4f3a2c] truncate">{m.label}</h3>
                 <div className="mt-1">
                   <ModuleStars subject={subject} moduleKey={m.key} stars={starsMap.get(m.key)} />
                 </div>

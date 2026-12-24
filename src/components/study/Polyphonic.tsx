@@ -48,8 +48,8 @@ export function PolyphonicModule() {
 
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-violet/30 text-center">
         <div className="text-6xl mb-3">{item.emoji}</div>
-        <div className="text-lg font-bold text-gray-500 mb-4">这个字有几种读音？</div>
-        <div className="text-7xl font-black text-violet-900 mb-4 bg-moko-violet/5 rounded-2xl py-6">
+        <div className="text-lg font-bold text-[#6b5040] mb-4">这个字有几种读音？</div>
+        <div className="text-7xl font-black text-[#5b4032] mb-4 bg-moko-violet/5 rounded-2xl py-6">
           {item.char}
         </div>
         {showAnswer && (
@@ -60,10 +60,10 @@ export function PolyphonicModule() {
                 className="rounded-xl p-4 bg-gradient-to-r from-moko-pink/10 to-moko-rose/10 border border-moko-pink/20"
               >
                 <div className="flex items-center gap-3 mb-1">
-                  <span className="text-2xl font-black text-rose-600">{r.pinyin}</span>
-                  <span className="font-bold text-gray-700">「{r.meaning}」</span>
+                  <span className="text-2xl font-black text-[#b0523a]">{r.pinyin}</span>
+                  <span className="font-bold text-[#5b4032]">「{r.meaning}」</span>
                 </div>
-                <div className="text-sm text-gray-500">例：{r.example}</div>
+                <div className="text-sm text-[#6b5040]">例：{r.example}</div>
               </div>
             ))}
             <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow to-moko-orange text-white font-bold text-sm">
@@ -76,7 +76,7 @@ export function PolyphonicModule() {
           disabled={showAnswer}
           className={`mt-2 px-6 py-3 rounded-full font-black transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
           }`}
         >
@@ -88,7 +88,7 @@ export function PolyphonicModule() {
         >
           下一个 →
         </button>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           连对 <span className="font-bold text-moko-green">{streak}</span> 个 · 进度 {idx + 1}/
           {POLYPHONIC_CHARS.length}
         </div>

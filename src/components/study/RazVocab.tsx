@@ -75,15 +75,15 @@ export function RazVocabModule() {
       {/* Progress */}
       <div className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-purple/20">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600">
+          <span className="text-[#6b5040]">
             已学 <span className="font-bold text-moko-green">{learned.size}</span> /{' '}
             {RAZ_ALL_WORDS.length} 词
           </span>
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-[#6b5040]">
             连对 <span className="font-bold text-moko-green">{streak}</span>
           </span>
         </div>
-        <div className="h-2 bg-gray-100 rounded-full mt-2 overflow-hidden">
+        <div className="h-2 bg-[#f6e7d6] rounded-full mt-2 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-moko-purple to-moko-violet"
             style={{ width: `${(learned.size / RAZ_ALL_WORDS.length) * 100}%` }}
@@ -99,8 +99,8 @@ export function RazVocabModule() {
             onClick={() => pickCategory(cat)}
             className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
               category === cat
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                ? 'bg-[#8a67ad] text-white'
+                : 'bg-[#f6e7d6] text-[#6b5040] hover:bg-[#f0e2d3]'
             }`}
           >
             {cat} ({RAZ_VOCAB[cat].length})
@@ -111,12 +111,12 @@ export function RazVocabModule() {
       {/* Word Card */}
       <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
         <div className="text-7xl mb-4">{word.emoji}</div>
-        <div className="text-4xl font-black text-gray-800 mb-2">{word.word}</div>
-        {showAnswer && <div className="text-lg text-gray-500 mb-3">{word.cn}</div>}
+        <div className="text-4xl font-black text-[#4f3a2c] mb-2">{word.word}</div>
+        {showAnswer && <div className="text-lg text-[#6b5040] mb-3">{word.cn}</div>}
         {showAnswer && (
           <div className="rounded-xl p-3 bg-moko-purple/5 border border-moko-purple/20 mb-4">
-            <div className="text-sm text-gray-600">📖 {word.sentence}</div>
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-sm text-[#6b5040]">📖 {word.sentence}</div>
+            <div className="text-xs text-[#6b5040] mt-1">
               来自《
               {razBookTitle(word.book)}》
             </div>
@@ -134,7 +134,7 @@ export function RazVocabModule() {
           disabled={showAnswer}
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
-              ? 'bg-gray-200 text-gray-600 cursor-not-allowed'
+              ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
               : 'bg-gradient-to-r from-moko-cyan to-moko-blue text-white hover:scale-105'
           }`}
         >
@@ -147,7 +147,7 @@ export function RazVocabModule() {
           下一个 →
         </button>
 
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-[#6b5040]">
           进度 {(idx % words.length) + 1} / {words.length} · 类别: {category}
         </div>
       </div>

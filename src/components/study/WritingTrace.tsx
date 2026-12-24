@@ -50,8 +50,8 @@ export function WritingTraceModule() {
           <div className="flex items-center gap-3">
             <span className="text-3xl">{item.emoji}</span>
             <div>
-              <h3 className="text-xl font-black text-emerald-700">「{item.char}」字</h3>
-              <p className="text-sm text-gray-500">{item.rule}</p>
+              <h3 className="text-xl font-black text-[#2f6b55]">「{item.char}」字</h3>
+              <p className="text-sm text-[#6b5040]">{item.rule}</p>
             </div>
           </div>
           <button
@@ -79,7 +79,7 @@ export function WritingTraceModule() {
               {/* 字 */}
               <div className="absolute inset-0 flex items-center justify-center">
                 <span
-                  className={`text-72px font-black ${step === 0 ? 'text-gray-500' : 'text-emerald-700'}`}
+                  className={`text-72px font-black ${step === 0 ? 'text-[#6b5040]' : 'text-[#2f6b55]'}`}
                 >
                   {item.char}
                 </span>
@@ -95,7 +95,7 @@ export function WritingTraceModule() {
           </div>
         </div>
 
-        <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow/10 to-moko-orange/10 border border-moko-yellow/30 mb-4 text-sm text-gray-600">
+        <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow/10 to-moko-orange/10 border border-moko-yellow/30 mb-4 text-sm text-[#6b5040]">
           <span className="font-bold">💡 {item.tip}</span>
         </div>
 
@@ -105,7 +105,7 @@ export function WritingTraceModule() {
         >
           {step === 0 ? '👀 观察笔顺 →' : '✏️ 描红完成 →'}
         </button>
-        <div className="mt-2 text-xs text-gray-500 text-center">
+        <div className="mt-2 text-xs text-[#6b5040] text-center">
           已练习 <span className="font-bold text-moko-green">{streak}</span> / {WRITING_TIPS.length}{' '}
           字 · 进度 {idx + 1}/{WRITING_TIPS.length}
         </div>

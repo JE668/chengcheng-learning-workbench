@@ -80,10 +80,10 @@ function TracingCard({ char }: { char: string }) {
 
   return (
     <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/20">
-      <div className="text-center text-sm text-gray-500 mb-2">用手指或鼠标跟着写「{char}」</div>
+      <div className="text-center text-sm text-[#6b5040] mb-2">用手指或鼠标跟着写「{char}」</div>
       <canvas
         ref={canvasRef}
-        className="w-full h-48 rounded-xl bg-pink-50 touch-none cursor-crosshair"
+        className="w-full h-48 rounded-xl bg-[#fdeee9] touch-none cursor-crosshair"
         onMouseDown={start}
         onMouseMove={move}
         onMouseUp={end}
@@ -95,13 +95,13 @@ function TracingCard({ char }: { char: string }) {
       <div className="flex gap-2 mt-3">
         <button
           onClick={clear}
-          className="flex-1 py-2 rounded-full bg-gray-100 text-gray-600 font-bold text-sm"
+          className="flex-1 py-2 rounded-full bg-[#f6e7d6] text-[#6b5040] font-bold text-sm"
         >
           🧼 擦除重练
         </button>
         <button
           onClick={() => speakZh(char)}
-          className="flex-1 py-2 rounded-full bg-pink-600 text-white font-bold text-sm"
+          className="flex-1 py-2 rounded-full bg-[#b0523a] text-white font-bold text-sm"
         >
           🔊 读字
         </button>
@@ -122,8 +122,8 @@ export function TraceModule() {
             onClick={() => setTraceChar(c)}
             className={`w-10 h-10 rounded-full font-black text-lg transition ${
               traceChar === c
-                ? 'bg-rose-600 text-white'
-                : 'bg-white text-rose-600 border-2 border-moko-rose'
+                ? 'bg-[#b0523a] text-white'
+                : 'bg-white text-[#b0523a] border-2 border-moko-rose'
             }`}
           >
             {c}

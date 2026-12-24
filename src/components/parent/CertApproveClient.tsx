@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ClayButton } from '@/components/design-system';
+import { FeltButton } from '@/components/design-system';
 
 type Status = 'pending' | 'approved' | 'rejected';
 
@@ -34,21 +34,21 @@ export default function CertApproveClient({
     <div className="flex items-center gap-2">
       {status === 'pending' && (
         <>
-          <ClayButton variant="mint" size="sm" onClick={() => decide('approved')} disabled={busy}>
+          <FeltButton variant="mint" size="sm" onClick={() => decide('approved')} disabled={busy}>
             通过并颁发
-          </ClayButton>
-          <ClayButton
+          </FeltButton>
+          <FeltButton
             variant="destructive"
             size="sm"
             onClick={() => decide('rejected')}
             disabled={busy}
           >
             暂不通过
-          </ClayButton>
+          </FeltButton>
         </>
       )}
-      {status === 'approved' && <span className="text-emerald-700 font-bold">✅ 已颁发</span>}
-      {status === 'rejected' && <span className="text-gray-500 font-bold">🚫 未通过</span>}
+      {status === 'approved' && <span className="text-[#2f6b55] font-bold">✅ 已颁发</span>}
+      {status === 'rejected' && <span className="text-[#6b5040] font-bold">🚫 未通过</span>}
     </div>
   );
 }

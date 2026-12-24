@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 
 /**
  * 🤝 每日组队挑战面板（家长看板用，2026-10-17）：
@@ -71,16 +71,16 @@ export default function CoopChallengePanel() {
   };
 
   return (
-    <ClayCard theme="violet" className="mb-6">
-      <h2 className="text-xl font-black text-violet-900 mb-3">🤝 今日组队挑战</h2>
+    <FeltCard theme="violet" className="mb-6">
+      <h2 className="text-xl font-black text-[#5b4032] mb-3">🤝 今日组队挑战</h2>
       {!loaded ? (
-        <p className="text-gray-500 text-sm">加载中…</p>
+        <p className="text-[#6b5040] text-sm">加载中…</p>
       ) : challenge ? (
         <>
-          <p className="font-bold text-violet-900 mb-3">
+          <p className="font-bold text-[#5b4032] mb-3">
             {challenge.moduleLabel || challenge.moduleKey}
             {challenge.rewarded && (
-              <span className="ml-2 rounded-full bg-emerald-600 text-white text-xs font-black px-2 py-0.5">
+              <span className="ml-2 rounded-full bg-[#3f8a6c] text-white text-xs font-black px-2 py-0.5">
                 已达成，各 +5 星星币 🎉
               </span>
             )}
@@ -90,19 +90,21 @@ export default function CoopChallengePanel() {
               <div
                 key={ch.id}
                 className={`rounded-xl p-3 text-center border-2 ${
-                  ch.completed ? 'bg-moko-mint/10 border-moko-mint' : 'bg-gray-50 border-gray-200'
+                  ch.completed
+                    ? 'bg-moko-mint/10 border-moko-mint'
+                    : 'bg-[#fdf3e7] border-[#f0dcc8]'
                 }`}
               >
                 <div className="text-2xl mb-0.5">{ch.completed ? '✅' : '⏳'}</div>
-                <div className="font-bold text-violet-900 text-sm">{ch.name}</div>
-                <div className="text-xs text-gray-500">{ch.completed ? '完成啦' : '还没完成'}</div>
+                <div className="font-bold text-[#5b4032] text-sm">{ch.name}</div>
+                <div className="text-xs text-[#6b5040]">{ch.completed ? '完成啦' : '还没完成'}</div>
               </div>
             ))}
           </div>
         </>
       ) : (
         <>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-[#6b5040] mb-3">
             选一个模块，今天兄妹都完成它 → 每人 +5 星星币！孩子们在「萌可帮帮忙」页能看到彼此进度。
           </p>
           <div className="flex gap-2 flex-wrap">
@@ -111,7 +113,7 @@ export default function CoopChallengePanel() {
                 key={p.key}
                 disabled={busy}
                 onClick={() => launch(p.key, p.label)}
-                className="px-4 py-2 rounded-2xl bg-white border-2 border-moko-purple/20 text-violet-900 font-bold text-sm hover:bg-moko-violet/10 transition disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-white border-2 border-moko-purple/20 text-[#5b4032] font-bold text-sm hover:bg-moko-violet/10 transition disabled:opacity-50"
               >
                 {p.label}
               </button>
@@ -119,7 +121,7 @@ export default function CoopChallengePanel() {
           </div>
         </>
       )}
-      {msg && <p className="mt-3 text-sm font-bold text-rose-600">{msg}</p>}
-    </ClayCard>
+      {msg && <p className="mt-3 text-sm font-bold text-[#b0523a]">{msg}</p>}
+    </FeltCard>
   );
 }

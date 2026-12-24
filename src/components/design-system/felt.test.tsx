@@ -2,7 +2,8 @@ import '@testing-library/jest-dom/vitest';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { FeltCard, FELT_TONE_CLASS } from './FeltCard';
+import { FeltCard, FELT_TONE_CLASS, LEGACY_THEME_TO_TONE } from './FeltCard';
+import { FeltButton } from './FeltButton';
 import { FeltBadge } from './FeltBadge';
 import { FeltTag } from './FeltTag';
 
@@ -108,5 +109,67 @@ describe('FeltTag', () => {
       </FeltTag>
     );
     expect(screen.getByText('新')).not.toHaveClass('felt-stitched');
+  });
+});
+
+describe('FeltCard 迁移兼容', () => {
+  it('theme 走旧主题映射：gold→sand、cyan→sky、gradient-violet-purple→lilac', () => {
+    const { rerender } = render(<FeltCard theme="gold">金</FeltCard>);
+    expect(screen.getByText('金')).toHaveClass('felt-sand');
+    expect(screen.getByText('金')).not.toHaveClass('felt-cream');
+    rerender(<FeltCard theme="cyan">青</FeltCard>);
+    expect(screen.getByText('青')).toHaveClass('felt-sky');
+    rerender(<FeltCard theme="gradient-violet-purple">紫</FeltCard>);
+    expect(screen.getByText('紫')).toHaveClass('felt-lilac');
+  });
+
+  it('tone 优先于 theme，且映射表覆盖全部旧主题', () => {
+    render(
+      <FeltCard tone="mint" theme="gold">
+        优先级
+      </FeltCard>
+    );
+    const card = screen.getByText('优先级');
+    expect(card).toHaveClass('felt-mint');
+    expect(card).not.toHaveClass('felt-sand');
+    expect(Object.keys(LEGACY_THEME_TO_TONE).length).toBeGreaterThanOrEqual(18);
+    for (const tone of Object.values(LEGACY_THEME_TO_TONE)) {
+      expect(FELT_TONE_CLASS[tone]).toBeTruthy();
+    }
+  });
+
+  it('hoverable 追加抬起反馈，默认不加', () => {
+    const { rerender } = render(<FeltCard>静</FeltCard>);
+    expect(screen.getByText('静').className).not.toContain('hover:-translate-y-0.5');
+    rerender(<FeltCard hoverable>动</FeltCard>);
+    expect(screen.getByText('动').className).toContain('hover:-translate-y-0.5');
+  });
+});
+
+describe('FeltButton', () => {
+  it('默认 brand：杏色渐变 + 暖棕字 + 硬阴影，不是紫色', () => {
+    render(<FeltButton>保存</FeltButton>);
+    const btn = screen.getByRole('button', { name: '保存' });
+    expect(btn.className).toContain('from-[#f8b27a]');
+    expect(btn.className).toContain('text-[#4a2c1c]');
+    expect(btn.className).not.toContain('moko-violet');
+  });
+
+  it('outline 变体是白底暖边；href 渲染成链接', () => {
+    render(
+      <FeltButton variant="outline" href="/castle">
+        去城堡
+      </FeltButton>
+    );
+    const link = screen.getByRole('link', { name: '去城堡' });
+    expect(link).toHaveAttribute('href', '/castle');
+    expect(link.className).toContain('border-[#ecd6c1]');
+  });
+
+  it('loading 时有 aria-busy 且禁用', () => {
+    render(<FeltButton loading>提交</FeltButton>);
+    const btn = screen.getByRole('button');
+    expect(btn).toHaveAttribute('aria-busy', 'true');
+    expect(btn).toBeDisabled();
   });
 });

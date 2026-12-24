@@ -4,7 +4,7 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ClayCard, ClayButton, ClayInput } from '@/components/design-system';
+import { FeltCard, FeltButton, ClayInput } from '@/components/design-system';
 import { useMountEffect } from '@/lib/use-mount-effect';
 import { prandAt } from '@/lib/deco-random';
 
@@ -99,7 +99,7 @@ export default function LoginPage() {
     <div
       className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
       style={{
-        background: 'linear-gradient(160deg, #fce4ec 0%, #f3e5f5 30%, #e8eaf6 60%, #e0f2fe 100%)',
+        background: 'linear-gradient(160deg, #fff6ec 0%, #ffe9d2 55%, #fbdcc6 100%)',
       }}
     >
       {/* 浮动萌可装饰 */}
@@ -162,28 +162,28 @@ export default function LoginPage() {
         ))}
       </div>
 
-      <ClayCard theme="violet" className="relative z-10 p-8 md:p-10 w-full max-w-md text-center">
+      <FeltCard tone="cream" className="relative z-10 w-full max-w-md p-8 text-center md:p-10">
         {/* 乐美欢迎头像 */}
         <div className="relative mx-auto mb-5 w-32 h-32">
-          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-moko-pink to-moko-purple opacity-20 animate-pulse" />
+          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#ffe3c8] to-[#ffd1ad] opacity-60 animate-pulse" />
           <img
             src="/moko/lemei.webp"
             alt="乐美"
             width={112}
             height={112}
-            className="absolute left-2 top-2 h-28 w-28 rounded-full border-4 border-moko-pink object-cover shadow-lg z-10"
+            className="absolute left-2 top-2 h-28 w-28 rounded-full border-4 border-[#f2a66a] object-cover shadow-lg z-10"
             decoding="async"
           />
           <span className="absolute -bottom-1 -right-1 text-3xl z-20">👑</span>
         </div>
 
-        <h1 className="text-3xl font-black text-violet-900 mb-1">程程学习工作台</h1>
-        <p className="text-rose-600 font-bold text-sm mb-6">和奇妙萌可一起学习吧 ✨</p>
+        <h1 className="text-3xl font-black text-[#5b4032] mb-1">程程学习工作台</h1>
+        <p className="text-[#b0523a] font-bold text-sm mb-6">和奇妙萌可一起学习吧 ✨</p>
 
         {/* 快速选择：家长 / 孩子 */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           {USERS.map((u) => (
-            <ClayButton
+            <FeltButton
               key={u.username}
               onClick={() => quickLogin(u.username)}
               variant={username === u.username ? 'brand' : 'outline'}
@@ -192,7 +192,7 @@ export default function LoginPage() {
             >
               <span className="text-3xl">{u.emoji}</span>
               <span className="font-bold text-sm">{u.label}</span>
-            </ClayButton>
+            </FeltButton>
           ))}
         </div>
 
@@ -221,11 +221,11 @@ export default function LoginPage() {
               {error}
             </p>
           )}
-          <ClayButton type="submit" variant="brand" size="xl" fullWidth loading={loading}>
+          <FeltButton type="submit" variant="brand" size="xl" fullWidth loading={loading}>
             ✨ 进入学习世界
-          </ClayButton>
+          </FeltButton>
         </form>
-      </ClayCard>
+      </FeltCard>
     </div>
   );
 }

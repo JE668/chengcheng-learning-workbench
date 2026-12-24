@@ -61,12 +61,12 @@ export default function Nav({ user }: { user: User }) {
         aria-label={label}
         className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl text-lg font-bold transition ${
           active
-            ? 'bg-white text-rose-600 clay-nav-item-active scale-105'
-            : 'text-white/90 hover:bg-white/20 clay-nav-item'
+            ? 'bg-white text-[#b0523a] shadow-[0_3px_0_#ecd6c1] scale-105'
+            : 'text-[#6b5040] hover:bg-white/60'
         }`}
       >
         {moko ? (
-          <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-white/30">
+          <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-[#f3d9c2]">
             <Image
               src={moko.img}
               alt={label}
@@ -89,20 +89,20 @@ export default function Nav({ user }: { user: User }) {
       {/* desktop sidebar。flex-shrink-0：外层 flex 行里 main 的宽内容
           （跑马灯 max-content 轨道等）不得压缩侧栏——曾导致文字竖排。
           clay-dark：深色黏土表面（方案 A 全站统一质感的深色变体）。 */}
-      <aside className="hidden md:flex flex-col flex-shrink-0 w-56 lg:w-64 h-screen sticky top-0 bg-gradient-to-b from-moko-purple to-moko-violet p-4 text-white clay-dark">
+      <aside className="hidden md:flex flex-col flex-shrink-0 w-56 lg:w-64 h-screen sticky top-0 border-r-2 border-[#f0dcc8] bg-gradient-to-b from-[#fff3e2] via-[#ffe9d2] to-[#ffdcc2] p-4 text-[#5b4032]">
         <div className="flex items-center gap-3 mb-8 px-2">
           <Image
             src="/moko/lemei.webp"
             alt="logo"
             width={48}
             height={48}
-            className="w-12 h-12 rounded-full object-cover shadow-[0_4px_12px_rgba(88,28,135,0.5),inset_0_2px_6px_rgba(255,255,255,0.6)] ring-2 ring-white/40"
+            className="w-12 h-12 rounded-full border-2 border-[#f2a66a] object-cover shadow-[0_3px_0_#ecd6c1]"
             sizes="48px"
             loading="eager"
           />
           <div>
             <div className="font-bold text-xl leading-tight">程程学习工作台</div>
-            <p className="text-xs opacity-80">
+            <p className="text-xs text-[#8a6a55]">
               {user.displayName} · {isParent ? '爸爸妈妈' : '小朋友'}
             </p>
           </div>
@@ -113,7 +113,7 @@ export default function Nav({ user }: { user: User }) {
           ))}
         </nav>
         <form action={logoutAction} method="POST" onSubmit={clearSwCaches}>
-          <button className="w-full text-left flex items-center gap-3 px-4 py-3 rounded-2xl text-white/90 hover:bg-white/20">
+          <button className="w-full text-left flex items-center gap-3 px-4 py-3 rounded-2xl text-[#6b5040] hover:bg-white/60">
             <span>🚪</span>
             <span>退出</span>
           </button>
@@ -123,7 +123,7 @@ export default function Nav({ user }: { user: User }) {
       {/* mobile bottom bar */}
       {isParent ? (
         /* 家长端入口少，全部显示+退出 */
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-gradient-to-r from-moko-purple to-moko-violet px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t-2 border-[#f0dcc8] bg-[#fff6ec] px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-4px_16px_-8px_rgba(150,96,66,0.3)]">
           <div className="flex gap-1 overflow-x-auto no-scrollbar">
             {parentLinks.map((l) => {
               const active = pathname === l.href || pathname.startsWith(l.href + '/');
@@ -132,7 +132,7 @@ export default function Nav({ user }: { user: User }) {
                   key={l.href}
                   href={l.href}
                   aria-label={l.label}
-                  className={`flex flex-col items-center justify-center flex-shrink-0 w-14 py-1.5 rounded-2xl transition tap ${active ? 'bg-white text-rose-600 shadow' : 'text-white/90 hover:bg-white/15'}`}
+                  className={`flex flex-col items-center justify-center flex-shrink-0 w-14 py-1.5 rounded-2xl transition tap ${active ? 'bg-[#ffe3c8] text-[#8a4a1f] shadow-[0_2px_0_#e8bfa0]' : 'text-[#6b5040] hover:bg-white/60'}`}
                 >
                   <span className="text-2xl leading-none">{l.icon}</span>
                 </Link>
@@ -146,7 +146,7 @@ export default function Nav({ user }: { user: User }) {
             >
               <button
                 aria-label="退出"
-                className="flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-white/90 hover:bg-white/15 tap"
+                className="flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-[#6b5040] hover:bg-white/60 tap"
               >
                 <span className="text-2xl leading-none">🚪</span>
               </button>
@@ -156,7 +156,7 @@ export default function Nav({ user }: { user: User }) {
       ) : (
         /* 孩子端：5 高频 + 更多按钮 */
         <>
-          <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-gradient-to-r from-moko-purple to-moko-violet px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]">
+          <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t-2 border-[#f0dcc8] bg-[#fff6ec]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-4px_16px_-8px_rgba(150,96,66,0.3)] backdrop-blur-sm">
             <div className="flex gap-1 justify-around">
               {childPrimary.map((entry) => {
                 const active = pathname === entry.href || pathname.startsWith(entry.href + '/');
@@ -180,15 +180,15 @@ export default function Nav({ user }: { user: User }) {
               <div className="absolute inset-0 bg-black/40" />
               {/* 抽屉面板 */}
               <div
-                className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-moko-purple to-moko-violet rounded-t-3xl p-5 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-2xl animate-slide-up"
+                className="absolute bottom-0 inset-x-0 rounded-t-3xl border-t-2 border-[#f0dcc8] bg-gradient-to-t from-[#fff3e2] to-[#fff6ec] p-5 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-2xl animate-slide-up text-[#5b4032]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-white font-black text-lg">🧩 更多功能</span>
+                  <span className="text-[#5b4032] font-black text-lg">🧩 更多功能</span>
                   <button
                     onClick={() => setMoreOpen(false)}
                     aria-label="关闭更多功能"
-                    className="w-8 h-8 rounded-full bg-white/20 text-white font-bold text-lg flex items-center justify-center tap"
+                    className="w-8 h-8 rounded-full bg-white text-[#6b5040] font-bold text-lg flex items-center justify-center ring-1 ring-[#f0dcc8] tap"
                   >
                     ✕
                   </button>
@@ -201,9 +201,9 @@ export default function Nav({ user }: { user: User }) {
                         key={entry.href}
                         href={entry.href}
                         onClick={() => setMoreOpen(false)}
-                        className={`flex flex-col items-center justify-center py-3 rounded-2xl transition tap ${active ? 'bg-white/30 text-white shadow' : 'text-white/90 hover:bg-white/15'}`}
+                        className={`flex flex-col items-center justify-center py-3 rounded-2xl transition tap ${active ? 'bg-[#ffe3c8] text-[#8a4a1f] shadow' : 'text-[#6b5040] hover:bg-white/60'}`}
                       >
-                        <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 mb-1">
+                        <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-[#ecd6c1] mb-1">
                           <Image
                             src={entry.moko.img}
                             alt={entry.label}
@@ -227,7 +227,7 @@ export default function Nav({ user }: { user: User }) {
                   >
                     <button
                       aria-label="退出"
-                      className="flex flex-col items-center justify-center py-3 rounded-2xl text-white/60 hover:bg-white/15 tap"
+                      className="flex flex-col items-center justify-center py-3 rounded-2xl text-[#8a7565] hover:bg-white/60 tap"
                     >
                       <span className="text-3xl">🚪</span>
                       <span className="text-[11px] font-bold mt-1">退出</span>

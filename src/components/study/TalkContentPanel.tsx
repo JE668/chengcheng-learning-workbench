@@ -33,8 +33,8 @@ export function TalkContentPanel({
       className="mt-4 rounded-2xl bg-white/80 p-3 text-left ring-1 ring-amber-200"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-black text-violet-900">🔍 说得对不对</p>
-        <span data-testid="talk-clauses" className="text-xs font-bold text-gray-500 tabular-nums">
+        <p className="text-sm font-black text-[#5b4032]">🔍 说得对不对</p>
+        <span data-testid="talk-clauses" className="text-xs font-bold text-[#6b5040] tabular-nums">
           {checking ? '正在听…' : '说了 ' + content.clauses + ' 句'}
         </span>
       </div>
@@ -45,7 +45,7 @@ export function TalkContentPanel({
             <span data-testid="talk-content-stars" data-stars={content.stars} className="text-lg">
               {'⭐'.repeat(content.stars) + '☆'.repeat(3 - content.stars)}
             </span>
-            <span data-testid="talk-content-verdict" className="text-sm font-black text-violet-900">
+            <span data-testid="talk-content-verdict" className="text-sm font-black text-[#5b4032]">
               {contentVerdict(content)}
             </span>
           </div>
@@ -57,7 +57,7 @@ export function TalkContentPanel({
                 data-hit={content.hits[i] ? '1' : '0'}
                 className={
                   'flex items-start gap-1.5 text-xs ' +
-                  (content.hits[i] ? 'text-emerald-700' : 'text-gray-500')
+                  (content.hits[i] ? 'text-[#2f6b55]' : 'text-[#6b5040]')
                 }
               >
                 <span aria-hidden>{content.hits[i] ? '✅' : '⬜'}</span>
@@ -67,18 +67,18 @@ export function TalkContentPanel({
           </ul>
           <ul className="mt-2 space-y-1">
             {content.tips.map((tip, i) => (
-              <li key={i} data-testid={'talk-content-tip-' + i} className="text-xs text-gray-600">
+              <li key={i} data-testid={'talk-content-tip-' + i} className="text-xs text-[#6b5040]">
                 · {tip}
               </li>
             ))}
           </ul>
-          <p data-testid="talk-heard" className="mt-2 text-[11px] text-gray-500 break-all">
+          <p data-testid="talk-heard" className="mt-2 text-[11px] text-[#6b5040] break-all">
             {fromSpeech ? '我听到的是：' : '记下来的话：'}
             {content.normalized}
           </p>
         </>
       ) : (
-        <p data-testid="talk-content-hint" className="mt-2 text-xs text-gray-500">
+        <p data-testid="talk-content-hint" className="mt-2 text-xs text-[#6b5040]">
           {checking
             ? '正在听你说，说完点「停止录音」再来看结果。'
             : '录完会自动检查；也可以让爸爸妈妈把你说的话记在下面，一样能检查。'}

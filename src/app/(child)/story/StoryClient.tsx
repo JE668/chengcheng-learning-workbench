@@ -8,7 +8,7 @@ import { mokoCollectionByName } from '@/lib/moko-collection';
 import { playTtsEnd, prefetchStaticAudio } from '@/lib/speak';
 import { CaptureMoment, type CapturePayload } from '@/components/CaptureMoment';
 import { useOfflineStore } from '@/lib/stores';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 import Image from 'next/image';
 import Link from 'next/link';
 import { recordTagMisses } from '@/lib/game-tags-log';
@@ -519,7 +519,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
     }
 
     return (
-      <ClayCard key={c.id} theme={chapterTheme(c.gradient)} className="p-5">
+      <FeltCard key={c.id} theme={chapterTheme(c.gradient)} className="p-5">
         <StoryChapterHeader
           chapter={c}
           index={i}
@@ -560,7 +560,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
           onNarrate={() => void startNarration(c)}
           onCapture={() => void capture(c.id)}
         />
-      </ClayCard>
+      </FeltCard>
     );
   }
 
@@ -595,7 +595,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
       )}
 
       {toast && (
-        <div className="mb-5 rounded-2xl p-3 text-center font-bold bg-moko-rose/10 text-rose-700 border-2 border-moko-rose/20">
+        <div className="mb-5 rounded-2xl border-2 border-[#f3c9b8] bg-[#fdeee9] p-3 text-center font-bold text-[#9a4632]">
           {toast}
         </div>
       )}
@@ -610,7 +610,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
           return (
             <section
               data-testid="story-next"
-              className="mb-6 rounded-3xl p-5 bg-gradient-to-br from-violet-700 to-purple-800 text-white shadow-xl ring-2 ring-white/40"
+              className="mb-6 rounded-3xl border-2 border-[#f3d9c2] bg-[linear-gradient(135deg,#fff3e2,#ffe3c8)] p-5 text-[#5b4032] shadow-[0_6px_0_#ecd6c1]"
             >
               <p className="text-xs font-bold text-amber-100">
                 🎯 下一只待捕捉 · 第 {progress.nextIndex + 1} 集
@@ -631,10 +631,10 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-black">{nextChapter.title}</p>
-                  <p className="text-sm text-violet-50">
+                  <p className="text-sm text-[#6b5040]">
                     读完故事、答对题、点亮四块星光，就能捕捉 {nextChapter.mokoName}。
                   </p>
-                  <p className="mt-1 text-xs font-bold text-amber-100">
+                  <p className="mt-1 text-xs font-bold text-[#9a5a28]">
                     已捕捉 {progress.captured.length} / {progress.total}
                   </p>
                 </div>
@@ -644,7 +644,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                   <Link
                     href={nextMod.href}
                     data-testid="story-next-study"
-                    className="rounded-2xl px-4 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
+                    className="rounded-2xl bg-[#f6c56b] px-4 py-2 text-sm font-black text-[#4a2c1c] shadow-[0_3px_0_#d9a648] transition hover:scale-105"
                   >
                     先去「{nextMod.label}」拿一颗⭐
                   </Link>
@@ -653,12 +653,12 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                     type="button"
                     data-testid="story-next-open"
                     onClick={() => void toggleOpen(nextChapter)}
-                    className="rounded-2xl px-5 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
+                    className="rounded-2xl bg-[#f6c56b] px-5 py-2 text-sm font-black text-[#4a2c1c] shadow-[0_3px_0_#d9a648] transition hover:scale-105"
                   >
                     {nextOpen ? '收起这一集' : '读这一集'}
                   </button>
                 )}
-                <span className="self-center text-xs font-bold text-amber-100">
+                <span className="self-center text-xs font-bold text-[#9a5a28]">
                   捕捉券还有 {progress.tickets} 张
                 </span>
               </div>
@@ -676,14 +676,14 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
           const head = (
             <div className="flex items-center gap-2">
               <span className="text-2xl">{g.icon}</span>
-              <h2 className="text-lg font-black text-violet-900">{g.label}</h2>
+              <h2 className="text-lg font-black text-[#5b4032]">{g.label}</h2>
               <span
                 data-testid={'story-series-count-' + g.cat}
-                className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-violet-900/70 ring-1 ring-violet-200"
+                className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-[#5b4032] ring-1 ring-[#e3d6ec]"
               >
                 已捕捉 {g.captured} / {g.items.length}
               </span>
-              <span className="ml-auto text-xs font-bold text-violet-900/60">{stateText}</span>
+              <span className="ml-auto text-xs font-bold text-[#5b4032]">{stateText}</span>
             </div>
           );
           if (state === 'locked') {
@@ -692,7 +692,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                 key={g.cat}
                 data-testid={'story-series-' + g.cat}
                 data-state={state}
-                className="rounded-2xl bg-white/60 p-3 ring-1 ring-violet-100"
+                className="rounded-2xl bg-white/60 p-3 ring-1 ring-[#e3d6ec]"
               >
                 <summary className="cursor-pointer list-none">{head}</summary>
                 <div className="mt-3 space-y-4">
@@ -716,9 +716,9 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
       {progress.captured.length > 0 && (
         <details
           data-testid="story-collection"
-          className="mt-8 rounded-3xl bg-white/70 p-4 ring-1 ring-violet-100"
+          className="mt-8 rounded-3xl bg-white/70 p-4 ring-1 ring-[#e3d6ec]"
         >
-          <summary className="cursor-pointer font-black text-violet-900">
+          <summary className="cursor-pointer font-black text-[#5b4032]">
             🖼️ 已捕捉的萌可（{progress.captured.length} 只）
           </summary>
           <div className="mt-3 grid grid-cols-4 sm:grid-cols-6 gap-3">
@@ -744,7 +744,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                       {c.emoji}
                     </span>
                   )}
-                  <span className="mt-1 text-center text-[11px] font-bold leading-tight text-violet-900">
+                  <span className="mt-1 text-center text-[11px] font-bold leading-tight text-[#5b4032]">
                     {c.mokoName}
                   </span>
                 </div>

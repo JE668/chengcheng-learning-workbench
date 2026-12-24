@@ -10,10 +10,10 @@ export function TextComprehensionModule() {
       READING_PASSAGES.map((p) => ({
         prompt: (
           <div className="space-y-2">
-            <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-gray-700 leading-relaxed">
+            <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-[#5b4032] leading-relaxed">
               📖 {p.passage}
             </div>
-            <div className="font-black text-violet-900">
+            <div className="font-black text-[#5b4032]">
               {p.emoji} {p.question}
             </div>
           </div>
@@ -31,7 +31,7 @@ export function TextComprehensionModule() {
       items={items}
       subject="语文"
       color="bg-moko-purple"
-      textColor="text-violet-900"
+      textColor="text-[#5b4032]"
       autoSpeak="zh"
       moduleKey="reading"
     />

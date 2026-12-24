@@ -4,7 +4,7 @@
 // 会把全部 ~110KB 数据打进 chunk，见拆分前的 ChineseModules 原注释）。
 
 import { useState } from 'react';
-import { ClayButton } from '@/components/design-system';
+import { FeltButton } from '@/components/design-system';
 import { POEMS, type PoemItem } from '@/lib/study-data/poems';
 import { speakZh } from '@/lib/speak';
 import { RepeatMachine } from '@/components/study/RepeatMachine';
@@ -63,9 +63,9 @@ function PoemCard({ item }: { item: PoemItem }) {
     <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-purple/20 to-moko-pink/20 shadow-lg border-2 border-moko-purple/20">
       <div className="flex items-center justify-between mb-2">
         <h3 className="section-title">{item.title}</h3>
-        <span className="text-xs text-gray-500">{item.author}</span>
+        <span className="text-xs text-[#6b5040]">{item.author}</span>
       </div>
-      <p className="text-lg leading-loose text-gray-700 font-medium">
+      <p className="text-lg leading-loose text-[#5b4032] font-medium">
         {item.lines.map((l, i) => (
           <span key={i}>
             {l}
@@ -76,14 +76,14 @@ function PoemCard({ item }: { item: PoemItem }) {
       {/* ⚠️ 原来是 `flex` + 朗读按钮 `fullWidth`：w-full 会把 flex 容器占满，
           右边「我来背诵」被挤成一条竖排文字（截图里才看出来）。改成两列等宽网格。 */}
       <div className="grid grid-cols-2 gap-2 mt-3">
-        <ClayButton
+        <FeltButton
           variant="violet"
           size="sm"
           fullWidth
           onClick={() => speakZh(item.lines.join(''))}
         >
           🔊 朗读古诗
-        </ClayButton>
+        </FeltButton>
         {recording ? (
           <button
             onClick={stopRecite}
@@ -94,7 +94,7 @@ function PoemCard({ item }: { item: PoemItem }) {
         ) : (
           <button
             onClick={startRecite}
-            className="flex-1 py-2 rounded-full font-bold text-sm transition bg-rose-600 text-white"
+            className="flex-1 py-2 rounded-full font-bold text-sm transition bg-[#b0523a] text-white"
           >
             🎙️ 我来背诵
           </button>
@@ -103,7 +103,7 @@ function PoemCard({ item }: { item: PoemItem }) {
       {micError && <p className="text-xs text-red-400 mt-2">{micError}</p>}
       {audioUrl && (
         <div className="mt-2 rounded-xl bg-white/60 p-2">
-          <p className="text-xs text-gray-500 mb-1">▶ 回放我的背诵：</p>
+          <p className="text-xs text-[#6b5040] mb-1">▶ 回放我的背诵：</p>
           {}
           <audio controls src={audioUrl} className="w-full" />
         </div>
@@ -117,7 +117,7 @@ function PoemCard({ item }: { item: PoemItem }) {
           {reciteScore > 0 ? (
             <>
               <div className="text-2xl">{stars}</div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-[#6b5040] mt-1">
                 {reciteScore >= 3
                   ? '背得真好！爱心萌可给你点赞！'
                   : reciteScore >= 2
@@ -126,12 +126,12 @@ function PoemCard({ item }: { item: PoemItem }) {
               </p>
             </>
           ) : (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#6b5040]">
               这次没太听清～ 对着麦克风大声、慢慢地再读一遍试试！
             </p>
           )}
           {reciteText && (
-            <p className="text-[11px] text-gray-500 mt-1 break-all">我听到的是：{reciteText}</p>
+            <p className="text-[11px] text-[#6b5040] mt-1 break-all">我听到的是：{reciteText}</p>
           )}
         </div>
       )}
@@ -151,7 +151,7 @@ function PoemCard({ item }: { item: PoemItem }) {
           提供「逐句 听范读→我来读→对比听」的精练闭环。默认收起，
           想精练某一句的孩子点开。 */}
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-bold text-violet-900 select-none">
+        <summary className="cursor-pointer text-sm font-bold text-[#5b4032] select-none">
           🔁 逐句复读机（想精练哪句点哪句）
         </summary>
         <div className="mt-2 space-y-3">
@@ -170,7 +170,7 @@ export function PoemModule() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-[#6b5040]">
           第 {idx + 1} / {POEMS.length} 首 · 一首一首读，慢慢来
         </div>
         <ModuleStars subject="chinese" moduleKey="poems" />
@@ -179,13 +179,13 @@ export function PoemModule() {
       <div className="flex justify-center gap-3">
         <button
           onClick={() => setIdx((i) => (i - 1 + POEMS.length) % POEMS.length)}
-          className="rounded-2xl px-5 py-2 bg-white shadow text-violet-900 font-black hover:scale-105 transition"
+          className="rounded-2xl px-5 py-2 bg-white shadow text-[#5b4032] font-black hover:scale-105 transition"
         >
           ‹ 上一首
         </button>
         <button
           onClick={() => setIdx((i) => (i + 1) % POEMS.length)}
-          className="rounded-2xl px-5 py-2 bg-rose-600 text-white font-black shadow hover:scale-105 transition"
+          className="rounded-2xl px-5 py-2 bg-[#b0523a] text-white font-black shadow hover:scale-105 transition"
         >
           下一首 ›
         </button>

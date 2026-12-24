@@ -46,8 +46,10 @@ const ROUTE_BUDGET_KB = {
   '/': 570,
   // 毛毡系统层：标题/空态/错误页/加载页走公共 chunk，/home 实测 771KB（2026-12-24）
   '/home': 775,
-  '/daily-practice': 675,
-  '/castle': 785,
+  // 2026-12-24 全站毛毡迁移：共享 CSS 增加约 4KB（暖棕任意值工具类）。
+  // 实测 /daily-practice 675.4、/castle 785.x、/study/mistake-quest 788、/growth 797，按实测 +4KB 留余量。
+  '/daily-practice': 679,
+  '/castle': 790,
   '/login': 585,
   '/mistakes': 600,
   // 游戏页 2026-12-15 起把 16 个游戏组件改成按需懒加载：page chunk 74.9KB → 12.7KB，
@@ -60,11 +62,11 @@ const ROUTE_BUDGET_KB = {
   // 错题闯关（2026-12-16 新增）：除学习页的公共壳外还带 MokoCoach/moko-bond/ga-hook
   // （萌可教练 + 电量/连击），实测 745KB —— 与 /home 740、/castle 750 同一档。
   // 预算按实测 +4% 取整：775KB。
-  '/study/mistake-quest': 785,
+  '/study/mistake-quest': 792,
   // 成长册（2026-12-19 新增）：客户端组件读 localStorage + /api/games/stats，
   // 但公共壳与 /games 同源，实测 747KB —— 与 /home 748、/castle 758 同一档。
   // 预算按实测 +4% 取整：780KB。
-  '/growth': 795,
+  '/growth': 800,
 };
 
 /** 学习 Hub 与三科页共用同一套大体积模块（实测 1697~1703）。 */
