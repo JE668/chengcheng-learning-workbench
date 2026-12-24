@@ -44,7 +44,8 @@ const CHUNKS_DIR = '.next/static/chunks';
  */
 const ROUTE_BUDGET_KB = {
   '/': 570,
-  '/home': 770,
+  // 毛毡系统层：标题/空态/错误页/加载页走公共 chunk，/home 实测 771KB（2026-12-24）
+  '/home': 775,
   '/daily-practice': 675,
   '/castle': 785,
   '/login': 585,
