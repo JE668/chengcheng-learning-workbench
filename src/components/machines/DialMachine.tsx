@@ -11,7 +11,7 @@ interface DialMachineProps {
   /** 拨到刻度并确认后回传该刻度在原 options 里的下标 */
   onChoose: (optionIndex: number) => void;
   /** 配色：闯关页是深色壳，小游戏页是白卡片 */
-  variant?: 'dark' | 'light';
+  variant?: 'dark' | 'light' | 'felt';
 }
 
 /**
@@ -20,6 +20,20 @@ interface DialMachineProps {
  *
  * 只依赖 options 文本，所以闯关页（深色）和小游戏页（白卡）共用同一个机关。
  */
+const FELT_SKIN = {
+  box: 'mt-3 rounded-2xl bg-gradient-to-b from-[#d6ecfb] to-[#c2dff5] p-3 ring-1 ring-[#a9cde8] outline-none focus:ring-[#f2a66a]',
+  pad: 'h-12 w-12 shrink-0 rounded-full bg-white text-xl font-black text-[#3f6a8f] shadow-[0_3px_0_#a9cde8] transition active:scale-90 disabled:opacity-30',
+  window: 'min-w-0 flex-1 rounded-xl bg-white px-3 py-1.5 text-center ring-1 ring-[#a9cde8]',
+  caption: 'text-[9px] tracking-[0.3em] text-[#4a7396]',
+  value: 'font-mono text-3xl font-black tabular-nums text-[#2f5f82]',
+  tickOn: 'h-5 bg-[#5f9fc9]',
+  tickOff: 'h-2.5 bg-[#c7dcee]',
+  tickOnText: 'text-xs font-bold tabular-nums text-[#2f5f82]',
+  tickOffText: 'text-xs font-bold tabular-nums text-[#6b5040]',
+  confirm:
+    'mt-3 w-full rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] py-3 text-base font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition active:scale-95 disabled:opacity-40',
+};
+
 export function DialMachine({
   options,
   locked = false,
@@ -53,34 +67,38 @@ export function DialMachine({
     onChoose(current.index);
   };
 
-  const skin = light
-    ? {
-        box: 'mt-3 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-200 outline-none focus:ring-violet-400/60',
-        pad: 'h-12 w-12 shrink-0 rounded-full bg-white text-xl font-black text-violet-700 shadow transition active:scale-90 disabled:opacity-30',
-        window: 'min-w-0 flex-1 rounded-xl bg-white px-3 py-1.5 text-center ring-1 ring-violet-300',
-        caption: 'text-[9px] tracking-[0.3em] text-violet-600',
-        value: 'font-mono text-3xl font-black tabular-nums text-violet-800',
-        tickOn: 'h-5 bg-violet-500',
-        tickOff: 'h-2.5 bg-violet-200',
-        tickOnText: 'text-xs font-bold tabular-nums text-violet-700',
-        tickOffText: 'text-xs font-bold tabular-nums text-gray-500',
-        confirm:
-          'mt-3 w-full rounded-full bg-gradient-to-r from-moko-yellow to-moko-gold py-3 text-base font-black text-white shadow transition active:scale-95 disabled:opacity-40',
-      }
-    : {
-        box: 'mt-3 rounded-2xl bg-[#0d0a1a]/80 p-3 ring-1 ring-white/10 outline-none focus:ring-emerald-300/40',
-        pad: 'h-12 w-12 shrink-0 rounded-full bg-white/10 text-xl font-black text-white/80 transition active:scale-90 disabled:opacity-30',
-        window:
-          'min-w-0 flex-1 rounded-xl bg-black/70 px-3 py-1.5 text-center ring-1 ring-emerald-300/30',
-        caption: 'text-[9px] tracking-[0.3em] text-emerald-300/60',
-        value: 'font-mono text-3xl font-black tabular-nums text-emerald-300',
-        tickOn: 'h-5 bg-emerald-300',
-        tickOff: 'h-2.5 bg-white/25',
-        tickOnText: 'text-xs font-bold tabular-nums text-emerald-300',
-        tickOffText: 'text-xs font-bold tabular-nums text-white/50',
-        confirm:
-          'mt-3 w-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 py-3 text-base font-black text-emerald-950 transition active:scale-95 disabled:opacity-40',
-      };
+  const skin =
+    variant === 'felt'
+      ? FELT_SKIN
+      : light
+        ? {
+            box: 'mt-3 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-200 outline-none focus:ring-violet-400/60',
+            pad: 'h-12 w-12 shrink-0 rounded-full bg-white text-xl font-black text-violet-700 shadow transition active:scale-90 disabled:opacity-30',
+            window:
+              'min-w-0 flex-1 rounded-xl bg-white px-3 py-1.5 text-center ring-1 ring-violet-300',
+            caption: 'text-[9px] tracking-[0.3em] text-violet-600',
+            value: 'font-mono text-3xl font-black tabular-nums text-violet-800',
+            tickOn: 'h-5 bg-violet-500',
+            tickOff: 'h-2.5 bg-violet-200',
+            tickOnText: 'text-xs font-bold tabular-nums text-violet-700',
+            tickOffText: 'text-xs font-bold tabular-nums text-gray-500',
+            confirm:
+              'mt-3 w-full rounded-full bg-gradient-to-r from-moko-yellow to-moko-gold py-3 text-base font-black text-white shadow transition active:scale-95 disabled:opacity-40',
+          }
+        : {
+            box: 'mt-3 rounded-2xl bg-[#0d0a1a]/80 p-3 ring-1 ring-white/10 outline-none focus:ring-emerald-300/40',
+            pad: 'h-12 w-12 shrink-0 rounded-full bg-white/10 text-xl font-black text-white/80 transition active:scale-90 disabled:opacity-30',
+            window:
+              'min-w-0 flex-1 rounded-xl bg-black/70 px-3 py-1.5 text-center ring-1 ring-emerald-300/30',
+            caption: 'text-[9px] tracking-[0.3em] text-emerald-300/60',
+            value: 'font-mono text-3xl font-black tabular-nums text-emerald-300',
+            tickOn: 'h-5 bg-emerald-300',
+            tickOff: 'h-2.5 bg-white/25',
+            tickOnText: 'text-xs font-bold tabular-nums text-emerald-300',
+            tickOffText: 'text-xs font-bold tabular-nums text-white/50',
+            confirm:
+              'mt-3 w-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 py-3 text-base font-black text-emerald-950 transition active:scale-95 disabled:opacity-40',
+          };
 
   return (
     <div

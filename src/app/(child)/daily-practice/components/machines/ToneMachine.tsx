@@ -27,7 +27,7 @@ export function ToneMachine({ question, locked, onChoose }: ToneMachineProps) {
   return (
     <div
       data-testid="machine-tone"
-      className="mt-3 rounded-2xl bg-[#0d0a1a]/80 p-3 ring-1 ring-white/10"
+      className="mt-3 rounded-2xl bg-gradient-to-b from-[#d9f0e2] to-[#c0e6d2] p-3 ring-1 ring-[#a9d8bf]"
     >
       <div className="space-y-1.5">
         {TONE_NAMES.map((name, i) => {
@@ -51,13 +51,14 @@ export function ToneMachine({ question, locked, onChoose }: ToneMachineProps) {
               className={
                 'flex w-full items-center gap-2 rounded-xl border px-2 py-1.5 transition ' +
                 (active
-                  ? 'border-cyan-300/70 bg-cyan-300/15 shadow-[0_0_18px_rgba(103,232,249,0.35)]'
-                  : 'border-white/10 bg-white/5')
+                  ? 'border-[#e98a8a] bg-white shadow-[0_0_0_2px_rgba(233,138,138,0.25)]'
+                  : 'border-[#bfe0cf] bg-white/65')
               }
             >
               <span
                 className={
-                  'w-9 shrink-0 text-xs font-black ' + (active ? 'text-cyan-200' : 'text-white/50')
+                  'w-9 shrink-0 text-xs font-black ' +
+                  (active ? 'text-[#225c48]' : 'text-[#6b5040]')
                 }
               >
                 {name}
@@ -66,7 +67,7 @@ export function ToneMachine({ question, locked, onChoose }: ToneMachineProps) {
                 <path
                   d={TONE_CURVES[i]}
                   fill="none"
-                  stroke={active ? '#67e8f9' : 'rgba(255,255,255,0.35)'}
+                  stroke={active ? '#d96b6b' : '#a08f7e'}
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -81,7 +82,7 @@ export function ToneMachine({ question, locked, onChoose }: ToneMachineProps) {
         data-testid="tone-confirm"
         onClick={play}
         disabled={locked || track === null}
-        className="mt-2 w-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 py-3 text-base font-black text-cyan-950 transition active:scale-95 disabled:opacity-40"
+        className="mt-2 w-full rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] py-3 text-base font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition active:scale-95 disabled:opacity-40"
       >
         {track === null ? '先选一条轨道' : '播放这条声调 ▶'}
       </button>

@@ -580,17 +580,17 @@ export default function DailyPracticePage() {
   const answeredAll = data ? !selected.some((answer) => answer === -1) : false;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#170e2b]">
-      <div className="mx-auto max-w-2xl px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+    <div className="min-h-[calc(100vh-4rem)]">
+      <div className="mx-auto max-w-2xl rounded-[2rem] border-2 border-[#f3d9c2] bg-[#fff6ec] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[#5b4032] shadow-[0_18px_40px_-18px_rgba(150,96,66,0.45)]">
         <div className="mb-3 flex items-center justify-between">
-          <Link href="/home" className="text-sm text-white/60">
+          <Link href="/home" className="text-sm text-[#7b5a44]">
             ‹ 返回
           </Link>
           <div className="flex items-center gap-2">
             <TtsMuteButton muted={muted} onToggle={toggleMuted} />
             <GuideModal
               trigger={
-                <span className="cursor-pointer text-sm font-bold text-white/70">📖 攻略</span>
+                <span className="cursor-pointer text-sm font-bold text-[#6b5040]">📖 攻略</span>
               }
             />
           </div>
@@ -620,7 +620,7 @@ export default function DailyPracticePage() {
               }}
             />
             {data?.textbookHint && (
-              <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-center text-xs text-white/60">
+              <div className="mt-3 rounded-2xl border border-[#ecd6c1] bg-white/70 px-4 py-2 text-center text-xs text-[#6b5040]">
                 {data.textbookHint}
               </div>
             )}
@@ -645,32 +645,32 @@ export default function DailyPracticePage() {
             {stageFailed ? (
               <div
                 data-testid="stage-failed"
-                className="rounded-3xl border border-rose-400/40 bg-rose-500/10 p-6 text-center"
+                className="rounded-3xl border-2 border-[#f4c4b4] bg-white/80 p-6 text-center"
               >
                 <p className="text-3xl">😵‍💫</p>
-                <h3 className="mt-2 text-lg font-black text-white">勇气用光了</h3>
-                <p className="mt-1 text-sm text-white/70">
+                <h3 className="mt-2 text-lg font-black text-[#5b4032]">勇气用光了</h3>
+                <p className="mt-1 text-sm text-[#6b5040]">
                   本关重来一次，题目会重新出；打卡不受影响，也不扣任何东西。
                 </p>
                 <button
                   type="button"
                   data-testid="stage-restart"
                   onClick={restartStage}
-                  className="mt-4 w-full rounded-full bg-gradient-to-r from-rose-400 to-pink-500 py-3 text-base font-black text-white"
+                  className="mt-4 w-full rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] py-3 text-base font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48]"
                 >
                   再来一次 ↻
                 </button>
                 <button
                   type="button"
                   onClick={() => setPhase('map')}
-                  className="mt-2 w-full rounded-full bg-white/10 py-2 text-sm font-bold text-white/70"
+                  className="mt-2 w-full rounded-full bg-white py-2 text-sm font-bold text-[#6b5040] ring-1 ring-[#ecd6c1]"
                 >
                   先回关卡图
                 </button>
               </div>
             ) : q ? (
               <>
-                <div className="rounded-3xl bg-white/5 p-2.5 ring-1 ring-white/10">
+                <div className="rounded-[1.75rem] bg-[#fffdf8] p-2.5 ring-1 ring-[#f0dcc8] shadow-[0_4px_0_#ecd6c1]">
                   <QuestionScene question={q}>
                     <QuestMachine
                       // 换题或本题被重选时重挂：机关回到初始位（拨盘回中间、字母槽清空），
@@ -683,7 +683,7 @@ export default function DailyPracticePage() {
                     />
                   </QuestionScene>
                 </div>
-                <p className="mt-2 text-center text-[11px] leading-relaxed text-white/70">
+                <p className="mt-2 text-center text-[11px] leading-relaxed text-[#6b5040]">
                   每道题都是一个机关：自己动手算出答案，才算过关。答错扣 1
                   点勇气，勇气用光只是本关重来。
                 </p>
@@ -724,9 +724,9 @@ export default function DailyPracticePage() {
             ) : (
               <div
                 data-testid="quest-submitting"
-                className="rounded-3xl border border-white/10 bg-white/5 p-6 text-center"
+                className="rounded-3xl border-2 border-[#ecd6c1] bg-white/80 p-6 text-center"
               >
-                <p className="text-sm font-bold text-white/70">
+                <p className="text-sm font-bold text-[#6b5040]">
                   {submitting || !answeredAll ? '正在把今天的成绩送去城堡…' : '正在结算…'}
                 </p>
               </div>

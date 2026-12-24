@@ -19,7 +19,7 @@ export function GrabMachine({ question, locked, onChoose }: GrabMachineProps) {
   return (
     <div
       data-testid="machine-grab"
-      className="mt-3 rounded-2xl bg-gradient-to-b from-[#123a2a]/90 to-[#0b2418]/90 p-3 ring-1 ring-emerald-300/20"
+      className="mt-3 rounded-2xl bg-gradient-to-b from-[#d9f0e2] to-[#bfe3cf] p-3 ring-1 ring-[#a9d8bf]"
     >
       <div className={'grid gap-2 ' + (longOpts ? 'grid-cols-1' : 'grid-cols-2')}>
         {question.options.map((option, index) => (
@@ -33,7 +33,7 @@ export function GrabMachine({ question, locked, onChoose }: GrabMachineProps) {
             }}
             disabled={locked}
             className={
-              'group flex items-center gap-2 rounded-2xl bg-white/8 px-2 py-2 text-left ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/15 hover:ring-emerald-300/50 active:scale-95 disabled:opacity-50 ' +
+              'group flex items-center gap-2 rounded-2xl bg-white/80 px-2 py-2 text-left ring-1 ring-[#a9d8bf] transition hover:-translate-y-0.5 hover:bg-white hover:ring-[#f2a66a] active:scale-95 disabled:opacity-50 ' +
               (index % 2 === 0 ? '-rotate-1' : 'rotate-1')
             }
           >
@@ -46,7 +46,7 @@ export function GrabMachine({ question, locked, onChoose }: GrabMachineProps) {
             </span>
             <span
               className={
-                'min-w-0 flex-1 rounded-lg bg-[#fff6dd] px-2 py-1 font-black text-violet-900 shadow-[0_2px_0_#c9b48a] ' +
+                'min-w-0 flex-1 rounded-lg bg-[#fffaf0] px-2 py-1 font-black text-[#4f3a2c] shadow-[0_2px_0_#d9c3a2] ' +
                 (longOpts ? 'text-sm leading-snug' : 'text-xl')
               }
             >

@@ -41,7 +41,7 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
           type="button"
           data-testid="machine-back"
           onClick={() => setFallback(false)}
-          className="mt-3 w-full rounded-full bg-white/10 py-2 text-xs font-bold text-white/60"
+          className="mt-3 w-full rounded-full bg-white/80 py-2 text-xs font-bold text-[#6b5040] ring-1 ring-[#ecd6c1]"
         >
           ↩ 回到机关玩法
         </button>
@@ -59,7 +59,14 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
   const body = (() => {
     switch (kind) {
       case 'dial':
-        return <DialMachine options={question.options} locked={locked} onChoose={onChoose} />;
+        return (
+          <DialMachine
+            options={question.options}
+            locked={locked}
+            variant="felt"
+            onChoose={onChoose}
+          />
+        );
       case 'scale':
         return <ScaleMachine question={question} locked={locked} onChoose={onChoose} />;
       case 'tone':
@@ -77,7 +84,7 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
 
   return (
     <div data-testid="quest-machine" data-kind={kind}>
-      <p data-testid="machine-hint" className="mt-2 text-center text-[11px] text-white/60">
+      <p data-testid="machine-hint" className="mt-2 text-center text-[11px] text-[#6b5040]">
         {machineHint(kind)}
       </p>
       <div key={machineKey}>{body}</div>
@@ -85,7 +92,7 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
       {locked && (
         <p
           data-testid="machine-ok"
-          className="mt-2 rounded-full bg-green-500/80 py-1 text-center text-sm text-white"
+          className="mt-2 rounded-full bg-[#d9f0e2] py-1 text-center text-sm font-bold text-[#225c48] ring-1 ring-[#9ed1bb]"
         >
           答对啦！{question.explain}
         </p>
@@ -93,7 +100,7 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
       {wrong && !locked && (
         <p
           data-testid="machine-retry"
-          className="mt-2 rounded-full bg-moko-yellow/80 py-1 text-center text-sm text-violet-900"
+          className="mt-2 rounded-full bg-[#ffe3a7] py-1 text-center text-sm font-bold text-[#7a4a00]"
         >
           机关自己弹回来了，再试一次～
         </p>
@@ -111,7 +118,7 @@ export function QuestMachine({ question, selectedIndex, praise, onChoose }: Ques
         type="button"
         data-testid="machine-fallback"
         onClick={() => setFallback(true)}
-        className="mt-2 w-full text-center text-[11px] text-white/45 underline decoration-dotted"
+        className="mt-2 w-full text-center text-[11px] text-[#7b5a44] underline decoration-dotted"
       >
         不会玩这个机关？换成按钮选
       </button>

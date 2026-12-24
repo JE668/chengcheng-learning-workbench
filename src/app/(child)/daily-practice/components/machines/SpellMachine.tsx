@@ -50,7 +50,7 @@ export function SpellMachine({ question, locked, onChoose }: SpellMachineProps) 
   return (
     <div
       data-testid="machine-spell"
-      className="mt-3 rounded-2xl bg-[#0d0a1a]/80 p-3 ring-1 ring-white/10"
+      className="mt-3 rounded-2xl bg-gradient-to-b from-[#fde2da] to-[#f9cdc1] p-3 ring-1 ring-[#f2b9ab]"
     >
       <div className="flex justify-center gap-1.5">
         {slots.map((letter, i) => (
@@ -61,8 +61,8 @@ export function SpellMachine({ question, locked, onChoose }: SpellMachineProps) 
             className={
               'flex h-11 w-9 items-center justify-center rounded-lg border-b-4 text-xl font-black uppercase ' +
               (letter
-                ? 'border-amber-600 bg-amber-300 text-amber-950'
-                : 'border-white/20 bg-white/5 text-white/30')
+                ? 'border-[#c98a5e] bg-[#ffd9a8] text-[#6b3d10]'
+                : 'border-[#e8bfb4] bg-white/60 text-[#a8776a]')
             }
           >
             {letter ?? '_'}
@@ -83,8 +83,8 @@ export function SpellMachine({ question, locked, onChoose }: SpellMachineProps) 
               className={
                 'h-12 w-11 rounded-xl border-b-4 text-2xl font-black uppercase transition ' +
                 (used
-                  ? 'border-slate-700 bg-slate-800/60 text-slate-600'
-                  : 'border-amber-700 bg-gradient-to-b from-amber-200 to-amber-400 text-amber-950 active:translate-y-0.5')
+                  ? 'border-[#e8bfb4] bg-white/40 text-[#b08e86]'
+                  : 'border-[#d99a6c] bg-gradient-to-b from-[#fff0dc] to-[#ffd2a0] text-[#6b3d10] active:translate-y-0.5')
               }
             >
               {letter}
@@ -98,7 +98,7 @@ export function SpellMachine({ question, locked, onChoose }: SpellMachineProps) 
         data-testid="spell-reset"
         onClick={reset}
         disabled={locked || picked.length === 0}
-        className="mt-2 w-full rounded-full bg-white/10 py-2 text-sm font-bold text-white/70 disabled:opacity-30"
+        className="mt-2 w-full rounded-full bg-white/75 py-2 text-sm font-bold text-[#6b5040] ring-1 ring-[#f2c4b8] disabled:opacity-30"
       >
         ↺ 收回字母
       </button>

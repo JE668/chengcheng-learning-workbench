@@ -30,7 +30,7 @@ export function QuestionPrompt({
           <div className="text-6xl font-black mb-2">{q.han}</div>
           <button
             onClick={() => playTts(q.audioText, 'zh', { wsRate: 0.6, pauseMs: 300 })}
-            className="text-sm bg-white/30 rounded-full px-3 py-1"
+            className="text-sm bg-white/80 text-[#5b4032] rounded-full px-3 py-1 shadow-[0_2px_0_rgba(123,90,68,0.18)]"
           >
             🔊 听一听
           </button>
@@ -41,7 +41,7 @@ export function QuestionPrompt({
           <div className="text-6xl font-black mb-2">✍️</div>
           <button
             onClick={() => playTts(q.han, 'zh', { wsRate: 0.6, pauseMs: 300 })}
-            className="text-sm bg-white/30 rounded-full px-4 py-1.5"
+            className="text-sm bg-white/80 text-[#5b4032] rounded-full px-4 py-1.5 shadow-[0_2px_0_rgba(123,90,68,0.18)]"
           >
             🔊 听写 · 再听一遍
           </button>
@@ -65,7 +65,7 @@ export function QuestionPrompt({
               {q.emojiRow.map((e, i) => (
                 <span
                   key={i}
-                  className="w-14 h-14 flex items-center justify-center rounded-2xl bg-white/20 text-3xl shadow-sm"
+                  className="w-14 h-14 flex items-center justify-center rounded-2xl bg-white/75 text-3xl shadow-[0_3px_0_rgba(123,90,68,0.18)]"
                 >
                   {e}
                 </span>
@@ -79,17 +79,19 @@ export function QuestionPrompt({
       {q.kind === 'english' && (
         <>
           <div className="text-6xl mb-2">{q.emoji}</div>
-          {q.subtype !== 'initial' && q.cn && <div className="text-sm opacity-80 mb-1">{q.cn}</div>}
+          {q.subtype !== 'initial' && q.cn && (
+            <div className="text-sm text-[#6b5040] mb-1">{q.cn}</div>
+          )}
           <div className="flex gap-2 justify-center">
             <button
               onClick={() => playTts(q.word, 'en')}
-              className="text-sm bg-white/30 rounded-full px-3 py-1"
+              className="text-sm bg-white/80 text-[#5b4032] rounded-full px-3 py-1 shadow-[0_2px_0_rgba(123,90,68,0.18)]"
             >
               🔊 听一听
             </button>
             <button
               onClick={() => playTts(q.word, 'en')}
-              className="text-sm bg-moko-pink/30 rounded-full px-3 py-1"
+              className="text-sm bg-white/80 text-[#5b4032] rounded-full px-3 py-1 shadow-[0_2px_0_rgba(123,90,68,0.18)]"
             >
               🎙️ 跟读
             </button>
@@ -99,21 +101,23 @@ export function QuestionPrompt({
       {q.kind === 'mistake' && (
         <>
           <div className="text-4xl mb-2">😈</div>
-          <div className="inline-block text-xs bg-white/25 px-3 py-1 rounded-full mb-2">
+          <div className="inline-block text-xs bg-white/75 text-[#5b4032] px-3 py-1 rounded-full mb-2">
             {q.origin} · 捣蛋萌可把这个知识点弄乱了，把它送回家！
           </div>
           <div className="text-2xl font-black leading-snug">{q.prompt}</div>
           {q.speakText && (
             <button
               onClick={() => playTts(q.speakText as string, 'zh', { wsRate: 0.7 })}
-              className="mt-2 text-sm bg-white/30 rounded-full px-3 py-1"
+              className="mt-2 text-sm bg-white/80 text-[#5b4032] rounded-full px-3 py-1 shadow-[0_2px_0_rgba(123,90,68,0.18)]"
             >
               🔊 听一听
             </button>
           )}
         </>
       )}
-      {!hidePrompt && q.kind !== 'mistake' && <p className="text-sm opacity-90 mt-3">{q.prompt}</p>}
+      {!hidePrompt && q.kind !== 'mistake' && (
+        <p className="text-sm text-[#5b4032] mt-3">{q.prompt}</p>
+      )}
     </div>
   );
 }

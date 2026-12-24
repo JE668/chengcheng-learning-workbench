@@ -25,24 +25,29 @@ export interface SceneTheme {
 
 /** 主题皮肤表：渐变背景 + 图标 + 场景名 */
 export const SCENE_THEMES: Record<string, SceneTheme> = {
-  calc: { key: 'calc', name: '算式对决', icon: '⚔️', grad: 'from-sky-400 to-blue-500' },
-  balance: { key: 'balance', name: '天平称重', icon: '⚖️', grad: 'from-violet-400 to-purple-500' },
-  clock: { key: 'clock', name: '钟表时间', icon: '🕐', grad: 'from-teal-400 to-cyan-500' },
-  ordinal: { key: 'ordinal', name: '排队数数', icon: '🚂', grad: 'from-orange-400 to-amber-500' },
-  story: { key: 'story', name: '应用题冒险', icon: '📖', grad: 'from-emerald-400 to-teal-500' },
-  math: { key: 'math', name: '数学闯关', icon: '🔢', grad: 'from-blue-400 to-sky-500' },
-  word: { key: 'word', name: '单词卡片', icon: '🔤', grad: 'from-rose-400 to-pink-500' },
-  pinyin: { key: 'pinyin', name: '声调魔法', icon: '🔊', grad: 'from-moko-pink to-moko-rose' },
-  dictation: { key: 'dictation', name: '听写魔法', icon: '✍️', grad: 'from-rose-400 to-pink-400' },
-  char: { key: 'char', name: '识字配对', icon: '💡', grad: 'from-fuchsia-400 to-pink-500' },
-  quiz: { key: 'quiz', name: '知识闯关', icon: '📚', grad: 'from-pink-400 to-rose-400' },
-  riddle: { key: 'riddle', name: '谜语盒', icon: '🧩', grad: 'from-indigo-400 to-violet-500' },
-  poem: { key: 'poem', name: '飞花令', icon: '🌙', grad: 'from-purple-400 to-violet-500' },
+  calc: { key: 'calc', name: '算式对决', icon: '⚔️', grad: 'from-[#d6ecfb] to-[#c2dff5]' },
+  balance: { key: 'balance', name: '天平称重', icon: '⚖️', grad: 'from-[#e9def7] to-[#dac9ef]' },
+  clock: { key: 'clock', name: '钟表时间', icon: '🕐', grad: 'from-[#d5f0e6] to-[#bfe5d6]' },
+  ordinal: { key: 'ordinal', name: '排队数数', icon: '🚂', grad: 'from-[#ffe3c8] to-[#ffd1ad]' },
+  story: { key: 'story', name: '应用题冒险', icon: '📖', grad: 'from-[#d9f0e2] to-[#c2e6d2]' },
+  math: { key: 'math', name: '数学闯关', icon: '🔢', grad: 'from-[#d6ecfb] to-[#c2dff5]' },
+  word: { key: 'word', name: '单词卡片', icon: '🔤', grad: 'from-[#fde2da] to-[#f9c9c0]' },
+  pinyin: { key: 'pinyin', name: '声调魔法', icon: '🔊', grad: 'from-[#fde2da] to-[#f7c4bd]' },
+  dictation: {
+    key: 'dictation',
+    name: '听写魔法',
+    icon: '✍️',
+    grad: 'from-[#fde2da] to-[#f8d0c4]',
+  },
+  char: { key: 'char', name: '识字配对', icon: '💡', grad: 'from-[#f3e0f5] to-[#e9cdee]' },
+  quiz: { key: 'quiz', name: '知识闯关', icon: '📚', grad: 'from-[#fde2da] to-[#f8cdc4]' },
+  riddle: { key: 'riddle', name: '谜语盒', icon: '🧩', grad: 'from-[#e7e1f7] to-[#d6ccef]' },
+  poem: { key: 'poem', name: '飞花令', icon: '🌙', grad: 'from-[#ebe0f7] to-[#dccbf0]' },
   mistake: {
     key: 'mistake',
     name: '捉捣蛋萌可',
     icon: '😈',
-    grad: 'from-violet-400 to-purple-500',
+    grad: 'from-[#e9def7] to-[#dac9ef]',
   },
 };
 
@@ -127,23 +132,23 @@ function BalanceScene({ a, b }: { a: number; b: number }) {
           transition: 'transform 0.4s ease',
         }}
       >
-        <GemStack n={a} color="bg-pink-400" />
-        <div className="w-20 h-2.5 rounded-full bg-pink-300 shadow mt-1" />
+        <GemStack n={a} color="bg-[#f4a6a6]" />
+        <div className="w-20 h-2.5 rounded-full bg-[#f7c4bd] shadow mt-1" />
       </div>
       <div className="relative flex flex-col items-center" style={{ width: 90 }}>
         <span className="text-xl mb-0.5">⚖️</span>
         <div
-          className="w-24 h-2 rounded-full bg-white/80 shadow"
+          className="w-24 h-2 rounded-full bg-[#f3ddc6] shadow"
           style={{ transform: 'rotate(' + tilt + 'deg)', transition: 'transform 0.4s ease' }}
         />
-        <div className="w-2.5 h-12 bg-white/60 rounded-b" />
+        <div className="w-2.5 h-12 bg-[#d9bfa6] rounded-b" />
       </div>
       <div
         className="flex flex-col items-center"
         style={{ transform: 'translateY(' + tilt * 1.2 + 'px)', transition: 'transform 0.4s ease' }}
       >
-        <GemStack n={b} color="bg-sky-500" />
-        <div className="w-20 h-2.5 rounded-full bg-sky-300 shadow mt-1" />
+        <GemStack n={b} color="bg-[#7fb5de]" />
+        <div className="w-20 h-2.5 rounded-full bg-[#b9dcf2] shadow mt-1" />
       </div>
     </div>
   );
@@ -152,16 +157,16 @@ function BalanceScene({ a, b }: { a: number; b: number }) {
 /* —— 算式场景：数字牌 + 运算符 + 问号 —— */
 
 const TILE_CLS =
-  'w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-2xl bg-white/90 text-2xl md:text-3xl font-black text-violet-900 shadow';
+  'w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-2xl bg-white text-2xl md:text-3xl font-black text-[#4f3a2c] shadow-[0_3px_0_#e2c9ae] ring-1 ring-[#f0dcc8]';
 
 function ArithScene({ a, op, b }: { a: number; op: string; b: number }) {
   return (
     <div className="flex items-center justify-center gap-2 mb-3">
       <span className={TILE_CLS}>{a}</span>
-      <span className="text-2xl md:text-3xl font-black text-white">{op}</span>
+      <span className="text-2xl md:text-3xl font-black text-[#5b4032]">{op}</span>
       <span className={TILE_CLS}>{b}</span>
-      <span className="text-2xl md:text-3xl font-black text-white">=</span>
-      <span className={TILE_CLS + ' bg-moko-yellow !text-amber-800'}>?</span>
+      <span className="text-2xl md:text-3xl font-black text-[#5b4032]">=</span>
+      <span className={TILE_CLS + ' !bg-[#ffe3a7] !text-[#7a4a00]'}>?</span>
     </div>
   );
 }
@@ -183,8 +188,13 @@ export function QuestionScene({
   const cmp = isBalance ? parseCompare(q.prompt) : null;
   const arith = !isBalance && q.kind === 'math' ? parseArith(q.prompt) : null;
   return (
-    <div className={'rounded-3xl bg-gradient-to-br p-4 ' + theme.grad}>
-      <div className="flex items-center justify-center gap-1.5 text-white text-sm font-black mb-2">
+    <div
+      className={
+        'rounded-[1.5rem] bg-gradient-to-br p-4 text-[#5b4032] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] ' +
+        theme.grad
+      }
+    >
+      <div className="flex items-center justify-center gap-1.5 text-[#5b4032] text-sm font-black mb-2">
         <span className="text-lg">{theme.icon}</span>
         <span>{theme.name}</span>
       </div>
