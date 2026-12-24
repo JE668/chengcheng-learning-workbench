@@ -31,7 +31,7 @@ export default function QuestEntry() {
       href="/games/quest"
       data-testid="quest-entry"
       data-done={done === null ? undefined : String(done)}
-      className="group relative flex min-h-[6.25rem] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-rose-700 to-rose-800 p-3.5 text-white shadow-lg ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:shadow-xl"
+      className="group relative flex min-h-[6.25rem] flex-col justify-between overflow-hidden rounded-[1.35rem] border-2 border-white/70 bg-gradient-to-br from-[#f7c4bd] to-[#ee9f9a] p-3.5 text-[#5b4032] shadow-[0_6px_0_rgba(190,140,100,0.35),0_12px_20px_-12px_rgba(120,80,50,0.5)] transition hover:-translate-y-0.5 hover:shadow-xl"
     >
       <span className="flex items-center justify-between gap-1">
         <span className="text-2xl" aria-hidden>
@@ -51,7 +51,7 @@ export default function QuestEntry() {
                 data-done={i < done ? '1' : '0'}
                 className={
                   'h-2 w-2 rounded-full ' +
-                  (i < done ? 'bg-amber-300' : 'bg-white/30 ring-1 ring-white/70')
+                  (i < done ? 'bg-white' : 'bg-white/50 ring-1 ring-[#5b4032]/30')
                 }
               />
             ))}
@@ -62,7 +62,7 @@ export default function QuestEntry() {
         <span className="block text-base font-black leading-tight">今日三关</span>
         <span
           data-testid="quest-entry-line"
-          className="mt-1 block text-[11px] font-bold leading-snug text-white"
+          className="mt-1 block text-[11px] font-bold leading-snug text-[#4f3a2c]"
         >
           {line}
         </span>

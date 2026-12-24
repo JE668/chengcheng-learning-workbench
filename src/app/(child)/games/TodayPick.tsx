@@ -26,21 +26,21 @@ export default function TodayPick({ games }: { games: CatalogGame[] }) {
       data-testid="today-pick"
       data-game={pick.gameId}
       data-tag={pick.tag}
-      className="mb-5 flex items-center justify-between gap-3 rounded-[1.6rem] bg-white p-3.5 shadow-sm ring-1 ring-[#3d1d5c]/10"
+      className="felt-card felt-mint felt-stitched mb-5 flex items-center justify-between gap-3 rounded-[1.6rem] p-3.5"
     >
       <div className="min-w-0">
-        <p className="text-[11px] font-black tracking-wide text-rose-700">🎯 今天先练这个</p>
-        <p className="mt-0.5 truncate text-sm font-black text-[#3d1d5c]">
+        <p className="text-[11px] font-black tracking-wide text-[#b0523a]">🎯 今天先练这个</p>
+        <p className="mt-0.5 truncate text-sm font-black text-[#5b4032]">
           {title} · {pick.tag}
         </p>
-        <p className="mt-0.5 text-[11px] font-bold text-gray-600">
+        <p className="mt-0.5 text-[11px] font-bold text-[#6b5040]">
           {'这周错了 ' + pick.wrong + ' 次，先把这一类练熟'}
         </p>
       </div>
       <Link
         href={target.href}
         data-testid="today-pick-go"
-        className="shrink-0 rounded-full bg-[#3d1d5c] px-3.5 py-2 text-xs font-black text-amber-100 shadow transition hover:scale-[1.03]"
+        className="shrink-0 rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-3.5 py-2 text-xs font-black text-[#4a2c1c] shadow-[0_4px_0_#b86a4a] transition hover:scale-[1.03]"
       >
         {target.focused ? '去练这一类 →' : '去玩 →'}
       </Link>
