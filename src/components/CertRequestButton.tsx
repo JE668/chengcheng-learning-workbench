@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClayButton } from '@/components/design-system';
 
 type Status = 'pending' | 'approved' | 'rejected' | null;
 
@@ -36,7 +35,7 @@ export default function CertRequestButton({ initialStatus }: { initialStatus: St
   if (status === 'pending') {
     return (
       <div className="no-print text-center mt-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-moko-mint/20 text-emerald-700 px-5 py-3 font-black text-lg">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#e6f4ea] text-[#225c48] px-5 py-3 font-black text-lg">
           📨 奖状申请已提交，等爸爸妈妈审批就好啦～
         </div>
       </div>
@@ -45,7 +44,7 @@ export default function CertRequestButton({ initialStatus }: { initialStatus: St
   if (status === 'approved') {
     return (
       <div className="no-print text-center mt-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-moko-gold/20 text-amber-700 px-5 py-3 font-black text-lg">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#fde3a7] text-[#6e4600] px-5 py-3 font-black text-lg">
           🎉 爸爸妈妈已经给你颁发奖状啦！去找爸爸妈妈领取实物奖状吧～
         </div>
       </div>
@@ -54,12 +53,17 @@ export default function CertRequestButton({ initialStatus }: { initialStatus: St
   return (
     <div className="no-print text-center mt-6 flex items-center justify-center gap-3">
       {status === 'rejected' && (
-        <span className="text-gray-500 text-sm">上次没通过，再努力一周再来申请吧～</span>
+        <span className="text-sm text-[#6b5040]">上次没通过，再努力一周再来申请吧～</span>
       )}
-      <ClayButton variant="brand" onClick={apply} disabled={busy}>
+      <button
+        type="button"
+        onClick={apply}
+        disabled={busy}
+        className="rounded-full bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] px-6 py-3 font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition active:translate-y-0.5 disabled:opacity-50"
+      >
         {busy ? '提交中…' : '🎖️ 申请颁发奖状'}
-      </ClayButton>
-      <span className="text-gray-500 text-xs">（提交后由爸爸妈妈审批，通过才能拿到奖状哦）</span>
+      </button>
+      <span className="text-xs text-[#6b5040]">（提交后由爸爸妈妈审批，通过才能拿到奖状哦）</span>
     </div>
   );
 }

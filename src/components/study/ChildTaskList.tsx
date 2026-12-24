@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ClayCard } from '@/components/design-system';
+import { FeltCard } from '@/components/design-system';
 import type { Task, Subject } from '@/lib/types';
 import { speakZh, speakEn } from '@/lib/speak';
 import { logMistake } from '@/lib/mistake-log';
 
 const SUBJECT_COLOR: Record<Subject, string> = {
-  语文: 'bg-pink-600 text-white',
-  数学: 'bg-sky-700 text-white',
-  英语: 'bg-emerald-600 text-white',
+  语文: 'bg-[#fde2da] text-[#8a3b32]',
+  数学: 'bg-[#d6ecfb] text-[#1f5a80]',
+  英语: 'bg-[#d9f0e2] text-[#225c48]',
 };
 
 const FILTERS: ('全部' | Subject)[] = ['全部', '语文', '数学', '英语'];
@@ -105,40 +105,40 @@ function DictationCard({ task, data, onDone }: { task: Task; data: DictData; onD
 
   if (done) {
     return (
-      <ClayCard theme="violet" className="text-center">
+      <FeltCard tone="mint" className="text-center">
         <div className="text-4xl mb-2">🎉</div>
         <h3 className="section-title">听写完成！</h3>
-        <p className="text-gray-600 mt-1">
+        <p className="text-[#6b5040] mt-1">
           会了 {correct} 个，还不会 {wrong} 个（已放进错题本，记得复习哦）
         </p>
-        <div className="text-xs text-rose-600 font-bold mt-2">🎯 获得 {task.points} 积分</div>
-      </ClayCard>
+        <div className="text-xs text-[#b0523a] font-bold mt-2">🎯 获得 {task.points} 积分</div>
+      </FeltCard>
     );
   }
 
   return (
-    <ClayCard theme="violet" className="">
+    <FeltCard tone="peach" className="">
       <div className="flex items-center justify-between mb-2">
         <span
           className={`text-xs font-bold px-2 py-0.5 rounded-full ${SUBJECT_COLOR[task.subject]}`}
         >
           {task.subject}·听写
         </span>
-        <span className="font-black text-rose-600">
+        <span className="font-black text-[#b0523a]">
           {idx + 1}/{total}
         </span>
       </div>
-      <div className="h-2 rounded-full bg-gray-200 overflow-hidden mb-4">
+      <div className="h-2 rounded-full bg-[#f0e2d3] overflow-hidden mb-4">
         <div
-          className="h-full bg-gradient-to-r from-moko-rose to-moko-pink transition-all"
+          className="h-full bg-gradient-to-r from-[#f4a26a] to-[#e98a8a] transition-all"
           style={{ width: `${(idx / total) * 100}%` }}
         />
       </div>
       <div className="text-center py-4">
-        <p className="text-gray-500 text-sm mb-3">听一听，在纸上写下来～</p>
+        <p className="text-[#6b5040] text-sm mb-3">听一听，在纸上写下来～</p>
         <button
           onClick={() => readItem(data.mode, cur)}
-          className="px-8 py-4 rounded-3xl bg-gradient-to-r from-moko-gold to-moko-yellow text-white font-black text-lg shadow hover:scale-105 transition"
+          className="px-8 py-4 rounded-3xl bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] font-black text-lg text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition hover:scale-105"
         >
           🔊 听一听
         </button>
@@ -146,18 +146,18 @@ function DictationCard({ task, data, onDone }: { task: Task; data: DictData; onD
       <div className="flex gap-3">
         <button
           onClick={() => answer(true)}
-          className="flex-1 py-3 rounded-2xl bg-emerald-600 text-white font-black shadow hover:scale-105 transition"
+          className="flex-1 py-3 rounded-2xl bg-[#8fcdb4] font-black text-[#1f4a3a] shadow-[0_3px_0_#6fb399] transition hover:scale-105"
         >
           ✅ 会了
         </button>
         <button
           onClick={() => answer(false)}
-          className="flex-1 py-3 rounded-2xl bg-red-400 text-white font-black shadow hover:scale-105 transition"
+          className="flex-1 py-3 rounded-2xl bg-[#f7c4bd] font-black text-[#7a2f2a] shadow-[0_3px_0_#e3a199] transition hover:scale-105"
         >
           ❌ 还不会
         </button>
       </div>
-    </ClayCard>
+    </FeltCard>
   );
 }
 
@@ -205,37 +205,37 @@ function QuizCard({ task, data, onDone }: { task: Task; data: QuizData; onDone: 
 
   if (done) {
     return (
-      <ClayCard theme="violet" className="text-center">
+      <FeltCard tone="mint" className="text-center">
         <div className="text-4xl mb-2">{right === total ? '🏆' : '🎉'}</div>
         <h3 className="section-title">小测验完成！</h3>
-        <p className="text-gray-600 mt-1">
+        <p className="text-[#6b5040] mt-1">
           答对 {right} 题
           {wrong > 0 ? `，答错 ${wrong} 题（已放进错题本，记得复习哦）` : '，全对真棒！'}
         </p>
-        <div className="text-xs text-rose-600 font-bold mt-2">🎯 获得 {task.points} 积分</div>
-      </ClayCard>
+        <div className="text-xs text-[#b0523a] font-bold mt-2">🎯 获得 {task.points} 积分</div>
+      </FeltCard>
     );
   }
 
   return (
-    <ClayCard theme="violet" className="">
+    <FeltCard tone="peach" className="">
       <div className="flex items-center justify-between mb-2">
         <span
           className={`text-xs font-bold px-2 py-0.5 rounded-full ${SUBJECT_COLOR[task.subject]}`}
         >
           {task.subject}·小测验
         </span>
-        <span className="font-black text-rose-600">
+        <span className="font-black text-[#b0523a]">
           {idx + 1}/{total}
         </span>
       </div>
-      <div className="h-2 rounded-full bg-gray-200 overflow-hidden mb-4">
+      <div className="h-2 rounded-full bg-[#f0e2d3] overflow-hidden mb-4">
         <div
-          className="h-full bg-gradient-to-r from-moko-rose to-moko-pink transition-all"
+          className="h-full bg-gradient-to-r from-[#f4a26a] to-[#e98a8a] transition-all"
           style={{ width: `${(idx / total) * 100}%` }}
         />
       </div>
-      <p className="font-bold text-gray-800 mb-4 leading-relaxed">{cur.prompt}</p>
+      <p className="font-bold text-[#4f3a2c] mb-4 leading-relaxed">{cur.prompt}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {cur.options?.map((opt, k) => {
           const isAnswer = opt === cur.answer;
@@ -249,9 +249,9 @@ function QuizCard({ task, data, onDone }: { task: Task; data: QuizData; onDone: 
               className={`text-left px-4 py-3 rounded-xl border-2 font-bold transition ${
                 showState
                   ? isAnswer
-                    ? 'bg-moko-mint/20 border-moko-mint text-emerald-700'
-                    : 'bg-red-100 border-red-300 text-red-400'
-                  : 'bg-white border-moko-violet/30 text-gray-800 hover:bg-moko-violet/10'
+                    ? 'bg-[#e6f4ea] border-[#7fbf9e] text-[#225c48]'
+                    : 'bg-[#fde8e4] border-[#f4c4b4] text-[#9a4034]'
+                  : 'bg-white border-[#ecd6c1] text-[#4f3a2c] hover:bg-[#fdf0e2]'
               }`}
             >
               {showState && (isAnswer ? '✓ ' : isPicked ? '✗ ' : '')}
@@ -260,7 +260,7 @@ function QuizCard({ task, data, onDone }: { task: Task; data: QuizData; onDone: 
           );
         })}
       </div>
-    </ClayCard>
+    </FeltCard>
   );
 }
 
@@ -314,29 +314,29 @@ export default function ChildTaskList({
     <div className="space-y-4">
       {toast && (
         <div
-          className={`p-3 rounded-2xl text-white font-bold text-center shadow ${toast.ok ? 'bg-moko-mint' : 'bg-red-400'}`}
+          className={`p-3 rounded-2xl font-bold text-center shadow ${toast.ok ? 'bg-[#c9e8d5] text-[#225c48]' : 'bg-[#f7c4bd] text-[#7a2f2a]'}`}
         >
           {toast.msg}
         </div>
       )}
 
-      <ClayCard theme="violet" className="">
+      <FeltCard tone="peach" className="">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-bold text-violet-900">完成进度</span>
-          <span className="font-black text-rose-600">
+          <span className="font-bold text-[#5b4032]">完成进度</span>
+          <span className="font-black text-[#b0523a]">
             {doneCount}/{total}
           </span>
         </div>
-        <div className="h-3 rounded-full bg-gray-200 overflow-hidden">
+        <div className="h-3 rounded-full bg-[#f0e2d3] overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-moko-rose to-moko-pink transition-all duration-500"
+            className="h-full bg-gradient-to-r from-[#f4a26a] to-[#e98a8a] transition-all duration-500"
             style={{ width: total ? `${(doneCount / total) * 100}%` : '0%' }}
           />
         </div>
-        <div className="mt-2 text-sm text-gray-500">
-          当前积分：<span className="font-black text-rose-600">{points}</span>
+        <div className="mt-2 text-sm text-[#6b5040]">
+          当前积分：<span className="font-black text-[#b0523a]">{points}</span>
         </div>
-      </ClayCard>
+      </FeltCard>
 
       <div className="flex gap-2 flex-wrap">
         {FILTERS.map((s) => (
@@ -345,8 +345,8 @@ export default function ChildTaskList({
             onClick={() => setFilter(s)}
             className={`px-3 py-1.5 rounded-full font-bold text-sm transition ${
               filter === s
-                ? 'bg-purple-600 text-white'
-                : 'bg-white text-violet-900 border-2 border-moko-purple/20'
+                ? 'bg-[#f2a66a] text-[#4a2c1c] shadow-[0_3px_0_#c97c48]'
+                : 'bg-white text-[#5b4032] border-2 border-[#ecd6c1]'
             }`}
           >
             {s}
@@ -355,9 +355,9 @@ export default function ChildTaskList({
       </div>
 
       {shown.length === 0 ? (
-        <ClayCard theme="violet" className="text-gray-500 text-center py-10">
+        <FeltCard tone="cream" className="py-10 text-center text-[#6b5040]">
           还没有任务哦，等爸爸妈妈布置吧～ 🐣
-        </ClayCard>
+        </FeltCard>
       ) : (
         shown.map((t) => {
           const dict = parseDictation(t.description);
@@ -369,7 +369,7 @@ export default function ChildTaskList({
             return <DictationCard key={t.id} task={t} data={dict} onDone={() => complete(t)} />;
           }
           return (
-            <ClayCard key={t.id} theme="violet" className="">
+            <FeltCard key={t.id} tone="cream" className="">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -378,27 +378,27 @@ export default function ChildTaskList({
                     >
                       {t.subject}
                     </span>
-                    <span className="font-black text-lg text-violet-900 truncate">{t.title}</span>
+                    <span className="font-black text-lg text-[#5b4032] truncate">{t.title}</span>
                   </div>
                   {/* AI 测验/听写的 description 是 JSON 数据，不该当普通文本展示 */}
                   {t.description && !dict && !quiz && (
-                    <p className="text-sm text-gray-600 mb-2">{t.description}</p>
+                    <p className="text-sm text-[#6b5040] mb-2">{t.description}</p>
                   )}
-                  <div className="text-xs text-rose-600 font-bold">🎯 {t.points} 积分</div>
+                  <div className="text-xs text-[#b0523a] font-bold">🎯 {t.points} 积分</div>
                 </div>
                 <button
                   disabled={t.completed}
                   onClick={() => complete(t)}
-                  className={`shrink-0 px-4 py-2 rounded-2xl font-bold text-white shadow ${
+                  className={`shrink-0 rounded-2xl px-4 py-2 font-bold shadow ${
                     t.completed
-                      ? 'bg-moko-mint cursor-default'
-                      : 'bg-gradient-to-r from-moko-rose to-moko-pink hover:scale-105 transition'
+                      ? 'cursor-default bg-[#c9e8d5] text-[#225c48]'
+                      : 'bg-gradient-to-b from-[#f8b27a] to-[#ee8f6b] text-[#4a2c1c] shadow-[0_3px_0_#c97c48] transition hover:scale-105'
                   }`}
                 >
                   {t.completed ? '已完成 ✓' : '完成'}
                 </button>
               </div>
-            </ClayCard>
+            </FeltCard>
           );
         })
       )}

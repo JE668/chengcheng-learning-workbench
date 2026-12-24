@@ -120,9 +120,9 @@ export default function Certificate({
   return (
     <div>
       {editable && (
-        <div className="no-print mb-6 rounded-3xl p-5 bg-white shadow-lg space-y-5">
+        <div className="felt-card felt-cream felt-stitched no-print mb-6 space-y-5 rounded-3xl p-5">
           <div>
-            <div className="font-bold text-violet-900 mb-2">🎨 选一只萌可站在你的奖状上</div>
+            <div className="font-bold text-[#5b4032] mb-2">🎨 选一只萌可站在你的奖状上</div>
             <div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto pr-1">
               {CHOICES.map((k) => {
                 const mc = mokoChars[k];
@@ -131,7 +131,7 @@ export default function Certificate({
                   <button
                     key={k}
                     onClick={() => save({ ...pref, mokoKey: k })}
-                    className={`rounded-2xl p-2 border-2 transition flex flex-col items-center ${active ? 'border-moko-rose bg-moko-rose/10' : 'border-gray-200 hover:border-moko-pink'}`}
+                    className={`rounded-2xl p-2 border-2 transition flex flex-col items-center ${active ? 'border-[#e98a8a] bg-[#fde8e4]' : 'border-[#f0dcc8] hover:border-[#f2a66a]'}`}
                   >
                     <MokoAvatar
                       img={mc?.img}
@@ -139,7 +139,7 @@ export default function Certificate({
                       name={mc?.name ?? ''}
                       size={48}
                     />
-                    <div className="text-xs mt-1 text-gray-600 max-w-[60px] truncate">
+                    <div className="text-xs mt-1 text-[#6b5040] max-w-[60px] truncate">
                       {mc?.name}
                     </div>
                   </button>
@@ -148,7 +148,7 @@ export default function Certificate({
             </div>
           </div>
           <div>
-            <div className="font-bold text-violet-900 mb-2">🌈 选一个主题颜色</div>
+            <div className="font-bold text-[#5b4032] mb-2">🌈 选一个主题颜色</div>
             <div className="flex gap-2 flex-wrap">
               {THEMES.map((t) => (
                 <button
@@ -162,19 +162,19 @@ export default function Certificate({
             </div>
           </div>
           <div>
-            <div className="font-bold text-violet-900 mb-2">✏️ 写上你的名字</div>
+            <div className="font-bold text-[#5b4032] mb-2">✏️ 写上你的名字</div>
             <input
               value={pref.name ?? ''}
               maxLength={8}
               onChange={(e) => save({ ...pref, name: e.target.value })}
               placeholder="例如：程程"
-              className="w-full rounded-2xl border-2 border-gray-200 px-4 py-2 focus:border-moko-pink outline-none text-lg"
+              className="w-full rounded-2xl border-[#ecd6c1] bg-white text-[#4f3a2c] focus:border-[#f2a66a]"
             />
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-[#6b5040] mt-1">
               名字会显示在奖状上，爸爸妈妈打印时也会用这个名字～
             </div>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#6b5040]">
             你的选择已保存到云端，爸爸妈妈打印的奖状也会用这个样式～
           </p>
         </div>
@@ -213,7 +213,7 @@ export default function Certificate({
             <div className="border-t border-gray-400 pt-1 px-2">爸爸妈妈见证</div>
           </div>
         </div>
-        <div className="mt-6 text-xs text-gray-500">
+        <div className="mt-6 text-xs text-[#6b5040]">
           程程学习工作台 · 奇妙萌可主题 · 颁发日期 {data.date}
         </div>
       </div>
