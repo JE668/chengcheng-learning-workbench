@@ -17,8 +17,8 @@ function pickN<T>(arr: T[], n: number): T[] {
 }
 
 /* ==================================================================
- * 睿智萌可 · 智慧名言（日积月累·谚语）
- * 给前半句，选后半句；睿智萌可讲解意思。
+ * 聪明萌可 · 智慧名言（日积月累·谚语）
+ * 给前半句，选后半句；聪明萌可讲解意思。
  * ================================================================== */
 function buildProverbItems(): QuizItem[] {
   return PROVERBS.map((p) => {
@@ -109,7 +109,7 @@ function buildRiddleItems(): QuizItem[] {
 }
 
 /* ==================================================================
- * 睿智萌可的智慧名言（语文模块）
+ * 聪明萌可的智慧名言（语文模块）
  * ================================================================== */
 export function ProverbModule() {
   const items = useMemo(() => buildProverbItems(), []);
@@ -118,9 +118,9 @@ export function ProverbModule() {
     <div className="space-y-4">
       <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b196d8] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">📘✨</div>
-        <h2 className="text-2xl font-black">睿智萌可的智慧名言</h2>
+        <h2 className="text-2xl font-black">聪明萌可的智慧名言</h2>
         <p className="text-sm opacity-90 mt-1">
-          睿智萌可捧着智慧书：知识就是力量！古人的话里藏着大智慧～
+          聪明萌可捧着智慧书：知识就是力量！古人的话里藏着大智慧～
         </p>
       </div>
       <StudyQuiz

@@ -54,12 +54,12 @@ export const MY_DAY: MyDayItem[] = [
  * 以及识字模块对齐使用。字序参考义务教育教科书识字表。
  * ============================================================ */
 
-/* -------------------- 综合 · 温柔萌可的安全小课堂 -------------------- */
+/* -------------------- 综合 · 软软萌可的安全小课堂 -------------------- */
 export interface SafetyItem {
   scenario: string; // 情景
   statement: string; // 说法/做法（让孩子判断对错）
   isSafe: boolean; // 是否正确/安全
-  tip: string; // 温柔萌可的小提示
+  tip: string; // 软软萌可的小提示
   emoji: string;
 }
 export const SAFETY_TIPS: SafetyItem[] = [

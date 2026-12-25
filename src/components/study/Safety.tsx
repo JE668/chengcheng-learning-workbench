@@ -19,8 +19,8 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /**
- * 温柔萌可的安全小课堂（综合内容，挂语文模块）
- * 情景 + 做法判断（对/不对），答错由温柔萌可讲解正确做法。
+ * 软软萌可的安全小课堂（综合内容，挂语文模块）
+ * 情景 + 做法判断（对/不对），答错由软软萌可讲解正确做法。
  */
 export function SafetyModule() {
   const { record } = useModuleProgress('chinese', 'safety');
@@ -79,9 +79,9 @@ export function SafetyModule() {
     <div className="space-y-4">
       <div className="rounded-3xl p-5 bg-gradient-to-br from-[#84c9a9] to-[#7fc9c0] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🌸💪</div>
-        <h2 className="text-2xl font-black">温柔萌可的安全小课堂</h2>
+        <h2 className="text-2xl font-black">软软萌可的安全小课堂</h2>
         <p className="text-sm opacity-90 mt-1">
-          温柔萌可：轻轻的，慢慢来～先看看怎么做才安全。 正正萌可：敬礼！安全第一！
+          软软萌可：轻轻的，慢慢来～先看看怎么做才安全。 正正萌可：敬礼！安全第一！
         </p>
       </div>
 
@@ -141,7 +141,7 @@ export function SafetyModule() {
           </div>
           {picked !== null && (
             <div className="mt-4 rounded-2xl bg-[#84c9a9]/10 p-3 text-sm">
-              <p className="font-bold text-[#2f6b55]">🌸 温柔萌可说：</p>
+              <p className="font-bold text-[#2f6b55]">🌸 软软萌可说：</p>
               <p className="text-[#6b5040]">{item.tip}</p>
             </div>
           )}

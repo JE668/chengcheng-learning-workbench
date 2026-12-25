@@ -142,7 +142,7 @@ export const STUDY_MODULES: Record<StudySubject, StudyModuleMeta[]> = {
       key: 'proverbs',
       label: '智慧名言',
       emoji: '📘',
-      desc: '睿智萌可教你谚语：日积月累藏智慧',
+      desc: '聪明萌可教你谚语：日积月累藏智慧',
       color: 'bg-moko-purple',
     },
     {
@@ -177,7 +177,7 @@ export const STUDY_MODULES: Record<StudySubject, StudyModuleMeta[]> = {
       key: 'safety',
       label: '安全小课堂',
       emoji: '🌸',
-      desc: '温柔萌可教安全常识，做个安全小卫士',
+      desc: '软软萌可教安全常识，做个安全小卫士',
       color: 'bg-moko-mint',
     },
     {

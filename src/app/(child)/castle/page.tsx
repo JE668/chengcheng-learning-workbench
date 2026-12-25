@@ -19,6 +19,10 @@ import { TimeGlassRequestBtn } from './components/TimeGlass';
 import { TABS, type StateView, type CastleTab } from './components/types';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
+/** 萌可医院 / 游乐园按需加载：不让它们进 /castle 首屏 JS，守住性能预算。 */
+const HospitalTab = dynamic(() => import('./components/HospitalTab').then((m) => m.HospitalTab));
+const ParkTab = dynamic(() => import('./components/ParkTab').then((m) => m.ParkTab));
+
 /** 3D 外景懒加载：three 只在 /castle 的浏览器端按需拉取，不进本路由首屏。 */
 const CastleExterior3D = dynamic(
   () => import('@/components/castle/CastleExterior3D').then((m) => m.CastleExterior3D),
@@ -93,6 +97,10 @@ export default function CastlePage() {
         }
       />
 
+      <p className="mb-3 text-center text-xs font-bold text-[#7a5a44]">
+        🔑 魔法钥匙季 · 乐美和萌可们的城堡：大厅、萌可医院、萌可游乐园都在这里
+      </p>
+
       {/* 🔔 惩罚通报：登录后首次加载时展示 */}
       {state.penaltyAlert && (
         <PenaltyAlert
@@ -160,6 +168,19 @@ export default function CastlePage() {
 
       {/* ===== 大厅 ===== */}
       {tab === 'hall' && <HallTab state={state} />}
+
+      {/* ===== 萌可医院（按需加载） ===== */}
+      {tab === 'hospital' && (
+        <HospitalTab
+          state={state}
+          busy={busy}
+          onUseSpray={() => void act('/api/castle/use-item', { itemKey: 'spray' }, 'use-item')}
+          onGoShop={() => setTab('shop')}
+        />
+      )}
+
+      {/* ===== 萌可游乐园（按需加载） ===== */}
+      {tab === 'park' && <ParkTab />}
 
       {/* ===== 图鉴（按系列分类） ===== */}
       {tab === 'gallery' && <GalleryTab state={state} />}

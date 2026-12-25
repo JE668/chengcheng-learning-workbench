@@ -11,7 +11,7 @@ import { useMistakeLogger } from '@/lib/mistake-logger';
 /**
  * 唱唱萌可的儿歌乐园（语文模块）
  * 对应人教版一上「和大人一起读」：跟读儿歌 → 理解小问答 → 萌可小提示。
- * 唱唱萌可带读，欢欢萌可伴舞，答对得星。
+ * 唱唱萌可带读，笑笑萌可伴舞，答对得星。
  */
 export function NurseryRhymeModule() {
   const { record } = useModuleProgress('chinese', 'nursery-rhymes');
@@ -80,7 +80,7 @@ export function NurseryRhymeModule() {
         <div className="text-4xl mb-1">🎵😄</div>
         <h2 className="text-2xl font-black">唱唱萌可的儿歌乐园</h2>
         <p className="text-sm opacity-90 mt-1">
-          唱唱萌可：啦啦啦，唱给世界听！点一点，跟我一起念儿歌吧！ 欢欢萌可：笑一个嘛，嘿嘿！
+          唱唱萌可：啦啦啦，唱给世界听！点一点，跟我一起念儿歌吧！ 笑笑萌可：笑一个嘛，嘿嘿！
         </p>
       </div>
 
@@ -127,7 +127,7 @@ export function NurseryRhymeModule() {
         </button>
       ) : (
         <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#f4a6b4]/30">
-          <p className="font-black text-[#b0523a] mb-1">欢欢萌可的小问题：</p>
+          <p className="font-black text-[#b0523a] mb-1">笑笑萌可的小问题：</p>
           <p className="text-[#5b4032] font-bold mb-3">{rhyme.question}</p>
           <div className="grid gap-2">
             {rhyme.options.map((opt) => {

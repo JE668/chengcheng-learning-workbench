@@ -3,11 +3,11 @@
  * 对外统一入口仍是 @/lib/study-data，见 src/lib/study-data.ts 的聚合 re-export。
  */
 
-/* -------------------- 语文 · 睿智萌可的智慧名言（日积月累·谚语） -------------------- */
+/* -------------------- 语文 · 聪明萌可的智慧名言（日积月累·谚语） -------------------- */
 export interface ProverbItem {
   first: string; // 谚语前半句（题目）
   second: string; // 谚语后半句（答案）
-  hint: string; // 睿智萌可的小提示
+  hint: string; // 聪明萌可的小提示
   emoji: string;
 }
 export const PROVERBS: ProverbItem[] = [

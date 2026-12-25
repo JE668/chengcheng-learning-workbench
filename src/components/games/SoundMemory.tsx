@@ -163,7 +163,7 @@ export default function SoundMemory({
         extra={Math.min(round + 1, TOTAL_ROUNDS) + '/' + TOTAL_ROUNDS + ' · 长度 ' + seq.length}
       />
       <div className="rounded-2xl p-3 bg-gradient-to-br from-moko-violet to-moko-blue text-white text-center shadow">
-        <p className="font-bold">👂 睿智萌可：仔细听鼓点，用同样的鼓敲回来！</p>
+        <p className="font-bold">👂 聪明萌可：仔细听鼓点，用同样的鼓敲回来！</p>
       </div>
 
       <div className="flex justify-center gap-3">

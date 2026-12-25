@@ -141,7 +141,7 @@ describe('综合 · 安全小课堂（SAFETY_TIPS）', () => {
     for (const s of SAFETY_TIPS) {
       expect(s.scenario, '缺场景').toBeTruthy();
       expect(s.statement, '缺做法描述').toBeTruthy();
-      expect(s.tip, '缺温柔萌可讲解').toBeTruthy();
+      expect(s.tip, '缺软软萌可讲解').toBeTruthy();
       expect(s.emoji).toBeTruthy();
     }
   });

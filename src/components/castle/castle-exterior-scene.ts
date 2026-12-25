@@ -225,9 +225,9 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
     [-2.9, -4.4, 1.05],
     [3.4, -4.4, 1.1],
     [5.1, -1.4, 1.0],
-    [5.2, 1.8, 0.9],
-    [-3.6, 3.4, 0.85],
-    [3.9, 3.3, 0.9],
+    [5.5, 0.4, 0.8],
+    [-2.7, 4.5, 0.8],
+    [2.6, 4.5, 0.8],
     [-0.9, -5.0, 0.95],
   ];
   for (let ti = 0; ti < TREES.length; ti++) {
@@ -252,6 +252,65 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
       add(scene, new THREE.SphereGeometry(0.11, 10, 8), mat(GOLD), x, 1.26, z);
     }
   }
+
+  // ——— 萌可医院（魔法钥匙季：医生萌可和护士萌可照顾萌可的小屋，左前方） ———
+  const hospital = new THREE.Group();
+  hospital.position.set(-4.6, 0.5, 2.4);
+  scene.add(hospital);
+  add(hospital, new THREE.BoxGeometry(1.9, 1.35, 1.4), mat(WALL), 0, 0.675, 0);
+  add(hospital, new THREE.BoxGeometry(2.1, 0.22, 1.6), mat(CORAL), 0, 1.46, 0);
+  add(hospital, new THREE.BoxGeometry(0.46, 0.72, 0.08), mat(P.door), 0, 0.36, 0.72);
+  const hospWindow = mat(P.window, P.windowGlow, 0.95);
+  add(hospital, new THREE.BoxGeometry(0.28, 0.3, 0.08), hospWindow, -0.62, 0.78, 0.72, {
+    cast: false,
+  });
+  add(hospital, new THREE.BoxGeometry(0.28, 0.3, 0.08), hospWindow, 0.62, 0.78, 0.72, {
+    cast: false,
+  });
+  // 门楣上的十字标志：所有皮肤下都保持醒目的医院红
+  add(hospital, new THREE.BoxGeometry(0.13, 0.4, 0.08), mat('#e0666e'), 0, 1.14, 0.74, {
+    cast: false,
+  });
+  add(hospital, new THREE.BoxGeometry(0.4, 0.13, 0.08), mat('#e0666e'), 0, 1.14, 0.74, {
+    cast: false,
+  });
+
+  // ——— 萌可游乐园（摩天轮：右前方，慢慢转动） ———
+  const wheel = new THREE.Group();
+  wheel.position.set(4.5, 2.55, 2.4);
+  scene.add(wheel);
+  add(scene, new THREE.BoxGeometry(1.25, 0.14, 0.6), mat(P.base), 4.5, 0.57, 2.4);
+  // 两条斜撑腿在轮心汇合
+  for (const side of [-1, 1]) {
+    add(
+      scene,
+      new THREE.CylinderGeometry(0.06, 0.08, 2.12, 8),
+      mat(P.trim),
+      4.5 + side * 0.225,
+      1.525,
+      2.4,
+      { rz: side * 0.214 }
+    );
+  }
+  add(wheel, new THREE.TorusGeometry(1.05, 0.065, 8, 30), mat(GOLD), 0, 0, 0);
+  for (let k = 0; k < 4; k++) {
+    add(wheel, new THREE.CylinderGeometry(0.026, 0.026, 2.05, 6), mat(GOLD), 0, 0, 0, {
+      rz: (k * Math.PI) / 4,
+    });
+  }
+  const CABIN_COLORS = [CORAL, PEACH, MINT, LILAC, GOLD];
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    add(
+      wheel,
+      new THREE.SphereGeometry(0.19, 12, 10),
+      mat(CABIN_COLORS[k % CABIN_COLORS.length]),
+      Math.cos(a) * 1.05,
+      Math.sin(a) * 1.05,
+      0
+    );
+  }
+  add(wheel, new THREE.SphereGeometry(0.2, 12, 10), mat(CORAL), 0, 0, 0.06);
 
   // ——— 城堡本体 ———
   const castle = new THREE.Group();
@@ -476,6 +535,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
       s.mesh.position.y = s.baseY + Math.sin(elapsed * 1.6 + s.phase) * 0.18;
       s.mesh.rotation.y += dt * 1.2;
     }
+    wheel.rotation.z = -elapsed * 0.14;
     if (!userDragged) theta += dt * 0.1;
     applyCamera();
     renderer.render(scene, camera);

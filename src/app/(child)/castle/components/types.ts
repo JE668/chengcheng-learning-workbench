@@ -67,6 +67,8 @@ export const SKINS = [
 
 export const TABS = [
   ['hall', '🏰 大厅'],
+  ['hospital', '🏥 萌可医院'],
+  ['park', '🎡 萌可游乐园'],
   ['gallery', '📖 图鉴'],
   ['shop', '🛍️ 商店'],
   ['bag', '🎒 背包'],

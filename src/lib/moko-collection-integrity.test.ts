@@ -26,7 +26,7 @@ const PUB = join(process.cwd(), 'public');
 /** 图片 URL 会进 HTTP 头（Next 16 的 preload Link），中文路径必须先编码。 */
 const publicFilePath = (url: string) => join(PUB, decodeURI(url));
 
-/** 手写核心萌可里没有 artwork 的 12 个 key（渲染走 lemei.jpg 兜底，moko.ts 对 lulu 有注释说明） */
+/** 手写核心萌可里没有 artwork 的 key（渲染走 lemei.jpg 兜底，moko.ts 对 lulu 有注释说明） */
 /**
  * 取证记录（2026-10，改不改名已查过）：
  * starping（星星萌可，S6 闪耀流星 / category star）不等于图鉴「星光萌可」
@@ -34,20 +34,7 @@ const publicFilePath = (url: string) => join(PUB, decodeURI(url));
  * cakeping（蛋糕萌可）在图鉴有两个候选（蛋糕妹妹萌可 / 蛋糕弟弟萌可，另有合影），
  * 映射有歧义，不改名。若日后能确认身份，改 mokoChars 里的 name 让补图循环生效即可。
  */
-const KNOWN_NO_ARTWORK = [
-  'happyping',
-  'wisejingping',
-  'gentleping',
-  'lockping',
-  'boxping',
-  'diamondping',
-  'rubyping',
-  'cakeping',
-  'meteorping',
-  'starping',
-  'cometping',
-  'lulu',
-];
+const KNOWN_NO_ARTWORK = ['lulu'];
 
 describe('图鉴收集闭环（总数 ↔ 可捕捉）', () => {
   it('⚠️ 名单必须等于图鉴全部去重角色名（排除任何一类都会让进度 >100%）', () => {

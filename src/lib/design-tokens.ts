@@ -14,7 +14,7 @@ export const colors = {
   // 这里只保留「语义名 → 色板名」的映射，改色不再需要动这个文件。
   brand: {
     love: { light: MOKO_PALETTE.pink, dark: MOKO_SOFT.pink }, // 爱心萌可 - 粉色
-    wisdom: { light: MOKO_PALETTE.violet, dark: MOKO_SOFT.violet }, // 睿智萌可 - 紫色
+    wisdom: { light: MOKO_PALETTE.violet, dark: MOKO_SOFT.violet }, // 聪明萌可 - 紫色
     brave: { light: MOKO_PALETTE.blue, dark: MOKO_SOFT.blue }, // 勇气萌可 - 蓝色
     joy: { light: MOKO_PALETTE.yellow, dark: MOKO_SOFT.yellow }, // 唱唱萌可 - 黄色
     nature: { light: MOKO_PALETTE.cyan, dark: MOKO_SOFT.cyan }, // 自然萌可 - 绿色

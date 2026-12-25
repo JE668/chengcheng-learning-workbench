@@ -77,7 +77,7 @@ export function PoemFunModule() {
         <div className="text-4xl mb-1">🌙✨</div>
         <h2 className="text-2xl font-black">古诗趣味游乐场</h2>
         <p className="text-sm opacity-90 mt-1">
-          希望萌可：古诗也能很好玩 —— 配画、排序、飞花令，样样都行！
+          盼盼萌可：古诗也能很好玩 —— 配画、排序、飞花令，样样都行！
         </p>
       </div>
 
