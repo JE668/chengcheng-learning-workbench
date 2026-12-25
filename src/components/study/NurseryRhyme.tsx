@@ -76,7 +76,7 @@ export function NurseryRhymeModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-yellow to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#f6c56b] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🎵😄</div>
         <h2 className="text-2xl font-black">唱唱萌可的儿歌乐园</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -85,7 +85,7 @@ export function NurseryRhymeModule() {
       </div>
 
       {/* 儿歌卡片 */}
-      <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-yellow/40">
+      <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#f6c56b]/40">
         <div className="text-center mb-3">
           <div className="text-4xl">{rhyme.emoji}</div>
           <h3 className="text-xl font-black text-[#b0523a] mt-1">《{rhyme.title}》</h3>
@@ -94,21 +94,21 @@ export function NurseryRhymeModule() {
           </p>
           <button
             onClick={readAll}
-            className="mt-2 px-4 py-1.5 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+            className="mt-2 px-4 py-1.5 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
           >
             🎤 唱给我听
           </button>
         </div>
 
-        <div className="rounded-2xl bg-moko-yellow/10 border-2 border-moko-yellow/30 p-4 space-y-2">
+        <div className="rounded-2xl bg-[#f6c56b]/10 border-2 border-[#f6c56b]/30 p-4 space-y-2">
           {rhyme.lines.map((line, i) => (
             <button
               key={i}
               onClick={() => readLine(i)}
               className={`w-full text-left px-3 py-2 rounded-xl transition font-medium ${
                 activeLine === i
-                  ? 'bg-moko-yellow text-amber-950 shadow scale-[1.01]'
-                  : 'bg-white text-[#5b4032] hover:bg-moko-yellow/20'
+                  ? 'bg-[#f6c56b] text-amber-950 shadow scale-[1.01]'
+                  : 'bg-white text-[#5b4032] hover:bg-[#f6c56b]/20'
               }`}
             >
               {line}
@@ -126,7 +126,7 @@ export function NurseryRhymeModule() {
           🧠 读完了？答个小问题！
         </button>
       ) : (
-        <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-pink/30">
+        <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#f4a6b4]/30">
           <p className="font-black text-[#b0523a] mb-1">欢欢萌可的小问题：</p>
           <p className="text-[#5b4032] font-bold mb-3">{rhyme.question}</p>
           <div className="grid gap-2">
@@ -138,7 +138,7 @@ export function NurseryRhymeModule() {
                   : opt === picked
                     ? 'bg-red-100 border-red-300 text-red-500'
                     : 'bg-[#fdf3e7] border-[#f0dcc8] text-[#6b5040]'
-                : 'bg-white border-moko-pink/40 hover:bg-moko-pink/5';
+                : 'bg-white border-[#f4a6b4]/40 hover:bg-[#f4a6b4]/5';
               return (
                 <button
                   key={opt}
@@ -152,7 +152,7 @@ export function NurseryRhymeModule() {
             })}
           </div>
           {picked && (
-            <div className="mt-4 rounded-2xl bg-moko-yellow/15 p-3 text-sm">
+            <div className="mt-4 rounded-2xl bg-[#f6c56b]/15 p-3 text-sm">
               <p className="font-bold text-[#b0523a] mb-1">💡 唱唱萌可的小提示：</p>
               <p className="text-[#6b5040]">{rhyme.tip}</p>
             </div>

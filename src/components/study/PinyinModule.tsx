@@ -50,7 +50,7 @@ function PinyinCard({
       className={`rounded-2xl p-4 shadow-lg active:scale-95 transition text-center ${
         done
           ? 'bg-[#e9f5ee] border-2 border-[#9ed1bb]'
-          : 'bg-gradient-to-br from-moko-pink to-moko-rose text-white'
+          : 'bg-gradient-to-br from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c]'
       }`}
     >
       <div className={`text-4xl font-black mb-1 ${done ? 'text-[#2f7b62]' : ''}`}>
@@ -146,7 +146,7 @@ export default function PinyinModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveGroup(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-[#b0523a] font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-[#b0523a] font-bold text-sm shadow border-2 border-[#ee8f8a]/20 active:scale-95 transition"
           >
             ‹ 返回拼音组
           </button>
@@ -183,7 +183,7 @@ export default function PinyinModule() {
   // —— 分组宫格：一次挑一组 ——
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/15 text-center">
+      <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f4a6b4]/15 text-center">
         <p className="text-[#6b5040] text-sm">
           拼音按<span className="font-black text-[#b0523a]"> 小组 </span>排队啦！一组一组学，学会 2
           组拿 1 颗⭐，全学会 3 颗星！
@@ -199,7 +199,7 @@ export default function PinyinModule() {
               className={`rounded-3xl p-4 text-center shadow-lg border-2 active:scale-95 transition ${
                 done
                   ? 'bg-[#e9f5ee] border-[#9ed1bb]'
-                  : 'bg-white border-moko-pink/30 hover:border-moko-rose'
+                  : 'bg-white border-[#f4a6b4]/30 hover:border-[#ee8f8a]'
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : '🔤'}</div>

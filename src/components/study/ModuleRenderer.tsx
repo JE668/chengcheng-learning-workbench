@@ -14,7 +14,7 @@ export function ModuleRenderer({ moduleKey }: { moduleKey: string }) {
   const C = getModuleComponent(moduleKey);
   if (!C) {
     return (
-      <div className="rounded-2xl p-8 bg-white/60 border-2 border-moko-purple/10 text-center text-[#8a7565]">
+      <div className="rounded-2xl p-8 bg-white/60 border-2 border-[#b196d8]/10 text-center text-[#8a7565]">
         🙈 这个模块还在装修中，先去看看别的吧
       </div>
     );

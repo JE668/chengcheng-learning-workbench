@@ -49,7 +49,7 @@ export function SchoolPrepModule() {
             <div
               key={it.name}
               className={`rounded-2xl p-3 bg-white shadow border-2 text-center ${
-                correct ? 'border-[#9ed1bb]' : wrong ? 'border-red-500' : 'border-moko-blue/20'
+                correct ? 'border-[#9ed1bb]' : wrong ? 'border-red-500' : 'border-[#7fb5de]/20'
               }`}
             >
               <div className="text-4xl">{it.emoji}</div>
@@ -59,7 +59,7 @@ export function SchoolPrepModule() {
                   onClick={() => assign(it.name, 'bag')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'bag' ? 'bg-[#2f6b8a] text-white' : 'bg-moko-blue/10 text-[#2f6b8a]'
+                    c === 'bag' ? 'bg-[#2f6b8a] text-white' : 'bg-[#7fb5de]/10 text-[#2f6b8a]'
                   }`}
                 >
                   🎒 书包
@@ -68,7 +68,7 @@ export function SchoolPrepModule() {
                   onClick={() => assign(it.name, 'home')}
                   disabled={checked}
                   className={`flex-1 py-1 rounded-full text-xs font-bold active:scale-95 transition ${
-                    c === 'home' ? 'bg-[#b0523a] text-white' : 'bg-moko-pink/10 text-[#b0523a]'
+                    c === 'home' ? 'bg-[#b0523a] text-white' : 'bg-[#f4a6b4]/10 text-[#b0523a]'
                   }`}
                 >
                   🏠 家里
@@ -90,7 +90,7 @@ export function SchoolPrepModule() {
         ) : (
           <button
             onClick={reset}
-            className="px-6 py-2 rounded-full bg-moko-blue/10 text-[#2f6b8a] font-bold text-sm active:scale-95 transition"
+            className="px-6 py-2 rounded-full bg-[#7fb5de]/10 text-[#2f6b8a] font-bold text-sm active:scale-95 transition"
           >
             🔄 再整理一次
           </button>

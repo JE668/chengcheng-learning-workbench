@@ -7,7 +7,7 @@ function LetterCard({ item }: { item: LetterItem }) {
   return (
     <button
       onClick={() => speakEn(`${item.letter}. ${item.word}`)}
-      className="rounded-2xl p-4 bg-gradient-to-br from-moko-yellow to-amber-300 text-white shadow-lg text-center active:scale-95 transition"
+      className="rounded-2xl p-4 bg-gradient-to-br from-[#f6c56b] to-[#ffd27a] text-[#4a2c1c] shadow-lg text-center active:scale-95 transition"
     >
       <div className="text-4xl font-black">{item.letter}</div>
       <div className="text-2xl mb-1">{item.emoji}</div>

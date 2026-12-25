@@ -79,11 +79,11 @@ export function VerticalCalculation({
   const tensActive = activeColumn === 'tens' || activeColumn === 'carry-landing';
   const colActiveCls = (active: boolean) =>
     active
-      ? 'relative after:absolute after:-inset-0.5 after:rounded-xl after:bg-moko-blue/15 after:-z-10 after:animate-pulse rounded-xl'
+      ? 'relative after:absolute after:-inset-0.5 after:rounded-xl after:bg-[#7fb5de]/15 after:-z-10 after:animate-pulse rounded-xl'
       : '';
 
   return (
-    <div className="inline-block font-mono bg-white/90 rounded-3xl px-6 py-4 shadow-lg border-2 border-moko-purple/20">
+    <div className="inline-block font-mono bg-white/90 rounded-3xl px-6 py-4 shadow-lg border-2 border-[#b196d8]/20">
       {/* 进位/退位标记行（与下方数位严格同网格） */}
       {showCarry && (carryIn > 0 || borrow) && (
         <div className="flex justify-end items-end h-6 mb-0.5">
@@ -94,9 +94,9 @@ export function VerticalCalculation({
           <span className={`${digitCls} font-black w-9 sm:w-10 text-center relative`}>
             {carryIn > 0 && (
               <span
-                className={`absolute -top-4 left-1/2 -translate-x-1/2 text-sm text-orange-500 bg-orange-100 rounded-full w-5 h-5 flex items-center justify-center border border-orange-300 ${
+                className={`absolute -top-4 left-1/2 -translate-x-1/2 text-sm text-[#9a5a28] bg-[#ffe3c8] rounded-full w-5 h-5 flex items-center justify-center border border-[#f2b98a] ${
                   activeColumn === 'carry-landing'
-                    ? 'scale-125 ring-4 ring-orange-300/60 animate-pulse'
+                    ? 'scale-125 ring-4 ring-[#f2b98a]/60 animate-pulse'
                     : ''
                 }`}
               >
@@ -173,7 +173,7 @@ export function VerticalCalculation({
       </div>
 
       {/* 横线 */}
-      <div className="border-t-[3px] border-moko-purple/50 my-2 rounded" />
+      <div className="border-t-[3px] border-[#b196d8]/50 my-2 rounded" />
 
       {/* 答案：逐位列出，个位必显示，十位/百位按需 */}
       {answer !== null && (
@@ -194,7 +194,7 @@ export function VerticalCalculation({
           <span className={`${cell} text-[#b0523a] relative ${colActiveCls(onesActive)}`}>
             {ansOnes}
             {carryIn > 0 && showCarry && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] text-orange-400 font-black whitespace-nowrap">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] text-[#9a5a28] font-black whitespace-nowrap">
                 ▲ 进位后写的
               </span>
             )}
@@ -204,7 +204,7 @@ export function VerticalCalculation({
 
       {/* 中间步骤（只在分步演示时显示） */}
       {showIntermediate && intermediateValue !== undefined && (
-        <div className="mt-2 pt-2 border-t border-dashed border-moko-purple/30">
+        <div className="mt-2 pt-2 border-t border-dashed border-[#b196d8]/30">
           <div className="text-sm text-[#6b5040] font-bold">第一步结果：</div>
           <div className="text-2xl font-black text-[#5b4032] text-center mt-1">
             {intermediateValue}

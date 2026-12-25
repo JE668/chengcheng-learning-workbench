@@ -38,7 +38,7 @@ export function PolyphonicModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-violet to-moko-purple text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b99ad6] to-[#b196d8] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔀✨</div>
         <h2 className="text-2xl font-black">多音字认认认</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -46,10 +46,10 @@ export function PolyphonicModule() {
         </p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-violet/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#b99ad6]/30 text-center">
         <div className="text-6xl mb-3">{item.emoji}</div>
         <div className="text-lg font-bold text-[#6b5040] mb-4">这个字有几种读音？</div>
-        <div className="text-7xl font-black text-[#5b4032] mb-4 bg-moko-violet/5 rounded-2xl py-6">
+        <div className="text-7xl font-black text-[#5b4032] mb-4 bg-[#b99ad6]/5 rounded-2xl py-6">
           {item.char}
         </div>
         {showAnswer && (
@@ -57,7 +57,7 @@ export function PolyphonicModule() {
             {item.readings.map((r, i) => (
               <div
                 key={i}
-                className="rounded-xl p-4 bg-gradient-to-r from-moko-pink/10 to-moko-rose/10 border border-moko-pink/20"
+                className="rounded-xl p-4 bg-gradient-to-r from-[#f4a6b4]/10 to-[#ee8f8a]/10 border border-[#f4a6b4]/20"
               >
                 <div className="flex items-center gap-3 mb-1">
                   <span className="text-2xl font-black text-[#b0523a]">{r.pinyin}</span>
@@ -66,7 +66,7 @@ export function PolyphonicModule() {
                 <div className="text-sm text-[#6b5040]">例：{r.example}</div>
               </div>
             ))}
-            <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow to-moko-orange text-white font-bold text-sm">
+            <div className="rounded-xl p-3 bg-gradient-to-r from-[#f6c56b] to-[#f2a66a] text-[#4a2c1c] font-bold text-sm">
               💡 {item.tip}
             </div>
           </div>
@@ -77,19 +77,19 @@ export function PolyphonicModule() {
           className={`mt-2 px-6 py-3 rounded-full font-black transition ${
             showAnswer
               ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
-              : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
+              : 'bg-gradient-to-r from-[#b99ad6] to-[#b196d8] text-[#4a2c1c] hover:scale-105'
           }`}
         >
           {showAnswer ? '已显示' : '💡 显示答案'}
         </button>
         <button
           onClick={next}
-          className="ml-2 px-6 py-3 rounded-full bg-gradient-to-r from-moko-cyan to-moko-blue text-white font-black text-sm hover:scale-105 transition"
+          className="ml-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] font-black text-sm hover:scale-105 transition"
         >
           下一个 →
         </button>
         <div className="mt-3 text-xs text-[#6b5040]">
-          连对 <span className="font-bold text-moko-green">{streak}</span> 个 · 进度 {idx + 1}/
+          连对 <span className="font-bold text-[#2f6b55]">{streak}</span> 个 · 进度 {idx + 1}/
           {POLYPHONIC_CHARS.length}
         </div>
       </div>

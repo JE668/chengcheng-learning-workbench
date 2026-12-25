@@ -6,6 +6,7 @@
  */
 import { MokoPraiseBanner } from '@/components/study/MokoPraise';
 import { TtsMuteButton } from '@/components/study/TtsMuteButton';
+import { feltAccentBg } from '@/components/study/accent-bg';
 import type { QuizItem } from '@/components/study/StudyQuiz';
 
 /** 题头：进度统计 + 听题目按钮 */
@@ -41,7 +42,7 @@ export function QuizHeader({
         {item.speak || item.speakEn ? (
           <button
             onClick={onSpeak}
-            className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold active:scale-95 transition"
+            className="text-xs px-3 py-1 rounded-full bg-[#f6c56b] text-amber-950 font-bold active:scale-95 transition"
           >
             🔊 听题目
           </button>
@@ -70,16 +71,16 @@ export function QuizOptions({
       {options.map((opt) => {
         const isAnswer = opt === answer;
         const isPicked = opt === picked;
-        let cls = `bg-white ${textColor} border-2 border-moko-blue/30`;
+        let cls = `bg-white ${textColor} border-2 border-[#7fb5de]/30`;
         if (picked) {
           if (!answer) {
             // 服务端判分：答案还没回来 → 中性「等待判定」态，不提前泄露对错
             cls = isPicked
-              ? 'bg-moko-blue/10 text-[#2f6b8a] border-2 border-moko-blue animate-pulse'
-              : `bg-white ${textColor} border-2 border-moko-blue/30 opacity-50`;
+              ? 'bg-[#7fb5de]/10 text-[#2f6b8a] border-2 border-[#7fb5de] animate-pulse'
+              : `bg-white ${textColor} border-2 border-[#7fb5de]/30 opacity-50`;
           } else if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
           else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-          else cls = `bg-white ${textColor} border-2 border-moko-blue/30 opacity-50`;
+          else cls = `bg-white ${textColor} border-2 border-[#7fb5de]/30 opacity-50`;
         }
         return (
           <button
@@ -118,7 +119,7 @@ export function RoundSummary({
 }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
+      <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-[#f6c56b]/40 text-center">
         <div className="text-3xl font-black text-[#5b4032] mb-2">🎉 本轮闯关结束！</div>
         <div className="flex justify-center gap-1 text-4xl mb-2">
           {[0, 1, 2].map((i) => (
@@ -137,12 +138,14 @@ export function RoundSummary({
         </p>
         <button
           onClick={onContinue}
-          className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
+          className="px-6 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           再来一轮 ›
         </button>
       </div>
-      <div className={`rounded-2xl p-3 ${color} text-white text-center text-sm font-bold shadow`}>
+      <div
+        className={`rounded-2xl p-3 ${feltAccentBg(color)} text-[#4a2c1c] text-center text-sm font-bold shadow`}
+      >
         星星会留在封面上，慢慢集满三颗吧～
       </div>
     </div>

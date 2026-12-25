@@ -46,7 +46,7 @@ export function NextStepGuide({ subject, moduleKey }: { subject: string; moduleK
   if (!meta) return null;
 
   return (
-    <div className="rounded-2xl p-4 bg-gradient-to-r from-moko-purple/10 to-moko-pink/10 border-2 border-moko-purple/20 mt-6">
+    <div className="rounded-2xl p-4 bg-gradient-to-r from-[#b196d8]/10 to-[#f4a6b4]/10 border-2 border-[#b196d8]/20 mt-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="text-xs font-bold text-[#5b4032] mb-0.5">✨ 接下来可以试试</div>

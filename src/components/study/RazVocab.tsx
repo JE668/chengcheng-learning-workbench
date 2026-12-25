@@ -66,26 +66,26 @@ export function RazVocabModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-purple to-moko-violet text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b196d8] to-[#b99ad6] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔤✨</div>
         <h2 className="text-2xl font-black">RAZ 词汇练习</h2>
         <p className="text-sm opacity-90 mt-1">甜甜萌可：RAZ AA 级核心词汇，听一听，认一认！</p>
       </div>
 
       {/* Progress */}
-      <div className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-purple/20">
+      <div className="rounded-2xl p-3 bg-white shadow-lg border-2 border-[#b196d8]/20">
         <div className="flex items-center justify-between text-sm">
           <span className="text-[#6b5040]">
-            已学 <span className="font-bold text-moko-green">{learned.size}</span> /{' '}
+            已学 <span className="font-bold text-[#2f6b55]">{learned.size}</span> /{' '}
             {RAZ_ALL_WORDS.length} 词
           </span>
           <span className="text-xs text-[#6b5040]">
-            连对 <span className="font-bold text-moko-green">{streak}</span>
+            连对 <span className="font-bold text-[#2f6b55]">{streak}</span>
           </span>
         </div>
         <div className="h-2 bg-[#f6e7d6] rounded-full mt-2 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-moko-purple to-moko-violet"
+            className="h-full bg-gradient-to-r from-[#b196d8] to-[#b99ad6]"
             style={{ width: `${(learned.size / RAZ_ALL_WORDS.length) * 100}%` }}
           ></div>
         </div>
@@ -109,12 +109,12 @@ export function RazVocabModule() {
       </div>
 
       {/* Word Card */}
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#f6c56b]/30 text-center">
         <div className="text-7xl mb-4">{word.emoji}</div>
         <div className="text-4xl font-black text-[#4f3a2c] mb-2">{word.word}</div>
         {showAnswer && <div className="text-lg text-[#6b5040] mb-3">{word.cn}</div>}
         {showAnswer && (
-          <div className="rounded-xl p-3 bg-moko-purple/5 border border-moko-purple/20 mb-4">
+          <div className="rounded-xl p-3 bg-[#b196d8]/5 border border-[#b196d8]/20 mb-4">
             <div className="text-sm text-[#6b5040]">📖 {word.sentence}</div>
             <div className="text-xs text-[#6b5040] mt-1">
               来自《
@@ -125,7 +125,7 @@ export function RazVocabModule() {
 
         <button
           onClick={playWord}
-          className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-purple to-moko-violet text-white font-black hover:scale-105 transition mb-3"
+          className="px-6 py-3 rounded-full bg-gradient-to-r from-[#b196d8] to-[#b99ad6] text-[#4a2c1c] font-black hover:scale-105 transition mb-3"
         >
           🔊 听读音
         </button>
@@ -135,14 +135,14 @@ export function RazVocabModule() {
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
               ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
-              : 'bg-gradient-to-r from-moko-cyan to-moko-blue text-white hover:scale-105'
+              : 'bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] hover:scale-105'
           }`}
         >
           {showAnswer ? '已显示' : '💡 显示答案'}
         </button>
         <button
           onClick={next}
-          className="ml-2 px-6 py-3 rounded-full bg-gradient-to-r from-moko-cyan to-moko-blue text-white font-black hover:scale-105 transition"
+          className="ml-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] font-black hover:scale-105 transition"
         >
           下一个 →
         </button>

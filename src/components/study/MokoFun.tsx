@@ -116,7 +116,7 @@ export function ProverbModule() {
   // buildProverbItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-purple to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b196d8] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">📘✨</div>
         <h2 className="text-2xl font-black">睿智萌可的智慧名言</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -144,7 +144,7 @@ export function AntonymModule() {
   // buildAntonymItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-rose to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">😈💪</div>
         <h2 className="text-2xl font-black">淘气萌可的捣蛋配对</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -172,7 +172,7 @@ export function QuantifierModule() {
   // buildQuantifierItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-violet to-moko-purple text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b99ad6] to-[#b196d8] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🎁🔑</div>
         <h2 className="text-2xl font-black">宝盒萌可的量词宝箱</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -200,7 +200,7 @@ export function RiddleModule() {
   // buildRiddleItems 是纯函数，无外部依赖，空数组依赖安全
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-cyan to-moko-blue text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔍🎁</div>
         <h2 className="text-2xl font-black">好奇萌可的谜语宝箱</h2>
         <p className="text-sm opacity-90 mt-1">

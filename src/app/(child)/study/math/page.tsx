@@ -37,7 +37,7 @@ export default async function MathStudyPage() {
                       <Link
                         key={k}
                         href={`/study/math/${k}`}
-                        className="px-2.5 py-1 rounded-full bg-moko-blue/10 text-[#2f6b8a] text-xs font-bold hover:bg-moko-blue/20 transition"
+                        className="px-2.5 py-1 rounded-full bg-[#7fb5de]/10 text-[#2f6b8a] text-xs font-bold hover:bg-[#7fb5de]/20 transition"
                       >
                         {m.emoji} {m.label}
                       </Link>

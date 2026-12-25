@@ -33,8 +33,8 @@ export function CountBoard({ count, onCommit, disabled = false }: CountBoardProp
   const counted = order.length;
 
   return (
-    <div data-testid="count-board" className="rounded-3xl bg-amber-50 ring-1 ring-amber-200 p-4">
-      <p className="text-sm font-bold text-amber-700">一颗一颗点，数到几就确认几</p>
+    <div data-testid="count-board" className="rounded-3xl bg-[#fff8e6] ring-1 ring-[#f6e0b8] p-4">
+      <p className="text-sm font-bold text-[#8a4a1f]">一颗一颗点，数到几就确认几</p>
       <div className="mt-3 grid grid-cols-4 gap-2">
         {Array.from({ length: count }, (_, index) => {
           const rank = order.indexOf(index);
@@ -51,8 +51,8 @@ export function CountBoard({ count, onCommit, disabled = false }: CountBoardProp
               className={
                 'flex h-12 items-center justify-center rounded-2xl text-2xl transition active:scale-90 ' +
                 (on
-                  ? 'bg-amber-300 text-amber-900 shadow-inner ring-2 ring-amber-500'
-                  : 'bg-white text-amber-500 shadow hover:-translate-y-0.5')
+                  ? 'bg-[#f6d48a] text-amber-900 shadow-inner ring-2 ring-amber-500'
+                  : 'bg-white text-[#8a4a1f] shadow hover:-translate-y-0.5')
               }
             >
               {on ? <span className="text-lg font-black tabular-nums">{rank + 1}</span> : '⭐'}
@@ -74,7 +74,7 @@ export function CountBoard({ count, onCommit, disabled = false }: CountBoardProp
           data-testid="count-reset"
           onClick={() => setOrder([])}
           disabled={disabled || counted === 0}
-          className="rounded-full bg-white px-4 py-2 text-sm font-bold text-amber-700 shadow ring-1 ring-amber-300 active:scale-95 disabled:opacity-40"
+          className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#8a4a1f] shadow ring-1 ring-[#f0d08a] active:scale-95 disabled:opacity-40"
         >
           ↺ 重数
         </button>
@@ -83,7 +83,7 @@ export function CountBoard({ count, onCommit, disabled = false }: CountBoardProp
           data-testid="count-confirm"
           onClick={() => onCommit(counted)}
           disabled={disabled || counted === 0}
-          className="rounded-full bg-gradient-to-r from-moko-purple to-moko-violet px-5 py-2 text-sm font-black text-white shadow active:scale-95 disabled:opacity-40"
+          className="rounded-full bg-gradient-to-r from-[#b196d8] to-[#b99ad6] px-5 py-2 text-sm font-black text-[#4a2c1c] shadow active:scale-95 disabled:opacity-40"
         >
           就是 {counted} 个 ✓
         </button>

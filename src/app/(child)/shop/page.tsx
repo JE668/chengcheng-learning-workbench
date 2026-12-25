@@ -243,8 +243,8 @@ export default function ShopPage() {
           const afford = state.starCoins >= s.cost;
           const isSkin = s.key.startsWith('skin_');
           const skinPreview: Record<string, string> = {
-            skin_star: 'bg-gradient-to-br from-indigo-400 to-purple-600',
-            skin_candy: 'bg-gradient-to-br from-pink-300 to-orange-300',
+            skin_star: 'bg-gradient-to-br from-[#b99ad6] to-[#8a67ad]',
+            skin_candy: 'bg-gradient-to-br from-[#f9c9d2] to-[#ffd27a]',
           };
           return (
             <FeltCard
@@ -258,7 +258,7 @@ export default function ShopPage() {
                 <div className="text-xs text-[#6b5040]">{s.desc}</div>
                 {isSkin && (
                   <div
-                    className={`mt-1.5 h-8 rounded-lg ${skinPreview[s.key] ?? 'bg-gray-200'} flex items-center justify-center`}
+                    className={`mt-1.5 h-8 rounded-lg ${skinPreview[s.key] ?? 'bg-[#f0e2d3]'} flex items-center justify-center`}
                   >
                     <span className="text-xs font-bold text-[#4f3a2c]">预览效果</span>
                   </div>

@@ -9,7 +9,7 @@ import { speakZh } from '@/lib/speak';
 /* ---------- 识字课文（按课本单元，与听写同一份生字表） ---------- */
 function LessonCard({ unit }: { unit: CharUnit }) {
   return (
-    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
+    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#f4a6b4]/20">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-2xl">{unit.emoji}</span>
         <h3 className="text-lg font-black text-[#b0523a]">{unit.unit}</h3>
@@ -22,7 +22,7 @@ function LessonCard({ unit }: { unit: CharUnit }) {
           <button
             key={c}
             onClick={() => speakZh(c)}
-            className="rounded-xl w-11 h-11 bg-moko-pink/10 border-2 border-moko-pink/30 text-2xl font-black text-[#b0523a] active:scale-95 transition"
+            className="rounded-xl w-11 h-11 bg-[#f4a6b4]/10 border-2 border-[#f4a6b4]/30 text-2xl font-black text-[#b0523a] active:scale-95 transition"
           >
             {c}
           </button>
@@ -35,7 +35,7 @@ function LessonCard({ unit }: { unit: CharUnit }) {
           <button
             key={w}
             onClick={() => speakZh(w)}
-            className="rounded-full px-3 py-1.5 bg-moko-violet/10 border border-moko-violet/30 text-sm text-[#5b4032] active:scale-95 transition"
+            className="rounded-full px-3 py-1.5 bg-[#b99ad6]/10 border border-[#b99ad6]/30 text-sm text-[#5b4032] active:scale-95 transition"
           >
             {w}
           </button>
@@ -58,7 +58,7 @@ export function CharacterLessonModule() {
 /* ---------- 课文朗读（点读跟读） ---------- */
 function TextCard({ item }: { item: TextItem }) {
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-purple/15 to-moko-pink/15 shadow-lg border-2 border-moko-purple/20">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-[#b196d8]/15 to-[#f4a6b4]/15 shadow-lg border-2 border-[#b196d8]/20">
       <div className="flex items-center justify-between mb-2">
         <h3 className="section-title">
           {item.emoji} {item.title}
@@ -72,7 +72,7 @@ function TextCard({ item }: { item: TextItem }) {
           <button
             key={i}
             onClick={() => speakZh(line)}
-            className="block w-full text-left text-base leading-relaxed text-[#5b4032] hover:bg-moko-purple/10 rounded-lg px-2 py-1 transition"
+            className="block w-full text-left text-base leading-relaxed text-[#5b4032] hover:bg-[#b196d8]/10 rounded-lg px-2 py-1 transition"
           >
             {line}
           </button>

@@ -6,9 +6,9 @@ import type { ModuleProgressRow } from '@/lib/progress-store';
 import { useUpdateEffect } from '@/lib/use-mount-effect';
 
 const SUBJ_META: Record<string, { label: string; color: string; text: string; emoji: string }> = {
-  chinese: { label: '语文', color: 'bg-moko-pink', text: 'text-[#b0523a]', emoji: '❤️' },
-  math: { label: '数学', color: 'bg-moko-blue', text: 'text-[#2f6b8a]', emoji: '🔢' },
-  english: { label: '英语', color: 'bg-moko-yellow', text: 'text-amber-700', emoji: '🔤' },
+  chinese: { label: '语文', color: 'bg-[#f4a6b4]', text: 'text-[#b0523a]', emoji: '❤️' },
+  math: { label: '数学', color: 'bg-[#7fb5de]', text: 'text-[#2f6b8a]', emoji: '🔢' },
+  english: { label: '英语', color: 'bg-[#f6c56b]', text: 'text-[#8a4a1f]', emoji: '🔤' },
 };
 
 const SUBJECTS = ['chinese', 'math', 'english'] as const;
@@ -158,7 +158,7 @@ export default function GrowthTree({ progressData }: GrowthTreeProps) {
       {/* 统计条 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <FeltCard theme="violet" className="text-center">
-          <div className="text-3xl font-black text-amber-700">🌟 {summary.totalStars}</div>
+          <div className="text-3xl font-black text-[#8a4a1f]">🌟 {summary.totalStars}</div>
           <div className="text-[#6b5040] text-sm">收集星星</div>
         </FeltCard>
         <FeltCard theme="violet" className="text-center">

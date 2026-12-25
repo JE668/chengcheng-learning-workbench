@@ -38,7 +38,7 @@ function StrokeCard({
   return (
     <button
       onClick={() => speakZh(`${name}，${example.replace(/\s+/g, '')}。${dir}`)}
-      className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-pink/20 text-center active:scale-95 transition"
+      className="rounded-2xl p-3 bg-white shadow-lg border-2 border-[#f4a6b4]/20 text-center active:scale-95 transition"
     >
       <div className="text-4xl font-black text-[#b0523a] mb-1">{stroke}</div>
       <div className="text-sm font-bold text-[#5b4032]">{name}</div>
@@ -60,7 +60,7 @@ function RadicalCard({
   return (
     <button
       onClick={() => speakZh(`${name}，${examples.join('')}`)}
-      className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-purple/20 text-center active:scale-95 transition"
+      className="rounded-2xl p-3 bg-white shadow-lg border-2 border-[#b196d8]/20 text-center active:scale-95 transition"
     >
       <div className="text-3xl font-black text-[#5b4032] mb-1">{radical}</div>
       <div className="text-sm font-bold text-[#5b4032]">{name}</div>
@@ -79,7 +79,7 @@ export function StrokeRadicalModule() {
           {STROKE_RULES.map((r) => (
             <div
               key={r.name}
-              className="rounded-2xl p-3 bg-white shadow-lg border-2 border-moko-rose/20 text-center"
+              className="rounded-2xl p-3 bg-white shadow-lg border-2 border-[#ee8f8a]/20 text-center"
             >
               <div className="text-2xl mb-1">{r.emoji}</div>
               <div className="font-bold text-[#b0523a] text-sm">{r.name}</div>
@@ -118,7 +118,7 @@ function TextCharCard({ item }: { item: TextCharItem }) {
   return (
     <button
       onClick={() => speakZh(`${item.char}，${item.phrase}`)}
-      className="rounded-xl px-3 py-2 bg-moko-pink/10 border-2 border-moko-pink/30 text-center active:scale-95 transition"
+      className="rounded-xl px-3 py-2 bg-[#f4a6b4]/10 border-2 border-[#f4a6b4]/30 text-center active:scale-95 transition"
     >
       <div className="text-2xl font-black text-[#b0523a]">{item.char}</div>
       <div className="text-[10px] text-[#6b5040]">{item.phrase}</div>
@@ -132,7 +132,7 @@ export function TextCharModule() {
       {TEXT_CHAR_LESSONS.map((lesson: TextCharLesson) => (
         <div
           key={lesson.title}
-          className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/20"
+          className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f4a6b4]/20"
         >
           <div className="flex items-center gap-2 mb-3">
             <span className="text-2xl">{lesson.emoji}</span>
@@ -204,7 +204,7 @@ export function SplitModule() {
             className={`w-11 h-11 rounded-full font-black text-lg transition active:scale-95 ${
               num === s.num
                 ? 'bg-[#2f6b8a] text-white shadow'
-                : 'bg-white text-[#2f6b8a] border-2 border-moko-blue'
+                : 'bg-white text-[#2f6b8a] border-2 border-[#7fb5de]'
             }`}
           >
             {s.num}
@@ -212,14 +212,14 @@ export function SplitModule() {
         ))}
       </div>
 
-      <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
+      <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#7fb5de]/20">
         <h3 className="text-lg font-black text-[#2f6b8a] mb-3">🌟 {num} 的分与合</h3>
         <div className="flex flex-wrap gap-2">
           {split.pairs.map(([a, b], i) => (
             <button
               key={i}
               onClick={() => speakZh(`${num} 可以分成 ${a} 和 ${b}`)}
-              className="px-3 py-2 rounded-xl bg-moko-blue/10 border-2 border-moko-blue/30 font-bold text-[#2f6b8a] text-lg active:scale-95 transition"
+              className="px-3 py-2 rounded-xl bg-[#7fb5de]/10 border-2 border-[#7fb5de]/30 font-bold text-[#2f6b8a] text-lg active:scale-95 transition"
             >
               {num} = {a} + {b}
             </button>
@@ -228,7 +228,7 @@ export function SplitModule() {
         <p className="text-xs text-[#6b5040] mt-2">点一点，听「{num} 可以分成几和几」。</p>
       </div>
 
-      <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-[#a9cde6] text-white shadow-lg">
+      <div className="rounded-2xl p-5 bg-gradient-to-br from-[#7fc9c0] to-[#a9cde6] text-[#4a2c1c] shadow-lg">
         <div className="text-center text-xl font-black mb-1">正正萌可分糖果 🍬</div>
         <p className="text-center text-sm opacity-90 mb-4">
           把 {num} 颗糖果分成 {q.known} 和 几？
@@ -266,7 +266,7 @@ export function SplitModule() {
 function ReaderCard({ book }: { book: RazBook }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl shadow-lg border-2 border-white/40 overflow-hidden bg-moko-yellow text-amber-950">
+    <div className="rounded-2xl shadow-lg border-2 border-white/40 overflow-hidden bg-[#f6c56b] text-amber-950">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center gap-3 p-4 text-left active:scale-[0.99] transition"

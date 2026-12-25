@@ -19,7 +19,7 @@ const STAR_OFF = '☆';
 function Stars({ n }: { n: number }) {
   const on = Math.max(0, Math.min(3, Math.trunc(n)));
   return (
-    <span className="text-moko-gold tracking-tight" aria-label={`${on} 星`}>
+    <span className="text-[#8a5a1f] tracking-tight" aria-label={`${on} 星`}>
       {STAR_ON.repeat(on)}
       {STAR_OFF.repeat(3 - on)}
     </span>
@@ -81,7 +81,7 @@ export default function GameReportCard({ report }: { report: GameReport }) {
 
   return (
     <section
-      className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/20 mb-4"
+      className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#b196d8]/20 mb-4"
       data-testid="game-report"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -98,19 +98,19 @@ export default function GameReportCard({ report }: { report: GameReport }) {
       ) : (
         <>
           <div className="mb-3 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-moko-rose/10 py-2">
+            <div className="rounded-2xl bg-[#ee8f8a]/10 py-2">
               <div className="text-xl font-black text-[#5b4032]" data-testid="report-today">
                 {todayPlays}
               </div>
               <div className="text-[11px] text-[#6b5040]">今日局数</div>
             </div>
-            <div className="rounded-2xl bg-moko-blue/10 py-2">
+            <div className="rounded-2xl bg-[#7fb5de]/10 py-2">
               <div className="text-xl font-black text-[#5b4032]" data-testid="report-week">
                 {weekPlays}
               </div>
               <div className="text-[11px] text-[#6b5040]">近 7 天局数</div>
             </div>
-            <div className="rounded-2xl bg-moko-gold/10 py-2">
+            <div className="rounded-2xl bg-[#eeb256]/10 py-2">
               <div className="text-xl font-black text-[#5b4032]" data-testid="report-games">
                 {gamesPlayed}
               </div>

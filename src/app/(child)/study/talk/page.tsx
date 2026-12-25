@@ -229,7 +229,7 @@ export default function TalkPage() {
           <div className="text-7xl mb-3">{scene.emoji}</div>
           <div className="text-xl font-black text-[#5b4032] mb-4">场景：{scene.title}</div>
         </div>
-        <div className="bg-moko-cyan/10 rounded-2xl p-4 mb-4">
+        <div className="bg-[#7fc9c0]/10 rounded-2xl p-4 mb-4">
           <div className="text-sm text-[#6b5040] mb-2">小提示（照着这 3 个问题说就行）：</div>
           <ul className="space-y-1 text-[#5b4032] font-bold">
             {scene.questions.map((q) => (
@@ -245,7 +245,7 @@ export default function TalkPage() {
           value={said}
           onChange={(e) => setSaid(e.target.value)}
           placeholder="例如：小男孩在公园的草地上放风筝。"
-          className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] focus:outline-none focus:border-moko-violet"
+          className="w-full rounded-2xl border-2 border-[#b196d8]/20 p-3 text-[#5b4032] focus:outline-none focus:border-[#b99ad6]"
           rows={3}
         />
 

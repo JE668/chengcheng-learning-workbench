@@ -43,7 +43,7 @@ export function EnSpeakModule() {
   const stars = score === null ? '' : '⭐'.repeat(score) + '☆'.repeat(3 - score);
 
   return (
-    <div className="rounded-2xl p-6 bg-gradient-to-br from-moko-violet to-purple-400 text-white shadow-lg text-center">
+    <div className="rounded-2xl p-6 bg-gradient-to-br from-[#b99ad6] to-[#c9b0e0] text-[#4a2c1c] shadow-lg text-center">
       <div className="text-6xl mb-2">{item.emoji}</div>
       <button
         onClick={() => speakEn(item.word)}
@@ -63,14 +63,14 @@ export function EnSpeakModule() {
         <button
           onClick={startRecord}
           disabled={recording}
-          className={`px-5 py-2 rounded-full font-bold text-sm active:scale-95 transition ${recording ? 'bg-red-400' : 'bg-moko-pink'}`}
+          className={`px-5 py-2 rounded-full font-bold text-sm active:scale-95 transition ${recording ? 'bg-red-400' : 'bg-[#f4a6b4]'}`}
         >
           {recording ? '⏹ 录音中' : '🎙️ 跟读'}
         </button>
         <button
           onClick={scorePronunciation}
           disabled={scoring}
-          className="px-5 py-2 rounded-full bg-moko-yellow font-bold text-sm active:scale-95 transition disabled:opacity-60"
+          className="px-5 py-2 rounded-full bg-[#f6c56b] font-bold text-sm active:scale-95 transition disabled:opacity-60"
         >
           {scoring ? '🎯 听…' : '🎯 评发音'}
         </button>

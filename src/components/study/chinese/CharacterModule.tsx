@@ -27,7 +27,7 @@ function CharacterCard({
   const [showStrokes, setShowStrokes] = useState(false);
   return (
     <div
-      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-[#e9f5ee] border-[#9ed1bb]' : 'bg-white border-moko-pink/20'}`}
+      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-[#e9f5ee] border-[#9ed1bb]' : 'bg-white border-[#f4a6b4]/20'}`}
     >
       <div className="text-xs text-[#b0523a] font-bold tracking-wide">
         {item.pinyin}
@@ -42,7 +42,7 @@ function CharacterCard({
             <button
               key={w}
               onClick={() => void playTts(w, 'zh', { wsRate: 0.7, preferStatic: true })}
-              className="text-xs px-2 py-0.5 rounded-full bg-moko-rose/10 text-[#9a4632] font-black active:scale-95 transition"
+              className="text-xs px-2 py-0.5 rounded-full bg-[#ee8f8a]/10 text-[#9a4632] font-black active:scale-95 transition"
             >
               {w}
             </button>
@@ -72,14 +72,14 @@ function CharacterCard({
         <button
           onClick={() => hasStrokes(item.char) && setShowStrokes(true)}
           disabled={!hasStrokes(item.char)}
-          className="flex-1 text-xs px-2 py-1 rounded-full bg-moko-violet/10 text-[#5b4032] border-2 border-moko-violet/30 font-bold text-center inline-flex items-center justify-center disabled:opacity-40"
+          className="flex-1 text-xs px-2 py-1 rounded-full bg-[#b99ad6]/10 text-[#5b4032] border-2 border-[#b99ad6]/30 font-bold text-center inline-flex items-center justify-center disabled:opacity-40"
         >
           ✍️ 看笔顺
         </button>
         <button
           onClick={onDone}
           disabled={done}
-          className={`flex-1 text-xs px-2 py-1 rounded-full font-bold transition ${done ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-moko-pink/10 text-[#b0523a] border-2 border-moko-pink/30'}`}
+          className={`flex-1 text-xs px-2 py-1 rounded-full font-bold transition ${done ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-[#f4a6b4]/10 text-[#b0523a] border-2 border-[#f4a6b4]/30'}`}
         >
           {done ? '✅ 认识啦' : '👆 我认识'}
         </button>
@@ -168,7 +168,7 @@ export function CharacterModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveCat(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-[#b0523a] font-bold text-sm shadow border-2 border-moko-rose/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-[#b0523a] font-bold text-sm shadow border-2 border-[#ee8f8a]/20 active:scale-95 transition"
           >
             ‹ 返回分类
           </button>
@@ -206,7 +206,7 @@ export function CharacterModule() {
   // —— 分类宫格：选择要学的小类 ——
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/15 text-center">
+      <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f4a6b4]/15 text-center">
         <p className="text-[#6b5040] text-sm">
           字宝宝按<span className="font-black text-[#b0523a]"> 小分类 </span>
           排队啦！先挑一组，认完这一组再去下一组，
@@ -225,7 +225,7 @@ export function CharacterModule() {
               className={`rounded-3xl p-4 text-center shadow-lg border-2 active:scale-95 transition ${
                 done
                   ? 'bg-[#e9f5ee] border-[#9ed1bb]'
-                  : 'bg-white border-moko-pink/30 hover:border-moko-rose'
+                  : 'bg-white border-[#f4a6b4]/30 hover:border-[#ee8f8a]'
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : (CAT_EMOJI[cat] ?? CAT_FALLBACK)}</div>

@@ -66,7 +66,7 @@ export function ChildSwitcher() {
     <div className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-2xl px-4 py-2 bg-white/80 shadow border-2 border-moko-purple/30 hover:bg-white transition"
+        className="flex items-center gap-2 rounded-2xl px-4 py-2 bg-white/80 shadow border-2 border-[#b196d8]/30 hover:bg-white transition"
       >
         <span className="text-2xl">👧</span>
         <span className="font-black text-[#5b4032]">当前孩子：{current?.name ?? '—'}</span>
@@ -74,24 +74,24 @@ export function ChildSwitcher() {
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-2 w-64 rounded-2xl bg-white shadow-xl border-2 border-moko-purple/30 p-2">
+        <div className="absolute z-30 mt-2 w-64 rounded-2xl bg-white shadow-xl border-2 border-[#b196d8]/30 p-2">
           {children.map((c) => (
             <button
               key={c.id}
               onClick={() => select(c.id)}
-              className={`w-full text-left rounded-xl px-3 py-2 flex items-center justify-between hover:bg-moko-purple/10 ${c.selected ? 'bg-moko-purple/15 font-black' : ''}`}
+              className={`w-full text-left rounded-xl px-3 py-2 flex items-center justify-between hover:bg-[#b196d8]/10 ${c.selected ? 'bg-[#b196d8]/15 font-black' : ''}`}
             >
               <span>👧 {c.name}</span>
               {c.selected && <span className="text-[#5b4032]">✓</span>}
             </button>
           ))}
 
-          <div className="my-2 border-t border-dashed border-gray-200" />
+          <div className="my-2 border-t border-dashed border-[#f0dcc8]" />
 
           {!adding ? (
             <button
               onClick={() => setAdding(true)}
-              className="w-full text-left rounded-xl px-3 py-2 text-sky-700 font-bold hover:bg-moko-blue/10"
+              className="w-full text-left rounded-xl px-3 py-2 text-[#2f6b8a] font-bold hover:bg-[#7fb5de]/10"
             >
               ➕ 添加孩子
             </button>
@@ -126,7 +126,7 @@ export function ChildSwitcher() {
                 <button
                   type="button"
                   onClick={() => setAdding(false)}
-                  className="flex-1 rounded-lg bg-gray-200 py-1 text-sm"
+                  className="flex-1 rounded-lg bg-[#f0e2d3] py-1 text-sm"
                 >
                   取消
                 </button>

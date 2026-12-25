@@ -53,14 +53,14 @@ export const DOT_CLS = 'w-4 h-4 rounded-full';
 
 /** 单个格子容器（十格阵格 / 点点图位） */
 export const CELL_CLS =
-  'relative w-6 h-6 rounded-md border border-moko-purple/20 bg-white flex items-center justify-center';
+  'relative w-6 h-6 rounded-md border border-[#b196d8]/20 bg-white flex items-center justify-center';
 
 // ── 小组件 ─────────────────────────────────────────────────
 
 const CHIP_CLS: Record<ChipTone, string> = {
-  violet: 'bg-moko-purple/10 border-moko-purple/30 text-[#5b4032]',
+  violet: 'bg-[#b196d8]/10 border-[#b196d8]/30 text-[#5b4032]',
   green: 'bg-[#e9f5ee] border-[#9ed1bb] text-[#2f6b55]',
-  orange: 'bg-orange-50 border-orange-300 text-orange-600',
+  orange: 'bg-[#fff3e2] border-[#f2b98a] text-[#9a5a28]',
   blue: 'bg-[#eaf4fb] border-[#a9cde6] text-[#2f6b8a]',
 };
 
@@ -102,7 +102,7 @@ export function Ghost({
         : 'w-11 h-11 text-xl rounded-xl';
   return (
     <span
-      className={`inline-flex items-center justify-center border-2 border-dashed border-orange-300 bg-orange-50 text-orange-400 font-black select-none ${sizeCls}`}
+      className={`inline-flex items-center justify-center border-2 border-dashed border-[#f2b98a] bg-[#fff3e2] text-[#9a5a28] font-black select-none ${sizeCls}`}
       style={{ animation: 'exPulseSoft 1.6s ease-in-out infinite', ...style }}
     >
       ?

@@ -74,7 +74,7 @@ function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chap
         : (GRADE1_CHAR_UNITS.find((u) => u.chapter === chapterIdx)?.unit ?? '');
 
   return (
-    <div className="mt-4 rounded-3xl bg-gradient-to-br from-moko-yellow to-moko-orange p-5 shadow-lg border-2 border-moko-yellow/30">
+    <div className="mt-4 rounded-3xl bg-gradient-to-br from-[#f6c56b] to-[#f2a66a] p-5 shadow-lg border-2 border-[#f6c56b]/30">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-2xl">📝</span>
         <h3 className="text-lg font-black text-[#5b4032]">
@@ -87,7 +87,7 @@ function PracticeRecommendation({ bookKey, chapterIdx }: { bookKey: string; chap
           <a
             key={m.key}
             href={`/study/${routeSubject}/${m.key}`}
-            className="rounded-2xl bg-white/80 border-2 border-moko-purple/15 p-3 text-center hover:scale-[1.03] hover:shadow transition active:scale-95"
+            className="rounded-2xl bg-white/80 border-2 border-[#b196d8]/15 p-3 text-center hover:scale-[1.03] hover:shadow transition active:scale-95"
           >
             <div className="text-2xl mb-1">{m.emoji}</div>
             <div className="text-sm font-bold text-[#5b4032]">{m.label}</div>
@@ -196,7 +196,7 @@ export default function TextbookViewer() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setBook(null)}
-          className="px-4 py-2 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-[#5b4032] font-bold hover:bg-moko-purple/5"
+          className="px-4 py-2 rounded-2xl bg-white shadow border-2 border-[#b196d8]/20 text-[#5b4032] font-bold hover:bg-[#b196d8]/5"
         >
           ‹ 返回书单
         </button>
@@ -214,7 +214,7 @@ export default function TextbookViewer() {
       </div>
 
       <div className="grid md:grid-cols-[260px_1fr] gap-4">
-        <aside className="rounded-2xl bg-white shadow border-2 border-moko-purple/15 p-3 max-h-[80vh] overflow-auto">
+        <aside className="rounded-2xl bg-white shadow border-2 border-[#b196d8]/15 p-3 max-h-[80vh] overflow-auto">
           <div className="text-xs font-black text-[#6b5040] mb-2 px-1">目录（点击加载该章）</div>
           {book.chapters.map((c) => {
             const active = openFile === c.file;
@@ -224,13 +224,13 @@ export default function TextbookViewer() {
                 key={c.idx}
                 onClick={() => openChapter(book, c)}
                 className={`w-full text-left text-sm rounded-xl px-3 py-2 mb-1 flex items-center gap-2 ${
-                  active ? 'bg-[#8a67ad] text-white' : 'hover:bg-moko-purple/10 text-[#5b4032]'
+                  active ? 'bg-[#8a67ad] text-white' : 'hover:bg-[#b196d8]/10 text-[#5b4032]'
                 }`}
               >
                 <span className="font-black opacity-70">{c.idx}.</span>
                 <span className="flex-1 truncate">{c.title}</span>
                 {isLast && !active && (
-                  <span className="text-[10px] bg-moko-yellow/80 text-[#4f3a2c] rounded px-1">
+                  <span className="text-[10px] bg-[#f6c56b]/80 text-[#4f3a2c] rounded px-1">
                     上次
                   </span>
                 )}
@@ -241,7 +241,7 @@ export default function TextbookViewer() {
         </aside>
 
         <div
-          className="rounded-3xl overflow-hidden border-4 border-moko-purple/20 shadow-xl bg-white"
+          className="rounded-3xl overflow-hidden border-4 border-[#b196d8]/20 shadow-xl bg-white"
           style={{ height: '78vh' }}
         >
           {openFile ? (

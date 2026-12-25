@@ -57,7 +57,7 @@ export default function Clock() {
     return (
       <button
         onClick={() => setCollapsed(false)}
-        className="w-8 h-8 rounded-full bg-white/85 backdrop-blur shadow-lg border border-moko-purple/20 flex items-center justify-center text-sm hover:scale-110 transition select-none"
+        className="w-8 h-8 rounded-full bg-white/85 backdrop-blur shadow-lg border border-[#b196d8]/20 flex items-center justify-center text-sm hover:scale-110 transition select-none"
         aria-label="显示时钟"
         title="点击显示时钟"
       >
@@ -68,14 +68,14 @@ export default function Clock() {
 
   return (
     <div
-      className="text-right bg-white/85 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-moko-purple/20 leading-tight select-none"
+      className="text-right bg-white/85 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-[#b196d8]/20 leading-tight select-none"
       aria-label="当前时间"
     >
       <div className="flex items-center justify-end gap-2">
         <div className="text-sm font-black text-[#5b4032] tabular-nums">{now.time}</div>
         <button
           onClick={() => setCollapsed(true)}
-          className="text-gray-500 hover:text-[#b0523a] text-xs transition"
+          className="text-[#6b5040] hover:text-[#b0523a] text-xs transition"
           aria-label="隐藏时钟"
           title="点击隐藏时钟"
         >
@@ -83,7 +83,7 @@ export default function Clock() {
         </button>
       </div>
       {/* 手机窄屏只留时间，日期在 sm 以上再显示，避免右上角控件占掉半行 */}
-      <div className="hidden sm:block text-[10px] text-gray-500">{now.date}</div>
+      <div className="hidden sm:block text-[10px] text-[#6b5040]">{now.date}</div>
     </div>
   );
 }

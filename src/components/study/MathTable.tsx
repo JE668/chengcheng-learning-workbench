@@ -133,7 +133,7 @@ export function MathTableModule() {
   return (
     <div className="space-y-4">
       {/* 萌可口诀树 头图 */}
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-blue to-moko-cyan text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#7fb5de] to-[#7fc9c0] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🌳✨</div>
         <h2 className="text-2xl font-black">萌可乘法口诀树</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -141,7 +141,7 @@ export function MathTableModule() {
         </p>
       </div>
       {/* 9×9 口诀参考表 */}
-      <details className="rounded-2xl bg-white shadow border border-moko-blue/10 p-3">
+      <details className="rounded-2xl bg-white shadow border border-[#7fb5de]/10 p-3">
         <summary className="cursor-pointer font-bold text-[#2f6b8a] text-sm">
           📋 先看看九九乘法口诀表（点开）
         </summary>
@@ -165,7 +165,7 @@ export function MathTableModule() {
                     const a = r + 1;
                     const b = c + 1;
                     return (
-                      <td key={c} className="p-1 border border-moko-blue/10">
+                      <td key={c} className="p-1 border border-[#7fb5de]/10">
                         {juci(a, b)}
                       </td>
                     );

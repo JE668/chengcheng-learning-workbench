@@ -104,7 +104,7 @@ export function EnSpellModule() {
 
   if (roundDone) {
     return (
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#f6c56b]/40 text-center">
         <div className="text-4xl mb-2">🎉</div>
         <h2 className="text-xl font-black text-[#5b4032] mb-2">拼写练习完成！</h2>
         <p className="text-[#6b5040] mb-4">一共拼对了 {correct} / 8 个字母</p>
@@ -115,7 +115,7 @@ export function EnSpellModule() {
             setCorrect(0);
             setPicked(null);
           }}
-          className="px-5 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           再来一轮
         </button>
@@ -125,13 +125,13 @@ export function EnSpellModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-yellow to-moko-gold text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#f6c56b] to-[#eeb256] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔤🍬</div>
         <h2 className="text-2xl font-black">英文拼写练习</h2>
         <p className="text-sm opacity-90 mt-1">甜心萌可：看 emoji 猜单词，选出少掉的那个字母吧！</p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#f6c56b]/30 text-center">
         <div className="text-5xl mb-3">{item.emoji}</div>
         <div className="text-lg font-bold text-[#6b5040] mb-1">{item.cn}</div>
         <div className="text-3xl font-black tracking-[0.2em] text-[#5b4032] mb-1">{display}</div>
@@ -141,7 +141,7 @@ export function EnSpellModule() {
             const isAns = c === item.word[blankIdx];
             const isPicked = c === picked;
             let cls =
-              'w-12 h-12 rounded-2xl bg-moko-yellow/10 text-[#5b4032] border-2 border-moko-yellow/30 text-2xl font-black';
+              'w-12 h-12 rounded-2xl bg-[#f6c56b]/10 text-[#5b4032] border-2 border-[#f6c56b]/30 text-2xl font-black';
             if (picked) {
               if (isAns)
                 cls =
@@ -168,7 +168,7 @@ export function EnSpellModule() {
         </div>
         <button
           onClick={() => speakEn(item.word)}
-          className="mt-4 text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold"
+          className="mt-4 text-xs px-3 py-1 rounded-full bg-[#f6c56b] text-amber-950 font-bold"
         >
           🔊 听完整单词
         </button>

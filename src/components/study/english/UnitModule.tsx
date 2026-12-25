@@ -7,7 +7,7 @@ import { speakEn } from '@/lib/speak';
 
 function UnitWordCard({ item }: { item: WordItem }) {
   return (
-    <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-yellow/30 text-center">
+    <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f6c56b]/30 text-center">
       <div className="text-4xl mb-1">{item.emoji}</div>
       <div
         role="button"
@@ -28,7 +28,7 @@ function UnitWordCard({ item }: { item: WordItem }) {
       {item.sentence && <div className="text-xs text-[#6b5040] mb-2 italic">{item.sentence}</div>}
       <button
         onClick={() => speakEn(item.word)}
-        className="px-4 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold text-xs active:scale-95 transition"
+        className="px-4 py-1 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-xs active:scale-95 transition"
       >
         🔊 点读
       </button>
@@ -46,7 +46,7 @@ export function UnitModule() {
         return (
           <div
             key={u.unit}
-            className="rounded-2xl bg-white shadow-lg border-2 border-moko-yellow/20 overflow-hidden"
+            className="rounded-2xl bg-white shadow-lg border-2 border-[#f6c56b]/20 overflow-hidden"
           >
             <button
               onClick={() => setOpen(isOpen ? null : u.unit)}
@@ -57,13 +57,13 @@ export function UnitModule() {
                 <span className="block text-sm text-[#6b5040]">
                   {u.unit}
                   {u.extra ? (
-                    <span className="ml-1 text-[10px] text-amber-700 font-bold">拓展</span>
+                    <span className="ml-1 text-[10px] text-[#8a4a1f] font-bold">拓展</span>
                   ) : null}
                   <span className="ml-1 text-[10px] text-[#6b5040]">{words.length} 词</span>
                 </span>
                 <span className="block text-lg font-black text-[#5b4032]">{u.title}</span>
               </span>
-              <span className="text-amber-700 text-2xl">{isOpen ? '▾' : '▸'}</span>
+              <span className="text-[#8a4a1f] text-2xl">{isOpen ? '▾' : '▸'}</span>
             </button>
             {isOpen && (
               <div className="px-4 pb-4">

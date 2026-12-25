@@ -72,7 +72,7 @@ export function WordFormModule() {
   const { stars } = useModuleProgress('chinese', 'word-form');
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-pink to-rose-300 text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#f4a6b4] to-[#f6b8b2] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">✍️🌟</div>
         <h2 className="text-2xl font-black">萌可组词造句屋</h2>
         <p className="text-sm opacity-90 mt-1">

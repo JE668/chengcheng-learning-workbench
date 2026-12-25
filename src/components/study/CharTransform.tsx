@@ -37,7 +37,7 @@ export function CharTransformModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-rose to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔍✨</div>
         <h2 className="text-2xl font-black">汉字变变变</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -45,7 +45,7 @@ export function CharTransformModule() {
         </p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-rose/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#ee8f8a]/30 text-center">
         <div className="text-5xl mb-2">{t.emoji}</div>
         <div className="text-lg font-bold text-[#b0523a] mb-3">{t.title}</div>
         <div className="flex items-center justify-center gap-3 mb-4">
@@ -53,7 +53,7 @@ export function CharTransformModule() {
             <div key={i} className="flex items-center gap-2">
               <button
                 onClick={() => speakZh(ch)}
-                className="text-5xl font-black text-[#5b4032] bg-moko-rose/5 rounded-2xl w-20 h-20 flex items-center justify-center hover:bg-moko-rose/15 transition active:scale-95"
+                className="text-5xl font-black text-[#5b4032] bg-[#ee8f8a]/5 rounded-2xl w-20 h-20 flex items-center justify-center hover:bg-[#ee8f8a]/15 transition active:scale-95"
               >
                 {ch}
               </button>
@@ -69,7 +69,7 @@ export function CharTransformModule() {
             🔍 看看发现了什么？
           </button>
         ) : (
-          <div className="rounded-2xl p-3 bg-moko-yellow/10 border-2 border-moko-yellow/30 text-sm text-[#5b4032] fade-up">
+          <div className="rounded-2xl p-3 bg-[#f6c56b]/10 border-2 border-[#f6c56b]/30 text-sm text-[#5b4032] fade-up">
             <span className="font-bold text-[#b0523a]">好奇萌可说：</span>
             {t.hint}
           </div>

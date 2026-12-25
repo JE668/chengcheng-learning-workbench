@@ -97,7 +97,7 @@ export default function CoOpPage() {
       {challenge && (
         <FeltCard
           theme="gold"
-          className={`mb-8 border-2 ${challenge.rewarded ? 'border-moko-mint' : 'border-moko-gold/40'}`}
+          className={`mb-8 border-2 ${challenge.rewarded ? 'border-[#84c9a9]' : 'border-[#eeb256]/40'}`}
         >
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h2 className="section-title">🤝 今日组队挑战</h2>
@@ -116,7 +116,7 @@ export default function CoOpPage() {
                 key={ch.id}
                 className={`rounded-xl p-3 text-center border-2 ${
                   ch.completed
-                    ? 'bg-moko-mint/10 border-moko-mint'
+                    ? 'bg-[#84c9a9]/10 border-[#84c9a9]'
                     : 'bg-[#fdf3e7] border-[#f0dcc8]'
                 }`}
               >
@@ -159,7 +159,7 @@ export default function CoOpPage() {
             >
               <div className="text-4xl mb-1">{c.selected ? '🌟' : '🧒'}</div>
               <div className="font-black text-[#5b4032]">{c.name}</div>
-              {c.selected && <div className="text-xs text-amber-700 font-bold">就是我</div>}
+              {c.selected && <div className="text-xs text-[#8a4a1f] font-bold">就是我</div>}
               <FeltButton
                 variant="gold"
                 size="sm"

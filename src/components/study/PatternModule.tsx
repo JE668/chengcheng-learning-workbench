@@ -121,7 +121,7 @@ export function FindPatternModule() {
   }
 
   return (
-    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
+    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#7fb5de]/20">
       <p className="text-[#6b5040] mb-3">
         🔍 看清楚前面排好的顺序，找出规律，把「❓」换成正确的那一个吧！
       </p>
@@ -131,8 +131,8 @@ export function FindPatternModule() {
             key={i}
             className={`w-14 h-14 flex items-center justify-center rounded-2xl text-3xl font-black ${
               s === '❓'
-                ? 'bg-moko-yellow/30 border-2 border-dashed border-moko-yellow'
-                : 'bg-moko-blue/10'
+                ? 'bg-[#f6c56b]/30 border-2 border-dashed border-[#f6c56b]'
+                : 'bg-[#7fb5de]/10'
             }`}
           >
             {s}
@@ -166,7 +166,7 @@ export function FindPatternModule() {
       )}
       <button
         onClick={() => speakZh(p.say)}
-        className="mt-4 mx-auto block px-4 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
+        className="mt-4 mx-auto block px-4 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm active:scale-95 transition"
       >
         🔊 听题目
       </button>

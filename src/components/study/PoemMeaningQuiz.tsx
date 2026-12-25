@@ -21,13 +21,13 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
   const ok = picked === quiz.answer;
 
   return (
-    <div className="mt-3 rounded-2xl p-3 bg-moko-purple/5 border-2 border-moko-purple/15">
+    <div className="mt-3 rounded-2xl p-3 bg-[#b196d8]/5 border-2 border-[#b196d8]/15">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-xl">🌙</span>
         <span className="font-black text-[#5b4032] text-sm">诗意小问答</span>
         <button
           onClick={() => void playTtsEnd(quiz.q, 'zh', { wsRate: 0.75, preferStatic: true })}
-          className="ml-auto text-xs px-2 py-1 rounded-full bg-moko-purple/10 text-[#5b4032] font-bold active:scale-95 transition"
+          className="ml-auto text-xs px-2 py-1 rounded-full bg-[#b196d8]/10 text-[#5b4032] font-bold active:scale-95 transition"
         >
           🔊 听问题
         </button>
@@ -46,7 +46,7 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
             }}
             className={`text-left px-3 py-2 rounded-xl font-bold text-sm transition active:scale-95 ${
               picked === null
-                ? 'bg-white border-2 border-[#f0dcc8] hover:border-moko-purple/30'
+                ? 'bg-white border-2 border-[#f0dcc8] hover:border-[#b196d8]/30'
                 : i === quiz.answer
                   ? 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]'
                   : picked === i
@@ -60,7 +60,7 @@ export function PoemMeaningQuiz({ poemTitle }: { poemTitle: string }) {
       </div>
       {picked !== null && (
         <div
-          className={`mt-2 text-xs rounded-xl p-2 ${ok ? 'bg-[#e9f5ee] text-[#2f6b55]' : 'bg-moko-yellow/10 text-[#6b5040]'}`}
+          className={`mt-2 text-xs rounded-xl p-2 ${ok ? 'bg-[#e9f5ee] text-[#2f6b55]' : 'bg-[#f6c56b]/10 text-[#6b5040]'}`}
         >
           {ok ? `✅ ${quiz.explain}` : '💡 再想一想，试试别的答案吧～'}
         </div>

@@ -41,7 +41,7 @@ export default function OfflineSync() {
 
   return (
     <div role="alert" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] w-fit">
-      <div className="flex items-center gap-3 rounded-2xl bg-rose-600 text-white px-4 py-3 shadow-lg font-bold text-sm">
+      <div className="flex items-center gap-3 rounded-2xl bg-[#b0523a] text-white px-4 py-3 shadow-lg font-bold text-sm">
         <span>⚠️</span>
         <span>有 {droppedInfo.n} 条离线打卡没能同步上，记得重新做一次哦</span>
         <button

@@ -36,7 +36,7 @@ export function AlgorithmHomeClient() {
       </FeltCard>
 
       {/* 提示卡片 */}
-      <FeltCard theme="gold" className="mb-6 p-4 border-l-4 border-moko-gold">
+      <FeltCard theme="gold" className="mb-6 p-4 border-l-4 border-[#eeb256]">
         <div className="flex items-start gap-3">
           <span className="text-2xl">💡</span>
           <div>
@@ -52,7 +52,7 @@ export function AlgorithmHomeClient() {
       {/* 错题本入口 */}
       <FeltCard
         href="/algorithm/mistakes"
-        className="block mb-6 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 shadow border-2 border-orange-200 hover:border-orange-300 hover:scale-[1.01] transition"
+        className="block mb-6 bg-gradient-to-r from-[#fff3e2] to-[#fff8e6] rounded-2xl p-4 shadow border-2 border-[#f8d3b0] hover:border-[#f2b98a] hover:scale-[1.01] transition"
       >
         <div className="flex items-center gap-3">
           <span className="text-3xl">📕</span>

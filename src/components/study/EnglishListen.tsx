@@ -37,7 +37,7 @@ export function EnListenPicModule() {
       items={items}
       subject="英语"
       color="bg-moko-yellow"
-      textColor="text-amber-700"
+      textColor="text-[#8a4a1f]"
       autoSpeak="en"
       moduleKey="en-listen-pic"
       roundSize={8}
@@ -73,7 +73,7 @@ export function EnInitialSoundModule() {
       items={items}
       subject="英语"
       color="bg-moko-yellow"
-      textColor="text-amber-700"
+      textColor="text-[#8a4a1f]"
       autoSpeak="en"
       moduleKey="en-initial"
       roundSize={8}
@@ -142,17 +142,17 @@ export function EnTprModule() {
     <div className="space-y-4">
       <div className="rounded-3xl p-6 bg-white shadow-xl text-center">
         <div className="text-6xl mb-3">{cur.emoji}</div>
-        <div className="text-2xl font-black text-amber-700 mb-1">{cur.en}</div>
+        <div className="text-2xl font-black text-[#8a4a1f] mb-1">{cur.en}</div>
         <div className="text-[#6b5040] mb-4">中文：{cur.zh}（听完英文，照着做一做吧！）</div>
         <button
           onClick={() => speakEn(cur.en, 0.7)}
-          className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold mr-2 active:scale-95 transition"
+          className="px-6 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold mr-2 active:scale-95 transition"
         >
           🔊 再听一次
         </button>
         <button
           onClick={doneAction}
-          className="px-6 py-2 rounded-full bg-gradient-to-r from-moko-rose to-moko-pink text-white font-bold active:scale-95 transition"
+          className="px-6 py-2 rounded-full bg-gradient-to-r from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] font-bold active:scale-95 transition"
         >
           我做对啦！✅
         </button>

@@ -74,7 +74,7 @@ export function MyDayModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-blue to-moko-cyan text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#7fb5de] to-[#7fc9c0] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🕒🌞</div>
         <h2 className="text-2xl font-black">我的一天</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -83,12 +83,12 @@ export function MyDayModule() {
       </div>
 
       {/* 时间线 */}
-      <div className="rounded-3xl p-5 bg-white shadow-xl border-2 border-moko-blue/20">
+      <div className="rounded-3xl p-5 bg-white shadow-xl border-2 border-[#7fb5de]/20">
         <h3 className="text-lg font-black text-[#2f6b8a] mb-3">📅 程程的一天（点一点听一听）</h3>
-        <ol className="relative border-l-4 border-moko-blue/30 ml-3 space-y-3">
+        <ol className="relative border-l-4 border-[#7fb5de]/30 ml-3 space-y-3">
           {MY_DAY.map((d, i) => (
             <li key={i} className="ml-4">
-              <span className="absolute -left-[18px] flex items-center justify-center w-7 h-7 bg-white rounded-full border-2 border-moko-blue shadow text-sm">
+              <span className="absolute -left-[18px] flex items-center justify-center w-7 h-7 bg-white rounded-full border-2 border-[#7fb5de] shadow text-sm">
                 {d.emoji}
               </span>
               <button
@@ -96,7 +96,7 @@ export function MyDayModule() {
                 className={`w-full text-left rounded-2xl px-4 py-2 transition ${
                   active === i
                     ? 'bg-[#2f6b8a] text-white shadow'
-                    : 'bg-moko-blue/5 hover:bg-moko-blue/10'
+                    : 'bg-[#7fb5de]/5 hover:bg-[#7fb5de]/10'
                 }`}
               >
                 <span className="font-black text-[#2f6b8a] mr-2">
@@ -110,7 +110,7 @@ export function MyDayModule() {
       </div>
 
       {/* 排序游戏 */}
-      <div className="rounded-3xl p-5 bg-white shadow-xl border-2 border-moko-cyan/20">
+      <div className="rounded-3xl p-5 bg-white shadow-xl border-2 border-[#7fc9c0]/20">
         <h3 className="text-lg font-black text-[#2f6b55] mb-1">🔢 给一天排排队</h3>
         <p className="text-sm text-[#6b5040] mb-3">从最早的事开始，按时间顺序点一点！</p>
         {done ? (
@@ -140,7 +140,7 @@ export function MyDayModule() {
                         ? 'bg-[#d9efe3] text-[#2f6b55]'
                         : isWrong
                           ? 'bg-red-100 text-red-600 border-2 border-red-400'
-                          : 'bg-white text-[#2f6b8a] border-2 border-moko-blue/40'
+                          : 'bg-white text-[#2f6b8a] border-2 border-[#7fb5de]/40'
                     }`}
                   >
                     {MY_DAY[origIdx].emoji} {MY_DAY[origIdx].text}

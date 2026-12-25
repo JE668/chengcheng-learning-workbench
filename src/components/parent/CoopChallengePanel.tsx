@@ -91,7 +91,7 @@ export default function CoopChallengePanel() {
                 key={ch.id}
                 className={`rounded-xl p-3 text-center border-2 ${
                   ch.completed
-                    ? 'bg-moko-mint/10 border-moko-mint'
+                    ? 'bg-[#84c9a9]/10 border-[#84c9a9]'
                     : 'bg-[#fdf3e7] border-[#f0dcc8]'
                 }`}
               >
@@ -113,7 +113,7 @@ export default function CoopChallengePanel() {
                 key={p.key}
                 disabled={busy}
                 onClick={() => launch(p.key, p.label)}
-                className="px-4 py-2 rounded-2xl bg-white border-2 border-moko-purple/20 text-[#5b4032] font-bold text-sm hover:bg-moko-violet/10 transition disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-white border-2 border-[#b196d8]/20 text-[#5b4032] font-bold text-sm hover:bg-[#b99ad6]/10 transition disabled:opacity-50"
               >
                 {p.label}
               </button>

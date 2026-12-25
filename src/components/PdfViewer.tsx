@@ -137,10 +137,12 @@ function PdfCanvas({ url, className = '' }: { url: string; className?: string })
   return (
     <div className={className}>
       {status === 'loading' && (
-        <div className="flex items-center justify-center text-gray-500 py-10">📄 正在加载绘本…</div>
+        <div className="flex items-center justify-center text-[#6b5040] py-10">
+          📄 正在加载绘本…
+        </div>
       )}
       {status === 'error' && (
-        <div className="flex items-center justify-center text-gray-500 py-10">
+        <div className="flex items-center justify-center text-[#6b5040] py-10">
           😢 该绘本暂不可用
         </div>
       )}

@@ -27,7 +27,7 @@ export function CheckInSubmit({
       <button
         onClick={onPrevious}
         disabled={index === 0}
-        className="px-5 py-3 rounded-full bg-white shadow text-violet-900 font-bold disabled:opacity-30"
+        className="px-5 py-3 rounded-full bg-white shadow text-[#5b4032] font-bold disabled:opacity-30"
       >
         ‹ 上一题
       </button>
@@ -35,7 +35,7 @@ export function CheckInSubmit({
         <button
           onClick={onNext}
           disabled={!currentAnswered}
-          className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-pink to-moko-rose text-white font-black disabled:opacity-40"
+          className="px-6 py-3 rounded-full bg-gradient-to-r from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c] font-black disabled:opacity-40"
         >
           下一题 ›
         </button>
@@ -43,7 +43,7 @@ export function CheckInSubmit({
         <button
           onClick={onSubmit}
           disabled={!allAnswered || submitting}
-          className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-gold to-moko-yellow text-white font-black disabled:opacity-40"
+          className="px-6 py-3 rounded-full bg-gradient-to-r from-[#eeb256] to-[#f6c56b] text-[#4a2c1c] font-black disabled:opacity-40"
         >
           {submitting ? '提交中…' : '✅ 完成今日一练'}
         </button>

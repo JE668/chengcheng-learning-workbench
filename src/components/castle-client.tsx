@@ -100,7 +100,7 @@ export function HarvestBtn({ info }: { info?: HarvestInfo }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="rounded-2xl bg-white/80 border-2 border-moko-gold/40 p-3 shadow-sm">
+      <div className="rounded-2xl bg-white/80 border-2 border-[#eeb256]/40 p-3 shadow-sm">
         {/* 可收获数量 */}
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-bold text-[#5b4032]">⭐ 星星币收获</span>

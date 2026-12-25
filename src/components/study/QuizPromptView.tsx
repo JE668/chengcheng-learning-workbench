@@ -82,7 +82,7 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
       return (
         <div className="text-2xl font-black text-[#5b4032] leading-relaxed">
           <span>{spec.before}</span>
-          <span className="inline-block min-w-[3rem] border-b-4 border-moko-yellow mx-1 align-middle">
+          <span className="inline-block min-w-[3rem] border-b-4 border-[#f6c56b] mx-1 align-middle">
             &nbsp;
           </span>
           <span>{spec.after}</span>
@@ -95,7 +95,7 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
             {spec.row.map((e, i) => (
               <span
                 key={i}
-                className="w-14 h-14 flex items-center justify-center rounded-2xl bg-moko-blue/10 text-3xl shadow-sm"
+                className="w-14 h-14 flex items-center justify-center rounded-2xl bg-[#7fb5de]/10 text-3xl shadow-sm"
               >
                 {e}
               </span>
@@ -174,7 +174,7 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
             {spec.placed.map((line, i) => (
               <div
                 key={i}
-                className="text-base bg-moko-purple/5 rounded-xl px-3 py-1.5 text-[#5b4032]"
+                className="text-base bg-[#b196d8]/5 rounded-xl px-3 py-1.5 text-[#5b4032]"
               >
                 {line}
               </div>
@@ -192,7 +192,7 @@ export function QuizPromptView({ spec }: { spec: QuizPromptSpec }) {
     case 'reading':
       return (
         <div className="space-y-2">
-          <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-[#5b4032] leading-relaxed">
+          <div className="text-base bg-[#b196d8]/5 rounded-xl p-3 text-[#5b4032] leading-relaxed">
             📖 {spec.passage}
           </div>
           <div className="font-black text-[#5b4032]">

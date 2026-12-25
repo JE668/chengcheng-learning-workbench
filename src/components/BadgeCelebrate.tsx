@@ -81,8 +81,8 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-5xl mb-2 celebrate-pop">🎉</div>
-        <h2 className="text-2xl font-black text-violet-900 mb-1">太棒啦！</h2>
-        <p className="text-gray-500 text-sm mb-5">你获得了新的成就徽章！</p>
+        <h2 className="text-2xl font-black text-[#5b4032] mb-1">太棒啦！</h2>
+        <p className="text-[#6b5040] text-sm mb-5">你获得了新的成就徽章！</p>
 
         <div className="flex flex-wrap justify-center gap-4 mb-5">
           {badges.map((b, i) => (
@@ -91,10 +91,10 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
               className="celebrate-pop flex flex-col items-center"
               style={{ animationDelay: 0.2 + i * 0.15 + 's' }}
             >
-              <div className="w-16 h-16 rounded-full bg-moko-gold/20 flex items-center justify-center text-3xl border-2 border-moko-gold/40">
+              <div className="w-16 h-16 rounded-full bg-[#eeb256]/20 flex items-center justify-center text-3xl border-2 border-[#eeb256]/40">
                 {b.emoji}
               </div>
-              <span className="text-xs font-bold text-gray-700 mt-1.5 max-w-[80px] text-center leading-tight">
+              <span className="text-xs font-bold text-[#5b4032] mt-1.5 max-w-[80px] text-center leading-tight">
                 {b.name}
               </span>
             </div>
@@ -106,7 +106,7 @@ export function BadgeCelebrate({ badges, onClose }: Props) {
             setVisible(false);
             setTimeout(onClose, 300);
           }}
-          className="px-8 py-2.5 rounded-full bg-moko-gold text-amber-950 font-black text-sm shadow hover:scale-105 transition"
+          className="px-8 py-2.5 rounded-full bg-[#eeb256] text-amber-950 font-black text-sm shadow hover:scale-105 transition"
         >
           继续加油！
         </button>

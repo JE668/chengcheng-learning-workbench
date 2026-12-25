@@ -24,7 +24,7 @@ export const QUEST_TILE =
   'rounded-xl bg-gradient-to-b from-[#fff6d8] to-[#f0cf8a] text-[#3a2408] shadow-[0_3px_0_#8a5a2d] transition active:translate-y-[2px] active:shadow-none';
 /** 已选中 */
 export const QUEST_TILE_ACTIVE =
-  'rounded-xl bg-gradient-to-b from-[#ffe9a8] to-[#efb04a] text-[#3a2408] ring-2 ring-amber-200 shadow-[0_3px_0_#8a5a2d]';
+  'rounded-xl bg-gradient-to-b from-[#ffe9a8] to-[#efb04a] text-[#3a2408] ring-2 ring-[#f6e0b8] shadow-[0_3px_0_#8a5a2d]';
 /** 答对 */
 export const QUEST_TILE_RIGHT =
   'rounded-xl bg-gradient-to-b from-[#c9f5d8] to-[#7fd6a2] text-[#0b3a22] ring-2 ring-emerald-200 shadow-[0_3px_0_#2a7a4a]';

@@ -113,7 +113,7 @@ export function ExampleDemo({
       <ExampleVisualStyle />
 
       {/* 题目卡 */}
-      <div className="text-center bg-white rounded-3xl p-5 border-2 border-moko-purple/25 shadow-md">
+      <div className="text-center bg-white rounded-3xl p-5 border-2 border-[#b196d8]/25 shadow-md">
         <div className="text-4xl font-black text-[#5b4032] tracking-wide">{problem}</div>
         <div className="text-xs text-[#6b5040] font-bold mt-1.5">👇 跟着萌可一步一步看思维图</div>
       </div>
@@ -132,7 +132,7 @@ export function ExampleDemo({
             <span
               className={`block h-2 rounded-full transition-all ${
                 i === sceneIdx
-                  ? 'w-6 bg-moko-purple'
+                  ? 'w-6 bg-[#b196d8]'
                   : i < sceneIdx
                     ? 'w-2 bg-[#7fbf9e] hover:bg-[#3f8a6c]'
                     : 'w-2 bg-[#f0e2d3]'
@@ -149,9 +149,9 @@ export function ExampleDemo({
             <button
               key={i}
               onClick={() => handleReview(i)}
-              className="w-full flex items-center gap-2 text-xs text-[#6b5040] bg-[#fdf3e7] rounded-xl px-3 py-1.5 hover:bg-moko-purple/10 hover:text-[#5b4032] hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
+              className="w-full flex items-center gap-2 text-xs text-[#6b5040] bg-[#fdf3e7] rounded-xl px-3 py-1.5 hover:bg-[#b196d8]/10 hover:text-[#5b4032] hover:scale-[1.01] active:scale-[0.99] transition-all text-left"
             >
-              <span className="w-5 h-5 rounded-full bg-[#7fbf9e] text-white flex items-center justify-center text-[10px] font-black flex-shrink-0">
+              <span className="w-5 h-5 rounded-full bg-[#7fbf9e] text-[#4a2c1c] flex items-center justify-center text-[10px] font-black flex-shrink-0">
                 ✓
               </span>
               <span className="font-bold truncate flex-1">{s.key || s.caption.slice(0, 24)}</span>
@@ -174,7 +174,7 @@ export function ExampleDemo({
             className={`rounded-3xl p-5 border-2 shadow-lg ${
               scene.summary
                 ? 'bg-gradient-to-br from-[#e9f5ee] to-[#e9f5ee] border-[#9ed1bb]'
-                : 'bg-white border-moko-purple/25'
+                : 'bg-white border-[#b196d8]/25'
             }`}
           >
             {/* 萌可教练 + 引导语 */}
@@ -184,7 +184,7 @@ export function ExampleDemo({
                 alt={moko.name}
                 width={44}
                 height={44}
-                className="w-11 h-11 rounded-xl border-2 border-moko-purple/30 object-cover flex-shrink-0"
+                className="w-11 h-11 rounded-xl border-2 border-[#b196d8]/30 object-cover flex-shrink-0"
               />
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-black text-[#5b4032] flex items-center gap-1">
@@ -218,7 +218,7 @@ export function ExampleDemo({
                 </div>
                 <button
                   onClick={handleReplay}
-                  className="text-xs font-bold text-[#5b4032] bg-moko-purple/10 rounded-xl py-2 px-3 border border-moko-purple/20 hover:bg-moko-purple/20 active:scale-95 transition"
+                  className="text-xs font-bold text-[#5b4032] bg-[#b196d8]/10 rounded-xl py-2 px-3 border border-[#b196d8]/20 hover:bg-[#b196d8]/20 active:scale-95 transition"
                 >
                   🔁 重看动画
                 </button>
@@ -250,7 +250,7 @@ export function ExampleDemo({
                     <div className="text-4xl font-black text-[#2f7b62]">{scene.answer}</div>
                   </div>
                 )}
-                <div className="text-center bg-moko-purple/8 rounded-2xl py-3 px-4 border border-moko-purple/15">
+                <div className="text-center bg-[#b196d8]/8 rounded-2xl py-3 px-4 border border-[#b196d8]/15">
                   <div className="text-xs font-black text-[#5b4032] mb-1">📝 速算口诀</div>
                   <p className="text-sm font-bold text-[#5b4032] leading-relaxed">{mantra}</p>
                 </div>
@@ -263,7 +263,7 @@ export function ExampleDemo({
                   <div className="mt-4 text-center">
                     <Link
                       href={`/algorithm/${topicId}/practice/1`}
-                      className="inline-block px-7 py-3 rounded-full bg-gradient-to-r from-[#9ed1bb] to-[#7fbf9e] text-white font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition"
+                      className="inline-block px-7 py-3 rounded-full bg-gradient-to-r from-[#9ed1bb] to-[#7fbf9e] text-[#4a2c1c] font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition"
                     >
                       🎯 去练习闯关 →
                     </Link>
@@ -273,7 +273,7 @@ export function ExampleDemo({
                   <div className="mt-4 text-center">
                     <button
                       onClick={handleNext}
-                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-moko-purple to-moko-violet text-white font-black text-sm shadow-md hover:scale-105 active:scale-95 transition"
+                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#b196d8] to-[#b99ad6] text-[#4a2c1c] font-black text-sm shadow-md hover:scale-105 active:scale-95 transition"
                     >
                       我明白了，下一步 ▶
                     </button>
@@ -295,7 +295,7 @@ function SceneQuiz({ scene, onSolved }: { scene: ExampleScene; onSolved: () => v
   const wrongRef = useRef<string | null>(null);
 
   return (
-    <div className="mt-3 bg-moko-purple/5 rounded-2xl p-3 border-2 border-moko-purple/15">
+    <div className="mt-3 bg-[#b196d8]/5 rounded-2xl p-3 border-2 border-[#b196d8]/15">
       <div className="text-sm font-black text-[#5b4032] mb-3 flex items-center gap-1">
         <span className="text-base">🤔</span>
         <span>{quiz.prompt}</span>
@@ -323,7 +323,7 @@ function SceneQuiz({ scene, onSolved }: { scene: ExampleScene; onSolved: () => v
                   ? 'bg-red-100 border-red-300 text-red-500'
                   : isPicked
                     ? 'bg-[#d9efe3] border-[#9ed1bb] text-[#2f6b55]'
-                    : 'bg-white border-moko-purple/30 text-[#5b4032] hover:bg-moko-purple/10 hover:border-moko-purple/50'
+                    : 'bg-white border-[#b196d8]/30 text-[#5b4032] hover:bg-[#b196d8]/10 hover:border-[#b196d8]/50'
               }`}
               style={
                 isWrong

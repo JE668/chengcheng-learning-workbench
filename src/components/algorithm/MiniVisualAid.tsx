@@ -9,7 +9,7 @@ export function MiniVisualAid({ topicId, visible }: { topicId: string; visible: 
   if (!visible) return null;
 
   return (
-    <div className="bg-gradient-to-r from-moko-purple/5 to-moko-blue/5 rounded-2xl p-3 mb-3 border border-moko-purple/15">
+    <div className="bg-gradient-to-r from-[#b196d8]/5 to-[#7fb5de]/5 rounded-2xl p-3 mb-3 border border-[#b196d8]/15">
       <div className="flex items-center justify-center gap-2">{renderMiniVisual(topicId)}</div>
     </div>
   );

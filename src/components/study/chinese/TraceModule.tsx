@@ -79,7 +79,7 @@ function TracingCard({ char }: { char: string }) {
   }
 
   return (
-    <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/20">
+    <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f4a6b4]/20">
       <div className="text-center text-sm text-[#6b5040] mb-2">用手指或鼠标跟着写「{char}」</div>
       <canvas
         ref={canvasRef}
@@ -123,7 +123,7 @@ export function TraceModule() {
             className={`w-10 h-10 rounded-full font-black text-lg transition ${
               traceChar === c
                 ? 'bg-[#b0523a] text-white'
-                : 'bg-white text-[#b0523a] border-2 border-moko-rose'
+                : 'bg-white text-[#b0523a] border-2 border-[#ee8f8a]'
             }`}
           >
             {c}

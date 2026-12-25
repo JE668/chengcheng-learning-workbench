@@ -10,22 +10,22 @@ const MOKO: Record<
   语文: {
     name: '爱心萌可',
     img: '/moko/heartping.webp',
-    ring: 'ring-moko-rose/40',
-    bubble: 'bg-moko-pink/10 border-moko-pink/30',
+    ring: 'ring-[#ee8f8a]/40',
+    bubble: 'bg-[#f4a6b4]/10 border-[#f4a6b4]/30',
     sign: '啾～',
   },
   数学: {
     name: '正正萌可',
     img: '/moko/courageping.webp',
-    ring: 'ring-moko-blue/40',
-    bubble: 'bg-moko-blue/10 border-moko-blue/30',
+    ring: 'ring-[#7fb5de]/40',
+    bubble: 'bg-[#7fb5de]/10 border-[#7fb5de]/30',
     sign: '哈哈！',
   },
   英语: {
     name: '唱唱萌可',
     img: '/moko/singping.webp',
-    ring: 'ring-moko-yellow/40',
-    bubble: 'bg-moko-yellow/10 border-moko-yellow/30',
+    ring: 'ring-[#f6c56b]/40',
+    bubble: 'bg-[#f6c56b]/10 border-[#f6c56b]/30',
     sign: '啦啦啦～',
   },
 };
@@ -59,7 +59,7 @@ export function MokoHelper({ subject, tips }: { subject: string; tips?: string[]
   }, [list.length]);
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl p-3 bg-white mb-5 clay-card clay-theme clay-violet">
+    <div className="flex items-center gap-3 rounded-2xl p-3 bg-white mb-5 border-2 border-[#f0dcc8] shadow-[0_4px_0_#ecd6c1]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={m.img}
@@ -67,14 +67,14 @@ export function MokoHelper({ subject, tips }: { subject: string; tips?: string[]
         className={`w-14 h-14 rounded-full object-cover ring-4 ${m.ring} shadow flex-shrink-0`}
       />
       <div className={`flex-1 min-w-0 rounded-2xl px-3 py-2 border-2 ${m.bubble}`}>
-        <div className="text-xs font-black text-gray-600 mb-0.5">{m.name} 说：</div>
-        <div className="text-sm text-gray-700 font-medium leading-snug">
-          {list[i]} <span className="font-black text-violet-900">{m.sign}</span>
+        <div className="text-xs font-black text-[#6b5040] mb-0.5">{m.name} 说：</div>
+        <div className="text-sm text-[#5b4032] font-medium leading-snug">
+          {list[i]} <span className="font-black text-[#5b4032]">{m.sign}</span>
         </div>
       </div>
       <button
         onClick={() => setI((p) => (p + 1) % list.length)}
-        className="text-xs px-3 py-2 rounded-full bg-gray-100 text-gray-600 font-bold active:scale-95 transition flex-shrink-0"
+        className="text-xs px-3 py-2 rounded-full bg-[#f6e7d6] text-[#6b5040] font-bold active:scale-95 transition flex-shrink-0"
       >
         换一句
       </button>

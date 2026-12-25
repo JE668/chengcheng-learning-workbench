@@ -44,7 +44,7 @@ export function PinyinBlendModule() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl p-6 bg-gradient-to-br from-moko-pink to-rose-300 text-white shadow-lg text-center">
+      <div className="rounded-3xl p-6 bg-gradient-to-br from-[#f4a6b4] to-[#f6b8b2] text-[#4a2c1c] shadow-lg text-center">
         <p className="text-sm opacity-90 mb-3">把声母和韵母拼在一起，读一读～</p>
         <div className="flex items-center justify-center gap-3 text-4xl font-black">
           <div className="w-20 h-20 rounded-2xl bg-white/25 flex items-center justify-center">

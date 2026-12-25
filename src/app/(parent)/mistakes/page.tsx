@@ -95,7 +95,7 @@ export default async function ParentMistakesPage({
       className={`px-3 py-1.5 rounded-full text-sm font-bold transition ${
         active
           ? 'bg-[#8a67ad] text-white shadow'
-          : 'bg-white text-[#5b4032] border border-moko-violet/30 hover:bg-moko-violet/10'
+          : 'bg-white text-[#5b4032] border border-[#b99ad6]/30 hover:bg-[#b99ad6]/10'
       }`}
     >
       {emoji ? emoji + ' ' : ''}
@@ -115,9 +115,9 @@ export default async function ParentMistakesPage({
 
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
-          { label: '错题总数', value: total, color: 'bg-moko-purple' },
-          { label: '待复习', value: unresolved, color: 'bg-moko-rose' },
-          { label: '已掌握', value: mastered, color: 'bg-moko-blue' },
+          { label: '错题总数', value: total, color: 'bg-[#b196d8]' },
+          { label: '待复习', value: unresolved, color: 'bg-[#ee8f8a]' },
+          { label: '已掌握', value: mastered, color: 'bg-[#7fb5de]' },
         ].map((s) => (
           <div
             key={s.label}
@@ -161,7 +161,7 @@ export default async function ParentMistakesPage({
       )}
 
       {total === 0 ? (
-        <div className="rounded-3xl p-10 bg-white shadow-lg border-2 border-moko-purple/20 text-center">
+        <div className="rounded-3xl p-10 bg-white shadow-lg border-2 border-[#b196d8]/20 text-center">
           <div className="text-6xl mb-3">🌟</div>
           <EmptyState
             emoji="🌟"
@@ -177,14 +177,14 @@ export default async function ParentMistakesPage({
             return (
               <div
                 key={m.id}
-                className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-purple/15"
+                className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#b196d8]/15"
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span>{SUBJECT_EMOJI[m.subject] || '📘'}</span>
                   <span className="font-bold text-[#5b4032]">{m.subject}</span>
                   <span className="text-xs text-[#6b5040]">· {m.kind}</span>
                   {m.resolved === 0 ? (
-                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-moko-rose/15 text-[#b0523a] font-bold">
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-[#ee8f8a]/15 text-[#b0523a] font-bold">
                       待复习
                     </span>
                   ) : (

@@ -60,7 +60,7 @@ function PoemCard({ item }: { item: PoemItem }) {
       : '';
 
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-purple/20 to-moko-pink/20 shadow-lg border-2 border-moko-purple/20">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-[#b196d8]/20 to-[#f4a6b4]/20 shadow-lg border-2 border-[#b196d8]/20">
       <div className="flex items-center justify-between mb-2">
         <h3 className="section-title">{item.title}</h3>
         <span className="text-xs text-[#6b5040]">{item.author}</span>
@@ -113,7 +113,7 @@ function PoemCard({ item }: { item: PoemItem }) {
           现在 0 分也给一句鼓励，并把「识别到的内容」显示出来，让结果可解释
           （识别不准时家长也能一眼看出原因）。 */}
       {reciteScore !== null && (
-        <div className="mt-2 rounded-xl bg-moko-yellow/10 p-2 text-sm">
+        <div className="mt-2 rounded-xl bg-[#f6c56b]/10 p-2 text-sm">
           {reciteScore > 0 ? (
             <>
               <div className="text-2xl">{stars}</div>

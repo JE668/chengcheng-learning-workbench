@@ -78,7 +78,7 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
         <div className="text-sm font-black text-[#b0523a] tracking-widest">🖌 笔顺动画</div>
         <div className="text-6xl font-black text-[#b0523a] mb-1">{char}</div>
         {/* hanzi-writer 挂载点：280×280 逐画动画 */}
-        <div className="relative mx-auto w-[280px] h-[280px] rounded-3xl bg-white clay-card clay-theme clay-pink flex items-center justify-center overflow-hidden">
+        <div className="relative mx-auto w-[280px] h-[280px] rounded-3xl bg-white border-2 border-[#f0dcc8] shadow-[0_4px_0_#ecd6c1] flex items-center justify-center overflow-hidden">
           <div ref={elRef} />
           {loadState === 'loading' && (
             <div className="absolute inset-0 flex items-center justify-center text-[#6b5040] text-sm">
@@ -100,7 +100,7 @@ export default function StrokePlayer({ char, onClose }: { char: string; onClose:
           <button
             onClick={() => writerInst?.animateCharacter()}
             disabled={loadState !== 'ready'}
-            className="px-6 py-2.5 rounded-full bg-[#b0523a] text-white font-black clay-btn clay-theme clay-pink transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2.5 rounded-full bg-[#b0523a] text-white font-black shadow-[0_3px_0_rgba(150,96,66,0.4)] transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             🔄 再看一遍
           </button>

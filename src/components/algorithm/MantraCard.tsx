@@ -25,7 +25,7 @@ export function MantraCard({
 }: MantraCardProps) {
   return (
     <FadeIn delay={0.1} duration={0.3}>
-      <div className="bg-gradient-to-br from-moko-purple/10 to-moko-violet/10 rounded-3xl p-5 border-2 border-moko-purple/20 shadow-lg">
+      <div className="bg-gradient-to-br from-[#b196d8]/10 to-[#b99ad6]/10 rounded-3xl p-5 border-2 border-[#b196d8]/20 shadow-lg">
         <div className="flex items-start gap-4">
           {/* 萌可角色（悬浮动画） */}
           <div className="flex-shrink-0">

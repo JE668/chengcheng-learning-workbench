@@ -60,7 +60,7 @@ export function OrdinalModule() {
             {o.row.map((e, i) => (
               <span
                 key={i}
-                className="w-14 h-14 flex items-center justify-center rounded-2xl bg-moko-blue/10 text-3xl shadow-sm"
+                className="w-14 h-14 flex items-center justify-center rounded-2xl bg-[#7fb5de]/10 text-3xl shadow-sm"
               >
                 {e}
               </span>

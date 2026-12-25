@@ -72,7 +72,7 @@ function StudyRecommendClient({
       </Link>
       <Link
         href={rec.nextHref}
-        className="px-5 py-2.5 rounded-full bg-amber-400 text-amber-950 font-black text-base shadow-md active:scale-95 transition"
+        className="px-5 py-2.5 rounded-full bg-[#f6c56b] text-amber-950 font-black text-base shadow-md active:scale-95 transition"
       >
         {rec.nextLabel}
       </Link>

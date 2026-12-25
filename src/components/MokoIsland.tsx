@@ -72,11 +72,11 @@ export function MokoIsland({ items }: { items: MokoIslandItem[] }) {
                   <div className="absolute -left-2 top-3 w-3 h-3 bg-white/90 rotate-45" />
                   {/* 推荐语最多两行：单行 truncate 会把「今天学了 3 个模块…」这类
                       信息直接切掉，孩子看不到重点。 */}
-                  <p className="text-sm font-bold text-gray-700 leading-snug line-clamp-2">
+                  <p className="text-sm font-bold text-[#5b4032] leading-snug line-clamp-2">
                     {item.line}
                   </p>
                 </div>
-                <p className="inline-block rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-bold text-violet-900 mt-1 ml-1 truncate">
+                <p className="inline-block rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-bold text-[#5b4032] mt-1 ml-1 truncate">
                   {item.moko.name} 推荐 →
                 </p>
               </div>

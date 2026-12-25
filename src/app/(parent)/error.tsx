@@ -40,7 +40,7 @@ export default function ParentError({
         </button>
         <Link
           href="/dashboard"
-          className="px-5 py-3 rounded-2xl bg-white shadow border-2 border-moko-purple/20 text-[#5b4032] font-bold hover:bg-moko-purple/5"
+          className="px-5 py-3 rounded-2xl bg-white shadow border-2 border-[#b196d8]/20 text-[#5b4032] font-bold hover:bg-[#b196d8]/5"
         >
           🏠 回家长中心
         </Link>

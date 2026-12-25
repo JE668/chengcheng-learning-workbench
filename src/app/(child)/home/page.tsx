@@ -210,7 +210,7 @@ export default async function HomePage() {
             <span className="font-bold text-[#5b4032]">
               📚 今日已学 {todayModules.length} 个模块
             </span>
-            <span className="text-sm font-bold text-amber-700">⭐ {todayStars}</span>
+            <span className="text-sm font-bold text-[#8a4a1f]">⭐ {todayStars}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {todayModules.slice(0, 8).map((m) => (
@@ -355,7 +355,7 @@ export default async function HomePage() {
             {/* ① 今日一练：积分+阳光+捕捉券+萌可 */}
             <Link
               href="/daily-practice"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-gold/30 bg-moko-gold/5 hover:border-moko-gold transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-[#eeb256]/30 bg-[#eeb256]/5 hover:border-[#eeb256] transition active:scale-95"
             >
               <span className="text-2xl">①🎯</span>
               <div className="flex-1 min-w-0">
@@ -373,7 +373,7 @@ export default async function HomePage() {
             {/* ② 学习：模块星 */}
             <Link
               href="/study"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-pink/30 bg-moko-pink/5 hover:border-moko-pink transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-[#f4a6b4]/30 bg-[#f4a6b4]/5 hover:border-[#f4a6b4] transition active:scale-95"
             >
               <span className="text-2xl">②📚</span>
               <div className="flex-1 min-w-0">
@@ -389,7 +389,7 @@ export default async function HomePage() {
             {/* ③ 游戏：积分 */}
             <Link
               href="/games"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-blue/30 bg-moko-blue/5 hover:border-moko-blue transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-[#7fb5de]/30 bg-[#7fb5de]/5 hover:border-[#7fb5de] transition active:scale-95"
             >
               <span className="text-2xl">③🎮</span>
               <div className="flex-1 min-w-0">
@@ -403,7 +403,7 @@ export default async function HomePage() {
             {/* ④ 捕捉萌可：积分+城堡萌可 */}
             <Link
               href="/story"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-yellow/30 bg-moko-yellow/5 hover:border-moko-yellow transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-[#f6c56b]/30 bg-[#f6c56b]/5 hover:border-[#f6c56b] transition active:scale-95"
             >
               <span className="text-2xl">④📜</span>
               <div className="flex-1 min-w-0">
@@ -417,7 +417,7 @@ export default async function HomePage() {
             {/* ⑤ 城堡收获：星星币 */}
             <Link
               href="/castle"
-              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-moko-purple/30 bg-moko-purple/5 hover:border-moko-purple transition active:scale-95"
+              className="flex items-center gap-3 rounded-2xl p-3 shadow border-2 border-[#b196d8]/30 bg-[#b196d8]/5 hover:border-[#b196d8] transition active:scale-95"
             >
               <span className="text-2xl">⑤🏰</span>
               <div className="flex-1 min-w-0">
@@ -430,7 +430,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/shop"
-                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-moko-gold/30 bg-white hover:border-moko-gold transition active:scale-95"
+                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-[#eeb256]/30 bg-white hover:border-[#eeb256] transition active:scale-95"
               >
                 <span className="text-xl">🛍️</span>
                 <div className="min-w-0">
@@ -440,7 +440,7 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/record"
-                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-moko-cyan/30 bg-white hover:border-moko-cyan transition active:scale-95"
+                className="flex items-center gap-2 rounded-2xl p-3 shadow border-2 border-[#7fc9c0]/30 bg-white hover:border-[#7fc9c0] transition active:scale-95"
               >
                 <span className="text-xl">📊</span>
                 <div className="min-w-0">
@@ -451,7 +451,7 @@ export default async function HomePage() {
             </div>
             {/* 攻略说明 */}
             <GuideModal
-              className="w-full rounded-2xl p-3 shadow border-2 border-moko-cyan/30 bg-moko-cyan/5 hover:border-moko-cyan transition active:scale-95 text-center text-[#2f6b55] font-bold text-sm cursor-pointer"
+              className="w-full rounded-2xl p-3 shadow border-2 border-[#7fc9c0]/30 bg-[#7fc9c0]/5 hover:border-[#7fc9c0] transition active:scale-95 text-center text-[#2f6b55] font-bold text-sm cursor-pointer"
               trigger="📖 看攻略：积分/星星币怎么攒？花在哪里？"
             />
           </div>

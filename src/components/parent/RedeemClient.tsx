@@ -19,7 +19,7 @@ interface Wish {
 const WISH_META: Record<Wish['status'], { label: string; cls: string }> = {
   pending: { label: '待同意', cls: 'bg-[#f6e7d6] text-[#6b5040]' },
   approved: { label: '已同意', cls: 'bg-[#3f8a6c] text-white' },
-  fulfilled: { label: '已实现', cls: 'bg-moko-gold text-amber-950' },
+  fulfilled: { label: '已实现', cls: 'bg-[#eeb256] text-amber-950' },
 };
 
 export function RedeemClient({ childId }: { childId: number }) {
@@ -155,7 +155,7 @@ export function RedeemClient({ childId }: { childId: number }) {
         {msg && (
           <div
             className={`mb-3 p-2 rounded-xl text-white font-bold text-center ${
-              msgType === 'ok' ? 'bg-moko-mint' : 'bg-moko-red'
+              msgType === 'ok' ? 'bg-[#84c9a9]' : 'bg-[#e98a8a]'
             }`}
           >
             {msg}
@@ -165,13 +165,13 @@ export function RedeemClient({ childId }: { childId: number }) {
           <input
             value={reward}
             onChange={(e) => setReward(e.target.value)}
-            className="flex-1 rounded-2xl border-2 border-[#f0dcc8] px-4 py-2 focus:border-moko-pink outline-none"
+            className="flex-1 rounded-2xl border-2 border-[#f0dcc8] px-4 py-2 focus:border-[#f4a6b4] outline-none"
           />
           <input
             type="number"
             value={cost}
             onChange={(e) => setCost(Number(e.target.value))}
-            className="w-24 rounded-2xl border-2 border-[#f0dcc8] px-4 py-2 focus:border-moko-pink outline-none"
+            className="w-24 rounded-2xl border-2 border-[#f0dcc8] px-4 py-2 focus:border-[#f4a6b4] outline-none"
           />
           <FeltButton variant="brand" onClick={create} disabled={creating}>
             {creating ? '发放中…' : '发放'}
@@ -184,7 +184,7 @@ export function RedeemClient({ childId }: { childId: number }) {
               <button
                 key={t.name}
                 onClick={() => applyTemplate(t.name, t.cost)}
-                className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#f6e7d6] text-[#6b5040] hover:bg-moko-pink/20 hover:text-[#b0523a] transition"
+                className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#f6e7d6] text-[#6b5040] hover:bg-[#f4a6b4]/20 hover:text-[#b0523a] transition"
               >
                 {t.name} · {t.cost}分
               </button>

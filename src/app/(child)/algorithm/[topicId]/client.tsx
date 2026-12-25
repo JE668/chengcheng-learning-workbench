@@ -129,7 +129,7 @@ export function AlgorithmTopicClient({
 
       {/* 跟着萌可做例题（先看具体例题，再讲抽象原理，适合低龄孩子） */}
       <FadeIn duration={0.3}>
-        <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-moko-purple/20 mb-6">
+        <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-[#b196d8]/20 mb-6">
           <h3 className="text-lg font-black text-[#5b4032] mb-4 flex items-center gap-2">
             <span>📖</span>
             <span>跟着萌可做例题</span>
@@ -179,7 +179,7 @@ export function AlgorithmTopicClient({
           <Link
             href={`/algorithm/${topic.id}/practice/${suggested.level}`}
             data-testid="coach-recommendation"
-            className="mb-4 flex items-center gap-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-4 shadow-md hover:scale-[1.02] transition"
+            className="mb-4 flex items-center gap-3 rounded-3xl border-2 border-[#f0d08a] bg-gradient-to-r from-[#fff8e6] to-[#fff3e2] p-4 shadow-md hover:scale-[1.02] transition"
           >
             <Image
               src={topic.moko.img || '/moko/lemei.webp'}
@@ -196,7 +196,7 @@ export function AlgorithmTopicClient({
               </div>
               <div className="text-xs text-[#6b5040] mt-0.5 truncate">{suggested.reason}</div>
             </div>
-            <span className="shrink-0 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-black text-white shadow">
+            <span className="shrink-0 rounded-full bg-[#f6c56b] px-3 py-1.5 text-xs font-black text-white shadow">
               去练习 →
             </span>
           </Link>
@@ -215,14 +215,14 @@ export function AlgorithmTopicClient({
               href={`/algorithm/${topic.id}/practice/${set.level}`}
               className={`relative rounded-3xl bg-white shadow-lg border-2 hover:scale-105 transition block p-4 text-center ${
                 isSuggested
-                  ? 'border-amber-400 ring-2 ring-amber-200'
+                  ? 'border-[#e8b85a] ring-2 ring-[#f6e0b8]'
                   : completed
                     ? 'border-[#9ed1bb] bg-[#e9f5ee]'
-                    : 'border-moko-purple/15 hover:border-moko-purple'
+                    : 'border-[#b196d8]/15 hover:border-[#b196d8]'
               }`}
             >
               {isSuggested && (
-                <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-white shadow whitespace-nowrap">
+                <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#f6c56b] px-2 py-0.5 text-[10px] font-black text-white shadow whitespace-nowrap">
                   👍 推荐
                 </span>
               )}

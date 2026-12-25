@@ -133,7 +133,7 @@ export default function PracticeLevelPage() {
   if (allDone) {
     return (
       <div className="relative max-w-2xl mx-auto min-h-screen pb-28 fade-up flex items-center justify-center p-6">
-        <div className="bg-gradient-to-br from-[#9ed1bb] to-[#7fbf9e] rounded-3xl p-8 text-center text-white shadow-2xl">
+        <div className="bg-gradient-to-br from-[#9ed1bb] to-[#7fbf9e] rounded-3xl p-8 text-center text-[#4a2c1c] shadow-2xl">
           <div className="text-7xl mb-4">🏆</div>
           <h2 className="text-3xl font-black mb-2">练习完成！</h2>
           <p className="text-lg mb-4">
@@ -182,13 +182,13 @@ export default function PracticeLevelPage() {
       {/* 进度条 */}
       <div className="h-2 bg-white rounded-full overflow-hidden mb-6 shadow">
         <div
-          className="h-full bg-gradient-to-r from-moko-violet to-moko-purple"
+          className="h-full bg-gradient-to-r from-[#b99ad6] to-[#b196d8]"
           style={{ width: `${((idx + 1) / totalQuestions) * 100}%` }}
         />
       </div>
 
       {/* 口诀 + 识别信号：练题时随时能回看「什么时候用这招」 */}
-      <div className="mb-4 rounded-2xl border-2 border-moko-purple/20 bg-white/90 overflow-hidden shadow">
+      <div className="mb-4 rounded-2xl border-2 border-[#b196d8]/20 bg-white/90 overflow-hidden shadow">
         <button
           onClick={() => setHintOpen((v) => !v)}
           className="w-full flex items-center justify-between px-4 py-2 text-sm font-black text-[#5b4032]"
@@ -206,7 +206,7 @@ export default function PracticeLevelPage() {
                 {topic.signals.map((sg, i) => (
                   <span
                     key={i}
-                    className="text-xs bg-moko-purple/10 text-[#5b4032] rounded-full px-2.5 py-1"
+                    className="text-xs bg-[#b196d8]/10 text-[#5b4032] rounded-full px-2.5 py-1"
                   >
                     {sg}
                   </span>
@@ -214,7 +214,7 @@ export default function PracticeLevelPage() {
               </div>
             )}
             {topic.pitfalls.length > 0 && (
-              <ul className="text-xs text-amber-700 space-y-0.5">
+              <ul className="text-xs text-[#8a4a1f] space-y-0.5">
                 {topic.pitfalls.map((pf, i) => (
                   <li key={i}>⚠️ {pf}</li>
                 ))}

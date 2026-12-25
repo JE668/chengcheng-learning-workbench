@@ -31,8 +31,8 @@ export function QuestRail({
 }) {
   return (
     <div data-testid="quest-rail" className="mb-3 rounded-3xl bg-white/85 shadow px-3 py-2.5">
-      <div className="flex items-center justify-between text-xs font-bold text-gray-500 mb-1.5">
-        <span className="text-violet-900">🏁 今日闯关 · 三站</span>
+      <div className="flex items-center justify-between text-xs font-bold text-[#6b5040] mb-1.5">
+        <span className="text-[#5b4032]">🏁 今日闯关 · 三站</span>
         <span data-testid="quest-step" className="tabular-nums">
           第 {index + 1} / {total} 题
         </span>
@@ -52,18 +52,18 @@ export function QuestRail({
                   className={
                     'w-10 h-10 rounded-full flex items-center justify-center text-lg shadow transition ' +
                     (done
-                      ? 'bg-moko-mint text-white'
+                      ? 'bg-[#84c9a9] text-[#4a2c1c]'
                       : state === 'current'
                         ? 'bg-gradient-to-br ' +
                           station.grad +
                           ' text-white animate-[mokoBounce_1.2s_ease-in-out_infinite]'
-                        : 'bg-gray-100 text-gray-400')
+                        : 'bg-[#f6e7d6] text-[#8a7565]')
                   }
                 >
                   {done ? '✅' : station.icon}
                 </div>
-                <div className="text-[11px] font-bold text-gray-700 mt-0.5">{station.name}</div>
-                <div className="text-[10px] text-gray-400 tabular-nums">
+                <div className="text-[11px] font-bold text-[#5b4032] mt-0.5">{station.name}</div>
+                <div className="text-[10px] text-[#8a7565] tabular-nums">
                   {station.correct}/{station.total}
                 </div>
               </div>
@@ -71,7 +71,7 @@ export function QuestRail({
                 <div
                   className={
                     'flex-1 h-1 rounded-full mx-1 transition-all ' +
-                    (done ? 'bg-moko-mint' : 'bg-gray-200')
+                    (done ? 'bg-[#84c9a9]' : 'bg-[#f0e2d3]')
                   }
                 />
               )}
@@ -79,7 +79,7 @@ export function QuestRail({
           );
         })}
       </div>
-      <p className="text-[11px] text-gray-500 mt-1.5 text-center">
+      <p className="text-[11px] text-[#6b5040] mt-1.5 text-center">
         💡 每站答对 80% 就点亮（允许错 1~2 题），做错可以重选哦～
       </p>
     </div>

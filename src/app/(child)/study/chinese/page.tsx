@@ -21,7 +21,7 @@ export default async function ChineseStudyPage() {
             {CHINESE_UNITS.map((u) => (
               <div
                 key={u.chapter}
-                className="rounded-2xl bg-white shadow border-2 border-moko-rose/10 p-4"
+                className="rounded-2xl bg-white shadow border-2 border-[#ee8f8a]/10 p-4"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{u.emoji}</span>
@@ -39,7 +39,7 @@ export default async function ChineseStudyPage() {
                       <Link
                         key={k}
                         href={`/study/chinese/${k}`}
-                        className="px-2.5 py-1 rounded-full bg-moko-rose/10 text-[#9a4632] text-xs font-bold hover:bg-moko-rose/20 transition"
+                        className="px-2.5 py-1 rounded-full bg-[#ee8f8a]/10 text-[#9a4632] text-xs font-bold hover:bg-[#ee8f8a]/20 transition"
                       >
                         {m.emoji} {m.label}
                       </Link>
@@ -54,7 +54,7 @@ export default async function ChineseStudyPage() {
       featured={
         <Link
           href="/study/dictation"
-          className="block mb-6 rounded-3xl overflow-hidden shadow-xl border-2 border-moko-rose/30 bg-gradient-to-r from-moko-rose to-moko-pink hover:scale-[1.02] transition"
+          className="block mb-6 rounded-3xl overflow-hidden shadow-xl border-2 border-[#ee8f8a]/30 bg-gradient-to-r from-[#ee8f8a] to-[#f4a6b4] hover:scale-[1.02] transition"
         >
           <div className="p-5 flex items-center gap-4">
             <span className="text-4xl">🎧</span>

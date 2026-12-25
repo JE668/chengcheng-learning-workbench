@@ -634,7 +634,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                   <p className="text-sm text-[#6b5040]">
                     读完故事、答对题、点亮四块星光，就能捕捉 {nextChapter.mokoName}。
                   </p>
-                  <p className="mt-1 text-xs font-bold text-[#9a5a28]">
+                  <p className="mt-1 text-xs font-bold text-[#8a4a1f]">
                     已捕捉 {progress.captured.length} / {progress.total}
                   </p>
                 </div>
@@ -658,7 +658,7 @@ export default function StoryClient({ summaries }: { summaries: StorySummary[] }
                     {nextOpen ? '收起这一集' : '读这一集'}
                   </button>
                 )}
-                <span className="self-center text-xs font-bold text-[#9a5a28]">
+                <span className="self-center text-xs font-bold text-[#8a4a1f]">
                   捕捉券还有 {progress.tickets} 张
                 </span>
               </div>

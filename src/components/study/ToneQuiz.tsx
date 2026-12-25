@@ -54,13 +54,13 @@ export function ToneModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-pink to-moko-rose text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🎵✨</div>
         <h2 className="text-2xl font-black">声调辨别</h2>
         <p className="text-sm opacity-90 mt-1">爱心萌可：这个拼音是什么声调？听一听，选一选！</p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-pink/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#f4a6b4]/30 text-center">
         <div className="flex items-center justify-center gap-4 mb-6">
           <div className="text-8xl font-black text-[#b0523a]">{item.mark}</div>
           <div className="text-4xl">{item.emoji}</div>
@@ -70,7 +70,7 @@ export function ToneModule() {
 
         <button
           onClick={playTone}
-          className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-pink to-moko-rose text-white font-black hover:scale-105 transition mb-4"
+          className="px-6 py-3 rounded-full bg-gradient-to-r from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c] font-black hover:scale-105 transition mb-4"
         >
           🔊 听声调
         </button>
@@ -86,11 +86,11 @@ export function ToneModule() {
                 disabled={selected !== null}
                 className={`rounded-xl px-4 py-3 font-bold text-sm transition ${
                   selected === null
-                    ? 'bg-moko-pink/5 hover:bg-moko-pink/15 border border-moko-pink/20'
+                    ? 'bg-[#f4a6b4]/5 hover:bg-[#f4a6b4]/15 border border-[#f4a6b4]/20'
                     : isCorrect
-                      ? 'bg-moko-green text-white border border-moko-green'
+                      ? 'bg-[#5faf8b] text-[#4a2c1c] border border-[#5faf8b]'
                       : isSelected
-                        ? 'bg-[#b0523a] text-white border border-moko-rose'
+                        ? 'bg-[#b0523a] text-white border border-[#ee8f8a]'
                         : 'bg-[#fdf3e7] border border-[#f0dcc8] opacity-50'
                 }`}
               >
@@ -101,19 +101,19 @@ export function ToneModule() {
         </div>
 
         {selected !== null && (
-          <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow/10 to-moko-orange/10 border border-moko-yellow/30 mb-4 text-sm">
+          <div className="rounded-xl p-3 bg-gradient-to-r from-[#f6c56b]/10 to-[#f2a66a]/10 border border-[#f6c56b]/30 mb-4 text-sm">
             <span className="font-bold">💡 {item.mnemonic}</span>
           </div>
         )}
 
         <button
           onClick={next}
-          className="w-full px-6 py-3 rounded-full bg-gradient-to-r from-moko-cyan to-moko-blue text-white font-black hover:scale-105 transition"
+          className="w-full px-6 py-3 rounded-full bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] font-black hover:scale-105 transition"
         >
           下一题 →
         </button>
         <div className="mt-2 text-xs text-[#6b5040]">
-          连对 <span className="font-bold text-moko-green">{streak}</span> 题 · 进度 {idx + 1}/
+          连对 <span className="font-bold text-[#2f6b55]">{streak}</span> 题 · 进度 {idx + 1}/
           {TONE_ITEMS.length}
         </div>
       </div>

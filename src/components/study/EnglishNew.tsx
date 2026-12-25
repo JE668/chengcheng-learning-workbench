@@ -56,7 +56,7 @@ export function EnglishSentenceModule() {
       prompt: (
         <div className="text-2xl font-black text-[#5b4032] leading-relaxed">
           {parts[0]}
-          <span className="inline-block min-w-[3rem] border-b-4 border-moko-yellow mx-1 align-middle">
+          <span className="inline-block min-w-[3rem] border-b-4 border-[#f6c56b] mx-1 align-middle">
             &nbsp;
           </span>
           {parts[1]}

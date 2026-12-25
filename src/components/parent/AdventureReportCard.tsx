@@ -44,18 +44,18 @@ function LayerRow({ row }: { row: AdventureReport['layers'][number] }) {
         <span className="shrink-0 text-xs text-[#6b5040]">
           {row.cleared}/{row.total} 关
         </span>
-        <span className="shrink-0 text-sm text-moko-gold">
+        <span className="shrink-0 text-sm text-[#8a5a1f]">
           {STAR_ON.repeat(on)}
           {STAR_OFF.repeat(3 - on)}
         </span>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-moko-purple to-moko-pink"
+          className="h-full rounded-full bg-gradient-to-r from-[#b196d8] to-[#f4a6b4]"
           style={{ width: pct + '%' }}
         />
       </div>
-      <div className="mt-1 text-[11px] text-amber-700">
+      <div className="mt-1 text-[11px] text-[#8a4a1f]">
         {row.rewardEmoji} {rewardText}
       </div>
     </li>
@@ -69,7 +69,7 @@ export default function AdventureReportCard({ report }: { report: AdventureRepor
 
   return (
     <section
-      className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/20 mb-4"
+      className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#b196d8]/20 mb-4"
       data-testid="adventure-report"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -80,13 +80,13 @@ export default function AdventureReportCard({ report }: { report: AdventureRepor
       </div>
 
       <div className="mb-3 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-2xl bg-moko-rose/10 py-2">
+        <div className="rounded-2xl bg-[#ee8f8a]/10 py-2">
           <div className="text-xl font-black text-[#5b4032]" data-testid="adv-cleared">
             {cleared}
           </div>
           <div className="text-[11px] text-[#6b5040]">已通关关卡</div>
         </div>
-        <div className="rounded-2xl bg-amber-50 py-2">
+        <div className="rounded-2xl bg-[#fff8e6] py-2">
           <div className="text-xl font-black text-[#5b4032]" data-testid="adv-stars">
             {stars}
           </div>
@@ -102,7 +102,7 @@ export default function AdventureReportCard({ report }: { report: AdventureRepor
 
       <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-[#f6e7d6]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-moko-purple to-moko-pink"
+          className="h-full rounded-full bg-gradient-to-r from-[#b196d8] to-[#f4a6b4]"
           style={{ width: percent + '%' }}
         />
       </div>

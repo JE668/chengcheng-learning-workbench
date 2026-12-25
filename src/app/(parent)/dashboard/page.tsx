@@ -225,7 +225,7 @@ export default async function DashboardPage() {
                   return (
                     <div
                       key={ch.name}
-                      className={`${isCurrent ? 'bg-moko-purple/10 border-moko-purple/30' : 'bg-[#fdf3e7] border-[#f0dcc8]'} rounded-2xl p-3 border-2`}
+                      className={`${isCurrent ? 'bg-[#b196d8]/10 border-[#b196d8]/30' : 'bg-[#fdf3e7] border-[#f0dcc8]'} rounded-2xl p-3 border-2`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-bold text-[#5b4032]">
@@ -244,7 +244,7 @@ export default async function DashboardPage() {
                           </div>
                           <div className="h-2 bg-[#f0e2d3] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-moko-rose rounded-full"
+                              className="h-full bg-[#ee8f8a] rounded-full"
                               style={{ width: `${(ch.points / maxPts) * 100}%` }}
                             />
                           </div>
@@ -256,7 +256,7 @@ export default async function DashboardPage() {
                           </div>
                           <div className="h-2 bg-[#f0e2d3] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-moko-gold rounded-full"
+                              className="h-full bg-[#eeb256] rounded-full"
                               style={{ width: `${(ch.mokoCount / maxMokos) * 100}%` }}
                             />
                           </div>
@@ -270,7 +270,7 @@ export default async function DashboardPage() {
                           </div>
                           <div className="h-2 bg-[#f0e2d3] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-moko-mint rounded-full"
+                              className="h-full bg-[#84c9a9] rounded-full"
                               style={{
                                 width: ch.tasksTotal
                                   ? `${(ch.tasksDone / ch.tasksTotal) * 100}%`
@@ -296,13 +296,13 @@ export default async function DashboardPage() {
       {cId &&
         (() => {
           const subjects = [
-            { name: '语文', done: todaySubj.语文, icon: '📕', color: 'bg-moko-rose' },
-            { name: '数学', done: todaySubj.数学, icon: '🔢', color: 'bg-moko-blue' },
-            { name: '英语', done: todaySubj.英语, icon: '🔤', color: 'bg-moko-yellow' },
+            { name: '语文', done: todaySubj.语文, icon: '📕', color: 'bg-[#ee8f8a]' },
+            { name: '数学', done: todaySubj.数学, icon: '🔢', color: 'bg-[#7fb5de]' },
+            { name: '英语', done: todaySubj.英语, icon: '🔤', color: 'bg-[#f6c56b]' },
           ];
           const doneCount = subjects.filter((s) => s.done).length;
           return (
-            <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-purple/20 mb-4 mt-4">
+            <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#b196d8]/20 mb-4 mt-4">
               <div className="flex items-center justify-between mb-3">
                 <span className="font-bold text-[#5b4032]">📋 今日学情</span>
                 <span

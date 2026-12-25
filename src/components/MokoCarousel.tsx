@@ -40,7 +40,7 @@ export function MokoCarousel({ items }: { items: CarouselItem[] }) {
   // 可见数撑不下一条跑马灯时降级为静态居中网格（数量少时重复渲染会穿帮）
   if (reduced || total < show * 2) {
     return (
-      <div className="overflow-hidden rounded-3xl bg-white/60 p-3 mb-6 clay-card clay-theme clay-pink">
+      <div className="overflow-hidden rounded-3xl bg-white/60 p-3 mb-6 border-2 border-[#f0dcc8] shadow-[0_4px_0_#ecd6c1]">
         <CarouselHeader total={total} />
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {items.map((item, i) => (
@@ -57,7 +57,7 @@ export function MokoCarousel({ items }: { items: CarouselItem[] }) {
   const speed = Math.max(18, Math.min(40, total * 1.6));
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-white/60 p-3 mb-6 clay-card clay-theme clay-pink">
+    <div className="overflow-hidden rounded-3xl bg-white/60 p-3 mb-6 border-2 border-[#f0dcc8] shadow-[0_4px_0_#ecd6c1]">
       <CarouselHeader total={total} />
       <div
         className="relative overflow-hidden"
@@ -82,7 +82,7 @@ function CarouselHeader({ total }: { total: number }) {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-2">
       <span className="text-lg">🎠</span>
       <span className="font-bold text-[#5b4032] text-sm">萌可大集合</span>
-      <span className="text-[11px] sm:text-xs text-gray-500 sm:ml-auto">
+      <span className="text-[11px] sm:text-xs text-[#6b5040] sm:ml-auto">
         共 {total} 只 · 遇到新朋友就会自动加入
       </span>
     </div>
@@ -100,7 +100,7 @@ function CarouselCard({
 }) {
   return (
     <div className={`text-center ${marquee ? 'px-2 flex-shrink-0 w-24 md:w-28' : ''}`}>
-      <div className="relative mx-auto w-20 h-20 md:w-24 md:h-24 rounded-2xl shadow-lg overflow-hidden border-2 border-white/80 bg-gradient-to-br from-moko-pink/10 to-moko-purple/10">
+      <div className="relative mx-auto w-20 h-20 md:w-24 md:h-24 rounded-2xl shadow-lg overflow-hidden border-2 border-white/80 bg-gradient-to-br from-[#f4a6b4]/10 to-[#b196d8]/10">
         <Image
           src={item.img || '/moko/lemei.webp'}
           alt={item.name}

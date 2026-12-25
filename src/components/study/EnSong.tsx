@@ -67,7 +67,7 @@ export function EnSongModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-yellow to-moko-gold text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#f6c56b] to-[#eeb256] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🎵🍬</div>
         <h2 className="text-2xl font-black">唱唱萌可的英文音乐会</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -76,30 +76,30 @@ export function EnSongModule() {
       </div>
 
       {/* 歌词卡片 */}
-      <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-yellow/40">
+      <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#f6c56b]/40">
         <div className="text-center mb-3">
           <div className="text-4xl">{song.emoji}</div>
-          <h3 className="text-xl font-black text-amber-700">{song.title}</h3>
+          <h3 className="text-xl font-black text-[#8a4a1f]">{song.title}</h3>
           <p className="text-xs text-[#6b5040]">
             第 {idx + 1} 首 · 共 {EN_SONGS.length} 首
           </p>
           <button
             onClick={singAll}
-            className="mt-2 px-4 py-1.5 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+            className="mt-2 px-4 py-1.5 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
           >
             🎤 唱给我听
           </button>
         </div>
 
-        <div className="rounded-2xl bg-moko-yellow/10 border-2 border-moko-yellow/30 p-4 space-y-2">
+        <div className="rounded-2xl bg-[#f6c56b]/10 border-2 border-[#f6c56b]/30 p-4 space-y-2">
           {song.lyrics.map((line, i) => (
             <button
               key={i}
               onClick={() => readLine(i)}
               className={`w-full text-left px-3 py-2 rounded-xl transition font-medium ${
                 tapped.has(i)
-                  ? 'bg-moko-yellow text-amber-950 shadow'
-                  : 'bg-white text-[#5b4032] hover:bg-moko-yellow/20'
+                  ? 'bg-[#f6c56b] text-amber-950 shadow'
+                  : 'bg-white text-[#5b4032] hover:bg-[#f6c56b]/20'
               }`}
             >
               {line}
@@ -108,20 +108,20 @@ export function EnSongModule() {
         </div>
 
         <div className="mt-3 rounded-2xl bg-[#fdf3e7] p-3 text-sm">
-          <p className="font-bold text-amber-700 mb-1">💬 中文大意：</p>
+          <p className="font-bold text-[#8a4a1f] mb-1">💬 中文大意：</p>
           <p className="text-[#6b5040]">{song.cn}</p>
         </div>
       </div>
 
       {/* 关键词 */}
-      <div className="rounded-3xl p-4 bg-white shadow-lg border-2 border-moko-yellow/30">
-        <p className="font-black text-amber-700 mb-2">🔤 甜心萌可的词卡（点点听发音）</p>
+      <div className="rounded-3xl p-4 bg-white shadow-lg border-2 border-[#f6c56b]/30">
+        <p className="font-black text-[#8a4a1f] mb-2">🔤 甜心萌可的词卡（点点听发音）</p>
         <div className="flex flex-wrap gap-2">
           {song.keywords.map((k) => (
             <button
               key={k.en}
               onClick={() => readKeyword(k.en)}
-              className="px-3 py-1.5 rounded-full bg-moko-yellow/15 border-2 border-moko-yellow/40 font-bold text-sm active:scale-95 transition"
+              className="px-3 py-1.5 rounded-full bg-[#f6c56b]/15 border-2 border-[#f6c56b]/40 font-bold text-sm active:scale-95 transition"
             >
               {k.en} <span className="text-[#6b5040] font-normal">{k.cn}</span>
             </button>
@@ -139,7 +139,7 @@ export function EnSongModule() {
         </button>
         <button
           onClick={next}
-          className="px-5 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           下一首 ➡️
         </button>

@@ -76,7 +76,7 @@ function DemoShell({
 }) {
   const [open, setOpen] = useState(true);
   return (
-    <div className="mt-4 bg-gradient-to-r from-moko-purple/5 to-moko-blue/5 rounded-2xl p-3 border border-moko-purple/15">
+    <div className="mt-4 bg-gradient-to-r from-[#b196d8]/5 to-[#7fb5de]/5 rounded-2xl p-3 border border-[#b196d8]/15">
       <style>{STEP_DEMO_KF}</style>
       <div className="flex items-center justify-between mb-1">
         <span className="text-xs font-black text-[#5b4032]">👀 看萌可摆一摆</span>
@@ -120,9 +120,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
         <div className="flex flex-col items-center gap-1">
           <div
             className={`grid grid-cols-5 gap-1 rounded-2xl border-2 p-1.5 transition-colors ${
-              reveal >= 1
-                ? 'border-[#9ed1bb] bg-[#e9f5ee]'
-                : 'border-moko-purple/30 bg-moko-purple/5'
+              reveal >= 1 ? 'border-[#9ed1bb] bg-[#e9f5ee]' : 'border-[#b196d8]/30 bg-[#b196d8]/5'
             }`}
             style={reveal >= 1 ? { animation: 'exGlowRing 1.6s ease-in-out infinite' } : {}}
           >
@@ -140,7 +138,7 @@ function MakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: number 
                   )}
                   {!filled && !movedIn && (
                     <span
-                      className="w-4 h-4 rounded-full border-2 border-dashed border-orange-300"
+                      className="w-4 h-4 rounded-full border-2 border-dashed border-[#f2b98a]"
                       style={{ animation: 'exPulseSoft 1.4s ease-in-out infinite' }}
                     />
                   )}
@@ -258,7 +256,7 @@ function BreakingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
             return (
               <span key={i} className={`${CELL_CLS} ${crossed ? 'opacity-60' : ''}`}>
                 <span
-                  className={`${DOT_CLS} ${crossed ? 'bg-[#e2cdb8]' : reveal >= 1 ? 'bg-[#7fbf9e]' : 'bg-moko-purple/60'}`}
+                  className={`${DOT_CLS} ${crossed ? 'bg-[#e2cdb8]' : reveal >= 1 ? 'bg-[#7fbf9e]' : 'bg-[#b196d8]/60'}`}
                   style={crossed ? { transition: 'all .3s ease' } : {}}
                 />
                 {crossed && (
@@ -343,7 +341,7 @@ function LevelingTenDemo({ a, b, reveal }: { a: number; b: number; reveal: numbe
           return (
             <span key={i} className={`${CELL_CLS} scale-90`}>
               <span
-                className={`${DOT_CLS} ${crossedFirst ? 'bg-[#e2cdb8]' : i % 10 === 9 ? 'bg-[#7fbf9e]' : 'bg-moko-purple/50'}`}
+                className={`${DOT_CLS} ${crossedFirst ? 'bg-[#e2cdb8]' : i % 10 === 9 ? 'bg-[#7fbf9e]' : 'bg-[#b196d8]/50'}`}
               />
               {crossedFirst && (
                 <span className="absolute text-[#b0523a] font-black select-none">✕</span>
@@ -431,9 +429,9 @@ function Chip({
   delay: number;
 }) {
   const CLS: Record<string, string> = {
-    violet: 'bg-moko-purple/10 border-moko-purple/30 text-[#5b4032]',
+    violet: 'bg-[#b196d8]/10 border-[#b196d8]/30 text-[#5b4032]',
     green: 'bg-[#e9f5ee] border-[#9ed1bb] text-[#2f6b55]',
-    orange: 'bg-orange-50 border-orange-300 text-orange-600',
+    orange: 'bg-[#fff3e2] border-[#f2b98a] text-[#9a5a28]',
     blue: 'bg-[#eaf4fb] border-[#a9cde6] text-[#2f6b8a]',
   };
   return (

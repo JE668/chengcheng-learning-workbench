@@ -14,6 +14,7 @@ import {
   CorrectFeedback,
 } from '@/components/study/StudyQuiz.parts';
 import { QuizPromptView } from '@/components/study/QuizPromptView';
+import { feltAccentBg } from '@/components/study/accent-bg';
 import { useMountEffect, useUpdateEffect } from '@/lib/use-mount-effect';
 import { useTtsMuted } from '@/lib/use-tts-muted';
 import {
@@ -455,14 +456,14 @@ export function StudyQuiz({
   // 服务端判分：开局中 / 开局失败
   if (serverMode && !run) {
     return (
-      <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-blue/10 text-center">
+      <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-[#7fb5de]/10 text-center">
         {runError ? (
           <>
             <p className="text-sm font-bold text-[#b0523a] mb-3">{runError}</p>
             <button
               onClick={startRun}
               disabled={starting}
-              className="px-5 py-2 rounded-full bg-moko-blue text-white font-bold text-sm active:scale-95 transition disabled:opacity-50"
+              className="px-5 py-2 rounded-full bg-[#7fb5de] text-[#4a2c1c] font-bold text-sm active:scale-95 transition disabled:opacity-50"
             >
               再试一次
             </button>
@@ -496,7 +497,7 @@ export function StudyQuiz({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/10">
+      <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#7fb5de]/10">
         <QuizHeader
           rightCount={rightCount}
           progressPct={progressPct}
@@ -537,7 +538,9 @@ export function StudyQuiz({
           />
         )}
       </div>
-      <div className={`rounded-2xl p-3 ${color} text-white text-center text-sm font-bold shadow`}>
+      <div
+        className={`rounded-2xl p-3 ${feltAccentBg(color)} text-[#4a2c1c] text-center text-sm font-bold shadow`}
+      >
         换一题继续练，闯关不嫌多～
       </div>
     </div>

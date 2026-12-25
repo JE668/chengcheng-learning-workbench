@@ -45,7 +45,7 @@ export function SeriesCompleteBanner({
   const [open, setOpen] = useState(true);
   return (
     <div
-      className={`rounded-3xl p-4 border-2 border-moko-gold/60 bg-gradient-to-br from-moko-gold/15 via-amber-50 to-moko-yellow/15 shadow-lg moko-capture-glow`}
+      className={`rounded-3xl p-4 border-2 border-[#eeb256]/60 bg-gradient-to-br from-[#eeb256]/15 via-amber-50 to-[#f6c56b]/15 shadow-lg moko-capture-glow`}
     >
       <button
         onClick={() => setOpen((o) => !o)}
@@ -54,11 +54,11 @@ export function SeriesCompleteBanner({
         <span className="text-3xl">{emoji}</span>
         <span className="flex-1">
           <span className="block font-black text-[#5b4032] text-lg">👑 {label}集齐啦！</span>
-          <span className="block text-xs text-gray-600 mt-0.5">
+          <span className="block text-xs text-[#6b5040] mt-0.5">
             {CHEERS[catKey ?? ''] ?? DEFAULT_CHEER}
           </span>
         </span>
-        <span className="text-amber-700 text-xl font-black">{open ? '−' : '+'}</span>
+        <span className="text-[#8a4a1f] text-xl font-black">{open ? '−' : '+'}</span>
       </button>
 
       {open && (

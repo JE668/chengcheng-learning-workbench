@@ -167,7 +167,7 @@ export default function PoemFillPage() {
           </div>
           <button
             onClick={readAll}
-            className="rounded-2xl px-4 py-2 bg-moko-gold text-amber-950 font-black shadow hover:scale-105 transition text-sm"
+            className="rounded-2xl px-4 py-2 bg-[#eeb256] text-amber-950 font-black shadow hover:scale-105 transition text-sm"
           >
             🔊 朗读全诗
           </button>
@@ -196,9 +196,9 @@ export default function PoemFillPage() {
                     key={ci}
                     className={`inline-flex items-center justify-center w-9 h-10 rounded-lg border-2 mx-0.5 ${
                       isWrong
-                        ? 'border-moko-pink bg-moko-pink/15 text-[#b0523a]'
+                        ? 'border-[#f4a6b4] bg-[#f4a6b4]/15 text-[#b0523a]'
                         : filled
-                          ? 'border-moko-cyan bg-moko-cyan/10 text-[#5b4032]'
+                          ? 'border-[#7fc9c0] bg-[#7fc9c0]/10 text-[#5b4032]'
                           : 'border-dashed border-[#ecd6c1] text-[#6b5040]'
                     }`}
                   >
@@ -231,7 +231,7 @@ export default function PoemFillPage() {
               className={`w-14 h-14 rounded-2xl text-2xl font-black shadow transition ${
                 consumed.has(ci) || solved
                   ? 'bg-[#f6e7d6] text-[#6b5040]'
-                  : 'bg-moko-cyan/15 text-[#5b4032] hover:scale-110 active:scale-95'
+                  : 'bg-[#7fc9c0]/15 text-[#5b4032] hover:scale-110 active:scale-95'
               }`}
             >
               {c}
@@ -247,7 +247,7 @@ export default function PoemFillPage() {
           </button>
           <button
             onClick={prevPoem}
-            className="rounded-2xl px-5 py-2 bg-moko-yellow text-amber-950 font-black shadow hover:scale-105 transition"
+            className="rounded-2xl px-5 py-2 bg-[#f6c56b] text-amber-950 font-black shadow hover:scale-105 transition"
           >
             ‹ 上一首
           </button>

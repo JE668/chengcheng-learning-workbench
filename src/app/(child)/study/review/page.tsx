@@ -224,8 +224,8 @@ export default function ReviewPage() {
                           onClick={() => setPickedAns((p) => ({ ...p, [it.id]: opt }))}
                           className={`w-full text-left px-3 py-2 rounded-xl font-bold text-sm transition ${
                             pickedAns[it.id] === opt
-                              ? 'bg-moko-purple/10 text-[#5b4032] border-2 border-moko-purple/40'
-                              : 'bg-[#fdf3e7] text-[#5b4032] border-2 border-[#f0dcc8] hover:border-moko-purple/30'
+                              ? 'bg-[#b196d8]/10 text-[#5b4032] border-2 border-[#b196d8]/40'
+                              : 'bg-[#fdf3e7] text-[#5b4032] border-2 border-[#f0dcc8] hover:border-[#b196d8]/30'
                           }`}
                         >
                           {opt}
@@ -241,7 +241,7 @@ export default function ReviewPage() {
                 )}
                 {revealed[it.id] && pickedAns[it.id] !== it.answer && (
                   <div
-                    className="mt-3 p-3 rounded-2xl bg-moko-purple/5 border border-moko-purple/10"
+                    className="mt-3 p-3 rounded-2xl bg-[#b196d8]/5 border border-[#b196d8]/10"
                     data-testid="error-type-picker"
                   >
                     <div className="text-xs font-bold text-[#5b4032] mb-2">
@@ -258,7 +258,7 @@ export default function ReviewPage() {
                           className={`px-2 py-2 rounded-xl text-xs font-bold transition ${
                             errorType[it.id] === key
                               ? 'bg-[#8a67ad] text-white'
-                              : 'bg-white text-[#5b4032] border border-moko-purple/20 hover:bg-moko-purple/10'
+                              : 'bg-white text-[#5b4032] border border-[#b196d8]/20 hover:bg-[#b196d8]/10'
                           }`}
                         >
                           {label}
@@ -321,7 +321,7 @@ export default function ReviewPage() {
                 {it.source_module && (
                   <Link
                     href={`/study/${subjectKey[it.subject] ?? 'chinese'}/${it.source_module}`}
-                    className="mt-2 inline-block text-xs px-3 py-1.5 rounded-full bg-moko-purple/10 text-[#5b4032] font-bold hover:bg-moko-purple/20 transition"
+                    className="mt-2 inline-block text-xs px-3 py-1.5 rounded-full bg-[#b196d8]/10 text-[#5b4032] font-bold hover:bg-[#b196d8]/20 transition"
                   >
                     📚 去练同类题
                   </Link>

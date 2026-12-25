@@ -19,14 +19,14 @@ const USERS = [
     username: 'parent',
     label: '👩 爸爸妈妈',
     role: 'parent',
-    color: 'from-moko-purple to-moko-violet',
+    color: 'from-[#b196d8] to-[#b99ad6]',
     emoji: '👑',
   },
   {
     username: 'cara',
     label: '🧒 程程',
     role: 'child',
-    color: 'from-moko-pink to-moko-rose',
+    color: 'from-[#f4a6b4] to-[#ee8f8a]',
     emoji: '🌟',
   },
 ];

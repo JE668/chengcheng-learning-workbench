@@ -117,7 +117,7 @@ function EnListenQuiz() {
   const meta = LEVEL_META[level];
 
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-yellow to-amber-300 text-white shadow-lg">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-[#f6c56b] to-[#ffd27a] text-[#4a2c1c] shadow-lg">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-bold bg-white/25 rounded-full px-3 py-1">
           难度：{meta.emoji} {meta.label}
@@ -128,7 +128,7 @@ function EnListenQuiz() {
         <button
           onClick={() => speakEn(q.target.word, level === 'hard' ? 0.95 : 0.75)}
           aria-label="再听一遍这个单词"
-          className="w-24 h-24 mx-auto rounded-full bg-white text-amber-700 text-5xl shadow-lg active:scale-95 transition flex items-center justify-center"
+          className="w-24 h-24 mx-auto rounded-full bg-white text-[#8a4a1f] text-5xl shadow-lg active:scale-95 transition flex items-center justify-center"
         >
           🔊
         </button>
@@ -138,11 +138,11 @@ function EnListenQuiz() {
         {q.options.map((opt) => {
           const isAnswer = opt.word === q.target.word;
           const isPicked = opt.word === picked;
-          let cls = 'bg-white text-[#5b4032] border-2 border-moko-yellow';
+          let cls = 'bg-white text-[#5b4032] border-2 border-[#f6c56b]';
           if (picked) {
             if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
             else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-            else cls = 'bg-white text-[#5b4032] border-2 border-moko-yellow opacity-60';
+            else cls = 'bg-white text-[#5b4032] border-2 border-[#f6c56b] opacity-60';
           }
           return (
             <button

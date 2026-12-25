@@ -73,7 +73,7 @@ export function FingerReadModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-purple to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b196d8] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">👆📖</div>
         <h2 className="text-2xl font-black">指读小课堂</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -81,7 +81,7 @@ export function FingerReadModule() {
         </p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-xl border-2 border-moko-pink/20 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-xl border-2 border-[#f4a6b4]/20 text-center">
         <div className="flex flex-wrap justify-center gap-1 leading-loose text-3xl font-black">
           {chars.map((c, i) => {
             const isPunct = PUNCT.test(c);
@@ -104,7 +104,7 @@ export function FingerReadModule() {
                     ? 'bg-[#b0523a] text-white'
                     : isPunct
                       ? 'text-[#6b5040]'
-                      : 'text-[#5b4032] hover:bg-moko-pink/20'
+                      : 'text-[#5b4032] hover:bg-[#f4a6b4]/20'
                 }`}
               >
                 {c}
@@ -122,7 +122,7 @@ export function FingerReadModule() {
           </button>
           <button
             onClick={next}
-            className="px-5 py-2 rounded-full bg-moko-purple/10 text-[#5b4032] font-bold text-sm active:scale-95 transition"
+            className="px-5 py-2 rounded-full bg-[#b196d8]/10 text-[#5b4032] font-bold text-sm active:scale-95 transition"
           >
             下一句 ›
           </button>

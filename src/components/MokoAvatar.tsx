@@ -22,13 +22,13 @@ interface MokoAvatarProps {
  * 用于城堡图鉴、大厅居民、首页等任何需要萌可头像的地方。
  */
 const FRAME_STYLES: Record<string, string> = {
-  frame: 'ring-4 ring-moko-gold ring-offset-2 rounded-2xl shadow-lg shadow-yellow-300/50',
+  frame: 'ring-4 ring-[#eeb256] ring-offset-2 rounded-2xl shadow-lg shadow-yellow-300/50',
   frame_silver: 'ring-4 ring-gray-300 ring-offset-2 rounded-2xl shadow-lg shadow-gray-300/50',
   frame_rainbow: 'ring-4 ring-offset-2 rounded-2xl rainbow-ring animate-rainbow',
-  frame_star: 'ring-4 ring-moko-cyan ring-offset-2 rounded-2xl shadow-lg shadow-cyan-300/50',
-  frame_heart: 'ring-4 ring-moko-pink ring-offset-2 rounded-2xl shadow-lg shadow-pink-300/50',
+  frame_star: 'ring-4 ring-[#7fc9c0] ring-offset-2 rounded-2xl shadow-lg shadow-cyan-300/50',
+  frame_heart: 'ring-4 ring-[#f4a6b4] ring-offset-2 rounded-2xl shadow-lg shadow-pink-300/50',
   frame_crown:
-    'ring-4 ring-moko-gold ring-offset-2 rounded-2xl shadow-lg shadow-yellow-300/50 crown-glow',
+    'ring-4 ring-[#eeb256] ring-offset-2 rounded-2xl shadow-lg shadow-yellow-300/50 crown-glow',
 };
 const BADGE_EMOJIS: Record<string, string> = {
   badge_star: '⭐',
@@ -69,7 +69,7 @@ export function MokoAvatar({
   }
   return (
     <div
-      className={`${base} flex items-center justify-center ${owned ? 'bg-white/70' : 'bg-gray-200 grayscale'}`}
+      className={`${base} flex items-center justify-center ${owned ? 'bg-white/70' : 'bg-[#f0e2d3] grayscale'}`}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
       aria-label={name}
       title={name}

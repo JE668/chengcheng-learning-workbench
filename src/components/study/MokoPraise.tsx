@@ -24,9 +24,9 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
   语文: {
     name: '爱心萌可',
     img: '/moko/heartping.webp',
-    ring: 'ring-moko-rose/40',
-    bubble: 'bg-moko-pink/10 border-moko-pink/30',
-    frill: 'text-[#b0523a] border-moko-rose/30 bg-moko-rose/5',
+    ring: 'ring-[#ee8f8a]/40',
+    bubble: 'bg-[#f4a6b4]/10 border-[#f4a6b4]/30',
+    frill: 'text-[#b0523a] border-[#ee8f8a]/30 bg-[#ee8f8a]/5',
     sign: '啾～',
     correct: [
       '爱心光波照到你啦，字宝宝都夸你棒！',
@@ -42,9 +42,9 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
   数学: {
     name: '正正萌可',
     img: '/moko/courageping.webp',
-    ring: 'ring-moko-blue/40',
-    bubble: 'bg-moko-blue/10 border-moko-blue/30',
-    frill: 'text-[#2f6b8a] border-moko-blue/30 bg-moko-blue/5',
+    ring: 'ring-[#7fb5de]/40',
+    bubble: 'bg-[#7fb5de]/10 border-[#7fb5de]/30',
+    frill: 'text-[#2f6b8a] border-[#7fb5de]/30 bg-[#7fb5de]/5',
     sign: '哈哈！',
     correct: [
       '勇气相机咔嚓一拍，数字被你打败啦！',
@@ -60,9 +60,9 @@ const MOKO_PRAISE: Record<string, MokoPraiseData> = {
   英语: {
     name: '唱唱萌可',
     img: '/moko/singping.webp',
-    ring: 'ring-moko-yellow/40',
-    bubble: 'bg-moko-yellow/10 border-moko-yellow/30',
-    frill: 'text-amber-700 border-moko-yellow/30 bg-moko-yellow/5',
+    ring: 'ring-[#f6c56b]/40',
+    bubble: 'bg-[#f6c56b]/10 border-[#f6c56b]/30',
+    frill: 'text-[#8a4a1f] border-[#f6c56b]/30 bg-[#f6c56b]/5',
     sign: '啦啦啦～',
     correct: [
       '甜心铃铛摇一摇，这个单词你唱对啦！',

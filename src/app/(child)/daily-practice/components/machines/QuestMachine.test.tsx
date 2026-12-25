@@ -182,7 +182,7 @@ describe('降级成按钮选择', () => {
     const { onChoose } = renderMachine(numeric);
     fireEvent.click(screen.getByTestId('machine-fallback'));
     const btn = screen.getByRole('button', { name: '11' });
-    expect(btn.className).toContain('clay-card');
+    expect(btn.className).toContain('border-[#f0dcc8]');
     fireEvent.click(btn);
     expect(onChoose).toHaveBeenCalledWith(2);
     fireEvent.click(screen.getByTestId('machine-back'));

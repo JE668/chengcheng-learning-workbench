@@ -67,7 +67,7 @@ function StrokeOrderCard({
   }, [item.char]);
 
   return (
-    <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-pink/20 text-center">
+    <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f4a6b4]/20 text-center">
       <div className="relative mx-auto w-[220px] h-[220px]">
         <div ref={elRef} className="w-full h-full" />
         {loadState === 'loading' && (
@@ -108,7 +108,7 @@ function StrokeOrderCard({
         </button>
         <button
           onClick={() => onLearned?.()}
-          className={`px-3 py-1 rounded-full font-bold text-xs active:scale-95 transition ${learned ? 'bg-[#3f8a6c] text-white' : 'bg-moko-blue/80 text-white'}`}
+          className={`px-3 py-1 rounded-full font-bold text-xs active:scale-95 transition ${learned ? 'bg-[#3f8a6c] text-white' : 'bg-[#7fb5de]/80 text-[#4a2c1c]'}`}
         >
           {learned ? '✅ 已学会' : '✓ 我会写啦'}
         </button>
@@ -144,7 +144,7 @@ export function StrokeOrderModule() {
           className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
             chapter === 0
               ? 'bg-[#b0523a] text-white'
-              : 'bg-white text-[#b0523a] border-2 border-moko-rose/40'
+              : 'bg-white text-[#b0523a] border-2 border-[#ee8f8a]/40'
           }`}
         >
           📚 全册 {STROKE_ORDER_CHARS.length} 字
@@ -156,7 +156,7 @@ export function StrokeOrderModule() {
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 ${
               chapter === u.chapter
                 ? 'bg-[#b0523a] text-white'
-                : 'bg-white text-[#b0523a] border-2 border-moko-rose/40'
+                : 'bg-white text-[#b0523a] border-2 border-[#ee8f8a]/40'
             }`}
           >
             {u.emoji} 第{u.chapter}单元 {u.count}
@@ -171,7 +171,7 @@ export function StrokeOrderModule() {
       <div className="flex items-center justify-center gap-3">
         <button
           onClick={() => setIdx((i) => i - 1 + chars.length)}
-          className="px-5 py-2 rounded-full bg-moko-pink/20 text-[#b0523a] font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-[#f4a6b4]/20 text-[#b0523a] font-bold text-sm active:scale-95 transition"
         >
           ‹ 上一个
         </button>
@@ -180,12 +180,12 @@ export function StrokeOrderModule() {
         </span>
         <button
           onClick={() => setIdx((i) => i + 1)}
-          className="px-5 py-2 rounded-full bg-moko-pink/20 text-[#b0523a] font-bold text-sm active:scale-95 transition"
+          className="px-5 py-2 rounded-full bg-[#f4a6b4]/20 text-[#b0523a] font-bold text-sm active:scale-95 transition"
         >
           下一个 ›
         </button>
       </div>
-      <div className="rounded-2xl p-4 bg-white shadow border-2 border-moko-pink/10 text-center text-sm text-[#6b5040]">
+      <div className="rounded-2xl p-4 bg-white shadow border-2 border-[#f4a6b4]/10 text-center text-sm text-[#6b5040]">
         记住每一笔的先后顺序，写字会更漂亮哦～
       </div>
     </div>

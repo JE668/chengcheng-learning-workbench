@@ -42,7 +42,7 @@ export class ModuleErrorBoundary extends Component<Props, State> {
           <div className="flex gap-3 justify-center">
             <button
               onClick={this.handleRetry}
-              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-moko-violet to-moko-purple text-white font-bold text-sm hover:scale-105 transition"
+              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#b99ad6] to-[#b196d8] text-[#4a2c1c] font-bold text-sm hover:scale-105 transition"
             >
               🔄 重试
             </button>

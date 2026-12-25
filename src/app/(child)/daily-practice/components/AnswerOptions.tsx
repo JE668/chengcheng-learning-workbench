@@ -35,17 +35,17 @@ export function AnswerOptions({
           const picked = selectedIndex === i;
           let cls = 'bg-white/90 text-[#5b4032] hover:scale-105';
           if (picked && correct)
-            cls = 'bg-white text-green-600 font-black scale-105 ring-4 ring-green-300';
+            cls = 'bg-white text-[#2f6b55] font-black scale-105 ring-4 ring-[#9ed1bb]';
           else if (picked && !correct)
-            cls = 'bg-red-100 text-red-600 font-black ring-4 ring-red-300';
+            cls = 'bg-[#fde4e0] text-[#a8352a] font-black ring-4 ring-[#f0a79a]';
           else if (isCorrect && correct)
-            cls = 'bg-white text-green-600 font-black ring-4 ring-green-300';
+            cls = 'bg-white text-[#2f6b55] font-black ring-4 ring-[#9ed1bb]';
           return (
             <button
               key={i}
               onClick={() => onChoose(i)}
               disabled={isCorrect}
-              className={`py-4 px-3 rounded-2xl clay-card ${longOpts ? 'text-base leading-snug' : 'text-2xl'} font-black transition transform ${cls}`}
+              className={`py-4 px-3 rounded-2xl border-2 border-[#f0dcc8] shadow-[0_3px_0_#ecd6c1] ${longOpts ? 'text-base leading-snug' : 'text-2xl'} font-black transition transform ${cls}`}
             >
               {option}
             </button>
@@ -54,12 +54,12 @@ export function AnswerOptions({
       </div>
 
       {isWrong && (
-        <p className="text-center text-sm mt-3 bg-moko-yellow/80 text-[#5b4032] rounded-full py-1">
+        <p className="text-center text-sm mt-3 bg-[#f6c56b]/80 text-[#5b4032] rounded-full py-1">
           没关系，再想想，点一下正确的选项吧～答错可以重选哦！
         </p>
       )}
       {isCorrect && (
-        <p className="text-center text-sm mt-3 bg-green-500/80 rounded-full py-1">
+        <p className="text-center text-sm mt-3 rounded-full bg-[#d9efe3] py-1 text-[#225c48] ring-1 ring-[#9ed1bb]">
           答对啦！{question.explain}
         </p>
       )}

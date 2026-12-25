@@ -72,18 +72,18 @@ export function DialMachine({
       ? FELT_SKIN
       : light
         ? {
-            box: 'mt-3 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-200 outline-none focus:ring-violet-400/60',
-            pad: 'h-12 w-12 shrink-0 rounded-full bg-white text-xl font-black text-violet-700 shadow transition active:scale-90 disabled:opacity-30',
+            box: 'mt-3 rounded-2xl bg-[#eaf4fb] p-3 ring-1 ring-[#cfe3f2] outline-none focus:ring-[#a9cde6]/70',
+            pad: 'h-12 w-12 shrink-0 rounded-full bg-white text-xl font-black text-[#2f6b8a] shadow transition active:scale-90 disabled:opacity-30',
             window:
-              'min-w-0 flex-1 rounded-xl bg-white px-3 py-1.5 text-center ring-1 ring-violet-300',
-            caption: 'text-[9px] tracking-[0.3em] text-violet-600',
-            value: 'font-mono text-3xl font-black tabular-nums text-violet-800',
-            tickOn: 'h-5 bg-violet-500',
-            tickOff: 'h-2.5 bg-violet-200',
-            tickOnText: 'text-xs font-bold tabular-nums text-violet-700',
-            tickOffText: 'text-xs font-bold tabular-nums text-gray-500',
+              'min-w-0 flex-1 rounded-xl bg-white px-3 py-1.5 text-center ring-1 ring-[#cfe3f2]',
+            caption: 'text-[9px] tracking-[0.3em] text-[#5f8aa8]',
+            value: 'font-mono text-3xl font-black tabular-nums text-[#2f6b8a]',
+            tickOn: 'h-5 bg-[#7fb5de]',
+            tickOff: 'h-2.5 bg-[#cfe3f2]',
+            tickOnText: 'text-xs font-bold tabular-nums text-[#2f6b8a]',
+            tickOffText: 'text-xs font-bold tabular-nums text-[#6b5040]',
             confirm:
-              'mt-3 w-full rounded-full bg-gradient-to-r from-moko-yellow to-moko-gold py-3 text-base font-black text-white shadow transition active:scale-95 disabled:opacity-40',
+              'mt-3 w-full rounded-full bg-gradient-to-r from-[#f8b27a] to-[#ee8f6b] py-3 text-base font-black text-[#4a2c1c] shadow-[0_4px_0_#c97c48] transition active:scale-95 disabled:opacity-40',
           }
         : {
             box: 'mt-3 rounded-2xl bg-[#0d0a1a]/80 p-3 ring-1 ring-white/10 outline-none focus:ring-emerald-300/40',

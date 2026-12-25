@@ -44,9 +44,9 @@ type Tone = 'gray' | 'violet' | 'pink' | 'orange' | 'blue' | 'green' | 'rose';
 
 const TONE_CLS: Record<Tone, string> = {
   gray: 'bg-[#f6e7d6] text-[#5b4032] border-[#ecd6c1]',
-  violet: 'bg-moko-purple/15 text-[#5b4032] border-moko-purple/40',
+  violet: 'bg-[#b196d8]/15 text-[#5b4032] border-[#b196d8]/40',
   pink: 'bg-[#fbe0d8] text-[#b0523a] border-[#e6a696]',
-  orange: 'bg-orange-100 text-orange-600 border-orange-300',
+  orange: 'bg-[#ffe3c8] text-[#9a5a28] border-[#f2b98a]',
   blue: 'bg-[#dcecf7] text-[#2f6b8a] border-[#a9cde6]',
   green: 'bg-[#d9efe3] text-[#2f7b62] border-[#9ed1bb]',
   rose: 'bg-[#fbe0d8] text-[#b0523a] border-[#e6a696]',
@@ -109,7 +109,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
   const need = 10 - a; // 需要搬的颗数
   const dotCls = 'w-4 h-4 rounded-full';
   const cellCls =
-    'w-6 h-6 rounded-md border border-moko-purple/20 bg-white flex items-center justify-center';
+    'w-6 h-6 rounded-md border border-[#b196d8]/20 bg-white flex items-center justify-center';
 
   return (
     <div
@@ -122,7 +122,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
         <div className="flex flex-col items-center gap-1">
           <div
             className={`grid grid-cols-5 gap-1 rounded-2xl border-2 p-1.5 transition-colors ${
-              unlocked ? 'border-[#9ed1bb] bg-[#e9f5ee]' : 'border-moko-purple/30 bg-moko-purple/5'
+              unlocked ? 'border-[#9ed1bb] bg-[#e9f5ee]' : 'border-[#b196d8]/30 bg-[#b196d8]/5'
             }`}
             style={unlocked ? { animation: 'exGlowRing 1.6s ease-in-out infinite' } : {}}
           >
@@ -135,7 +135,7 @@ function TenFrameVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
                   {movedIn && <span className={`${dotCls} bg-[#7fb5de]`} style={pop(0.8)} />}
                   {!filled && !movedIn && (
                     <span
-                      className="w-4 h-4 rounded-full border-2 border-dashed border-orange-300"
+                      className="w-4 h-4 rounded-full border-2 border-dashed border-[#f2b98a]"
                       style={{ animation: 'exPulseSoft 1.4s ease-in-out infinite' }}
                     />
                   )}
@@ -308,7 +308,7 @@ function ArcSplitVisual({ a, b, unlocked }: { a: number; b: number; unlocked: bo
       <div className="absolute" style={{ left: 156, top: 108 }}>
         {unlocked ? <Tile n={b2} tone="blue" style={pop(0.6)} /> : <Ghost />}
       </div>
-      <div className="absolute text-orange-500 text-xs font-black" style={{ left: 66, top: 156 }}>
+      <div className="absolute text-[#9a5a28] text-xs font-black" style={{ left: 66, top: 156 }}>
         {unlocked && (
           <span style={fadeUp(1.1)}>
             👆 {b1} 去帮 {a} 凑成 10
@@ -416,8 +416,8 @@ function DotTakeVisual({
                     : unlocked
                       ? 'bg-[#7fbf9e]'
                       : crossed
-                        ? 'bg-rose-300'
-                        : 'bg-moko-purple/60'
+                        ? 'bg-[#e98a8a]'
+                        : 'bg-[#b196d8]/60'
                 }`}
                 style={{
                   transitionDelay: unlocked ? `${crossed ? i * 0.1 : 0.3 + take * 0.1}s` : '0s',
@@ -745,7 +745,7 @@ function BraceGroupVisual({
           return (
             <div key={i} className="absolute" style={{ left: lefts[i], top: tops }}>
               <div
-                className={`rounded-2xl transition-shadow ${unlocked && isFriend ? 'ring-4 ring-pink-300' : ''}`}
+                className={`rounded-2xl transition-shadow ${unlocked && isFriend ? 'ring-4 ring-[#f2c4b8]' : ''}`}
                 style={unlocked && isFriend ? { transitionDelay: '0.5s' } : {}}
               >
                 <Tile
@@ -837,7 +837,7 @@ function ParenFlipVisual({
     t === '(' || t === ')'
       ? 'w-7 h-11 text-3xl text-[#5b4032] font-black inline-flex items-center justify-center select-none'
       : isSign(t)
-        ? 'w-9 h-9 text-xl rounded-xl bg-moko-purple/15 text-[#5b4032] border-2 border-moko-purple/40 font-black inline-flex items-center justify-center select-none'
+        ? 'w-9 h-9 text-xl rounded-xl bg-[#b196d8]/15 text-[#5b4032] border-2 border-[#b196d8]/40 font-black inline-flex items-center justify-center select-none'
         : 'w-11 h-11 text-xl rounded-xl bg-[#f6e7d6] text-[#5b4032] border-2 border-[#ecd6c1] font-black inline-flex items-center justify-center select-none';
 
   return (
@@ -976,7 +976,7 @@ function HundredPairVisual({ a, b, unlocked }: { a: number; b: number; unlocked:
         {unlocked && (
           <>
             <span
-              className="absolute rounded-full bg-moko-purple/15 text-[#5b4032] text-xs font-black px-2 py-0.5"
+              className="absolute rounded-full bg-[#b196d8]/15 text-[#5b4032] text-xs font-black px-2 py-0.5"
               style={{ left: 116, top: 4, ...pop(0.6) }}
             >
               {aT} + {bT} = 9 💜 十位
@@ -1084,7 +1084,7 @@ function SignMoveVisual({
               }}
             >
               <div
-                className={`relative rounded-2xl border-2 bg-white flex items-center justify-center h-16 ${moving && unlocked ? 'border-rose-400 shadow-lg' : 'border-[#f0dcc8]'}`}
+                className={`relative rounded-2xl border-2 bg-white flex items-center justify-center h-16 ${moving && unlocked ? 'border-[#ee8f8a] shadow-lg' : 'border-[#f0dcc8]'}`}
               >
                 {/* 符号小背包 */}
                 <span

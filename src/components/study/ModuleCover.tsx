@@ -6,16 +6,16 @@ import type { ReactNode } from 'react';
  * 既能作为卡片封面，也能作为详情页头图（banner 变体）。
  */
 
-// 各主色对应的柔和渐变（与 bg-moko-* 视觉一致）
+// 各主色对应的毛毡渐变（键仍是 bg-moko-* 语义 id，供 study-modules 的 color 字段查表）
 const GRADIENT: Record<string, string> = {
-  'bg-moko-pink': 'linear-gradient(135deg, #FFAFC9 0%, #FF6FA5 100%)',
-  'bg-moko-rose': 'linear-gradient(135deg, #FFC2D4 0%, #FF7A9C 100%)',
-  'bg-moko-purple': 'linear-gradient(135deg, #C9B8FD 0%, #A78BFA 100%)',
-  'bg-moko-blue': 'linear-gradient(135deg, #8FD6FC 0%, #38BDF8 100%)',
-  'bg-moko-cyan': 'linear-gradient(135deg, #6FE9D8 0%, #2DD4BF 100%)',
-  'bg-moko-mint': 'linear-gradient(135deg, #AEF3D2 0%, #6EE7B7 100%)',
-  'bg-moko-yellow': 'linear-gradient(135deg, #FDE68A 0%, #FCD34D 100%)',
-  'bg-moko-violet': 'linear-gradient(135deg, #AAB4FD 0%, #818CF8 100%)',
+  'bg-moko-pink': 'linear-gradient(135deg, #f9c9d2 0%, #f4a6b4 100%)',
+  'bg-moko-rose': 'linear-gradient(135deg, #f6b8b2 0%, #ee8f8a 100%)',
+  'bg-moko-purple': 'linear-gradient(135deg, #c9b0e0 0%, #b196d8 100%)',
+  'bg-moko-blue': 'linear-gradient(135deg, #a9cde6 0%, #7fb5de 100%)',
+  'bg-moko-cyan': 'linear-gradient(135deg, #a9e0d8 0%, #7fc9c0 100%)',
+  'bg-moko-mint': 'linear-gradient(135deg, #a8dcc1 0%, #84c9a9 100%)',
+  'bg-moko-yellow': 'linear-gradient(135deg, #ffe3a7 0%, #f6c56b 100%)',
+  'bg-moko-violet': 'linear-gradient(135deg, #d9c8ee 0%, #b99ad6 100%)',
 };
 
 const DEFAULT_GRAD: Record<string, string> = {
@@ -358,14 +358,14 @@ export function ModuleCover({
       style={{ background: grad }}
     >
       {/* 装饰点缀 */}
-      <div className="absolute top-3 left-4 w-3 h-3 rounded-full bg-white/25" aria-hidden />
-      <div className="absolute top-7 right-9 w-2 h-2 rounded-full bg-white/20" aria-hidden />
-      <div className="absolute bottom-6 right-12 w-4 h-4 rounded-full bg-white/15" aria-hidden />
-      <div className="absolute bottom-9 left-6 text-white/25 text-lg leading-none" aria-hidden>
+      <div className="absolute top-3 left-4 w-3 h-3 rounded-full bg-white/45" aria-hidden />
+      <div className="absolute top-7 right-9 w-2 h-2 rounded-full bg-white/40" aria-hidden />
+      <div className="absolute bottom-6 right-12 w-4 h-4 rounded-full bg-white/35" aria-hidden />
+      <div className="absolute bottom-9 left-6 text-[#4a2c1c]/30 text-lg leading-none" aria-hidden>
         ✦
       </div>
       {/* 主题图形（右下角，淡色） */}
-      <div className="absolute -bottom-6 -right-6 w-32 h-32 text-white/25">{motifNode}</div>
+      <div className="absolute -bottom-6 -right-6 w-32 h-32 text-[#4a2c1c]/25">{motifNode}</div>
       {/* 大 emoji 主角 */}
       <div className="absolute inset-0 flex items-center justify-center min-w-0">
         <span

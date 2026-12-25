@@ -325,7 +325,7 @@ export default function PinyinQuestApp() {
           >
             <span className="text-2xl leading-none">{GATE_META[next.gate].emoji}</span>
             <div className="min-w-0">
-              <p className="text-[10px] font-black tracking-wide text-amber-700">下一关要闯的门</p>
+              <p className="text-[10px] font-black tracking-wide text-[#8a4a1f]">下一关要闯的门</p>
               <p className="truncate text-sm font-black">
                 第 {next.no} 关 · {GATE_META[next.gate].label}
               </p>
@@ -403,7 +403,7 @@ export default function PinyinQuestApp() {
                         <p className="mt-1 text-[11px] font-black">{gate.label}</p>
                         <p
                           className={
-                            'text-[10px] font-black ' + (open ? 'text-amber-600' : 'text-white/25')
+                            'text-[10px] font-black ' + (open ? 'text-[#8a4a1f]' : 'text-white/25')
                           }
                         >
                           {starText(gate.stars)}

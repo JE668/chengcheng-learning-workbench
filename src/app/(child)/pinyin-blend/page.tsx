@@ -203,17 +203,17 @@ export default function PinyinBlendPage() {
         {mode === 'blend' ? (
           <div className="text-center py-4">
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-28 h-28 rounded-3xl bg-moko-rose/20 flex flex-col items-center justify-center shadow">
+              <div className="w-28 h-28 rounded-3xl bg-[#ee8f8a]/20 flex flex-col items-center justify-center shadow">
                 <span className="text-5xl font-black text-[#b0523a]">{cur.initial}</span>
                 <span className="text-sm text-[#6b5040] mt-1">声母</span>
               </div>
               <span className="text-4xl font-black text-[#5b4032]">+</span>
-              <div className="w-28 h-28 rounded-3xl bg-moko-blue/20 flex flex-col items-center justify-center shadow">
+              <div className="w-28 h-28 rounded-3xl bg-[#7fb5de]/20 flex flex-col items-center justify-center shadow">
                 <span className="text-5xl font-black text-[#2f6b8a]">{cur.final}</span>
                 <span className="text-sm text-[#6b5040] mt-1">韵母</span>
               </div>
               <span className="text-4xl font-black text-[#5b4032]">=</span>
-              <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-moko-gold to-moko-yellow flex flex-col items-center justify-center shadow text-white">
+              <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-[#eeb256] to-[#f6c56b] flex flex-col items-center justify-center shadow text-[#4a2c1c]">
                 <span className="text-5xl font-black">{cur.syllable}</span>
                 <span className="text-sm mt-1 opacity-90">音节</span>
               </div>
@@ -222,14 +222,14 @@ export default function PinyinBlendPage() {
               <FeltButton
                 onClick={listenInitial}
                 variant="outline"
-                className="px-5 py-3 rounded-2xl border-2 border-moko-rose text-[#b0523a] font-black"
+                className="px-5 py-3 rounded-2xl border-2 border-[#ee8f8a] text-[#b0523a] font-black"
               >
                 🔊 听声母
               </FeltButton>
               <FeltButton
                 onClick={listenFinal}
                 variant="outline"
-                className="px-5 py-3 rounded-2xl border-2 border-moko-blue text-[#2f6b8a] font-black"
+                className="px-5 py-3 rounded-2xl border-2 border-[#7fb5de] text-[#2f6b8a] font-black"
               >
                 🔊 听韵母
               </FeltButton>
@@ -248,7 +248,7 @@ export default function PinyinBlendPage() {
         ) : (
           <div className="py-4">
             <div className="flex items-center justify-center gap-3 mb-5">
-              <div className="px-6 py-4 rounded-3xl bg-moko-rose/20 shadow">
+              <div className="px-6 py-4 rounded-3xl bg-[#ee8f8a]/20 shadow">
                 <span className="text-4xl font-black text-[#b0523a]">{cur.initial}</span>
                 <span className="text-sm text-[#6b5040] ml-2">声母</span>
               </div>
@@ -263,7 +263,7 @@ export default function PinyinBlendPage() {
             </div>
             <div className="flex items-center justify-center gap-2 mb-2">
               <span className="text-sm text-[#6b5040]">难度</span>
-              <span className="text-amber-700">
+              <span className="text-[#8a4a1f]">
                 {level >= 1 ? '⭐'.repeat(level) : ''}
                 {'☆'.repeat(3 - level)}
               </span>
@@ -275,7 +275,7 @@ export default function PinyinBlendPage() {
               {pickOptions.map((f) => {
                 const chosen = picked === f;
                 const correct = f === cur.final;
-                let cls = 'bg-white border-2 border-moko-blue text-[#2f6b8a]';
+                let cls = 'bg-white border-2 border-[#7fb5de] text-[#2f6b8a]';
                 if (picked != null) {
                   if (chosen && correct) cls = 'bg-[#2f6b8a] text-white';
                   else if (chosen && !correct) cls = 'bg-red-400 text-white';

@@ -35,10 +35,10 @@ export function PracticeHud({
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1 mb-1">
-          <span className="text-[11px] font-bold text-gray-500">⚡ 电量</span>
+          <span className="text-[11px] font-bold text-[#6b5040]">⚡ 电量</span>
           <span
             className={
-              'text-[11px] font-black tabular-nums ' + (low ? 'text-red-500' : 'text-gray-600')
+              'text-[11px] font-black tabular-nums ' + (low ? 'text-red-500' : 'text-[#6b5040]')
             }
           >
             {batteryText}
@@ -53,13 +53,13 @@ export function PracticeHud({
               data-filled={cell.filled ? '1' : cell.half ? 'half' : '0'}
               className={
                 'relative h-4 flex-1 rounded-[3px] overflow-hidden transition-colors ' +
-                (low ? 'bg-red-100' : 'bg-amber-100')
+                (low ? 'bg-red-100' : 'bg-[#fff1d0]')
               }
             >
               <span
                 className={
                   'absolute inset-y-0 left-0 rounded-[3px] transition-all ' +
-                  (low ? 'bg-red-400' : 'bg-gradient-to-r from-moko-yellow to-amber-400')
+                  (low ? 'bg-red-400' : 'bg-gradient-to-r from-[#f6c56b] to-[#ee8f6b]')
                 }
                 style={{ width: cell.filled ? '100%' : cell.half ? '50%' : '0%' }}
               />
@@ -71,16 +71,16 @@ export function PracticeHud({
         <div
           key={score}
           data-testid="practice-score"
-          className="text-lg font-black text-violet-900 leading-none tabular-nums animate-[celebratePop_0.35s_ease]"
+          className="text-lg font-black text-[#5b4032] leading-none tabular-nums animate-[celebratePop_0.35s_ease]"
         >
           {score}
         </div>
-        <div className="text-[10px] text-gray-400">分数</div>
+        <div className="text-[10px] text-[#8a7565]">分数</div>
       </div>
       {streak >= 2 && (
         <div key={streak} className="text-center px-1 animate-[mokoBounce_0.5s_ease]">
           <div className="text-lg leading-none">🔥</div>
-          <div className="text-[10px] font-bold text-orange-500">x{streak}</div>
+          <div className="text-[10px] font-bold text-[#9a5a28]">x{streak}</div>
         </div>
       )}
     </div>

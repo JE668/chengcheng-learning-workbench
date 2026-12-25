@@ -73,7 +73,7 @@ export function PoemFunModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-purple to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#b196d8] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🌙✨</div>
         <h2 className="text-2xl font-black">古诗趣味游乐场</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -89,7 +89,7 @@ export function PoemFunModule() {
             className={`px-4 py-2 rounded-full font-bold text-sm active:scale-95 transition ${
               tab === t.key
                 ? 'bg-[#8a67ad] text-white shadow'
-                : 'bg-white text-[#5b4032] border-2 border-moko-violet/30'
+                : 'bg-white text-[#5b4032] border-2 border-[#b99ad6]/30'
             }`}
           >
             {t.emoji} {t.label}

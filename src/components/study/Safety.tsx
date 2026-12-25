@@ -77,7 +77,7 @@ export function SafetyModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-mint to-moko-cyan text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#84c9a9] to-[#7fc9c0] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🌸💪</div>
         <h2 className="text-2xl font-black">温柔萌可的安全小课堂</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -86,7 +86,7 @@ export function SafetyModule() {
       </div>
 
       {done ? (
-        <div className="rounded-3xl p-8 bg-white shadow-lg border-2 border-moko-mint/40 text-center">
+        <div className="rounded-3xl p-8 bg-white shadow-lg border-2 border-[#84c9a9]/40 text-center">
           <div className="text-5xl mb-2">🌸🎉</div>
           <h3 className="text-xl font-black text-[#2f6b55] mb-1">安全小卫士，你真棒！</h3>
           <p className="text-[#6b5040] mb-4">
@@ -100,7 +100,7 @@ export function SafetyModule() {
           </button>
         </div>
       ) : (
-        <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-moko-mint/40">
+        <div className="rounded-3xl p-5 bg-white shadow-lg border-2 border-[#84c9a9]/40">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-[#6b5040]">
               {item.emoji} <span className="text-[#6b5040]">{item.scenario}</span>
@@ -118,9 +118,9 @@ export function SafetyModule() {
               className={`py-3 rounded-2xl font-black text-lg transition ${
                 picked === true
                   ? item.isSafe
-                    ? 'bg-[#7fbf9e] text-white shadow scale-[1.02]'
+                    ? 'bg-[#7fbf9e] text-[#4a2c1c] shadow scale-[1.02]'
                     : 'bg-red-300 text-white'
-                  : 'bg-moko-mint/15 text-[#2f6b55] border-2 border-moko-mint/40 active:scale-95'
+                  : 'bg-[#84c9a9]/15 text-[#2f6b55] border-2 border-[#84c9a9]/40 active:scale-95'
               }`}
             >
               ✅ 对，安全
@@ -131,7 +131,7 @@ export function SafetyModule() {
               className={`py-3 rounded-2xl font-black text-lg transition ${
                 picked === false
                   ? !item.isSafe
-                    ? 'bg-[#7fbf9e] text-white shadow scale-[1.02]'
+                    ? 'bg-[#7fbf9e] text-[#4a2c1c] shadow scale-[1.02]'
                     : 'bg-red-300 text-white'
                   : 'bg-red-50 text-red-400 border-2 border-red-200 active:scale-95'
               }`}
@@ -140,7 +140,7 @@ export function SafetyModule() {
             </button>
           </div>
           {picked !== null && (
-            <div className="mt-4 rounded-2xl bg-moko-mint/10 p-3 text-sm">
+            <div className="mt-4 rounded-2xl bg-[#84c9a9]/10 p-3 text-sm">
               <p className="font-bold text-[#2f6b55]">🌸 温柔萌可说：</p>
               <p className="text-[#6b5040]">{item.tip}</p>
             </div>

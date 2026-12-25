@@ -172,7 +172,7 @@ export function CharacterQuizModule() {
   const meta = LEVEL_META[level];
 
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-pink to-rose-300 text-white shadow-lg">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-[#f4a6b4] to-[#f6b8b2] text-[#4a2c1c] shadow-lg">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-bold bg-white/25 rounded-full px-3 py-1">
           难度：{meta.emoji} {meta.label}
@@ -210,11 +210,11 @@ export function CharacterQuizModule() {
         {q.options.map((opt) => {
           const isAnswer = opt === q.answer;
           const isPicked = opt === picked;
-          let cls = 'bg-white text-[#b0523a] border-2 border-moko-rose';
+          let cls = 'bg-white text-[#b0523a] border-2 border-[#ee8f8a]';
           if (picked) {
             if (isAnswer) cls = 'bg-[#d9efe3] text-[#2f6b55] border-2 border-[#9ed1bb]';
             else if (isPicked) cls = 'bg-red-100 text-red-600 border-2 border-red-500';
-            else cls = 'bg-white text-[#b0523a] border-2 border-moko-rose opacity-60';
+            else cls = 'bg-white text-[#b0523a] border-2 border-[#ee8f8a] opacity-60';
           }
           return (
             <button

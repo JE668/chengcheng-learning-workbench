@@ -112,12 +112,12 @@ export function MistakesClient() {
 
       {/* 统计卡片 */}
       <div className="grid grid-cols-3 gap-3 mb-6">
-        <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-moko-purple/15">
+        <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-[#b196d8]/15">
           <div className="text-2xl font-black text-[#5b4032]">{mistakes.length}</div>
           <div className="text-xs text-[#6b5040] font-bold">总错题</div>
         </div>
-        <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-orange-200">
-          <div className="text-2xl font-black text-orange-500">{unmasteredCount}</div>
+        <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-[#f8d3b0]">
+          <div className="text-2xl font-black text-[#9a5a28]">{unmasteredCount}</div>
           <div className="text-xs text-[#6b5040] font-bold">待复习</div>
         </div>
         <div className="bg-white rounded-2xl p-4 text-center shadow border-2 border-[#c9e3d4]">
@@ -132,7 +132,7 @@ export function MistakesClient() {
           onClick={() => setMasteredFilter('0')}
           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
             masteredFilter === '0'
-              ? 'bg-orange-100 text-orange-600 border-2 border-orange-300'
+              ? 'bg-[#ffe3c8] text-[#9a5a28] border-2 border-[#f2b98a]'
               : 'bg-white text-[#6b5040] border-2 border-[#f0dcc8]'
           }`}
         >
@@ -152,7 +152,7 @@ export function MistakesClient() {
           onClick={() => setMasteredFilter('all')}
           className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
             masteredFilter === 'all'
-              ? 'bg-[#8a67ad] text-white border-2 border-moko-purple'
+              ? 'bg-[#8a67ad] text-white border-2 border-[#b196d8]'
               : 'bg-white text-[#6b5040] border-2 border-[#f0dcc8]'
           }`}
         >
@@ -178,7 +178,7 @@ export function MistakesClient() {
         <div className="flex gap-2 mb-4">
           <button
             onClick={toggleSelectAll}
-            className="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#f0dcc8] text-xs font-bold text-[#6b5040] hover:border-moko-purple/30"
+            className="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#f0dcc8] text-xs font-bold text-[#6b5040] hover:border-[#b196d8]/30"
           >
             {selectedIds.size === mistakes.length ? '取消全选' : '全选'}
           </button>
@@ -192,7 +192,7 @@ export function MistakesClient() {
           <button
             onClick={unmaster}
             disabled={selectedIds.size === 0}
-            className="flex-1 px-3 py-2 rounded-xl bg-orange-400 text-white text-xs font-bold hover:bg-orange-500 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 px-3 py-2 rounded-xl bg-[#f2a66a] text-white text-xs font-bold hover:bg-[#ee8f6b] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             标记待复习 ({selectedIds.size})
           </button>
@@ -211,7 +211,7 @@ export function MistakesClient() {
           <p className="text-[#6b5040] mb-4">继续保持，加油！</p>
           <Link
             href="/algorithm"
-            className="inline-block px-6 py-3 bg-gradient-to-r from-moko-purple to-moko-violet text-white rounded-full font-black shadow-lg"
+            className="inline-block px-6 py-3 bg-gradient-to-r from-[#b196d8] to-[#b99ad6] text-[#4a2c1c] rounded-full font-black shadow-lg"
           >
             去练习 →
           </Link>
@@ -225,17 +225,17 @@ export function MistakesClient() {
                 key={m.id}
                 className={`flex items-center gap-3 bg-white rounded-2xl p-3 shadow border-2 transition ${
                   isSelected
-                    ? 'border-moko-purple bg-moko-purple/5'
+                    ? 'border-[#b196d8] bg-[#b196d8]/5'
                     : m.isMastered
                       ? 'border-[#c9e3d4]'
-                      : 'border-orange-200'
+                      : 'border-[#f8d3b0]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={isSelected}
                   onChange={() => toggleSelect(m.id)}
-                  className="w-5 h-5 accent-moko-purple"
+                  className="w-5 h-5 accent-[#b196d8]"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -246,7 +246,7 @@ export function MistakesClient() {
                         ✓ 已掌握
                       </span>
                     ) : (
-                      <span className="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-xs bg-[#ffe3c8] text-[#9a5a28] px-2 py-0.5 rounded-full font-bold">
                         待复习
                       </span>
                     )}
@@ -257,7 +257,7 @@ export function MistakesClient() {
                 </div>
                 <Link
                   href={`/algorithm/${m.topicId}/practice/${m.level}`}
-                  className="text-xs font-bold text-[#5b4032] bg-moko-purple/10 px-3 py-1.5 rounded-full hover:bg-moko-purple/20"
+                  className="text-xs font-bold text-[#5b4032] bg-[#b196d8]/10 px-3 py-1.5 rounded-full hover:bg-[#b196d8]/20"
                 >
                   去复习 →
                 </Link>

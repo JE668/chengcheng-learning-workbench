@@ -34,31 +34,31 @@ export default async function EnglishStudyPage() {
                   {/* 单元关联的练习模块入口 */}
                   <Link
                     href="/study/english/letters"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-[#f6c56b]/10 text-[#8a4a1f] text-xs font-bold hover:bg-[#f6c56b]/20 transition"
                   >
                     🔤 字母乐园
                   </Link>
                   <Link
                     href="/study/english/words"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-[#f6c56b]/10 text-[#8a4a1f] text-xs font-bold hover:bg-[#f6c56b]/20 transition"
                   >
                     📚 单词世界
                   </Link>
                   <Link
                     href="/study/english/units"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-[#f6c56b]/10 text-[#8a4a1f] text-xs font-bold hover:bg-[#f6c56b]/20 transition"
                   >
                     🗂️ 单元通关
                   </Link>
                   <Link
                     href="/study/english/listen"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-[#f6c56b]/10 text-[#8a4a1f] text-xs font-bold hover:bg-[#f6c56b]/20 transition"
                   >
                     🎧 听音选词
                   </Link>
                   <Link
                     href="/study/english/speak"
-                    className="px-2.5 py-1 rounded-full bg-moko-yellow/10 text-amber-700 text-xs font-bold hover:bg-moko-yellow/20 transition"
+                    className="px-2.5 py-1 rounded-full bg-[#f6c56b]/10 text-[#8a4a1f] text-xs font-bold hover:bg-[#f6c56b]/20 transition"
                   >
                     🎙️ 口语跟读
                   </Link>
@@ -88,7 +88,7 @@ export default async function EnglishStudyPage() {
               href="/study/english/raz-vocab"
               className="hoverable p-0 overflow-hidden"
             >
-              <div className="p-4 bg-gradient-to-br from-moko-purple to-moko-violet">
+              <div className="p-4 bg-gradient-to-br from-[#b196d8] to-[#b99ad6]">
                 <div className="text-3xl mb-1">🔤</div>
                 <h3 className="font-black text-white">词汇练习</h3>
                 <p className="text-xs text-white/80 mt-1">按主题分类，听音认词</p>

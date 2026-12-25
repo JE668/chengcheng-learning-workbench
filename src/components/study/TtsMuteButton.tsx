@@ -23,7 +23,7 @@ export function TtsMuteButton({
         'text-xs px-3 py-1 rounded-full font-bold transition active:scale-95 ' +
         (muted
           ? 'bg-[#f6e7d6] text-[#6b5040] ring-1 ring-gray-200'
-          : 'bg-[#ece1f6] text-[#5b4032] ring-1 ring-[#e3d6ec] hover:bg-violet-200') +
+          : 'bg-[#ece1f6] text-[#5b4032] ring-1 ring-[#e3d6ec] hover:bg-[#e3d6ec]') +
         (className ? ' ' + className : '')
       }
     >

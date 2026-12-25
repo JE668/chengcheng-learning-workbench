@@ -49,7 +49,7 @@ export function SimilarCharModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-cyan to-moko-blue text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔍✨</div>
         <h2 className="text-2xl font-black">形近字辨认</h2>
         <p className="text-sm opacity-90 mt-1">
@@ -57,7 +57,7 @@ export function SimilarCharModule() {
         </p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-cyan/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#7fc9c0]/30 text-center">
         <div className="text-5xl mb-2">{g.emoji}</div>
         <div className="text-lg font-bold text-[#6b5040] mb-4">看看这一组：哪个是哪个？</div>
         <div className="flex items-center justify-center gap-8 mb-6">
@@ -65,8 +65,8 @@ export function SimilarCharModule() {
             onClick={() => pick('a')}
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'a'
-                ? 'bg-moko-green text-white ring-4 ring-moko-green/30'
-                : 'bg-moko-cyan/10 text-[#2f6b8a] hover:bg-moko-cyan/20'
+                ? 'bg-[#5faf8b] text-[#4a2c1c] ring-4 ring-[#5faf8b]/30'
+                : 'bg-[#7fc9c0]/10 text-[#2f6b8a] hover:bg-[#7fc9c0]/20'
             }`}
           >
             {g.a}
@@ -75,8 +75,8 @@ export function SimilarCharModule() {
             onClick={() => pick('b')}
             className={`rounded-2xl w-28 h-28 flex items-center justify-center text-5xl font-black transition active:scale-95 ${
               picked === 'b'
-                ? 'bg-[#b0523a] text-white ring-4 ring-moko-rose/30'
-                : 'bg-moko-pink/10 text-[#b0523a] hover:bg-moko-pink/20'
+                ? 'bg-[#b0523a] text-white ring-4 ring-[#ee8f8a]/30'
+                : 'bg-[#f4a6b4]/10 text-[#b0523a] hover:bg-[#f4a6b4]/20'
             }`}
           >
             {g.b}
@@ -84,27 +84,27 @@ export function SimilarCharModule() {
         </div>
         {picked && (
           <div className="space-y-2 mb-4 text-left">
-            <div className="rounded-xl p-3 bg-moko-cyan/5 border border-moko-cyan/20">
+            <div className="rounded-xl p-3 bg-[#7fc9c0]/5 border border-[#7fc9c0]/20">
               <span className="font-bold text-[#2f6b8a]">「{g.a}」</span>：{g.aMean}
             </div>
-            <div className="rounded-xl p-3 bg-moko-pink/5 border border-moko-pink/20">
+            <div className="rounded-xl p-3 bg-[#f4a6b4]/5 border border-[#f4a6b4]/20">
               <span className="font-bold text-[#b0523a]">「{g.b}」</span>：{g.bMean}
             </div>
           </div>
         )}
         {showHint && (
-          <div className="rounded-xl p-3 bg-gradient-to-r from-moko-yellow to-moko-orange text-white text-sm font-bold">
+          <div className="rounded-xl p-3 bg-gradient-to-r from-[#f6c56b] to-[#f2a66a] text-[#4a2c1c] text-sm font-bold">
             💡 {g.tip}
           </div>
         )}
         <button
           onClick={next}
-          className="mt-4 px-8 py-3 rounded-full bg-gradient-to-r from-moko-cyan to-moko-blue text-white font-black shadow hover:scale-105 transition"
+          className="mt-4 px-8 py-3 rounded-full bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] font-black shadow hover:scale-105 transition"
         >
           下一组 →
         </button>
         <div className="mt-3 text-xs text-[#6b5040]">
-          连对 <span className="font-bold text-moko-green">{streak}</span> 组 · 进度 {idx + 1}/
+          连对 <span className="font-bold text-[#2f6b55]">{streak}</span> 组 · 进度 {idx + 1}/
           {SIMILAR_CHARS.length}
         </div>
       </div>

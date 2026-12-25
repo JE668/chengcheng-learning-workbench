@@ -73,10 +73,10 @@ function LayerRewardBar({
       data-testid={'layer-reward-' + reward.index}
       data-claimed={reward.claimed ? '1' : '0'}
       data-claimable={reward.claimable ? '1' : '0'}
-      className="mt-2 flex items-center gap-2 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/80 px-2.5 py-1.5"
+      className="mt-2 flex items-center gap-2 rounded-2xl border-2 border-dashed border-[#f0d08a] bg-[#fff8e6]/80 px-2.5 py-1.5"
     >
       <span className="text-lg leading-none">{reward.emoji}</span>
-      <span className="min-w-0 flex-1 text-[11px] font-bold leading-tight text-amber-800">
+      <span className="min-w-0 flex-1 text-[11px] font-bold leading-tight text-[#7a4a00]">
         {reward.claimed
           ? '已领取「' + reward.title + '」'
           : reward.claimable
@@ -89,7 +89,7 @@ function LayerRewardBar({
         <button
           type="button"
           onClick={() => onClaim(reward)}
-          className="shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-[11px] font-black text-white shadow active:scale-95"
+          className="shrink-0 rounded-full bg-gradient-to-r from-[#f6c56b] to-[#ee8f6b] px-2.5 py-1 text-[11px] font-black text-[#4a2c1c] shadow active:scale-95"
         >
           🎁 领取
         </button>
@@ -207,9 +207,9 @@ export default function AdventurePage() {
         </Link>
       </div>
       <h1 className="page-title mb-2">🗺️ 萌可冒险地图</h1>
-      <p className="text-gray-600 mb-4">
+      <p className="text-[#6b5040] mb-4">
         整座地图分成 {MAP_LAYERS.length} 个区，一层通关够了才开下一层。当前繁荣度：
-        <span className="font-black text-rose-600"> {prosperity}</span>
+        <span className="font-black text-[#b0523a]"> {prosperity}</span>
       </p>
 
       <AdventureIsland3D
@@ -228,15 +228,15 @@ export default function AdventurePage() {
       >
         <div className="flex items-end justify-between gap-3">
           <div>
-            <div className="text-xs font-bold text-gray-500">闯关进度</div>
+            <div className="text-xs font-bold text-[#6b5040]">闯关进度</div>
             <div className="text-2xl font-black text-[#5b4032]">
               已通关 <span className="text-[#d08a5c]">{summary.cleared}</span>
-              <span className="text-gray-400"> / {summary.total}</span>
+              <span className="text-[#8a7565]"> / {summary.total}</span>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-xs font-bold text-gray-500">累计星星</div>
-            <div className="text-xl font-black text-amber-500">{summary.stars}</div>
+            <div className="text-xs font-bold text-[#6b5040]">累计星星</div>
+            <div className="text-xl font-black text-[#8a4a1f]">{summary.stars}</div>
           </div>
         </div>
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#f2e3d4]">
@@ -245,7 +245,7 @@ export default function AdventurePage() {
             style={{ width: percent + '%' }}
           />
         </div>
-        <div className="mt-2 text-xs font-bold text-amber-700">
+        <div className="mt-2 text-xs font-bold text-[#8a4a1f]">
           🎁 层奖励：已领 {rewardBox.claimed}/{rewardBox.total}
           {rewardBox.claimable > 0 ? ' · 有 ' + rewardBox.claimable + ' 枚可以领！' : ''}
         </div>
@@ -253,7 +253,7 @@ export default function AdventurePage() {
           <div
             data-testid="reward-toast"
             role="status"
-            className="mt-2 rounded-2xl border-2 border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800"
+            className="mt-2 rounded-2xl border-2 border-[#f0d08a] bg-[#fff8e6] px-3 py-2 text-sm font-bold text-[#7a4a00]"
           >
             {toast}
           </div>
@@ -351,7 +351,7 @@ export default function AdventurePage() {
                       (row.unlocked
                         ? 'border-[#ecd6c1]'
                         : 'border-[#ece3d8] bg-[#fbf7f1] opacity-80') +
-                      (isNext ? ' ring-4 ring-rose-300/70' : '')
+                      (isNext ? ' ring-4 ring-[#e98a8a]/70' : '')
                     }
                   >
                     <div className="flex items-center gap-2">
@@ -367,7 +367,7 @@ export default function AdventurePage() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-black text-[#5b4032]">{g.title}</div>
-                        <div className="line-clamp-2 text-[10px] leading-tight text-gray-500">
+                        <div className="line-clamp-2 text-[10px] leading-tight text-[#6b5040]">
                           {g.desc}
                         </div>
                       </div>
@@ -376,22 +376,22 @@ export default function AdventurePage() {
                     <div className="mt-2 flex flex-wrap items-center gap-1 text-[10px] font-bold">
                       {row.cleared ? (
                         <>
-                          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-700">
+                          <span className="rounded-full bg-[#fff1d0] px-1.5 py-0.5 text-[#8a4a1f]">
                             🏅 {row.best}
                           </span>
                           <span
                             data-testid={'stars-' + row.index}
-                            className="tracking-tight text-amber-500"
+                            className="tracking-tight text-[#8a4a1f]"
                           >
                             {starMarks(row.stars)}
                           </span>
                         </>
                       ) : row.unlocked ? (
-                        <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-violet-700">
+                        <span className="rounded-full bg-[#ece1f6] px-1.5 py-0.5 text-[#6d4f8f]">
                           ✨ 待通关
                         </span>
                       ) : (
-                        <span className="rounded-full bg-gray-200 px-1.5 py-0.5 text-gray-500">
+                        <span className="rounded-full bg-[#f0e2d3] px-1.5 py-0.5 text-[#6b5040]">
                           🔒 未解锁
                         </span>
                       )}
@@ -411,7 +411,7 @@ export default function AdventurePage() {
                           {row.cleared ? '🔁 再玩' : isNext ? '🎯 继续' : '▶ 开始'}
                         </Link>
                       ) : (
-                        <div className="rounded-full bg-gray-200 py-1.5 text-center text-xs font-bold text-gray-500">
+                        <div className="rounded-full bg-[#f0e2d3] py-1.5 text-center text-xs font-bold text-[#6b5040]">
                           🔒 需繁荣度 {row.need}
                         </div>
                       )}
@@ -424,7 +424,7 @@ export default function AdventurePage() {
         );
       })}
 
-      <p className="mt-6 text-center text-xs text-gray-500">
+      <p className="mt-6 text-center text-xs text-[#6b5040]">
         多完成今日三科打卡、多玩已解锁的游戏，城堡会更繁荣，解锁更多区域～
       </p>
     </div>

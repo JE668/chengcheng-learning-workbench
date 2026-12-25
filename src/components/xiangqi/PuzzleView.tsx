@@ -160,7 +160,7 @@ export default function PuzzleView({
           {hintOpen ? (
             <div
               data-testid="xq-hint-text"
-              className="rounded-2xl bg-amber-900/50 px-3 py-2 text-sm font-bold text-amber-50 ring-1 ring-amber-300/40"
+              className="rounded-2xl bg-amber-900/50 px-3 py-2 text-sm font-bold text-amber-50 ring-1 ring-[#f0d08a]/40"
             >
               提示：{puzzle.hint}
             </div>

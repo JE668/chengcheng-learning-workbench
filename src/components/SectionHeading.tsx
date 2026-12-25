@@ -32,7 +32,7 @@ export function SectionHeading({
       </h2>
       {(hint || action) && (
         <div className="flex flex-wrap items-center gap-2">
-          {hint && <span className="text-xs sm:text-sm text-gray-500">{hint}</span>}
+          {hint && <span className="text-xs sm:text-sm text-[#6b5040]">{hint}</span>}
           {action}
         </div>
       )}

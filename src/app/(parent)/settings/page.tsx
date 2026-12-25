@@ -242,7 +242,7 @@ export default function SettingsPage() {
               ref={backupFileRef}
               type="file"
               accept="application/json,.json"
-              className="flex-1 text-sm text-[#6b5040] file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-moko-violet/10 file:text-[#5b4032] file:font-bold file:cursor-pointer"
+              className="flex-1 text-sm text-[#6b5040] file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-[#b99ad6]/10 file:text-[#5b4032] file:font-bold file:cursor-pointer"
             />
             <FeltButton
               onClick={restoreFromFile}
@@ -378,7 +378,7 @@ export default function SettingsPage() {
             {exemptions.map((ex) => (
               <li
                 key={ex.day}
-                className="flex items-center justify-between gap-3 rounded-xl bg-white border-2 border-moko-purple/10 px-3 py-2"
+                className="flex items-center justify-between gap-3 rounded-xl bg-white border-2 border-[#b196d8]/10 px-3 py-2"
               >
                 <span className="font-bold text-[#5b4032]">
                   {ex.day}

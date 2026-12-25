@@ -48,13 +48,13 @@ export function PinyinTipsModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-pink to-moko-rose text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">🔤✨</div>
         <h2 className="text-2xl font-black">拼音口诀歌</h2>
         <p className="text-sm opacity-90 mt-1">爱心萌可：拼音有口诀，记起来更快哦！</p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-pink/30">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#f4a6b4]/30">
         <div className="flex items-center gap-3 mb-4">
           <div className="text-5xl">{tip.emoji}</div>
           <div className="flex-1">
@@ -64,7 +64,7 @@ export function PinyinTipsModule() {
             </p>
           </div>
         </div>
-        <div className="rounded-xl p-4 bg-gradient-to-r from-moko-pink/5 to-moko-rose/5 border-2 border-dashed border-moko-pink/30 mb-4">
+        <div className="rounded-xl p-4 bg-gradient-to-r from-[#f4a6b4]/5 to-[#ee8f8a]/5 border-2 border-dashed border-[#f4a6b4]/30 mb-4">
           <p className="text-base font-bold text-[#5b4032] leading-relaxed text-center">
             {tip.tip}
           </p>
@@ -72,25 +72,25 @@ export function PinyinTipsModule() {
         <div className="flex gap-2 justify-center">
           <button
             onClick={playExample}
-            className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-pink to-moko-rose text-white font-black hover:scale-105 transition"
+            className="px-6 py-3 rounded-full bg-gradient-to-r from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c] font-black hover:scale-105 transition"
           >
             🔊 听例子
           </button>
           <button
             onClick={markDone}
-            className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-green to-moko-cyan text-white font-black hover:scale-105 transition"
+            className="px-6 py-3 rounded-full bg-gradient-to-r from-[#5faf8b] to-[#7fc9c0] text-[#4a2c1c] font-black hover:scale-105 transition"
           >
             ✅ 记住了
           </button>
         </div>
         <button
           onClick={next}
-          className="mt-3 w-full px-4 py-2 rounded-full bg-gradient-to-r from-moko-cyan to-moko-blue text-white font-bold text-sm hover:scale-105 transition"
+          className="mt-3 w-full px-4 py-2 rounded-full bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] font-bold text-sm hover:scale-105 transition"
         >
           下一个口诀 →
         </button>
         <div className="mt-3 text-xs text-[#6b5040] text-center">
-          已记住 <span className="font-bold text-moko-green">{streak}</span> / {PINYIN_TIPS.length}{' '}
+          已记住 <span className="font-bold text-[#2f6b55]">{streak}</span> / {PINYIN_TIPS.length}{' '}
           个
         </div>
       </div>

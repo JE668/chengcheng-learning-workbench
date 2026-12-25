@@ -229,7 +229,7 @@ export default function DictationPage() {
                 setPreview([]);
                 setUnit('');
               }}
-              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-[#8a67ad] text-white' : 'bg-white text-[#5b4032] border-2 border-moko-purple/20'}`}
+              className={`flex-1 py-3 rounded-2xl font-black ${mode === m ? 'bg-[#8a67ad] text-white' : 'bg-white text-[#5b4032] border-2 border-[#b196d8]/20'}`}
             >
               {metaVal.label}
             </button>
@@ -244,7 +244,7 @@ export default function DictationPage() {
             onChange={(e) => setManual(e.target.value)}
             rows={4}
             placeholder={meta.placeholder}
-            className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] font-bold"
+            className="w-full rounded-2xl border-2 border-[#b196d8]/20 p-3 text-[#5b4032] font-bold"
           />
         )}
 
@@ -258,7 +258,7 @@ export default function DictationPage() {
                   className={`px-4 py-2 rounded-2xl font-black text-sm ${
                     aiSubject === s
                       ? 'bg-[#8a67ad] text-white'
-                      : 'bg-white text-[#5b4032] border-2 border-moko-purple/20'
+                      : 'bg-white text-[#5b4032] border-2 border-[#b196d8]/20'
                   }`}
                 >
                   {AI_SUBJECT_META[s].label}
@@ -270,7 +270,7 @@ export default function DictationPage() {
               onChange={(e) => setAiContext(e.target.value)}
               rows={2}
               placeholder="补充要求（可不填）：比如「围绕第三单元的形近字」「出比大小应用题」「带情境的加法题」"
-              className="w-full rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] font-bold text-sm"
+              className="w-full rounded-2xl border-2 border-[#b196d8]/20 p-3 text-[#5b4032] font-bold text-sm"
             />
             <p className="text-xs text-[#6b5040]">
               AI 每次最多 5 题；需要配置 NVIDIA_API_KEY 才能生成，没配置会提示失败。
@@ -285,7 +285,7 @@ export default function DictationPage() {
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="ml-2 rounded-xl border-2 border-moko-purple/20 px-3 py-2 text-[#5b4032] font-bold bg-white"
+                className="ml-2 rounded-xl border-2 border-[#b196d8]/20 px-3 py-2 text-[#5b4032] font-bold bg-white"
               >
                 <option value="">不按单元（手动 / 随机）</option>
                 {GRADE1_CHAR_UNITS.map((u) => (
@@ -312,7 +312,7 @@ export default function DictationPage() {
               onChange={(e) =>
                 setCount(Math.max(1, Math.min(mode === 'ai' ? 5 : 30, Number(e.target.value) || 1)))
               }
-              className="ml-2 w-16 rounded-xl border-2 border-moko-purple/20 p-1 text-center"
+              className="ml-2 w-16 rounded-xl border-2 border-[#b196d8]/20 p-1 text-center"
             />
           </label>
           {mode === 'ai' ? (
@@ -336,7 +336,7 @@ export default function DictationPage() {
               <FeltButton
                 onClick={onPreview}
                 variant="outline"
-                className="px-4 py-2 rounded-2xl border-2 border-moko-violet text-[#5b4032] font-black hover:scale-105 transition"
+                className="px-4 py-2 rounded-2xl border-2 border-[#b99ad6] text-[#5b4032] font-black hover:scale-105 transition"
               >
                 👀 预览
               </FeltButton>
@@ -375,7 +375,7 @@ export default function DictationPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`${meta.label}（${preview.length || count} 题）`}
-            className="w-full mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-[#5b4032] font-bold"
+            className="w-full mt-1 rounded-2xl border-2 border-[#b196d8]/20 p-3 text-[#5b4032] font-bold"
           />
         </label>
         <label>
@@ -385,7 +385,7 @@ export default function DictationPage() {
             min={1}
             value={points}
             onChange={(e) => setPoints(Math.max(1, Number(e.target.value) || 1))}
-            className="w-20 mt-1 rounded-2xl border-2 border-moko-purple/20 p-3 text-center text-[#5b4032] font-bold"
+            className="w-20 mt-1 rounded-2xl border-2 border-[#b196d8]/20 p-3 text-center text-[#5b4032] font-bold"
           />
         </label>
         <FeltButton
@@ -399,7 +399,7 @@ export default function DictationPage() {
       </FeltCard>
 
       {msg && (
-        <div className="rounded-2xl p-3 bg-moko-gold/15 text-[#5b4032] font-bold text-center">
+        <div className="rounded-2xl p-3 bg-[#eeb256]/15 text-[#5b4032] font-bold text-center">
           {msg}
         </div>
       )}

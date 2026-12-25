@@ -73,7 +73,7 @@ export function BorrowModule() {
   }
 
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-rose to-pink-300 text-white shadow-lg">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-[#ee8f8a] to-[#f9c9d2] text-[#4a2c1c] shadow-lg">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-bold bg-white/25 rounded-full px-3 py-1">
           退位减法 · 借一当十
@@ -101,7 +101,7 @@ export function BorrowModule() {
       </div>
       {result !== 'idle' && (
         <p
-          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-white' : 'text-yellow-200'}`}
+          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-[#2f6b55]' : 'text-[#9a5a28]'}`}
         >
           {result === 'right' ? '🎉 答对啦！' : '💡 个位不够减，向十位借 1'}
         </p>
@@ -157,7 +157,7 @@ export function PictureEquationModule() {
   }
 
   return (
-    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
+    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#7fb5de]/20">
       <div className="text-sm font-bold text-[#2f6b8a] mb-3 text-center">
         🖼️ 看图列式：把两堆合起来，一共几个？
       </div>
@@ -177,7 +177,7 @@ export function PictureEquationModule() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
-          className="w-20 text-center text-3xl font-black text-[#5b4032] rounded-xl py-2 border-2 border-moko-blue/30"
+          className="w-20 text-center text-3xl font-black text-[#5b4032] rounded-xl py-2 border-2 border-[#7fb5de]/30"
           placeholder="?"
         />
       </div>

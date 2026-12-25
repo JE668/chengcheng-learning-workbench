@@ -90,13 +90,13 @@ export default function EyeCareModule() {
   const progress = ((SECONDS - secs) / SECONDS) * 100;
 
   return (
-    <div className="rounded-3xl p-6 shadow-xl border-2 border-moko-mint/30 bg-white">
+    <div className="rounded-3xl p-6 shadow-xl border-2 border-[#84c9a9]/30 bg-white">
       {/* 进度圆点 */}
       <div className="flex justify-center gap-2 mb-4">
         {SECTIONS.map((s, i) => (
           <span
             key={i}
-            className={`w-3 h-3 rounded-full transition ${i < step || done ? 'bg-moko-mint' : i === step && running ? 'bg-moko-cyan animate-pulse' : 'bg-[#f0e2d3]'}`}
+            className={`w-3 h-3 rounded-full transition ${i < step || done ? 'bg-[#84c9a9]' : i === step && running ? 'bg-[#7fc9c0] animate-pulse' : 'bg-[#f0e2d3]'}`}
           />
         ))}
       </div>
@@ -132,7 +132,7 @@ export default function EyeCareModule() {
             </div>
             <div className="h-3 rounded-full bg-[#f6e7d6] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-moko-mint to-moko-cyan transition-all"
+                className="h-full bg-gradient-to-r from-[#84c9a9] to-[#7fc9c0] transition-all"
                 style={{ width: `${running ? progress : 0}%` }}
               />
             </div>

@@ -102,10 +102,10 @@ export default function ParentCastlePanel() {
       {/* 城堡总览 */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: '阳光能量', value: state.sunlight, c: 'bg-moko-yellow' },
-          { label: '星星币', value: state.starCoins, c: 'bg-moko-gold' },
-          { label: '繁荣度', value: state.prosperity, c: 'bg-moko-blue' },
-          { label: '入驻萌可', value: state.residents.length, c: 'bg-moko-purple' },
+          { label: '阳光能量', value: state.sunlight, c: 'bg-[#f6c56b]' },
+          { label: '星星币', value: state.starCoins, c: 'bg-[#eeb256]' },
+          { label: '繁荣度', value: state.prosperity, c: 'bg-[#7fb5de]' },
+          { label: '入驻萌可', value: state.residents.length, c: 'bg-[#b196d8]' },
         ].map((s) => (
           <div
             key={s.label}
@@ -138,7 +138,7 @@ export default function ParentCastlePanel() {
             return (
               <div
                 key={sub}
-                className="flex items-center justify-between bg-moko-cream rounded-2xl px-4 py-2"
+                className="flex items-center justify-between bg-[#fff6ec] rounded-2xl px-4 py-2"
               >
                 <span className="font-bold text-[#5b4032]">{sub}</span>
                 <span className={`text-sm ml-auto ${cls}`}>{label}</span>
@@ -157,7 +157,7 @@ export default function ParentCastlePanel() {
           </p>
           <div className="space-y-3">
             {state.missedDays.map((d) => (
-              <div key={d.day} className="border rounded-2xl p-3 bg-moko-cream">
+              <div key={d.day} className="border rounded-2xl p-3 bg-[#fff6ec]">
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-[#5b4032]">{formatBackfillDayLabel(d.day)}</span>
                   {d.hasTrouble && <span className="text-xs text-red-500">⚠️ 有捣蛋萌可捣乱</span>}
@@ -188,7 +188,7 @@ export default function ParentCastlePanel() {
         </FeltCard>
       )}
       {/* 送时光沙漏（家长直接赠送，不消耗孩子资源） */}
-      <div className="rounded-3xl p-4 shadow-lg border-2 border-moko-violet/20 bg-moko-violet/5 flex items-center gap-3">
+      <div className="rounded-3xl p-4 shadow-lg border-2 border-[#b99ad6]/20 bg-[#b99ad6]/5 flex items-center gap-3">
         <div className="text-4xl">⏳</div>
         <div className="flex-1">
           <div className="font-bold text-[#5b4032]">送孩子一个时光沙漏</div>
@@ -205,7 +205,7 @@ export default function ParentCastlePanel() {
       </div>
 
       {/* 家长发放资源 */}
-      <div className="rounded-3xl p-4 shadow-lg border-2 border-moko-gold/20 bg-moko-gold/5">
+      <div className="rounded-3xl p-4 shadow-lg border-2 border-[#eeb256]/20 bg-[#eeb256]/5">
         <div className="font-bold text-[#5b4032] mb-2">🎁 发放资源</div>
         <p className="text-xs text-[#6b5040] mb-3">
           直接给孩子发放资源（不消耗任何东西），测试消耗后可以补回来 👇
@@ -217,25 +217,25 @@ export default function ParentCastlePanel() {
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('sunlight', 3)}
-                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#f6c56b] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +3
               </button>
               <button
                 onClick={() => grant('sunlight', 10)}
-                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#f6c56b] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +10
               </button>
               <button
                 onClick={() => grant('sunlight', 30)}
-                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#f6c56b] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +30
               </button>
               <button
                 onClick={() => grant('sunlight', 100)}
-                className="py-2 rounded-xl bg-moko-yellow text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#f6c56b] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +100
               </button>
@@ -247,25 +247,25 @@ export default function ParentCastlePanel() {
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => grant('starCoins', 5)}
-                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#eeb256] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +5
               </button>
               <button
                 onClick={() => grant('starCoins', 20)}
-                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#eeb256] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +20
               </button>
               <button
                 onClick={() => grant('starCoins', 50)}
-                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#eeb256] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +50
               </button>
               <button
                 onClick={() => grant('starCoins', 200)}
-                className="py-2 rounded-xl bg-moko-gold text-amber-950 font-bold text-sm shadow active:scale-95 transition"
+                className="py-2 rounded-xl bg-[#eeb256] text-amber-950 font-bold text-sm shadow active:scale-95 transition"
               >
                 +200
               </button>

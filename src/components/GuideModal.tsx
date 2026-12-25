@@ -100,7 +100,7 @@ export function GuideModal({
               <button
                 onClick={() => setOpen(false)}
                 aria-label="关闭攻略"
-                className="text-gray-500 hover:text-gray-700 text-2xl leading-none"
+                className="text-[#6b5040] hover:text-[#5b4032] text-2xl leading-none"
               >
                 ✕
               </button>
@@ -111,14 +111,14 @@ export function GuideModal({
                   <div className="text-3xl shrink-0">{s.icon}</div>
                   <div>
                     <div className="font-bold text-[#b0523a]">{s.title}</div>
-                    <div className="text-sm text-gray-600 leading-relaxed">{s.text}</div>
+                    <div className="text-sm text-[#6b5040] leading-relaxed">{s.text}</div>
                   </div>
                 </div>
               ))}
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="mt-6 w-full py-3 rounded-full bg-gradient-to-r from-moko-pink to-moko-rose text-white font-black text-lg"
+              className="mt-6 w-full py-3 rounded-full bg-gradient-to-r from-[#f4a6b4] to-[#ee8f8a] text-[#4a2c1c] font-black text-lg"
             >
               我知道啦，去学习！
             </button>

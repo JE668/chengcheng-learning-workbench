@@ -19,7 +19,7 @@ type GameProps = { onFinish: (score: number) => void; level?: number };
 
 function GameLoading() {
   return (
-    <div className="rounded-2xl border-2 border-moko-purple/10 bg-white/70 p-10 text-center text-sm font-bold text-gray-500">
+    <div className="rounded-2xl border-2 border-[#b196d8]/10 bg-white/70 p-10 text-center text-sm font-bold text-[#6b5040]">
       🎮 正在装载关卡…
     </div>
   );
@@ -97,7 +97,8 @@ export default function GamePage() {
 
   const info = games.find((g) => g.id === game);
   const Component = gameMap[game];
-  if (!info || !Component) return <div className="text-center py-20 text-gray-500">游戏不存在</div>;
+  if (!info || !Component)
+    return <div className="text-center py-20 text-[#6b5040]">游戏不存在</div>;
 
   return (
     <GameShell

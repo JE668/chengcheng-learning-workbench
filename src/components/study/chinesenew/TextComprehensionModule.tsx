@@ -10,7 +10,7 @@ export function TextComprehensionModule() {
       READING_PASSAGES.map((p) => ({
         prompt: (
           <div className="space-y-2">
-            <div className="text-base bg-moko-purple/5 rounded-xl p-3 text-[#5b4032] leading-relaxed">
+            <div className="text-base bg-[#b196d8]/5 rounded-xl p-3 text-[#5b4032] leading-relaxed">
               📖 {p.passage}
             </div>
             <div className="font-black text-[#5b4032]">

@@ -87,9 +87,9 @@ export function SentenceBuildModule() {
   }
 
   return (
-    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-pink/20">
+    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#f4a6b4]/20">
       <p className="text-[#6b5040] mb-3">🔤 把这些词语按正确顺序点一点，连成一句通顺的话！</p>
-      <div className="min-h-[64px] rounded-2xl bg-moko-pink/10 border-2 border-dashed border-moko-pink/40 p-3 flex flex-wrap gap-2 items-center justify-center">
+      <div className="min-h-[64px] rounded-2xl bg-[#f4a6b4]/10 border-2 border-dashed border-[#f4a6b4]/40 p-3 flex flex-wrap gap-2 items-center justify-center">
         {selected.length === 0 ? (
           <span className="text-[#6b5040] text-sm">点下面的词语，排到这里～</span>
         ) : (
@@ -115,7 +115,7 @@ export function SentenceBuildModule() {
               className={`py-3 rounded-xl font-black text-2xl shadow active:scale-95 transition ${
                 used
                   ? 'bg-[#f6e7d6] text-[#6b5040]'
-                  : 'bg-white text-[#b0523a] border-2 border-moko-rose'
+                  : 'bg-white text-[#b0523a] border-2 border-[#ee8f8a]'
               }`}
             >
               {s.words[origIdx]}

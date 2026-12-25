@@ -37,13 +37,13 @@ export function IdiomModule() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl p-5 bg-gradient-to-br from-moko-rose to-moko-pink text-white shadow-lg text-center">
+      <div className="rounded-3xl p-5 bg-gradient-to-br from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] shadow-lg text-center">
         <div className="text-4xl mb-1">📚✨</div>
         <h2 className="text-2xl font-black">成语填空</h2>
         <p className="text-sm opacity-90 mt-1">爱心萌可：成语里少了一个字，你能补上吗？</p>
       </div>
 
-      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-moko-rose/30 text-center">
+      <div className="rounded-3xl p-6 bg-white shadow-lg border-2 border-[#ee8f8a]/30 text-center">
         <div className="text-5xl mb-4">{item.emoji}</div>
         <div className="flex items-center justify-center gap-2 mb-6">
           {chars.map((c, i) => (
@@ -52,9 +52,9 @@ export function IdiomModule() {
               className={`rounded-xl font-black flex items-center justify-center transition ${
                 i === item.position
                   ? showAnswer
-                    ? 'w-16 h-16 bg-moko-green text-white text-3xl ring-4 ring-moko-green/30'
-                    : 'w-16 h-16 bg-moko-yellow/20 border-2 border-dashed border-moko-yellow text-3xl text-amber-700'
-                  : 'w-16 h-16 bg-moko-rose/5 text-[#b0523a] text-3xl'
+                    ? 'w-16 h-16 bg-[#5faf8b] text-[#4a2c1c] text-3xl ring-4 ring-[#5faf8b]/30'
+                    : 'w-16 h-16 bg-[#f6c56b]/20 border-2 border-dashed border-[#f6c56b] text-3xl text-[#8a4a1f]'
+                  : 'w-16 h-16 bg-[#ee8f8a]/5 text-[#b0523a] text-3xl'
               }`}
             >
               {i === item.position && !showAnswer ? '?' : c}
@@ -63,7 +63,7 @@ export function IdiomModule() {
         </div>
         <button
           onClick={playIdiom}
-          className="px-6 py-3 rounded-full bg-gradient-to-r from-moko-rose to-moko-pink text-white font-black hover:scale-105 transition mb-3"
+          className="px-6 py-3 rounded-full bg-gradient-to-r from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] font-black hover:scale-105 transition mb-3"
         >
           🔊 听成语
         </button>
@@ -73,14 +73,14 @@ export function IdiomModule() {
           className={`px-6 py-3 rounded-full font-black transition ${
             showAnswer
               ? 'bg-[#f0e2d3] text-[#6b5040] cursor-not-allowed'
-              : 'bg-gradient-to-r from-moko-violet to-moko-purple text-white hover:scale-105'
+              : 'bg-gradient-to-r from-[#b99ad6] to-[#b196d8] text-[#4a2c1c] hover:scale-105'
           }`}
         >
           {showAnswer ? '已显示' : '💡 显示答案'}
         </button>
         {showAnswer && (
-          <div className="mt-4 rounded-xl p-4 bg-gradient-to-r from-moko-green/10 to-moko-mint/10 border-2 border-dashed border-moko-green/30 text-left">
-            <div className="text-lg font-bold text-moko-green mb-2">
+          <div className="mt-4 rounded-xl p-4 bg-gradient-to-r from-[#5faf8b]/10 to-[#84c9a9]/10 border-2 border-dashed border-[#5faf8b]/30 text-left">
+            <div className="text-lg font-bold text-[#2f6b55] mb-2">
               「{item.idiom}」缺的是「{item.blank}」
             </div>
             <div className="text-sm text-[#6b5040] mb-2">{item.meaning}</div>
@@ -89,12 +89,12 @@ export function IdiomModule() {
         )}
         <button
           onClick={next}
-          className="mt-4 px-8 py-3 rounded-full bg-gradient-to-r from-moko-cyan to-moko-blue text-white font-black shadow hover:scale-105 transition"
+          className="mt-4 px-8 py-3 rounded-full bg-gradient-to-r from-[#7fc9c0] to-[#7fb5de] text-[#4a2c1c] font-black shadow hover:scale-105 transition"
         >
           下一个成语 →
         </button>
         <div className="mt-3 text-xs text-[#6b5040]">
-          已补全 <span className="font-bold text-moko-green">{streak}</span> / {IDIOMS.length} 个 ·
+          已补全 <span className="font-bold text-[#2f6b55]">{streak}</span> / {IDIOMS.length} 个 ·
           进度 {idx + 1}/{IDIOMS.length}
         </div>
       </div>

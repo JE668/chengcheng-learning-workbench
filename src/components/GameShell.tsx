@@ -523,7 +523,7 @@ export default function GameShell({
               <img
                 src={moko.img || '/moko/lemei.webp'}
                 alt={moko.name}
-                className="h-12 w-12 animate-bounce rounded-full border-2 border-moko-pink object-cover"
+                className="h-12 w-12 animate-bounce rounded-full border-2 border-[#f4a6b4] object-cover"
               />
               <p className="max-w-xs rounded-2xl bg-[#fde8dd] px-4 py-2 text-left text-sm font-bold text-[#5b4032]">
                 {mokoMsg}

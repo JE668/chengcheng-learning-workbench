@@ -51,7 +51,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
 
   return (
     <div
-      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-[#e9f5ee] border-[#9ed1bb]' : 'bg-white border-moko-yellow/30'}`}
+      className={`rounded-2xl p-4 shadow-lg border-2 text-center transition ${done ? 'bg-[#e9f5ee] border-[#9ed1bb]' : 'bg-white border-[#f6c56b]/30'}`}
     >
       <div className="text-5xl mb-2">{item.emoji}</div>
       <div
@@ -74,7 +74,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
       <div className="flex gap-2">
         <button
           onClick={() => speakEn(item.word)}
-          className="flex-1 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
+          className="flex-1 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm active:scale-95 transition"
         >
           🔊 点读
         </button>
@@ -100,7 +100,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
           <button
             onClick={onDone}
             disabled={done}
-            className={`flex-1 py-2 rounded-full font-bold text-sm transition ${done ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-moko-yellow/15 text-amber-700 border-2 border-moko-yellow/40'}`}
+            className={`flex-1 py-2 rounded-full font-bold text-sm transition ${done ? 'bg-[#d9efe3] text-[#2f6b55]' : 'bg-[#f6c56b]/15 text-[#8a4a1f] border-2 border-[#f6c56b]/40'}`}
           >
             {done ? '✅ 认识啦' : '👆 我认识'}
           </button>
@@ -114,7 +114,7 @@ function WordCard({ item, done, onDone }: { item: WordItem; done?: boolean; onDo
         </div>
       )}
       {score !== null && (
-        <div className="mt-3 rounded-xl bg-moko-violet/5 p-2">
+        <div className="mt-3 rounded-xl bg-[#b99ad6]/5 p-2">
           <div className="text-2xl">{stars}</div>
           <p className="text-xs text-[#6b5040]">
             {score >= 3
@@ -177,7 +177,7 @@ export function WordModule() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveTopic(null)}
-            className="px-3 py-1.5 rounded-full bg-white text-[#5b4032] font-bold text-sm shadow border-2 border-moko-violet/20 active:scale-95 transition"
+            className="px-3 py-1.5 rounded-full bg-white text-[#5b4032] font-bold text-sm shadow border-2 border-[#b99ad6]/20 active:scale-95 transition"
           >
             ‹ 返回主题
           </button>
@@ -213,9 +213,9 @@ export function WordModule() {
   // 主题宫格：一次挑一类
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-yellow/20 text-center">
+      <div className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#f6c56b]/20 text-center">
         <p className="text-[#6b5040] text-sm">
-          单词按<span className="font-black text-amber-700"> 主题 </span>排队啦！一次认一组，认完 4
+          单词按<span className="font-black text-[#8a4a1f]"> 主题 </span>排队啦！一次认一组，认完 4
           组拿 1 颗⭐，全认完 3 颗星！
         </p>
       </div>
@@ -231,7 +231,7 @@ export function WordModule() {
               className={`rounded-3xl p-4 text-center shadow-lg border-2 active:scale-95 transition ${
                 done
                   ? 'bg-[#e9f5ee] border-[#9ed1bb]'
-                  : 'bg-white border-moko-yellow/30 hover:border-moko-yellow'
+                  : 'bg-white border-[#f6c56b]/30 hover:border-[#f6c56b]'
               }`}
             >
               <div className="text-4xl mb-1">{done ? '✅' : emoji}</div>

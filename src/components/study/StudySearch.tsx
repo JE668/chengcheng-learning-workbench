@@ -40,7 +40,7 @@ export default function StudySearch({
             placeholder="🔍 搜索学习模块，比如「拼音」「古诗」「字母」…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full px-5 py-3 rounded-2xl border-2 border-[#f0dcc8] text-lg focus:border-moko-pink outline-none transition bg-white/70"
+            className="w-full px-5 py-3 rounded-2xl border-2 border-[#f0dcc8] text-lg focus:border-[#f4a6b4] outline-none transition bg-white/70"
           />
           {query && (
             <button

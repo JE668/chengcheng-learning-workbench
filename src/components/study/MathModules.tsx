@@ -26,7 +26,7 @@ export function NumberSenseModule() {
         <button
           key={n.num}
           onClick={() => speakZh(String(n.num))}
-          className="rounded-2xl p-4 bg-white shadow-lg border-2 border-moko-blue/20 text-center active:scale-95 transition"
+          className="rounded-2xl p-4 bg-white shadow-lg border-2 border-[#7fb5de]/20 text-center active:scale-95 transition"
         >
           <div className="text-4xl font-black text-[#2f6b8a] mb-1">{n.num}</div>
           <div className="text-lg">{n.finger}</div>
@@ -69,7 +69,7 @@ export function CompareModule() {
   }
 
   return (
-    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-blue/20">
+    <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#7fb5de]/20">
       <div className="flex items-center justify-center gap-6 text-4xl mb-4">
         <div className="text-center">
           <div>{q.leftIcon.repeat(q.left)}</div>
@@ -108,7 +108,7 @@ function ShapeCard({ item }: { item: (typeof SHAPES)[number] }) {
   return (
     <button
       onClick={() => speakZh(`${item.name}，${item.desc}`)}
-      className="rounded-2xl p-4 bg-gradient-to-br from-moko-mint to-[#9ed1bb] text-white shadow-lg text-center active:scale-95 transition"
+      className="rounded-2xl p-4 bg-gradient-to-br from-[#84c9a9] to-[#9ed1bb] text-[#4a2c1c] shadow-lg text-center active:scale-95 transition"
     >
       <div className="text-5xl mb-1">{item.emoji}</div>
       <div className="text-2xl font-black">{item.name}</div>
@@ -133,9 +133,9 @@ export function ShapeModule() {
 /* ---------- 角度认知 ---------- */
 function AngleCard({ item }: { item: AngleItem }) {
   const colors: Record<string, string> = {
-    锐角: 'from-moko-yellow to-amber-300',
-    直角: 'from-moko-mint to-[#9ed1bb]',
-    钝角: 'from-moko-purple to-[#c9b0e0]',
+    锐角: 'from-[#f6c56b] to-[#ffd27a]',
+    直角: 'from-[#84c9a9] to-[#9ed1bb]',
+    钝角: 'from-[#b196d8] to-[#c9b0e0]',
   };
   return (
     <button
@@ -244,7 +244,7 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
   const meta = LEVEL_META[level];
 
   return (
-    <div className="rounded-2xl p-5 bg-gradient-to-br from-moko-cyan to-[#a9cde6] text-white shadow-lg">
+    <div className="rounded-2xl p-5 bg-gradient-to-br from-[#7fc9c0] to-[#a9cde6] text-[#4a2c1c] shadow-lg">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-bold bg-white/25 rounded-full px-3 py-1">
           难度：{meta.emoji} {meta.label}
@@ -272,7 +272,7 @@ function MathQuizInner({ mode }: { mode: 'normal' | 'carry' }) {
       </div>
       {result !== 'idle' && (
         <p
-          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-white' : 'text-yellow-200'}`}
+          className={`text-center mt-3 font-bold ${result === 'right' ? 'text-[#2f6b55]' : 'text-[#9a5a28]'}`}
         >
           {result === 'right' ? '🎉 答对啦！' : '💡 再算一次'}
         </p>

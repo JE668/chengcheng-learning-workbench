@@ -18,7 +18,7 @@ export default function ReviewBadge() {
   return (
     <Link
       href="/study/review"
-      className="block rounded-2xl p-4 bg-gradient-to-r from-moko-purple to-moko-violet text-white shadow-lg hover:scale-[1.02] transition"
+      className="block rounded-2xl p-4 bg-gradient-to-r from-[#b196d8] to-[#b99ad6] text-[#4a2c1c] shadow-lg hover:scale-[1.02] transition"
     >
       <div className="flex items-center justify-between">
         <div>

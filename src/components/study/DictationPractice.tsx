@@ -183,7 +183,7 @@ export default function DictationPractice() {
           <select
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            className="ml-2 rounded-xl border-2 border-moko-rose/20 px-3 py-2 font-bold bg-white"
+            className="ml-2 rounded-xl border-2 border-[#ee8f8a]/20 px-3 py-2 font-bold bg-white"
           >
             <option value="ALL">全部单元（随机）</option>
             {GRADE1_CHAR_UNITS.map((u) => (
@@ -202,13 +202,13 @@ export default function DictationPractice() {
             max={30}
             value={count}
             onChange={(e) => setCount(Math.max(1, Math.min(30, Number(e.target.value) || 1)))}
-            className="ml-2 w-16 rounded-xl border-2 border-moko-rose/20 p-1 text-center"
+            className="ml-2 w-16 rounded-xl border-2 border-[#ee8f8a]/20 p-1 text-center"
           />
         </label>
 
         <button
           onClick={start}
-          className="w-full py-3 rounded-2xl bg-gradient-to-r from-moko-rose to-moko-pink text-white font-black shadow hover:scale-[1.02] transition"
+          className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] font-black shadow hover:scale-[1.02] transition"
         >
           🎧 开始听写
         </button>
@@ -225,7 +225,7 @@ export default function DictationPractice() {
     const stars = acc >= 90 ? 3 : acc >= 70 ? 2 : acc >= 50 ? 1 : 0;
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-moko-yellow/40 text-center">
+        <div className="rounded-2xl p-6 bg-white shadow-lg border-2 border-[#f6c56b]/40 text-center">
           <div className="text-3xl font-black text-[#b0523a] mb-2">🎉 听写完成！</div>
           <div className="flex justify-center gap-1 text-4xl mb-2">
             {[0, 1, 2].map((i) => (
@@ -244,7 +244,7 @@ export default function DictationPractice() {
           <div className="flex gap-2 justify-center">
             <button
               onClick={start}
-              className="px-6 py-2 rounded-full bg-moko-yellow text-amber-950 font-bold text-sm active:scale-95 transition"
+              className="px-6 py-2 rounded-full bg-[#f6c56b] text-amber-950 font-bold text-sm active:scale-95 transition"
             >
               再来一轮 ›
             </button>
@@ -256,14 +256,14 @@ export default function DictationPractice() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-moko-rose/10">
+      <div className="rounded-2xl p-5 bg-white shadow-lg border-2 border-[#ee8f8a]/10">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-bold text-[#6b5040]">
             第 {idx + 1} / {items.length} 题 · 已对 {score}
           </span>
           <button
             onClick={() => speakZh(item.text)}
-            className="text-xs px-3 py-1 rounded-full bg-moko-yellow text-amber-950 font-bold active:scale-95 transition"
+            className="text-xs px-3 py-1 rounded-full bg-[#f6c56b] text-amber-950 font-bold active:scale-95 transition"
           >
             🔊 再听一次
           </button>
@@ -289,14 +289,14 @@ export default function DictationPractice() {
             if (e.key === 'Enter') submit();
           }}
           placeholder={mode === 'pinyin' ? '例如 tiān' : '在这里写下来'}
-          className="w-full rounded-2xl border-2 border-moko-rose/30 p-4 text-center text-2xl font-black text-[#b0523a] focus:outline-none focus:border-moko-rose"
+          className="w-full rounded-2xl border-2 border-[#ee8f8a]/30 p-4 text-center text-2xl font-black text-[#b0523a] focus:outline-none focus:border-[#ee8f8a]"
         />
 
         {!revealed ? (
           <button
             onClick={submit}
             disabled={!input.trim()}
-            className="mt-3 w-full py-3 rounded-2xl bg-gradient-to-r from-moko-rose to-moko-pink text-white font-black shadow hover:scale-[1.02] transition disabled:opacity-50"
+            className="mt-3 w-full py-3 rounded-2xl bg-gradient-to-r from-[#ee8f8a] to-[#f4a6b4] text-[#4a2c1c] font-black shadow hover:scale-[1.02] transition disabled:opacity-50"
           >
             提交
           </button>
@@ -311,14 +311,14 @@ export default function DictationPractice() {
                 此前这里无论成败都显示同一句承诺，等于对孩子说谎。 */}
             {!correct && (
               <p
-                className={`text-center text-xs font-bold ${wrongLogged ? 'text-[#5b4032]' : 'text-amber-600'}`}
+                className={`text-center text-xs font-bold ${wrongLogged ? 'text-[#5b4032]' : 'text-[#8a4a1f]'}`}
               >
                 {wrongLogged ? '📕 已记入复习本' : '📡 网络不稳，联网后会自动补记到复习本'}
               </p>
             )}
             <button
               onClick={next}
-              className="w-full py-3 rounded-2xl bg-moko-yellow text-amber-950 font-black shadow hover:scale-[1.02] transition"
+              className="w-full py-3 rounded-2xl bg-[#f6c56b] text-amber-950 font-black shadow hover:scale-[1.02] transition"
             >
               {idx + 1 >= items.length ? '看结果 ›' : '下一题 ›'}
             </button>

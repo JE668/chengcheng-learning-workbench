@@ -30,7 +30,7 @@ export function TalkContentPanel({
   return (
     <div
       data-testid="talk-content"
-      className="mt-4 rounded-2xl bg-white/80 p-3 text-left ring-1 ring-amber-200"
+      className="mt-4 rounded-2xl bg-white/80 p-3 text-left ring-1 ring-[#f6e0b8]"
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-black text-[#5b4032]">🔍 说得对不对</p>
