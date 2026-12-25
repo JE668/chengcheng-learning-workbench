@@ -6,10 +6,14 @@ import { MokoAvatar } from '@/components/MokoAvatar';
 import { EmptyState } from '@/components/EmptyState';
 import { determineFrame, determineBadge, STAGE_LABEL, type StateView } from './types';
 import { castleSkinTheme } from '@/components/castle/castle-skins';
+import { HallLineup, hallLineupSlots } from './HallLineup';
 
 /** 大厅：入驻萌可 + 捣蛋萌可捣乱动画 + 皮肤背景 */
 export function HallTab({ state }: { state: StateView }) {
   const theme = castleSkinTheme(state.skin);
+  // 固定站位里的乐美与六位皇室萌可已经站在舞台上了，居民列表不再重复展示一遍
+  const lineupNames = new Set(hallLineupSlots().map((s) => s.name));
+  const otherResidents = state.residents.filter((r) => !lineupNames.has(r.name));
   return (
     <FeltCard
       tone="sand"
@@ -48,7 +52,10 @@ export function HallTab({ state }: { state: StateView }) {
           </div>
         )}
         <div className="flex flex-wrap gap-4 relative z-10">
-          {state.residents.map((r) => (
+          <div className="w-full">
+            <HallLineup state={state} />
+          </div>
+          {otherResidents.map((r) => (
             <div
               key={r.key}
               className={`w-28 text-center ${r.mood < 3 ? 'moko-sad' : 'moko-enter'} ${r.stage === 'friend' ? 'moko-walk' : ''}`}

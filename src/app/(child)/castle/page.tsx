@@ -11,7 +11,6 @@ import { PageHeader } from '@/components/PageHeader';
 import { CastleSkeleton, PenaltyAlert } from './components/CastleChrome';
 import { SkinSwitcher } from './components/SkinSwitcher';
 import { HallTab } from './components/HallTab';
-import { GalleryTab } from './components/GalleryTab';
 import { ShopTab } from './components/ShopTab';
 import { BagTab } from './components/BagTab';
 import { AchievementTab, type Badge } from './components/AchievementTab';
@@ -22,6 +21,8 @@ import { useUpdateEffect } from '@/lib/use-mount-effect';
 /** 萌可医院 / 游乐园按需加载：不让它们进 /castle 首屏 JS，守住性能预算。 */
 const HospitalTab = dynamic(() => import('./components/HospitalTab').then((m) => m.HospitalTab));
 const ParkTab = dynamic(() => import('./components/ParkTab').then((m) => m.ParkTab));
+/** 图鉴改成按季分组的 150 张卡片筛选，逻辑变重：切到「图鉴」页签时才加载，守住首屏预算。 */
+const GalleryTab = dynamic(() => import('./components/GalleryTab').then((m) => m.GalleryTab));
 
 /** 3D 外景懒加载：three 只在 /castle 的浏览器端按需拉取，不进本路由首屏。 */
 const CastleExterior3D = dynamic(

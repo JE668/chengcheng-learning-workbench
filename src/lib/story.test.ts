@@ -165,8 +165,8 @@ describe('Story constants', () => {
 });
 
 describe('HERO_CHAPTERS', () => {
-  it('should have 9 main story chapters', () => {
-    expect(HERO_CHAPTERS.length).toBe(9);
+  it('should have 12 main story chapters', () => {
+    expect(HERO_CHAPTERS.length).toBe(12);
   });
 
   it('each chapter should have required fields', () => {
@@ -196,6 +196,9 @@ describe('HERO_CHAPTERS', () => {
     expect(names).toContain('亲亲萌可');
     expect(names).toContain('月光萌可');
     expect(names).toContain('幸运萌可');
+    expect(names).toContain('勇气萌可');
+    expect(names).toContain('盼盼萌可');
+    expect(names).toContain('幸福萌可');
   });
 
   it('should have valid quiz for each chapter', () => {
@@ -244,6 +247,8 @@ describe('Story utilities', () => {
     expect(getChapterIndex('ch1-love')).toBe(0);
     expect(getChapterIndex('ch2-courage')).toBe(1);
     expect(getChapterIndex('ch9-lucky')).toBe(8);
+    expect(getChapterIndex('ch10-courage')).toBe(9);
+    expect(getChapterIndex('ch12-happiness')).toBe(11);
   });
 
   it('getChapterIndex should return -1 for unknown id', () => {
