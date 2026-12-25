@@ -47,7 +47,7 @@ export async function getCastleState(childId: number): Promise<CastleStateView> 
       }),
       db.execute({ sql: 'SELECT * FROM moko_owned WHERE child_id = ?', args: [childId] }),
       db.execute({
-        sql: 'SELECT moko_key FROM troublemakers WHERE child_id = ? AND resolved = 0',
+        sql: 'SELECT moko_key FROM troublemakers WHERE child_id = ? AND resolved = 0 ORDER BY id',
         args: [childId],
       }),
       db.execute({
@@ -157,10 +157,17 @@ export async function getCastleState(childId: number): Promise<CastleStateView> 
     });
   }
 
-  const troublemakers = (trouble.rows as TroubleRow[]).map((r) => {
-    const mc = mokoChars[String(r.moko_key)];
-    return { key: String(r.moko_key), name: mc?.name ?? '捣蛋萌可', img: mc?.img ?? '' };
-  });
+  // 每种捣蛋萌可只出现 1 只：即使库里残留了历史重复行（旧数据/手写 SQL），
+  // 视图也按 moko_key 去重，count 与画面上的头像数量永远一致。
+  const seenTrouble = new Set<string>();
+  const troublemakers: CastleStateView['troublemakers'] = [];
+  for (const r of trouble.rows as TroubleRow[]) {
+    const key = String(r.moko_key);
+    if (seenTrouble.has(key)) continue;
+    seenTrouble.add(key);
+    const mc = mokoChars[key];
+    troublemakers.push({ key, name: mc?.name ?? '捣蛋萌可', img: mc?.img ?? '' });
+  }
 
   const inventory: Record<string, number> = {};
   for (const r of inv.rows) inventory[String(r.item_key)] = Number(r.qty);
@@ -238,7 +245,7 @@ export async function getBadges(childId: number): Promise<BadgeItem[]> {
       args: [childId],
     }),
     db.execute({
-      sql: 'SELECT COUNT(*) n FROM troublemakers WHERE child_id = ? AND resolved = 0',
+      sql: 'SELECT COUNT(DISTINCT moko_key) n FROM troublemakers WHERE child_id = ? AND resolved = 0',
       args: [childId],
     }),
   ]);

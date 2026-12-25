@@ -28,9 +28,15 @@ export async function applyPenalty(childId: number, day: string, consecutiveMiss
   if (shieldUsed) spawn -= 1;
   for (let i = 0; i < spawn; i++) {
     const key = troubleMokoKeys[i % troubleMokoKeys.length];
+    // 每种捣蛋萌可同时只有 1 只未解决：连续漏卡多天时，已溜进城堡的同一只不再重复叠加，
+    // 否则大厅会把历史行数（如 93）当成萌可数量，画面里也叠出一串同名复制品。
     await db.execute({
-      sql: 'INSERT INTO troublemakers (child_id, moko_key, day, resolved) VALUES (?, ?, ?, 0)',
-      args: [childId, key, day],
+      sql: `INSERT INTO troublemakers (child_id, moko_key, day, resolved)
+            SELECT ?, ?, ?, 0
+            WHERE NOT EXISTS (
+              SELECT 1 FROM troublemakers WHERE child_id = ? AND moko_key = ? AND resolved = 0
+            )`,
+      args: [childId, key, day, childId, key],
     });
   }
 

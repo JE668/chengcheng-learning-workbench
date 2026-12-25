@@ -133,7 +133,7 @@ export default function CastlePage() {
       </FeltCard>
 
       {/* 3D 城堡外景：灯笼随繁荣度点亮 */}
-      <CastleExterior3D prosperity={state.prosperity} />
+      <CastleExterior3D prosperity={state.prosperity} skin={state.skin} />
 
       {/* 城堡皮肤切换 */}
       <SkinSwitcher

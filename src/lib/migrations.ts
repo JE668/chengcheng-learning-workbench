@@ -1036,6 +1036,43 @@ export const MIGRATIONS: Migration[] = [
       await db.execute({ sql: 'DROP TABLE IF EXISTS layer_rewards', args: [] });
     },
   },
+  {
+    version: 33,
+    name: 'dedupe_unresolved_troublemakers',
+    description:
+      '每种捣蛋萌可同时只保留 1 只未解决：清理历史重复行 + 未解决行唯一索引，防止多日漏卡把同一只重复堆进大厅',
+    up: async (db) => {
+      // 旧数据里连续漏卡 N 天会为每天各插一行（同 key 多行），大厅按行数展示成几十上百只。
+      // 1) 只保留每个孩子「最近一个有未解决捣蛋萌可的日期」的行（喷雾一次清一天，保持原语义）；
+      await db.execute({
+        sql: `UPDATE troublemakers SET resolved = 1
+              WHERE resolved = 0 AND day < (
+                SELECT MAX(t2.day) FROM troublemakers t2
+                WHERE t2.child_id = troublemakers.child_id AND t2.resolved = 0
+              )`,
+        args: [],
+      });
+      // 2) 同一天里同一个 moko_key 也只留最后一行，其余标记为已解决。
+      await db.execute({
+        sql: `UPDATE troublemakers SET resolved = 1
+              WHERE resolved = 0 AND id NOT IN (
+                SELECT MAX(id) FROM troublemakers WHERE resolved = 0 GROUP BY child_id, moko_key
+              )`,
+        args: [],
+      });
+      // 3) 部分唯一索引兜底：同一孩子同一只捣蛋萌可最多只有 1 行未解决。
+      await db.execute({
+        sql: 'CREATE UNIQUE INDEX IF NOT EXISTS idx_troublemakers_one_unresolved ON troublemakers(child_id, moko_key) WHERE resolved = 0',
+        args: [],
+      });
+    },
+    down: async (db) => {
+      await db.execute({
+        sql: 'DROP INDEX IF EXISTS idx_troublemakers_one_unresolved',
+        args: [],
+      });
+    },
+  },
 ];
 
 export async function ensureMigrationTable(db: Client): Promise<void> {

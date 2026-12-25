@@ -164,12 +164,21 @@ describe('castle 核心逻辑：连续打卡与惩罚机制', () => {
 
     await getCastleState(cid); // 触发结算
 
-    // 第 1 天缺卡 → 0 捣蛋萌可，第 2 天缺卡 → 1 只，第 3 天缺卡 → 2 只，共 3 只
+    // 第 1 天缺卡 → 0 只；第 2 天 → 闹闹 1 只；第 3 天要放 2 只（闹闹、迷糊），
+    // 但闹闹已经在城堡里了 —— 每种捣蛋萌可同时只有 1 只，所以只新增迷糊，累计 2 只，
+    // 且两行的日期不同（闹闹在 day2，迷糊在 day3），未解决行数 = 萌可数量 = 2。
     const trouble = await db.execute({
-      sql: 'SELECT COUNT(*) AS n FROM troublemakers WHERE child_id = ?',
+      sql: 'SELECT COUNT(*) AS n, COUNT(DISTINCT moko_key) AS k FROM troublemakers WHERE child_id = ? AND resolved = 0',
       args: [cid],
     });
-    expect(Number(trouble.rows[0]?.n)).toBe(3);
+    expect(Number(trouble.rows[0]?.n)).toBe(2);
+    expect(Number(trouble.rows[0]?.k)).toBe(2);
+    const keys = await db.execute({
+      sql: 'SELECT moko_key, day FROM troublemakers WHERE child_id = ? AND resolved = 0 ORDER BY id',
+      args: [cid],
+    });
+    expect(keys.rows.map((r) => String(r.moko_key))).toEqual(['naonao', 'mihu']);
+    expect(keys.rows.map((r) => String(r.day))).toEqual([addDays(today, -4), addDays(today, -3)]);
 
     // 至少 1 只萌可被吓跑（第 3 天惩罚）
     const fled = await db.execute({
@@ -265,13 +274,19 @@ describe('惩罚升级：第4天及护盾抵扣', () => {
 
     await getCastleState(cid);
 
-    // 第 4 天：troubleCount = min(3, 3) = 3
+    // 第 4 天：troubleCount = min(3, 3) = 3，但要的是闹闹/迷糊/跳皮筋三种；
+    // 闹闹、迷糊早已在城堡里（不重复叠加），第 4 天只新增跳皮筋 → 未解决共 3 行 = 3 只。
     const trouble = await db.execute({
+      sql: 'SELECT COUNT(*) AS n, COUNT(DISTINCT moko_key) AS k FROM troublemakers WHERE child_id = ? AND resolved = 0',
+      args: [cid],
+    });
+    expect(Number(trouble.rows[0]?.n)).toBe(3);
+    expect(Number(trouble.rows[0]?.k)).toBe(3);
+    const allRows = await db.execute({
       sql: 'SELECT COUNT(*) AS n FROM troublemakers WHERE child_id = ?',
       args: [cid],
     });
-    // 第1天0 + 第2天1 + 第3天2 + 第4天3 = 6
-    expect(Number(trouble.rows[0]?.n)).toBe(6);
+    expect(Number(allRows.rows[0]?.n)).toBe(3); // 不再为同一只萌可留下多条历史副本
 
     // 星星币 100 → 第 3 天藏 25% → 75 → 第 4 天藏 50% → 37.5 → 37
     const r = await db.execute({

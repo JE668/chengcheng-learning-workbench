@@ -5,17 +5,28 @@ import { FeltCard } from '@/components/design-system';
 import { MokoAvatar } from '@/components/MokoAvatar';
 import { EmptyState } from '@/components/EmptyState';
 import { determineFrame, determineBadge, STAGE_LABEL, type StateView } from './types';
+import { castleSkinTheme } from '@/components/castle/castle-skins';
 
 /** 大厅：入驻萌可 + 捣蛋萌可捣乱动画 + 皮肤背景 */
 export function HallTab({ state }: { state: StateView }) {
+  const theme = castleSkinTheme(state.skin);
   return (
     <FeltCard
       tone="sand"
       className={`relative overflow-hidden p-0 ${state.shieldEquipped > 0 ? 'shield-glow' : ''}`}
     >
       <div
-        className={`castle-bg rounded-2xl p-4 min-h-[260px] ${state.skin === 'skin_star' ? 'castle-skin-star' : state.skin === 'skin_candy' ? 'castle-skin-candy' : state.skin === 'skin_ocean' ? 'castle-skin-ocean' : state.skin === 'skin_garden' ? 'castle-skin-garden' : state.skin === 'skin_magic' ? 'castle-skin-magic' : 'castle-skin-default'}`}
+        data-testid="castle-hall"
+        data-skin={theme.key}
+        className="castle-bg rounded-2xl p-4 min-h-[260px]"
+        style={{ backgroundImage: theme.hallImage, backgroundSize: theme.hallSize }}
       >
+        <span
+          data-testid="castle-hall-skin"
+          className="pointer-events-none absolute right-3 top-3 z-20 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-black text-[#7a4a2a] shadow-[0_2px_0_rgba(123,90,68,0.18)]"
+        >
+          {theme.emoji} {theme.name}
+        </span>
         {state.troublemakers.length > 0 && (
           <div className="absolute inset-0 pointer-events-none">
             {state.troublemakers.map((t, i) => (

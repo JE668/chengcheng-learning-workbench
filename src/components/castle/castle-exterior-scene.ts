@@ -1,6 +1,7 @@
 // 萌可城堡 · 3D 毛毡外景（/castle）：低面几何 + 纯色毛毡墙面 + 杏色屋顶。
 // 由 CastleExterior3D 在浏览器端懒加载，three 不进 /castle 首屏。
 import * as THREE from 'three';
+import { castleScenePalette } from './castle-scene-palettes';
 
 export const CASTLE_LANTERN_MAX = 12;
 
@@ -14,6 +15,8 @@ export interface CastleStageOptions {
   container: HTMLElement;
   reducedMotion?: boolean;
   prosperity?: number;
+  /** 城堡皮肤键（default / skin_star / skin_candy / skin_ocean / skin_garden / skin_magic），未知键回退 default */
+  skin?: string;
 }
 
 export interface CastleStage {
@@ -21,19 +24,20 @@ export interface CastleStage {
   setProsperity(prosperity: number): void;
 }
 
-const WALL = '#fff1df';
-const CORAL = '#ee8f6b';
-const PEACH = '#f4b183';
-const MINT = '#9ed1bb';
-const LILAC = '#cbb6e4';
-const GOLD = '#f6c56b';
-const GRASS = '#a9d6b8';
-const TRUNK = '#c9996b';
-const WOOD = '#edc59f';
-
 export function createCastleStage(options: CastleStageOptions): CastleStage {
   const { container } = options;
   const reducedMotion = options.reducedMotion === true;
+  // 皮肤色板：墙面、屋顶、草地、护城河、灯光等都从当前皮肤取色，切换皮肤时由组件重建场景。
+  const P = castleScenePalette(options.skin);
+  const WALL = P.wall;
+  const CORAL = P.roofMain;
+  const PEACH = P.roofA;
+  const MINT = P.roofB;
+  const LILAC = P.roofC;
+  const GOLD = P.gold;
+  const GRASS = P.grass;
+  const TRUNK = P.trunk;
+  const WOOD = P.wood;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
   camera.position.set(10.4, 7.6, 13.4);
@@ -153,8 +157,8 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   }
 
   // ——— 灯光 ———
-  scene.add(new THREE.HemisphereLight('#fffaf2', '#f4c8a6', 1.2));
-  const sun = new THREE.DirectionalLight('#fff2dd', 1.9);
+  scene.add(new THREE.HemisphereLight(P.lightSky, P.lightGround, P.hemiIntensity));
+  const sun = new THREE.DirectionalLight(P.sun, P.sunIntensity);
   sun.position.set(9, 16, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -166,23 +170,23 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   sun.shadow.camera.far = 40;
   sun.shadow.bias = -0.0006;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight('#ffd9c9', 0.5);
+  const fill = new THREE.DirectionalLight(P.fill, P.fillIntensity);
   fill.position.set(-8, 6, -6);
   scene.add(fill);
 
   // ——— 浮岛底座 + 护城河 ———
-  const moat = add(scene, new THREE.CircleGeometry(7.3, 48), mat('#bfe0f2'), 0, 0.0, 0, {
+  const moat = add(scene, new THREE.CircleGeometry(7.3, 48), mat(P.moat), 0, 0.0, 0, {
     rx: -Math.PI / 2,
     cast: false,
   });
   moat.receiveShadow = true;
-  add(scene, new THREE.TorusGeometry(7.3, 0.1, 8, 56), mat('#e6f4fb'), 0, 0.02, 0, {
+  add(scene, new THREE.TorusGeometry(7.3, 0.1, 8, 56), mat(P.moatRim), 0, 0.02, 0, {
     rx: Math.PI / 2,
     cast: false,
   });
   // 岛底三层：崖壁、倒锥岩底、毛毡草垫
-  add(scene, new THREE.CylinderGeometry(6.3, 4.7, 1.9, 9), mat('#e7c8a6'), 0, -0.95, 0);
-  add(scene, new THREE.CylinderGeometry(4.7, 0.7, 2.4, 9), mat('#ddb793'), 0, -3.05, 0);
+  add(scene, new THREE.CylinderGeometry(6.3, 4.7, 1.9, 9), mat(P.cliffTop), 0, -0.95, 0);
+  add(scene, new THREE.CylinderGeometry(4.7, 0.7, 2.4, 9), mat(P.cliffBottom), 0, -3.05, 0);
   add(scene, new THREE.CylinderGeometry(6.5, 6.35, 0.5, 9), mat(GRASS), 0, 0.25, 0);
   // 荷叶
   for (let i = 0; i < 5; i++) {
@@ -190,7 +194,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
     add(
       scene,
       new THREE.CylinderGeometry(0.3, 0.3, 0.05, 12),
-      mat(MINT),
+      mat(P.lily),
       Math.cos(a) * 6.85,
       0.03,
       Math.sin(a) * 6.85,
@@ -203,7 +207,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   const clouds: { group: THREE.Group; speed: number }[] = [];
 
   // ——— 小山坡 + 小树（确定性摆放） ———
-  const hillMat = mat('#b5dcb0');
+  const hillMat = mat(P.hill);
   const hills: [number, number, number, number][] = [
     [-4.3, 0.9, -1.9, 1.25],
     [4.5, 0.85, -1.7, 1.1],
@@ -214,18 +218,21 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
     const hill = add(scene, new THREE.SphereGeometry(r, 14, 10), hillMat, x, y, z);
     hill.scale.y = 0.55;
   }
-  const TREES: [number, number, number, string][] = [
-    [-5.1, 1.6, 1.0, '#8fcdb4'],
-    [-4.9, -2.0, 1.15, '#7fbfa6'],
-    [-2.9, -4.4, 1.05, '#f2a6a0'],
-    [3.4, -4.4, 1.1, '#8fcdb4'],
-    [5.1, -1.4, 1.0, '#f2b98a'],
-    [5.2, 1.8, 0.9, '#cbb6e4'],
-    [-3.6, 3.4, 0.85, '#f2a6a0'],
-    [3.9, 3.3, 0.9, '#8fcdb4'],
-    [-0.9, -5.0, 0.95, '#a9cbe8'],
+  // 树木颜色随皮肤走（P.trees 循环取色），位置保持确定性。
+  const TREES: [number, number, number][] = [
+    [-5.1, 1.6, 1.0],
+    [-4.9, -2.0, 1.15],
+    [-2.9, -4.4, 1.05],
+    [3.4, -4.4, 1.1],
+    [5.1, -1.4, 1.0],
+    [5.2, 1.8, 0.9],
+    [-3.6, 3.4, 0.85],
+    [3.9, 3.3, 0.9],
+    [-0.9, -5.0, 0.95],
   ];
-  for (const [x, z, s, color] of TREES) {
+  for (let ti = 0; ti < TREES.length; ti++) {
+    const [x, z, s] = TREES[ti];
+    const color = P.trees[ti % P.trees.length];
     const tree = new THREE.Group();
     tree.position.set(x, 0.5, z);
     tree.scale.setScalar(s);
@@ -251,7 +258,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   castle.position.set(0, 0.75, 0);
   scene.add(castle);
   // 庭院基座
-  add(castle, new THREE.BoxGeometry(7.6, 0.3, 6.6), mat('#f3dcc4'), 0, 0.15, 0);
+  add(castle, new THREE.BoxGeometry(7.6, 0.3, 6.6), mat(P.base), 0, 0.15, 0);
   // 主楼
   add(castle, new THREE.BoxGeometry(3.0, 3.6, 2.6), mat(WALL), 0, 2.1, -0.4);
   add(castle, new THREE.ConeGeometry(2.35, 1.95, 4), mat(CORAL), 0, 4.87, -0.4, {
@@ -279,7 +286,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   ];
   for (const [tx, tz, roofColor] of towers) {
     add(castle, new THREE.CylinderGeometry(0.86, 0.92, 4.2, 14), mat(WALL), tx, 2.4, tz);
-    add(castle, new THREE.CylinderGeometry(0.98, 0.98, 0.2, 14), mat('#f3d9c2'), tx, 4.55, tz);
+    add(castle, new THREE.CylinderGeometry(0.98, 0.98, 0.2, 14), mat(P.trim), tx, 4.55, tz);
     const roof = add(castle, new THREE.ConeGeometry(1.12, 1.65, 14), mat(roofColor), tx, 5.46, tz);
     roof.castShadow = true;
   }
@@ -287,18 +294,18 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   add(castle, new THREE.CylinderGeometry(0.8, 0.85, 5.2, 14), mat(WALL), 0, 2.9, 1.5);
   add(castle, new THREE.ConeGeometry(1.08, 1.7, 14), mat(CORAL), 0, 6.35, 1.5);
   // 拱门
-  const doorMat = mat('#c98b62');
+  const doorMat = mat(P.door);
   add(castle, new THREE.BoxGeometry(0.9, 1.3, 0.14), doorMat, 0, 1.15, 2.3);
   add(castle, new THREE.CylinderGeometry(0.45, 0.45, 0.14, 18), doorMat, 0, 1.8, 2.3, {
     rx: Math.PI / 2,
   });
   add(castle, new THREE.SphereGeometry(0.06, 10, 8), mat(GOLD), 0.26, 1.05, 2.4);
   // 门前台阶
-  add(castle, new THREE.BoxGeometry(1.7, 0.2, 0.55), mat('#f6e6d2'), 0, 0.4, 2.72);
-  add(castle, new THREE.BoxGeometry(1.35, 0.2, 0.45), mat('#f6e6d2'), 0, 0.5, 2.45);
+  add(castle, new THREE.BoxGeometry(1.7, 0.2, 0.55), mat(P.step), 0, 0.4, 2.72);
+  add(castle, new THREE.BoxGeometry(1.35, 0.2, 0.45), mat(P.step), 0, 0.5, 2.45);
 
   // 亮灯的小窗
-  const windowMat = mat('#ffe3a7', '#ffb85c', 0.95);
+  const windowMat = mat(P.window, P.windowGlow, 0.95);
   const WINDOWS: [number, number, number, number][] = [
     [-0.72, 2.4, 0.94, 0],
     [0.72, 2.4, 0.94, 0],
@@ -345,7 +352,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   }
 
   // ——— 灯笼（数量随繁荣度变化） ———
-  const lanternMat = mat('#ffe3a7', '#ffb85c', 1.25);
+  const lanternMat = mat(P.lantern, P.lanternGlow, 1.25);
   const LANTERNS: [number, number, number][] = [
     [-1.25, 0.95, 3.9],
     [1.25, 0.95, 3.9],
@@ -394,7 +401,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
     const star = add(
       scene,
       new THREE.OctahedronGeometry(0.11, 0),
-      mat('#ffe3a7', '#ffcf6b', 1.3),
+      mat(P.lantern, P.starGlow, 1.3),
       Math.cos(a) * r,
       y,
       Math.sin(a) * r,
@@ -404,7 +411,7 @@ export function createCastleStage(options: CastleStageOptions): CastleStage {
   }
 
   // ——— 云朵 ———
-  const cloudMat = mat('#fffaf2', '#fff4e6', 0.35);
+  const cloudMat = mat(P.cloud, P.cloudGlow, 0.35);
   for (let i = 0; i < 5; i++) {
     const group = new THREE.Group();
     const s = 0.8 + rnd() * 0.6;
