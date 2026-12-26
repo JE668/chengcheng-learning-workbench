@@ -9,20 +9,38 @@
 import { makeRng } from '@/lib/ga-engine';
 import type {
   FinalReviewAnswer,
+  FinalReviewDifficulty,
   FinalReviewLevel,
   FinalReviewQuestion,
   FinalReviewRun,
 } from './types';
 
-/** 关卡 id + 第几遍 → 稳定种子（FNV-1a 的 32 位折叠）。 */
-export function runSeed(levelId: string, attempt = 1): number {
+/** 关卡 id + 第几遍 + 难度 → 稳定种子（FNV-1a 的 32 位折叠）。 */
+export function runSeed(
+  levelId: string,
+  attempt = 1,
+  difficulty: FinalReviewDifficulty = 'basic'
+): number {
   let h = 0x811c9dc5;
-  const s = levelId + '#' + attempt;
+  const s = levelId + '#' + attempt + (difficulty === 'advanced' ? '#advanced' : '');
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
     h = Math.imul(h, 0x01000193);
   }
   return h >>> 0;
+}
+
+/** 这一局从哪个题池出题：基础 = questions，提升 = advancedQuestions（没有则空池）。 */
+export function questionPool(
+  level: FinalReviewLevel,
+  difficulty: FinalReviewDifficulty = 'basic'
+): FinalReviewQuestion[] {
+  return difficulty === 'advanced' ? (level.advancedQuestions ?? []) : level.questions;
+}
+
+/** 进度表里的键：基础沿用关卡 id（兼容旧记录），提升加 :advanced 后缀。 */
+export function runKey(levelId: string, difficulty: FinalReviewDifficulty = 'basic'): string {
+  return difficulty === 'advanced' ? levelId + ':advanced' : levelId;
 }
 
 /** 单题：用种子洗牌选项，answer 同步改写下标。原题对象不修改。 */
@@ -36,11 +54,15 @@ export function shuffleQuestion(
   return { ...q, options, answer };
 }
 
-/** 开一局：种子决定选项顺序（不同种子 = 不同排列，题目内容不变）。 */
-export function startRun(level: FinalReviewLevel, seed: number): FinalReviewRun {
+/** 开一局：种子决定选项顺序（不同种子 = 不同排列，题目内容不变）；难度决定题池。 */
+export function startRun(
+  level: FinalReviewLevel,
+  seed: number,
+  difficulty: FinalReviewDifficulty = 'basic'
+): FinalReviewRun {
   const rng = makeRng(seed);
-  const questions = level.questions.map((q) => shuffleQuestion(q, rng));
-  return { level, questions, seed };
+  const questions = questionPool(level, difficulty).map((q) => shuffleQuestion(q, rng));
+  return { level, questions, seed, difficulty };
 }
 
 /** 单题判对错。 */
@@ -68,6 +90,7 @@ export interface RunSummary {
   total: number;
   stars: 0 | 1 | 2 | 3;
   wrong: WrongItem[];
+  difficulty: FinalReviewDifficulty;
 }
 
 /** 结算：对了几题、几颗星、错题清单（带回当时的选项顺序，便于复盘）。 */
@@ -84,6 +107,7 @@ export function summarizeRun(run: FinalReviewRun, picks: number[]): RunSummary {
     total: run.questions.length,
     stars: starsFor(correct, run.questions.length),
     wrong,
+    difficulty: run.difficulty ?? 'basic',
   };
 }
 
@@ -99,6 +123,8 @@ export const FINAL_REVIEW_STORAGE_KEY = 'cc:finalReview:v1';
 export interface FinalReviewRunRecord {
   date: string;
   levelId: string;
+  /** 缺省 = basic（兼容旧记录）。 */
+  difficulty?: FinalReviewDifficulty;
   correct: number;
   total: number;
   stars: 0 | 1 | 2 | 3;

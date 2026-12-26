@@ -67,7 +67,7 @@ describe('期末冲刺（答题 / 闯关）', () => {
     const lv = level('math-01');
     render(<FinalReviewApp />);
     await user.click(screen.getByTestId('final-review-level-math-01'));
-    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 8 题');
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 12 题');
     const q0 = startRun(lv, runSeed(lv.id, 1)).questions[0];
     const wrong = (q0.answer + 1) % q0.options.length;
     await user.click(screen.getByTestId(`option-${wrong}`));
@@ -79,7 +79,7 @@ describe('期末冲刺（答题 / 闯关）', () => {
     expect(screen.getByTestId(`option-${wrong}`)).toHaveAttribute('data-state', 'wrong');
     expect(screen.getByTestId(`option-${q0.answer}`)).toBeDisabled();
     await user.click(screen.getByTestId('next-question'));
-    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 2 / 8 题');
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 2 / 12 题');
     const right = answerAt(lv, 1, 1);
     await user.click(screen.getByTestId(`option-${right}`));
     expect(screen.getByTestId('answer-feedback').textContent).toContain('答对啦');
@@ -133,7 +133,7 @@ describe('期末冲刺（答题 / 闯关）', () => {
     expect(wrong.textContent).toContain(q0.prompt);
     expect(wrong.textContent).toContain(q0.explain);
     await user.click(screen.getByTestId('retry-level'));
-    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 8 题');
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 12 题');
     expect(screen.queryByTestId('answer-feedback')).toBeNull();
     // 第二次开局换一套种子：选项内容不变，但排列顺序与第一次不同
     const opts1 = startRun(lv, runSeed(lv.id, 1)).questions[0].options;
@@ -162,7 +162,129 @@ describe('期末冲刺（答题 / 闯关）', () => {
     const nextBtn = screen.getByTestId('next-level');
     expect(nextBtn.textContent).toContain('模拟卷');
     await user.click(nextBtn);
-    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 12 题');
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 16 题');
     expect(screen.getByText(/模拟卷 A/)).toBeInTheDocument();
+  });
+
+  it('地图：每一关都有基础与提升两档入口，初始统计为 0', () => {
+    render(<FinalReviewApp />);
+    for (const l of levelsBySubject('math')) {
+      const basic = screen.getByTestId(`final-review-level-${l.id}`);
+      const adv = screen.getByTestId(`final-review-level-${l.id}-advanced`);
+      expect(basic).toHaveAttribute('data-difficulty', 'basic');
+      expect(adv).toHaveAttribute('data-difficulty', 'advanced');
+      expect(basic).toHaveAttribute('data-stars', '0');
+      expect(adv).toHaveAttribute('data-stars', '0');
+      expect(l.questions.length).toBe(l.kind === 'paper' ? 16 : 12);
+      expect(l.advancedQuestions?.length).toBe(l.kind === 'paper' ? 8 : 6);
+    }
+    expect(screen.getByTestId('final-review-cleared').textContent).toBe('0');
+    expect(screen.getByTestId('final-review-cleared-advanced').textContent).toBe('0');
+    expect(screen.getByTestId('final-review-stars').textContent).toBe('0');
+  });
+
+  it('基础模式：答题页带「基础」难度徽章，答完全对结算带基础标记', async () => {
+    const user = userEvent.setup();
+    render(<FinalReviewApp />);
+    await user.click(screen.getByTestId('final-review-level-math-01'));
+    expect(screen.getByTestId('quiz-difficulty').textContent).toContain('基础');
+    expect(screen.getByTestId('quiz-difficulty')).toHaveAttribute('data-difficulty', 'basic');
+    await user.click(screen.getByTestId('quiz-back'));
+    expect(screen.getByTestId('final-review-map')).toBeInTheDocument();
+  });
+
+  it('提升模式：只考提升题池，全对得 3 星，进度与基础分开记', async () => {
+    const user = userEvent.setup();
+    const lv = level('chinese-05');
+    render(<FinalReviewApp />);
+    await user.click(screen.getByTestId('final-review-tab-chinese'));
+    await user.click(screen.getByTestId('final-review-level-chinese-05-advanced'));
+    expect(screen.getByTestId('quiz-difficulty').textContent).toContain('提升');
+    expect(screen.getByTestId('quiz-difficulty')).toHaveAttribute('data-difficulty', 'advanced');
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 6 题');
+    const run = startRun(lv, runSeed(lv.id, 1, 'advanced'), 'advanced');
+    expect(run.questions.map((q) => q.id)).toEqual(lv.advancedQuestions!.map((q) => q.id));
+    for (let i = 0; i < run.questions.length; i += 1) {
+      await user.click(screen.getByTestId(`option-${run.questions[i].answer}`));
+      await user.click(screen.getByTestId('next-question'));
+    }
+    expect(screen.getByTestId('final-review-result')).toBeInTheDocument();
+    expect(screen.getByTestId('result-difficulty').textContent).toContain('提升');
+    expect(screen.getByTestId('result-difficulty')).toHaveAttribute('data-difficulty', 'advanced');
+    expect(screen.getByTestId('result-score').textContent).toContain('答对 6 / 6 题');
+    expect(screen.getByTestId('result-stars').textContent).toBe('★★★');
+    expect(screen.getByTestId('recent-results').textContent).toContain('6/6');
+    await user.click(screen.getByTestId('back-to-map'));
+    expect(screen.getByTestId('final-review-cleared').textContent).toBe('0');
+    expect(screen.getByTestId('final-review-cleared-advanced').textContent).toBe('1');
+    expect(screen.getByTestId('final-review-stars').textContent).toBe('3');
+    expect(screen.getByTestId('final-review-level-chinese-05-advanced')).toHaveAttribute(
+      'data-stars',
+      '3'
+    );
+    expect(screen.getByTestId('final-review-level-chinese-05')).toHaveAttribute('data-stars', '0');
+  });
+
+  it('提升模式结算：再练一次仍是提升题池，下一关进入下一关「提升」', async () => {
+    const user = userEvent.setup();
+    const lv = level('math-01');
+    render(<FinalReviewApp />);
+    await user.click(screen.getByTestId('final-review-level-math-01-advanced'));
+    const run = startRun(lv, runSeed(lv.id, 1, 'advanced'), 'advanced');
+    for (let i = 0; i < run.questions.length; i += 1) {
+      await user.click(screen.getByTestId(`option-${run.questions[i].answer}`));
+      await user.click(screen.getByTestId('next-question'));
+    }
+    expect(screen.getByTestId('result-difficulty').textContent).toContain('提升');
+    await user.click(screen.getByTestId('retry-level'));
+    expect(screen.getByTestId('quiz-difficulty')).toHaveAttribute('data-difficulty', 'advanced');
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 6 题');
+    // 再练一次：同一提升题池，但选项顺序按第 2 次尝试的种子重排
+    const second = startRun(lv, runSeed(lv.id, 2, 'advanced'), 'advanced');
+    expect(second.questions[0].options).not.toEqual(run.questions[0].options);
+    for (let i = 0; i < second.questions.length; i += 1) {
+      await user.click(screen.getByTestId(`option-${second.questions[i].answer}`));
+      await user.click(screen.getByTestId('next-question'));
+    }
+    const nextBtn = screen.getByTestId('next-level');
+    expect(nextBtn.textContent).toContain('比多比少');
+    await user.click(nextBtn);
+    expect(screen.getByTestId('quiz-progress-text').textContent).toBe('第 1 / 6 题');
+    expect(screen.getByTestId('quiz-difficulty')).toHaveAttribute('data-difficulty', 'advanced');
+    expect(screen.getByTestId('quiz-difficulty').textContent).toContain('提升');
+    expect(screen.getByText(/比多比少/)).toBeInTheDocument();
+  });
+
+  it('基础与提升最近五次成绩互不串台', async () => {
+    const user = userEvent.setup();
+    render(<FinalReviewApp />);
+    const lv = level('math-02');
+    // 先在提升模式全对（6/6）
+    await user.click(screen.getByTestId('final-review-level-math-02-advanced'));
+    const advRun = startRun(lv, runSeed(lv.id, 1, 'advanced'), 'advanced');
+    for (const q of advRun.questions) {
+      await user.click(screen.getByTestId(`option-${q.answer}`));
+      await user.click(screen.getByTestId('next-question'));
+    }
+    expect(screen.getByTestId('recent-results').textContent).toContain('6/6');
+    await user.click(screen.getByTestId('back-to-map'));
+    // 再在基础模式全对（12/12）
+    await user.click(screen.getByTestId('final-review-level-math-02'));
+    const basicRun = startRun(lv, runSeed(lv.id, 1, 'basic'), 'basic');
+    for (const q of basicRun.questions) {
+      await user.click(screen.getByTestId(`option-${q.answer}`));
+      await user.click(screen.getByTestId('next-question'));
+    }
+    expect(screen.getByTestId('recent-results').textContent).toContain('12/12');
+    expect(screen.getByTestId('recent-results').textContent).not.toContain('6/6');
+    await user.click(screen.getByTestId('back-to-map'));
+    expect(screen.getByTestId('final-review-cleared').textContent).toBe('1');
+    expect(screen.getByTestId('final-review-cleared-advanced').textContent).toBe('1');
+    expect(screen.getByTestId('final-review-stars').textContent).toBe('6');
+    expect(screen.getByTestId('final-review-level-math-02')).toHaveAttribute('data-stars', '3');
+    expect(screen.getByTestId('final-review-level-math-02-advanced')).toHaveAttribute(
+      'data-stars',
+      '3'
+    );
   });
 });

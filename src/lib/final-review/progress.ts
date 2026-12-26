@@ -6,10 +6,12 @@
  */
 import {
   FINAL_REVIEW_STORAGE_KEY,
+  runKey,
   type FinalReviewBest,
   type FinalReviewProgress,
   type FinalReviewRunRecord,
 } from './rules';
+import type { FinalReviewDifficulty } from './types';
 
 const MAX_RUNS = 60;
 
@@ -17,41 +19,53 @@ export function emptyProgress(): FinalReviewProgress {
   return { runs: [], best: {} };
 }
 
-/** 追加一次成绩，更新该关最佳星数（星数相同取正确率高 / 更新的一次）。 */
+/** 追加一次成绩，更新该关该难度最佳星数（星数相同取正确率高 / 更新的一次）。 */
 export function mergeRun(
   progress: FinalReviewProgress,
   run: FinalReviewRunRecord
 ): FinalReviewProgress {
   const runs = [...progress.runs, run].slice(-MAX_RUNS);
-  const prev = progress.best[run.levelId];
+  const key = runKey(run.levelId, run.difficulty ?? 'basic');
+  const prev = progress.best[key];
   const better =
     !prev || run.stars > prev.stars || (run.stars === prev.stars && run.correct >= prev.correct);
   const best = better
     ? {
         ...progress.best,
-        [run.levelId]: { stars: run.stars, correct: run.correct, total: run.total, date: run.date },
+        [key]: { stars: run.stars, correct: run.correct, total: run.total, date: run.date },
       }
     : progress.best;
   return { runs, best };
 }
 
-/** 某关最近五次成绩（旧→新），结算页展示。 */
+/** 某关某难度最近五次成绩（旧→新），结算页展示。 */
 export function recentForLevel(
   progress: FinalReviewProgress,
   levelId: string,
+  difficulty: FinalReviewDifficulty = 'basic',
   limit = 5
 ): FinalReviewRunRecord[] {
-  return progress.runs.filter((r) => r.levelId === levelId).slice(-limit);
+  return progress.runs
+    .filter((r) => r.levelId === levelId && (r.difficulty ?? 'basic') === difficulty)
+    .slice(-limit);
 }
 
-/** 该关最佳星数；没考过返回 0。 */
-export function bestStars(progress: FinalReviewProgress, levelId: string): 0 | 1 | 2 | 3 {
-  return progress.best[levelId]?.stars ?? 0;
+/** 该关某难度最佳星数；没考过返回 0。 */
+export function bestStars(
+  progress: FinalReviewProgress,
+  levelId: string,
+  difficulty: FinalReviewDifficulty = 'basic'
+): 0 | 1 | 2 | 3 {
+  return progress.best[runKey(levelId, difficulty)]?.stars ?? 0;
 }
 
-/** 某学科已经拿到星的关卡数（≥1 星算过关）。 */
-export function clearedCount(progress: FinalReviewProgress, levelIds: string[]): number {
-  return levelIds.filter((id) => bestStars(progress, id) >= 1).length;
+/** 某学科某难度已经拿到星的关卡数（≥1 星算过关）。 */
+export function clearedCount(
+  progress: FinalReviewProgress,
+  levelIds: string[],
+  difficulty: FinalReviewDifficulty = 'basic'
+): number {
+  return levelIds.filter((id) => bestStars(progress, id, difficulty) >= 1).length;
 }
 
 // ---------------------------------------------------------------------------

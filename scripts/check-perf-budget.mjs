@@ -87,8 +87,12 @@ const STUDY_ROUTES = ['/study', '/study/chinese', '/study/math', '/study/english
  * 2026-12-24 上调到 4600KB：/games/adventure 3D 萌可浮岛第一版（three@0.187 + OrbitControls +
  * lowpoly-kit，全部在 adventure 路由的懒加载 chunk 里，不进任何核心路由首屏 —— 实测 /games/[game]
  * 633/640、/home 770/770 等全部未变）。three 单文件就压出 ~600KB 未压缩体积，实测 4434KB，给到 4600KB。
+ * 2026-12-26 上调到 4700KB：期末冲刺题库扩容（基础 170→251 题、新增提升题池 126 题，共 377 题，
+ * 数学/语文两科 20 关均拆出「基础 / 提升」两档）后实测 4618KB，超出 4600KB 兜底 18KB。
+ * 增长全部来自 /final-review 路由自己的 chunk，14 条核心路由首屏实测均未变化且全部在预算内，
+ * 这里只按「功能需要」给总量兜底留出余量（4618 → 4700，约 1.8%）。
  */
-const TOTAL_BUDGET_KB = 4600;
+const TOTAL_BUDGET_KB = 4700;
 // 2026-12-20 TTS 升级 P0：speak.ts 引入拼音单音节音素库（pinyin-bank.json 键表 7KB + 汉字读音表 12.7KB，
 // 随公共 chunk 进首屏）以换取拼音发音准确。实测 /home 768、/daily-practice 667、/castle 778、/games/[game] 632、
 // /study/mistake-quest 781、/growth 791，对应六条首屏预算上调 10~15KB（760→770、660→675、770→785、

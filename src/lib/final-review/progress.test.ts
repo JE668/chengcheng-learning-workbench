@@ -89,4 +89,52 @@ describe('期末冲刺进度存储', () => {
     expect(getProgressSnapshot()).toEqual({ runs: [], best: {} });
     unsub();
   });
+
+  it('难度分开记：基础记在关卡 id，提升记在 :advanced 键，互不覆盖', () => {
+    let p = emptyProgress();
+    p = mergeRun(p, run('math-01', 10, 2, 12));
+    p = mergeRun(p, { ...run('math-01', 6, 3, 6), difficulty: 'advanced' });
+    expect(bestStars(p, 'math-01')).toBe(2);
+    expect(bestStars(p, 'math-01', 'basic')).toBe(2);
+    expect(bestStars(p, 'math-01', 'advanced')).toBe(3);
+    expect(p.best['math-01'].stars).toBe(2);
+    expect(p.best['math-01:advanced'].stars).toBe(3);
+    expect(bestStars(p, 'math-02', 'advanced')).toBe(0);
+  });
+
+  it('recentForLevel：按难度分别取最近五次', () => {
+    let p = emptyProgress();
+    for (let i = 1; i <= 7; i++) {
+      p = mergeRun(p, { ...run('math-01', i, 1), difficulty: 'basic' });
+      p = mergeRun(p, { ...run('math-01', i, 2, 6), difficulty: 'advanced' });
+    }
+    expect(recentForLevel(p, 'math-01').map((r) => r.correct)).toEqual([3, 4, 5, 6, 7]);
+    expect(recentForLevel(p, 'math-01', 'advanced').map((r) => r.stars)).toEqual([2, 2, 2, 2, 2]);
+    expect(recentForLevel(p, 'math-01', 'advanced')).toHaveLength(5);
+  });
+
+  it('clearedCount：分难度统计', () => {
+    let p = emptyProgress();
+    p = mergeRun(p, run('math-01', 6, 1));
+    p = mergeRun(p, { ...run('math-02', 5, 3, 6), difficulty: 'advanced' });
+    expect(clearedCount(p, ['math-01', 'math-02'])).toBe(1);
+    expect(clearedCount(p, ['math-01', 'math-02'], 'advanced')).toBe(1);
+    expect(clearedCount(p, ['math-01', 'math-02'], 'basic')).toBe(1);
+  });
+
+  it('旧记录没有 difficulty 字段：自动算作基础成绩', () => {
+    const legacy = {
+      date: '2026-12-26',
+      levelId: 'chinese-01',
+      correct: 10,
+      total: 12,
+      stars: 2 as const,
+    };
+    const p = mergeRun(emptyProgress(), legacy);
+    expect(bestStars(p, 'chinese-01')).toBe(2);
+    expect(bestStars(p, 'chinese-01', 'basic')).toBe(2);
+    expect(bestStars(p, 'chinese-01', 'advanced')).toBe(0);
+    expect(recentForLevel(p, 'chinese-01', 'basic')).toHaveLength(1);
+    expect(recentForLevel(p, 'chinese-01', 'advanced')).toEqual([]);
+  });
 });

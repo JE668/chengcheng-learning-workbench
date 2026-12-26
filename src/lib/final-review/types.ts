@@ -7,6 +7,9 @@
 
 export type FinalReviewSubject = 'math' | 'chinese';
 
+/** 难度：基础（教材同步） / 提升（两步思考、易混淆、逆向）。 */
+export type FinalReviewDifficulty = 'basic' | 'advanced';
+
 export type ShapeKind = 'cube' | 'cuboid' | 'cylinder' | 'sphere';
 
 /** 题目里的可视化素材：只描述「画什么」，怎么画交给 QuestionVisual。 */
@@ -52,9 +55,12 @@ export interface FinalReviewLevel {
   tag: string;
   /** 关卡小目标，进入答题后显示在标题下 */
   intro: string;
-  /** 关卡难度：专项练习 / 期末模拟卷 */
+  /** 关卡类型：专项练习 / 期末模拟卷 */
   kind: 'topic' | 'paper';
+  /** 基础题池 */
   questions: FinalReviewQuestion[];
+  /** 提升题池（难度区分：两步思考、逆向、易错辨析） */
+  advancedQuestions?: FinalReviewQuestion[];
 }
 
 export interface FinalReviewRun {
@@ -62,6 +68,8 @@ export interface FinalReviewRun {
   /** 本局题目（选项已按种子洗牌） */
   questions: FinalReviewQuestion[];
   seed: number;
+  /** 本局难度（旧数据缺省为基础） */
+  difficulty?: FinalReviewDifficulty;
 }
 
 export interface FinalReviewAnswer {

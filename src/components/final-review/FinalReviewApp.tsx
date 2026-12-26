@@ -13,6 +13,7 @@ import {
   runSeed,
   startRun,
   summarizeRun,
+  type FinalReviewDifficulty,
   type FinalReviewLevel,
   type FinalReviewRun,
   type FinalReviewSubject,
@@ -30,6 +31,16 @@ import {
 import { QuestionVisual } from './QuestionVisual';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+function hasAdvanced(level: FinalReviewLevel): level is FinalReviewLevel & {
+  advancedQuestions: NonNullable<FinalReviewLevel['advancedQuestions']>;
+} {
+  return (level.advancedQuestions?.length ?? 0) > 0;
+}
+
+function difficultyLabel(difficulty: FinalReviewDifficulty): string {
+  return difficulty === 'advanced' ? '🔥 提升' : '🌱 基础';
+}
 
 interface Stage {
   level: FinalReviewLevel;
@@ -69,11 +80,13 @@ export default function FinalReviewApp() {
 
   const levels = levelsBySubject(subject);
 
-  function startLevel(level: FinalReviewLevel) {
-    const nextAttempt = (attempts[level.id] ?? 0) + 1;
-    setAttempts((prev) => ({ ...prev, [level.id]: nextAttempt }));
-    const seed = seedFromUrl() ?? runSeed(level.id, nextAttempt);
-    setStage({ level, run: startRun(level, seed) });
+  function startLevel(level: FinalReviewLevel, difficulty: FinalReviewDifficulty = 'basic') {
+    if (difficulty === 'advanced' && !hasAdvanced(level)) return;
+    const attemptKey = level.id + ':' + difficulty;
+    const nextAttempt = (attempts[attemptKey] ?? 0) + 1;
+    setAttempts((prev) => ({ ...prev, [attemptKey]: nextAttempt }));
+    const seed = seedFromUrl() ?? runSeed(level.id, nextAttempt, difficulty);
+    setStage({ level, run: startRun(level, seed, difficulty) });
     setIndex(0);
     setPicks([]);
     setSummary(null);
@@ -107,6 +120,7 @@ export default function FinalReviewApp() {
     recordRun({
       date: dateStr(),
       levelId: stage.level.id,
+      difficulty: result.difficulty,
       correct: result.correct,
       total: result.total,
       stars: result.stars,
@@ -117,10 +131,17 @@ export default function FinalReviewApp() {
 
   // ---------------------------------------------------------------- 结算视图
   if (stage && summary) {
-    const recent = recentForLevel(progress, stage.level.id, 5);
+    const difficulty = summary.difficulty;
+    const recent = recentForLevel(progress, stage.level.id, difficulty, 5);
     const sameSubject = levelsBySubject(stage.level.subject);
     const at = sameSubject.findIndex((l) => l.id === stage.level.id);
-    const nextLevel = at >= 0 ? sameSubject[at + 1] : undefined;
+    const candidate = at >= 0 ? sameSubject[at + 1] : undefined;
+    const nextLevel =
+      difficulty === 'advanced'
+        ? candidate && hasAdvanced(candidate)
+          ? candidate
+          : undefined
+        : candidate;
     const message =
       summary.stars === 3
         ? '全部答对，期末稳啦！'
@@ -133,6 +154,17 @@ export default function FinalReviewApp() {
       <div data-testid="final-review-result">
         <PageHeader title="本局成绩 🏁" subtitle={stage.level.title} />
         <FeltCard tone="cream" className="mb-4 p-5 text-center">
+          <p
+            data-testid="result-difficulty"
+            data-difficulty={difficulty}
+            className={`mx-auto mb-2 inline-block rounded-full px-3 py-0.5 text-xs font-black ${
+              difficulty === 'advanced'
+                ? 'bg-[#ffe3c8] text-[#9a4a12]'
+                : 'bg-[#d9f0e2] text-[#225c48]'
+            }`}
+          >
+            {difficultyLabel(difficulty)}
+          </p>
           <div className="mb-2 text-5xl" aria-hidden>
             {summary.stars === 3
               ? '🏆'
@@ -171,7 +203,7 @@ export default function FinalReviewApp() {
           <FeltButton
             data-testid="retry-level"
             variant="brand"
-            onClick={() => startLevel(stage.level)}
+            onClick={() => startLevel(stage.level, difficulty)}
           >
             🔁 再练一次
           </FeltButton>
@@ -179,7 +211,7 @@ export default function FinalReviewApp() {
             <FeltButton
               data-testid="next-level"
               variant="mint"
-              onClick={() => startLevel(nextLevel)}
+              onClick={() => startLevel(nextLevel, difficulty)}
             >
               ▶ 下一关：{nextLevel.title}
             </FeltButton>
@@ -238,6 +270,7 @@ export default function FinalReviewApp() {
     const answered = picked !== undefined;
     const isCorrect = answered && judgeQuestion(q, picked);
     const isLast = index + 1 >= total;
+    const difficulty = stage.run.difficulty ?? 'basic';
     return (
       <div data-testid="final-review-quiz">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -246,6 +279,17 @@ export default function FinalReviewApp() {
           </FeltButton>
           <div className="text-base font-black text-[#4f3a2c]">
             {stage.level.emoji} {stage.level.title}
+            <span
+              data-testid="quiz-difficulty"
+              data-difficulty={difficulty}
+              className={`ml-2 inline-block rounded-full px-2.5 py-0.5 align-middle text-xs font-black ${
+                difficulty === 'advanced'
+                  ? 'bg-[#ffe3c8] text-[#9a4a12]'
+                  : 'bg-[#d9f0e2] text-[#225c48]'
+              }`}
+            >
+              {difficultyLabel(difficulty)}
+            </span>
           </div>
         </div>
         <FeltCard tone="cream" className="mb-3 p-3">
@@ -330,13 +374,23 @@ export default function FinalReviewApp() {
 
   // ---------------------------------------------------------------- 地图视图
   const levelIds = levels.map((l) => l.id);
-  const cleared = clearedCount(progress, levelIds);
-  const totalStars = levels.reduce((n, l) => n + bestStars(progress, l.id), 0);
+  const cleared = clearedCount(progress, levelIds, 'basic');
+  const advancedLevels = levels.filter((l) => hasAdvanced(l));
+  const clearedAdvanced = clearedCount(
+    progress,
+    advancedLevels.map((l) => l.id),
+    'advanced'
+  );
+  const totalStars = levels.reduce(
+    (n, l) => n + bestStars(progress, l.id, 'basic') + bestStars(progress, l.id, 'advanced'),
+    0
+  );
+  const maxStars = levels.reduce((n, l) => n + (hasAdvanced(l) ? 6 : 3), 0);
   return (
     <div data-testid="final-review-map">
       <PageHeader
         title="期末冲刺 📝"
-        subtitle="一年级上册 · 数学十大专项 + 两套模拟卷，语文八大专项 + 一套模拟卷"
+        subtitle="一年级上册 · 数学十大专项 + 两套模拟卷，语文八大专项 + 一套模拟卷 · 每关分「基础 / 提升」两档"
       />
       <div className="mb-3 flex gap-2" role="tablist" aria-label="选择学科">
         {(['math', 'chinese'] as FinalReviewSubject[]).map((s) => {
@@ -364,34 +418,43 @@ export default function FinalReviewApp() {
           );
         })}
       </div>
-      <FeltCard tone="cream" className="mb-4 flex flex-wrap items-center justify-between gap-2 p-4">
+      <FeltCard
+        tone="cream"
+        className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4"
+      >
         <div className="text-sm font-black text-[#4f3a2c]">
-          已过关{' '}
-          <span data-testid="final-review-cleared" className="text-[#bf5f3a]">
+          🌱 基础过关{' '}
+          <span data-testid="final-review-cleared" className="text-[#2f6b55]">
             {cleared}
           </span>{' '}
           / {levels.length} 关
+        </div>
+        <div className="text-sm font-black text-[#4f3a2c]">
+          🔥 提升过关{' '}
+          <span data-testid="final-review-cleared-advanced" className="text-[#bf5f3a]">
+            {clearedAdvanced}
+          </span>{' '}
+          / {advancedLevels.length} 关
         </div>
         <div className="text-sm font-black text-[#4f3a2c]">
           已得星星{' '}
           <span data-testid="final-review-stars" className="text-[#bf5f3a]">
             {totalStars}
           </span>{' '}
-          / {levels.length * 3} 颗
+          / {maxStars} 颗
         </div>
       </FeltCard>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {levels.map((level) => {
-          const stars = bestStars(progress, level.id);
+          const basicStars = bestStars(progress, level.id, 'basic');
+          const advStars = bestStars(progress, level.id, 'advanced');
           const tone = level.subject === 'math' ? 'felt-sky' : 'felt-rose';
+          const advancedCount = level.advancedQuestions?.length ?? 0;
           return (
-            <button
+            <div
               key={level.id}
-              type="button"
-              data-testid={`final-review-level-${level.id}`}
-              data-stars={stars}
-              onClick={() => startLevel(level)}
-              className={`felt-card felt-stitched ${tone} group rounded-[1.5rem] p-4 text-left text-[#4f3a2c] transition hover:-translate-y-0.5 active:translate-y-0.5`}
+              data-testid={`final-review-level-card-${level.id}`}
+              className={`felt-card felt-stitched ${tone} rounded-[1.5rem] p-4 text-[#4f3a2c]`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -408,19 +471,50 @@ export default function FinalReviewApp() {
                 </span>
               </div>
               <p className="mt-2 text-xs font-bold leading-relaxed text-[#6b5040]">{level.tag}</p>
-              <div className="mt-3 flex items-center justify-between">
-                <Stars count={stars} />
-                <span className="text-xs font-bold text-[#6b5040]">
-                  {level.questions.length} 题 · {stars >= 1 ? '已过关' : '去挑战 →'}
-                </span>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  data-testid={`final-review-level-${level.id}`}
+                  data-difficulty="basic"
+                  data-stars={basicStars}
+                  onClick={() => startLevel(level, 'basic')}
+                  className="flex flex-col items-start gap-1.5 rounded-2xl bg-white/85 p-3 text-left ring-1 ring-[#ecd6c1] transition hover:-translate-y-0.5 hover:ring-[#7fbf9e] active:translate-y-0.5"
+                >
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#d9f0e2] px-2 py-0.5 text-[11px] font-black text-[#225c48]">
+                    🌱 基础
+                  </span>
+                  <Stars count={basicStars} size="text-base" />
+                  <span className="text-[11px] font-bold leading-snug text-[#6b5040]">
+                    {level.questions.length} 题 · {basicStars >= 1 ? '已过关' : '去挑战 →'}
+                  </span>
+                </button>
+                {advancedCount > 0 && (
+                  <button
+                    type="button"
+                    data-testid={`final-review-level-${level.id}-advanced`}
+                    data-difficulty="advanced"
+                    data-stars={advStars}
+                    onClick={() => startLevel(level, 'advanced')}
+                    className="flex flex-col items-start gap-1.5 rounded-2xl bg-[#fff7ec] p-3 text-left ring-1 ring-[#f2c9a0] transition hover:-translate-y-0.5 hover:ring-[#ee8f6b] active:translate-y-0.5"
+                  >
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe3c8] px-2 py-0.5 text-[11px] font-black text-[#9a4a12]">
+                      🔥 提升
+                    </span>
+                    <Stars count={advStars} size="text-base" />
+                    <span className="text-[11px] font-bold leading-snug text-[#6b5040]">
+                      {advancedCount} 题 · {advStars >= 1 ? '已过关' : '去挑战 →'}
+                    </span>
+                  </button>
+                )}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>
       <p className="mt-4 text-center text-xs leading-relaxed text-[#8a6a52]">
         题目依据人教版 / 部编版一年级上册教材与期末常见题型自编；数学模拟卷 B
         的计算题参考了中山卷公开首页片段，整卷并非原卷。
+        「基础」练熟课本上的每个专项，「提升」练两步思考、逆向题和易错辨析。
       </p>
     </div>
   );
