@@ -38,6 +38,14 @@ const ENTRIES = [
     bg: 'from-[#e2d3ef] to-[#cdb9e6]',
   },
   {
+    href: '/final-review',
+    testid: 'final-review-entry',
+    icon: '📝',
+    title: '期末冲刺',
+    sub: '十大专项 · 期末模拟卷',
+    bg: 'from-[#cfd7f7] to-[#b7c4ee]',
+  },
+  {
     href: '/xiangqi',
     testid: 'xiangqi-entry',
     icon: '🀄',

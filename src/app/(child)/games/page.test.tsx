@@ -16,17 +16,18 @@ beforeEach(() => window.localStorage.clear());
 afterEach(() => cleanup());
 
 describe('乐园首页 · 专区入口宫格', () => {
-  it('六个专区入口收进一个两列宫格，各自指向对应专页', () => {
+  it('七个专区入口收进一个两列宫格，各自指向对应专页', () => {
     render(<GamesPage />);
     const grid = screen.getByTestId('games-entries');
     expect(grid.className).toContain('grid-cols-2');
-    expect(grid.children.length).toBe(6);
+    expect(grid.children.length).toBe(7);
     const want: [string, string][] = [
       ['quest-entry', '/games/quest'],
       ['growth-entry', '/growth'],
       ['adventure-entry', '/games/adventure'],
       ['story-entry', '/story'],
       ['pinyin-entry', '/pinyin-quest'],
+      ['final-review-entry', '/final-review'],
       ['xiangqi-entry', '/xiangqi'],
     ];
     for (const [id, href] of want) {
