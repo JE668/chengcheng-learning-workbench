@@ -43,6 +43,7 @@ export function AnswerOptions({
           return (
             <button
               key={i}
+              data-testid={`answer-option-${i}`}
               onClick={() => onChoose(i)}
               disabled={isCorrect}
               className={`py-4 px-3 rounded-2xl border-2 border-[#f0dcc8] shadow-[0_3px_0_#ecd6c1] ${longOpts ? 'text-base leading-snug' : 'text-2xl'} font-black transition transform ${cls}`}

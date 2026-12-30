@@ -74,7 +74,7 @@ test.describe('核心业务流程', () => {
 
       // 3.7 不会玩可降级成按钮选：降级后四宫格仍在，点第一个选项答对不掉勇气、答错扣 1 点
       await page.getByTestId('machine-fallback').click();
-      await page.locator('button.clay-card').first().click();
+      await page.locator('[data-testid^="answer-option-"]').first().click();
       await expect(page.getByTestId('courage')).toHaveAttribute('data-count', /^[23]$/);
 
       // 4. 答完之后页面仍在闯关里：HUD 在、机关在（机关按「题号 + 当前选择」重挂，
