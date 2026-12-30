@@ -32,7 +32,8 @@ export default defineConfig({
     {
       name: 'chromium',
       // 「修改孩子密码」真的会改 cara 的密码，必须在并行窗口之外跑（见 parent-password.spec.ts）。
-      testIgnore: /parent-password\.spec\.ts/,
+      // webkit-smoke 由独立项目执行，避免在 5 个浏览器项目里重复跑。
+      testIgnore: [/parent-password\.spec\.ts/, /webkit-smoke\.spec\.ts/],
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -46,23 +47,29 @@ export default defineConfig({
     },
     {
       name: 'firefox',
-      testIgnore: /parent-password\.spec\.ts/,
+      testIgnore: [/parent-password\.spec\.ts/, /webkit-smoke\.spec\.ts/],
       use: { ...devices['Desktop Firefox'] },
     },
     {
       name: 'webkit',
-      testIgnore: /parent-password\.spec\.ts/,
+      testIgnore: [/parent-password\.spec\.ts/, /webkit-smoke\.spec\.ts/],
       use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'Mobile Chrome',
-      testIgnore: /parent-password\.spec\.ts/,
+      testIgnore: [/parent-password\.spec\.ts/, /webkit-smoke\.spec\.ts/],
       use: { ...devices['Pixel 5'] },
     },
     {
       name: 'Mobile Safari',
-      testIgnore: /parent-password\.spec\.ts/,
+      testIgnore: [/parent-password\.spec\.ts/, /webkit-smoke\.spec\.ts/],
       use: { ...devices['iPhone 12'] },
+    },
+    {
+      // iPad Safari 关键路径冒烟：CI 显式点名运行（见 .github/workflows/ci.yml）。
+      name: 'webkit-smoke',
+      testMatch: /webkit-smoke\.spec\.ts/,
+      use: { ...devices['iPad Pro 11'] },
     },
   ],
   // 2026-10-19 ⑤号升级：E2E 从 `pnpm dev` 改为 **standalone 生产模式**。

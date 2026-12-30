@@ -307,7 +307,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/.e2e-db"
           pnpm seed
 
-      - name: 安装 Playwright 浏览器（chromium）
+      - name: 安装 Playwright 浏览器（chromium + webkit）
         # 单独设 timeout：浏览器下载受 CI 网络影响很大，曾把整个 job 拖到超时
         # （2026-10-07 那次 45 分钟里全耗在这一步，一个用例都没跑）。
         # 这里给 20 分钟独立预算：超时了就明确报「浏览器装不上」而不是
@@ -318,10 +318,12 @@ jobs:
         # 浏览器二进制来自 CDN 缓存/下载与 apt 无关。改为：
         #   ① 浏览器二进制不带 --with-deps 安装（apt 失败不再连坐浏览器）；
         #   ② 系统依赖单独 apt-get install，并加 || true 兜底 —— 缺依赖会在
-        #      下面的「校验 chromium 可用」探针处明确报错，而不是假绿。
+        #      下面的「校验 chromium / webkit 可用」探针处明确报错，而不是假绿。
+        #   ③ webkit 额外系统库交给 playwright install-deps 按当前 Ubuntu 版本解析，
+        #      同样失败不连坐，由 webkit 探针兜底。
         timeout-minutes: 20
         run: |
-          pnpm exec playwright install chromium
+          pnpm exec playwright install chromium webkit
           sudo apt-get update || true
           sudo apt-get install -y --no-install-recommends \
             libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 \
@@ -330,10 +332,16 @@ jobs:
             libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 xvfb \
             fonts-noto-color-emoji libfontconfig1 libfreetype6 \
           || echo '⚠️ 部分 apt 包安装失败（runner 网络抖动），由下方 chromium 探针验证可用性'
+          pnpm exec playwright install-deps webkit \
+          || echo '⚠️ webkit 系统依赖安装失败（runner 网络抖动），由下方 webkit 探针验证可用性'
 
       - name: 校验 chromium 可用
         run: |
           node -e "const {chromium}=require('@playwright/test');chromium.launch().then(async b=>{await b.close();console.log('✅ chromium 启动正常')}).catch(e=>{console.error('❌ chromium 无法启动:',e.message);process.exit(1)})"
+
+      - name: 校验 webkit 可用
+        run: |
+          node -e "const {webkit}=require('@playwright/test');webkit.launch().then(async b=>{await b.close();console.log('✅ webkit 启动正常')}).catch(e=>{console.error('❌ webkit 无法启动:',e.message);process.exit(1)})"
 
       - name: 构建 standalone 生产包（E2E 测部署产物，不测 dev）
         run: pnpm build
@@ -389,10 +397,20 @@ jobs:
           TURSO_URL: file:${{ github.workspace }}/.e2e-db/local.db
         run: pnpm check:db
 
+      - name: 运行 WebKit 关键路径冒烟（iPad Safari）
+        # 项目主要设备是 iPad（WebKit），但完整 E2E 只跑 Chromium。
+        # 这里先跑 3 条高频路径，尽早暴露 Safari 特有问题，再进入约 10 分钟的 Chromium 全量。
+        run: |
+          pnpm e2e --project=webkit-smoke --timeout=180000
+        env:
+          E2E_BASE_URL: http://localhost:3000
+          TURSO_URL: file:${{ github.workspace }}/.e2e-db/local.db
+
       - name: 运行 E2E 测试（跑全部 spec，不再点名子集）
         # 不再只点名 3 个文件：learning/parent 两个 spec 此前从未在 CI 里跑过。
-        # --project=chromium 是因为 CI 只安装 chromium（playwright.config.ts 里另有
-        # firefox/webkit/Mobile 项目，声明了但 CI 不执行）。
+        # --project=chromium 是因为完整回归只跑 Chromium；WebKit 关键路径由
+        # 上一步 webkit-smoke 覆盖（playwright.config.ts 里另有 firefox/Mobile 项目，
+        # 声明了但 CI 不执行）。
         # chromium-destructive 必须一起点名：它承载会改 cara 密码的用例，
         # dependencies: ['chromium'] 保证它在 chromium 全部跑完之后才开始。
         # 离线用例需要的「今天到期错题」由 tests/e2e/global-setup.ts 在服务就绪后写入。
