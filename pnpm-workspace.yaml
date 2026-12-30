@@ -60,9 +60,11 @@ overrides:
   # 2026-12-14 GHSA-cf2h-pxjq-68xw（minimatch 11.0.0~11.0.6 的 mergeRows 二次复杂度）
   # 把 9/10 两条的落点一起抬到 ^11.0.13，并补 minimatch@11 —— 否则裸依赖 11.x 的链路
   # 仍会落到 11.0.5（原 warning 版本），security.yml 的 audit 会把 CI 判红。
-  minimatch@9: ^11.0.13
-  minimatch@10: ^11.0.13
-  minimatch@11: ^11.0.13
+  # 2026-12-30 GHSA-p9q2-3w37-w9wr（11.0.0~11.0.24 mergeRows 重复 #mergeKeys 的 CPU DoS，
+  # moderate，dependabot #98）再抬到 ^11.0.25（patched >=11.0.25）。
+  minimatch@9: ^11.0.25
+  minimatch@10: ^11.0.25
+  minimatch@11: ^11.0.25
   # cross-spawn >=7.1.1：GHSA-ghv9-86vm-4v8m(critical)/GHSA-m6qr-m48x-3xhh/
   # GHSA-w3gc-668g-rf8f —— Windows 批处理参数注入。命中的是 eslint 的传递依赖，构建期。
   cross-spawn: ^7.1.1
