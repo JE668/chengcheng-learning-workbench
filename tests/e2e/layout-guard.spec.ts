@@ -54,6 +54,11 @@ for (const vp of VIEWPORTS) {
       test(`${path} 不横向溢出、正文宽度充足`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator('main')).toBeVisible();
+        // /shop 等页面卡片要等接口数据回来才渲染，先等第一张卡出现再量几何，
+        // 否则会在「加载中」的空页面上统计到 0 张卡片，造成 flaky。
+        await expect(page.locator('.felt-card, .clay-card').first()).toBeVisible({
+          timeout: 15000,
+        });
 
         const metrics = await page.evaluate(() => {
           const doc = document.documentElement;
