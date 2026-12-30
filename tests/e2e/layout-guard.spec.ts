@@ -10,7 +10,7 @@ import { test, expect, type Page } from '@playwright/test';
  * 用户主要用平板（iPad Pro 11 / 小米平板 8 Pro），所以手机 + 横竖屏平板都要守：
  *   1. 文档不出现横向滚动（scrollWidth == clientWidth）；
  *   2. main 的内容宽度不低于该视口的预期（防止再有人加回右侧大留白 / 侧栏过宽）；
- *   3. 每张 .clay-card 内部不发生横向溢出（内容不会顶出卡片）。
+ *   3. 每张 .felt-card / .clay-card 内部不发生横向溢出（内容不会顶出卡片）。
  *
  * 断言只依赖几何量，不依赖文案/像素，字体与系统差异不会造成误报。
  * 只在 chromium 跑：几何结论与浏览器无关，跑 5 份纯属浪费 CI 时间。
@@ -58,7 +58,8 @@ for (const vp of VIEWPORTS) {
         const metrics = await page.evaluate(() => {
           const doc = document.documentElement;
           const main = document.querySelector('main');
-          const badCards = [...document.querySelectorAll('.clay-card')]
+          const cards = [...document.querySelectorAll('.felt-card, .clay-card')];
+          const badCards = cards
             .filter((el) => el.scrollWidth > el.clientWidth + 2)
             .map((el) => ({
               cls: el.className.slice(0, 80),
@@ -69,12 +70,14 @@ for (const vp of VIEWPORTS) {
             docClient: doc.clientWidth,
             docScroll: doc.scrollWidth,
             mainWidth: main?.clientWidth ?? 0,
+            cardCount: cards.length,
             badCards,
           };
         });
 
         expect(metrics.docScroll, '页面出现横向滚动').toBeLessThanOrEqual(metrics.docClient + 1);
         expect(metrics.mainWidth, 'main 被侧栏/留白压窄').toBeGreaterThanOrEqual(vp.minMain);
+        expect(metrics.cardCount, '页面没有找到卡片，布局护栏可能空转').toBeGreaterThan(0);
         expect(metrics.badCards, '卡片内容横向溢出').toEqual([]);
       });
     }
