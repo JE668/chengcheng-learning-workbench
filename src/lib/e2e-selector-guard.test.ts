@@ -11,8 +11,8 @@ import { describe, expect, it } from 'vitest';
  * `div.clay-card` 定位 → 找不到元素超时，CI 连续两轮红。
  *
  * 交互元素应使用 data-testid 或语义角色定位；样式类名属于实现细节，
- * 主题迁移、Tailwind 重排都会让它们消失。这里只拦 clay-* / felt-* 两类
- * 设计系统卡片类名，不限制普通布局类（如 .grid）。
+ * 主题迁移、Tailwind 重排都会让它们消失。这里拦截 locator / waitForSelector /
+ * querySelector 里的所有 .class 选择器。
  *
  * layout-guard.spec.ts 例外：它的职责就是遍历页面上的全部卡片检查溢出，
  * 允许直接 querySelectorAll('.felt-card, .clay-card')。
@@ -22,7 +22,7 @@ const E2E_DIR = join(ROOT, 'tests', 'e2e');
 const ALLOWED = new Set(['layout-guard.spec.ts']);
 
 const CLASS_SELECTOR_RE =
-  /(?:locator|querySelector|querySelectorAll)\s*\(\s*(['"`])[^'"`]*\.(?:clay|felt)-[a-z0-9-]+/g;
+  /(?:locator|waitForSelector|querySelector|querySelectorAll)\s*\(\s*(['"`])[^'"`]*\.[a-zA-Z][\w-]*/g;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -51,13 +51,13 @@ function findViolations(): { file: string; line: number; snippet: string }[] {
 }
 
 describe('E2E 选择器护栏', () => {
-  it('tests/e2e 不用 clay-* / felt-* 样式类名定位元素', () => {
+  it('tests/e2e 不用样式类名定位元素', () => {
     expect(walk(E2E_DIR).length, '没有扫描到任何 E2E 文件，护栏可能空转').toBeGreaterThan(0);
     const violations = findViolations();
     const detail = violations.map((v) => `${v.file}:${v.line} → ${v.snippet}`).join('\n');
     expect(
       violations,
-      `以下 E2E 依赖设计系统样式类名定位，主题迁移后容易失效，请改用 data-testid 或语义角色：\n${detail}`
+      `以下 E2E 依赖样式类名定位，样式调整后容易失效，请改用 data-testid 或语义角色：\n${detail}`
     ).toEqual([]);
   });
 });

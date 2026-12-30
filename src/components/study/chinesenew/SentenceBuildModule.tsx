@@ -104,7 +104,7 @@ export function SentenceBuildModule() {
           ))
         )}
       </div>
-      <div className="grid grid-cols-3 gap-2 mt-4">
+      <div className="grid grid-cols-3 gap-2 mt-4" data-testid="sentence-word-bank">
         {scrambled.map((origIdx) => {
           const used = selected.includes(origIdx);
           return (

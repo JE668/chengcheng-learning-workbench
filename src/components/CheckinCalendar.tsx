@@ -174,52 +174,54 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
           </div>
         ))}
       </div>
-      {weeks.map((week, wi) => (
-        <div key={wi} className="grid grid-cols-7 gap-1 mb-1">
-          {week.map((c, ci) => {
-            // 计算该天在 days 数组中的索引，用于计算连续打卡天数
-            const dayIdx = days.findIndex((d) => d.day === c.day);
-            const streak = dayIdx >= 0 ? getStreak(dayIdx) : 0;
-            return c.day === '' ? (
-              <div key={ci} className="h-10 rounded-xl bg-transparent" />
-            ) : isBrokenDay(c) ? (
-              // 断签日是可点的 —— 必须是 <button> 而不是 <div onClick>：
-              // div 不进 Tab 序列、读屏不念「按钮」、空格/回车也不触发。
-              // 孩子端本来就用平板键盘/外接键盘，这条路径原来完全走不通。
-              <button
-                key={ci}
-                type="button"
-                title={`「${formatBackfillDayLabel(c.day)}」只打了 ${c.count}/3 科，点一下申请时光沙漏补打卡`}
-                aria-label={`${formatBackfillDayLabel(c.day)} 只打了 ${c.count}/3 科，申请时光沙漏补打卡`}
-                onClick={() => setConfirmDay(c.day)}
-                className={
-                  'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition cursor-pointer border-2 border-dashed border-[#c9a27e] hover:border-[#a1612f] hover:scale-105 ' +
-                  dayColor(c.count, streak)
-                }
-              >
-                <span>{new Date(c.day + 'T00:00:00').getDate()}</span>
-                <span className="text-[9px] mt-0.5 opacity-90" aria-hidden="true">
-                  ⏳
-                </span>
-              </button>
-            ) : (
-              <div
-                key={ci}
-                title={`${formatBackfillDayLabel(c.day)} · 打卡 ${c.count}/3 科 · 连续 ${streak} 天${c.hasTrouble ? ' · 有捣蛋萌可' : ''}`}
-                className={
-                  'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition ' +
-                  dayColor(c.count, streak)
-                }
-              >
-                {new Date(c.day + 'T00:00:00').getDate()}
-                {c.hasTrouble && (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 border border-white" />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ))}
+      <div data-testid="checkin-calendar-grid">
+        {weeks.map((week, wi) => (
+          <div key={wi} className="grid grid-cols-7 gap-1 mb-1">
+            {week.map((c, ci) => {
+              // 计算该天在 days 数组中的索引，用于计算连续打卡天数
+              const dayIdx = days.findIndex((d) => d.day === c.day);
+              const streak = dayIdx >= 0 ? getStreak(dayIdx) : 0;
+              return c.day === '' ? (
+                <div key={ci} className="h-10 rounded-xl bg-transparent" />
+              ) : isBrokenDay(c) ? (
+                // 断签日是可点的 —— 必须是 <button> 而不是 <div onClick>：
+                // div 不进 Tab 序列、读屏不念「按钮」、空格/回车也不触发。
+                // 孩子端本来就用平板键盘/外接键盘，这条路径原来完全走不通。
+                <button
+                  key={ci}
+                  type="button"
+                  title={`「${formatBackfillDayLabel(c.day)}」只打了 ${c.count}/3 科，点一下申请时光沙漏补打卡`}
+                  aria-label={`${formatBackfillDayLabel(c.day)} 只打了 ${c.count}/3 科，申请时光沙漏补打卡`}
+                  onClick={() => setConfirmDay(c.day)}
+                  className={
+                    'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition cursor-pointer border-2 border-dashed border-[#c9a27e] hover:border-[#a1612f] hover:scale-105 ' +
+                    dayColor(c.count, streak)
+                  }
+                >
+                  <span>{new Date(c.day + 'T00:00:00').getDate()}</span>
+                  <span className="text-[9px] mt-0.5 opacity-90" aria-hidden="true">
+                    ⏳
+                  </span>
+                </button>
+              ) : (
+                <div
+                  key={ci}
+                  title={`${formatBackfillDayLabel(c.day)} · 打卡 ${c.count}/3 科 · 连续 ${streak} 天${c.hasTrouble ? ' · 有捣蛋萌可' : ''}`}
+                  className={
+                    'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-bold transition ' +
+                    dayColor(c.count, streak)
+                  }
+                >
+                  {new Date(c.day + 'T00:00:00').getDate()}
+                  {c.hasTrouble && (
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 border border-white" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[#6b5040]">
         <span className="flex items-center gap-1">
           <span className="inline-block h-3 w-3 rounded bg-[#8fcdb4]" /> 三科全勤

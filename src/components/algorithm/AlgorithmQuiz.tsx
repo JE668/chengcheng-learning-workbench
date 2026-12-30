@@ -290,7 +290,10 @@ export function AlgorithmQuiz({
 
           {/* 大题目提示 + 语音开关（自动朗读可静音） */}
           <div className="text-center">
-            <div className="text-4xl sm:text-5xl font-black text-[#5b4032] mb-2">
+            <div
+              className="text-4xl sm:text-5xl font-black text-[#5b4032] mb-2"
+              data-testid="algorithm-prompt"
+            >
               {question.prompt}
             </div>
             <button

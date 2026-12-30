@@ -25,7 +25,7 @@ test.describe('学习模块完整流程', () => {
       await expect(page.locator('text=把这些词语按正确顺序')).toBeVisible();
 
       // 等待词语按钮加载（连词成句需按正确顺序选词，测试无法预知答案）
-      const wordButtons = page.locator('.grid.grid-cols-3 button:not(:disabled)');
+      const wordButtons = page.locator('[data-testid="sentence-word-bank"] button:not(:disabled)');
       await expect(wordButtons.first()).toBeVisible({ timeout: 10000 });
 
       // 验证交互：点击词语后检查按钮启用。
@@ -49,10 +49,10 @@ test.describe('学习模块完整流程', () => {
 
     test('连词成句 - 答错重试流程', async ({ page }) => {
       await page.goto('/study/chinese/sentence');
-      await page.waitForSelector('.grid.grid-cols-3 button', { timeout: 10000 });
+      await page.waitForSelector('[data-testid="sentence-word-bank"] button', { timeout: 10000 });
 
       // 故意只选一个词语（顺序不对）
-      const buttons = page.locator('.grid.grid-cols-3 button:not(:disabled)');
+      const buttons = page.locator('[data-testid="sentence-word-bank"] button:not(:disabled)');
       await buttons.first().click();
       await page.waitForTimeout(300);
 
@@ -70,10 +70,10 @@ test.describe('学习模块完整流程', () => {
 
       // 等待钟表图形和选项加载
       await page.waitForSelector('svg', { timeout: 10000 });
-      await page.waitForSelector('.grid.grid-cols-2 button', { timeout: 10000 });
+      await page.waitForSelector('[data-testid="quiz-options"] button', { timeout: 10000 });
 
       // 验证基本交互：点击第一个选项（测试无法预知正确答案）
-      const buttons = page.locator('.grid.grid-cols-2 button:not(:disabled)');
+      const buttons = page.locator('[data-testid="quiz-options"] button:not(:disabled)');
       await expect(buttons.first()).toBeVisible({ timeout: 10000 });
       await buttons.first().click();
       // 点击后断言**可观测的状态变化**：StudyQuiz 在选中任一选项后会给
@@ -139,10 +139,10 @@ test.describe('学习模块完整流程', () => {
       await expect(page.locator('text=听一听，选出对应的图')).toBeVisible();
 
       // 等待选项加载
-      await page.waitForSelector('.grid button', { timeout: 10000 });
+      await page.waitForSelector('[data-testid="quiz-options"] button', { timeout: 10000 });
 
       // 验证基本交互：点击第一个选项（测试无法预知正确答案）
-      const buttons = page.locator('.grid button:not(:disabled)');
+      const buttons = page.locator('[data-testid="quiz-options"] button:not(:disabled)');
       await expect(buttons.first()).toBeVisible({ timeout: 10000 });
       await buttons.first().click();
       // 点击后断言**可观测的状态变化**：StudyQuiz 在选中任一选项后会给
@@ -164,10 +164,10 @@ test.describe('学习模块完整流程', () => {
       await expect(page.locator('h1')).toContainText('常见句型');
 
       // 等待填空题加载
-      await page.waitForSelector('.grid button', { timeout: 10000 });
+      await page.waitForSelector('[data-testid="quiz-options"] button', { timeout: 10000 });
 
       // 验证基本交互：点击第一个选项（测试无法预知正确答案）
-      const buttons = page.locator('.grid button:not(:disabled)');
+      const buttons = page.locator('[data-testid="quiz-options"] button:not(:disabled)');
       await expect(buttons.first()).toBeVisible({ timeout: 10000 });
       await buttons.first().click();
       // 点击后断言**可观测的状态变化**：StudyQuiz 在选中任一选项后会给
@@ -187,16 +187,19 @@ test.describe('学习模块完整流程', () => {
     test('刷新页面后模块数据保留', async ({ page }) => {
       await page.goto('/study/chinese/sentence');
       await expect(page.locator('h1')).toContainText('连词成句');
-      await page.waitForSelector('.grid.grid-cols-3 button', { timeout: 10000 });
+      await page.waitForSelector('[data-testid="sentence-word-bank"] button', { timeout: 10000 });
 
       // 点击词语验证交互
-      await page.locator('.grid.grid-cols-3 button:not(:disabled)').first().click();
+      await page
+        .locator('[data-testid="sentence-word-bank"] button:not(:disabled)')
+        .first()
+        .click();
       await expect(page.locator('button:has-text("检查")')).toBeEnabled();
 
       // 刷新页面，验证模块重新加载
       await page.reload();
       await expect(page.locator('h1')).toContainText('连词成句');
-      await page.waitForSelector('.grid.grid-cols-3 button', { timeout: 10000 });
+      await page.waitForSelector('[data-testid="sentence-word-bank"] button', { timeout: 10000 });
     });
   });
 });
@@ -220,7 +223,7 @@ test.describe('TTS 语音功能', () => {
 
   test('学习模块自动朗读题目', async ({ page }) => {
     await page.goto('/study/chinese/sentence');
-    await page.waitForSelector('.grid.grid-cols-3 button', { timeout: 10000 });
+    await page.waitForSelector('[data-testid="sentence-word-bank"] button', { timeout: 10000 });
 
     // 验证页面加载时有语音播放尝试（通过检查是否有 speak 相关行为）
     // 这里主要验证页面正常加载，TTS 内部逻辑由单测覆盖
@@ -259,7 +262,7 @@ test.describe('Sentry 错误上报验证', () => {
     });
 
     await page.goto('/study/chinese/sentence');
-    await page.waitForSelector('.grid.grid-cols-3 button', { timeout: 10000 });
+    await page.waitForSelector('[data-testid="sentence-word-bank"] button', { timeout: 10000 });
 
     // 注入一个测试错误
     await page.evaluate(() => {

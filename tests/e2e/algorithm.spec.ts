@@ -79,7 +79,7 @@ test.describe('萌可算法主流程', () => {
       await expect(page.getByText(new RegExp(`第 ${q + 1} / 10 题`))).toBeVisible();
 
       // prompt 恒为 `${a} + ${b} = ?`（见 genMakingTenQ），从大字算式行读取
-      const promptText = (await page.locator('div.text-4xl').first().textContent()) ?? '';
+      const promptText = (await page.getByTestId('algorithm-prompt').first().textContent()) ?? '';
       const m = promptText.match(/(\d+)\s*\+\s*(\d+)\s*=/);
       expect(m, `题目算式应能解析，实际读到：${promptText}`).toBeTruthy();
       const [step1, step2, step3] = makeTenStepAnswers(Number(m![1]), Number(m![2]));

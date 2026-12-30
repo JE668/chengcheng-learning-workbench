@@ -67,7 +67,7 @@ export function QuizOptions({
   onPick: (opt: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3" data-testid="quiz-options">
       {options.map((opt) => {
         const isAnswer = opt === answer;
         const isPicked = opt === picked;

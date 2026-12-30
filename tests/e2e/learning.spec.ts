@@ -86,7 +86,7 @@ test.describe('学习核心流程', () => {
     // first() 命中的是表头，选不到日历本体）。
     const calendar = page.getByTestId('checkin-calendar');
     await expect(calendar).toBeVisible();
-    await expect(calendar.locator('.grid.grid-cols-7').first()).toBeVisible();
+    await expect(calendar.getByTestId('checkin-calendar-grid')).toBeVisible();
   });
 
   test('完整学习流程：今日一练 -> 学习 -> 游戏 -> 城堡收获', async ({ page }) => {

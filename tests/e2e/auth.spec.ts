@@ -66,7 +66,7 @@ test.describe('认证流程', () => {
     await page.fill('input[name="password"]', 'wrong');
     await page.click('button[type="submit"]');
 
-    await expect(page.locator('.error, [role="alert"]')).toBeVisible();
+    await expect(page.getByRole('alert')).toBeVisible();
   });
 
   test('未登录访问受保护页面重定向到登录', async ({ page }) => {
