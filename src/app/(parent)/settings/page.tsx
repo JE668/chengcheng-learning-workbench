@@ -152,7 +152,7 @@ export default function SettingsPage() {
         <ChildSwitcher />
       </div>
 
-      <FeltCard theme="purple" className="p-6">
+      <FeltCard theme="purple" className="p-6" data-testid="child-password-card">
         <h2 className="text-xl font-bold text-[#5b4032] mb-4">修改孩子密码</h2>
         {msg && (
           <div className="mb-4 p-3 rounded-2xl bg-[#3f8a6c] text-white font-bold text-center">
