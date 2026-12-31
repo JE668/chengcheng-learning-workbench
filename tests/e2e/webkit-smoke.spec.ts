@@ -10,11 +10,17 @@ import { test, expect, type Page } from '@playwright/test';
  * 本文件只由 playwright.config.ts 的 `webkit-smoke` 项目执行，其它项目 testIgnore。
  */
 async function loginAsChild(page: Page) {
+  await login(page, 'cara', '0000', /\/home/);
+}
+
+async function login(page: Page, username: string, password: string, target: RegExp) {
   await page.goto('/login');
-  await page.fill('input[name="username"]', 'cara');
-  await page.fill('input[name="password"]', '0000');
+  // WebKit 首屏 hydration 比 Chromium 慢：等资源加载完再填表，避免受控输入被重置/提交落空
+  await page.waitForLoadState('networkidle');
+  await page.fill('input[name="username"]', username);
+  await page.fill('input[name="password"]', password);
   await page.click('button[type="submit"]');
-  await expect(page).toHaveURL(/\/home/);
+  await expect(page).toHaveURL(target, { timeout: 30000 });
 }
 
 test.describe('WebKit / iPad 关键路径', () => {
@@ -50,11 +56,7 @@ test.describe('WebKit / iPad 关键路径', () => {
   });
 
   test('家长登录 -> 看板 -> 设置页改密卡片', async ({ page }) => {
-    await page.goto('/login');
-    await page.fill('input[name="username"]', 'parent');
-    await page.fill('input[name="password"]', '12345678');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL(/\/dashboard/);
+    await login(page, 'parent', '12345678', /\/dashboard/);
     await expect(page.getByRole('heading', { name: /爸爸妈妈看板/ })).toBeVisible();
 
     await page.goto('/settings');

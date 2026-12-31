@@ -74,6 +74,7 @@ export default function OralMaster({
   const [tip, setTip] = useState(TIP_START);
   const [pop, setPop] = useState<{ key: number; text: string } | null>(null);
   const [over, setOver] = useState(false);
+  const [ready, setReady] = useState(false);
 
   const rngRef = useRef<Rng>(makeRng(PREVIEW_SEED + lv));
   const qRef = useRef<OralQuestion>(q);
@@ -139,6 +140,7 @@ export default function OralMaster({
     const first = genQ(rngRef.current, lv);
     qRef.current = first;
     setQ(first);
+    setReady(true);
   });
 
   function bump(text: string) {
@@ -358,6 +360,7 @@ export default function OralMaster({
       {/* ── 题目卡 ───────────────────────────────────── */}
       <div
         data-testid="oral-card"
+        data-ready={ready ? '1' : '0'}
         data-flash={flash ?? 'idle'}
         className={
           'relative mt-2 rounded-2xl bg-[#f7f2e4] p-3 text-[#102030] shadow-lg transition ' +

@@ -1303,6 +1303,8 @@ test.describe('小游戏 - 街机机制', () => {
   test('口算达人 - 答错漏电：断连击、不得分，题目立刻回来找你', async ({ page }) => {
     await page.goto('/games/oral-master?seed=777');
     await page.getByRole('button', { name: /开始游戏/ }).click();
+    // 首帧是固定预览题，挂载后才换成 seed=777 的真实题；等 data-ready 再读题面
+    await expect(page.getByTestId('oral-card')).toHaveAttribute('data-ready', '1');
     const before = await page.getByTestId('oral-question').innerText();
     const m = before.match(/(\d+)\s*([+\-×])\s*(\d+)/);
     expect(m).not.toBeNull();
