@@ -43,16 +43,19 @@ describe('approve-timeglass · 孩子可控文案不得直接用于补卡', () =
     await ensureSchema();
   });
 
-  it('攻击：申请「补 12月31日」（未来日期）必须被拒', async () => {
-    const wishId = await seedWish('⏳ 申请时光沙漏（补 12月31日）');
+  it('攻击：申请未来日期（明年 1 月 1 日）必须被拒', async () => {
+    const nextYear = Number(dateStr().slice(0, 4)) + 1;
+    const wishId = await seedWish(`⏳ 申请时光沙漏（补 ${nextYear}年01月01日）`);
     const res = await POST(req({ wishId, action: 'approve' }));
     const body = await res.json();
     console.log('  future -> status=' + res.status + ' ' + JSON.stringify(body).slice(0, 140));
     expect(res.status).toBe(400);
   });
 
-  it('攻击：申请「补 01月01日」（今年年初，通常远超 30 天）必须被拒', async () => {
-    const wishId = await seedWish('⏳ 申请时光沙漏（补 01月01日）');
+  it('攻击：申请 60 天前的日期（远超 30 天窗口）必须被拒', async () => {
+    const old = addDays(dateStr(), -60);
+    const label = `${old.slice(0, 4)}年${old.slice(5, 7)}月${old.slice(8, 10)}日`;
+    const wishId = await seedWish(`⏳ 申请时光沙漏（补 ${label}）`);
     const res = await POST(req({ wishId, action: 'approve' }));
     const body = await res.json();
     console.log('  old -> status=' + res.status + ' ' + JSON.stringify(body).slice(0, 140));
