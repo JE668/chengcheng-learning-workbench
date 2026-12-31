@@ -44,7 +44,8 @@ overrides:
   # vite 8 依赖 rolldown ~1.5.0，1.5.1（2026-12-16T12:51Z 发布）未满 24h 被 CI 的
   # minimumReleaseAge 策略拒绝；先钉 1.5.0（2026-12-10 发布），满 24h 后可删。
   rolldown: 1.5.0
-  js-yaml: 4.3.2
+  # js-yaml >=4.3.3：GHSA-2xrw-5p2q-h55j（Uncontrolled Resource Consumption，high）。
+  js-yaml: 4.3.3
   fast-uri: ^3.1.9
   undici: ^7.30.1
   brace-expansion@1: ^1.1.20
@@ -70,8 +71,10 @@ overrides:
   cross-spawn: ^7.1.1
   # ws：GHSA-37g9-w4hg-h9qr（automatic pong 无上限导致内存耗尽）。
   # 7.x 修在 7.5.14（webpack-bundle-analyzer 链路），8.x 修在 8.23.0（@libsql/jsdom/直依赖）。
-  ws@7: 7.5.15
-  ws@8: ^8.23.2
+  # 2026-12-31 新增 GHSA-8862-65x6-997w / GHSA-25qv-j4h4-x525（high）：
+  # 7.x 修在 7.5.16，8.x 修在 8.23.4。
+  ws@7: 7.5.16
+  ws@8: ^8.23.4
   tinypool: ^2.2.0
   source-map-js: ^1.2.2
   yaml: ^2.8.3
